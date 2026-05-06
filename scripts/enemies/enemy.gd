@@ -16,14 +16,23 @@ const PICKUP_SCENE := preload("res://scenes/world/item_pickup.tscn")
 
 @onready var stats: Stats = $Stats
 @onready var hp_bar: ProgressBar = $HPBar
+@onready var melee_fx: Node2D = $MeleeFX
+@onready var body: ColorRect = $Body
+
+const HURT_FLASH_COLOR := Color(1, 1, 1, 1)
+const HURT_FLASH_DURATION := 0.12
 
 var _target: Node2D
 var _attack_cd: float = 0.0
+var _base_color: Color
+var _hurt_tween: Tween
 
 func _ready() -> void:
 	add_to_group("enemy")
+	_base_color = body.color
 	stats.died.connect(_on_died)
 	stats.hp_changed.connect(_on_hp_changed)
+	stats.damaged.connect(_on_damaged)
 	hp_bar.max_value = stats.max_hp
 	hp_bar.value = stats.hp
 	hp_bar.visible = false
@@ -46,9 +55,17 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		if _attack_cd <= 0.0:
 			_attack_cd = attack_cooldown
+			melee_fx.play(to_target)
 			if _target.has_node("Stats"):
 				(_target.get_node("Stats") as Stats).take_damage(attack_damage, self)
 	move_and_slide()
+
+func _on_damaged(_amount: int, _source: Node) -> void:
+	if _hurt_tween:
+		_hurt_tween.kill()
+	body.color = HURT_FLASH_COLOR
+	_hurt_tween = create_tween()
+	_hurt_tween.tween_property(body, "color", _base_color, HURT_FLASH_DURATION)
 
 func _on_hp_changed(cur: int, mx: int) -> void:
 	hp_bar.max_value = mx

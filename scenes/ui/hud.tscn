@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://b1hud00001"]
+[gd_scene load_steps=4 format=3 uid="uid://b1hud00001"]
 
 [ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scenes/ui/spell_bar.gd" id="2_spellbar"]
+[ext_resource type="Script" path="res://scenes/ui/crosshair.gd" id="3_crosshair"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -60,3 +62,55 @@ show_percentage = false
 [node name="GoldLabel" type="Label" parent="Root/VBox"]
 modulate = Color(1, 0.85, 0.2, 1)
 text = "Ouro: 0"
+
+[node name="QuestTracker" type="PanelContainer" parent="Root"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 8.0
+offset_right = -12.0
+offset_bottom = 80.0
+visible = false
+
+[node name="Margin" type="MarginContainer" parent="Root/QuestTracker"]
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="Root/QuestTracker/Margin"]
+
+[node name="QuestName" type="Label" parent="Root/QuestTracker/Margin/VBox"]
+text = "Quest"
+
+[node name="QuestProgress" type="Label" parent="Root/QuestTracker/Margin/VBox"]
+modulate = Color(0.85, 0.85, 0.85, 1)
+text = "0/0"
+
+[node name="SpellBar" type="HBoxContainer" parent="Root"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -76.0
+offset_right = 160.0
+offset_bottom = -12.0
+script = ExtResource("2_spellbar")
+
+[node name="Crosshair" type="Control" parent="Root"]
+mouse_filter = 2
+script = ExtResource("3_crosshair")
+
+[node name="Toast" type="Label" parent="Root"]
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -120.0
+offset_top = 12.0
+offset_right = 120.0
+offset_bottom = 36.0
+horizontal_alignment = 1
+modulate = Color(1, 1, 0.8, 0)
+text = ""

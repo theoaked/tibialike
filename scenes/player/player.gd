@@ -1,7 +1,10 @@
 extends CharacterBody2D
 ## Player top-down 4-way. Stats filho mantém HP/Mana/Stamina/XP. MeleeArea
 ## detecta inimigos próximos para o swing. Segurar `attack` mantém
-## golpeando em cooldown enquanto houver stamina.
+## golpeando em cooldown enquanto houver stamina. Teclas 1/2/3 lançam as
+## magias do SpellCaster (loadout configurável).
+
+const INTERACT_RANGE := 56.0
 
 @export var speed: float = 140.0
 @export var attack_stamina_cost: float = 15.0
@@ -11,6 +14,14 @@ extends CharacterBody2D
 @onready var stats: Stats = $Stats
 @onready var inventory: Inventory = $Inventory
 @onready var melee_area: Area2D = $MeleeArea
+@onready var spell_caster: SpellCaster = $SpellCaster
+@onready var melee_fx: Node2D = $MeleeFX
+@onready var sprite: Sprite2D = $Sprite2D
+
+const HURT_FLASH_COLOR := Color(1.5, 0.3, 0.3, 1)
+const HURT_FLASH_DURATION := 0.18
+var _base_modulate: Color
+var _hurt_tween: Tween
 
 var _attack_cd: float = 0.0
 var _spawn_position: Vector2
@@ -18,6 +29,7 @@ var _spawn_position: Vector2
 func _ready() -> void:
 	add_to_group("player")
 	_spawn_position = global_position
+	_base_modulate = sprite.modulate
 	stats.damaged.connect(_on_damaged)
 	stats.died.connect(_on_died)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
@@ -33,16 +45,60 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("attack") and _attack_cd <= 0.0:
 		_try_attack()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact"):
+		_try_interact()
+	elif event.is_action_pressed("cast_1"):
+		spell_caster.cast(0)
+	elif event.is_action_pressed("cast_2"):
+		spell_caster.cast(1)
+	elif event.is_action_pressed("cast_3"):
+		spell_caster.cast(2)
+
 func _try_attack() -> void:
 	if not stats.spend_stamina(attack_stamina_cost):
 		return
 	_attack_cd = attack_cooldown
+	# FX visual: arc na direção do mouse — feedback do swing mesmo se não
+	# acertar nada.
+	var dir := (get_global_mouse_position() - global_position)
+	if dir.length() < 0.001:
+		dir = Vector2.RIGHT
+	melee_fx.play(dir)
+	var dmg := stats.compute_damage(melee_damage, "melee")
+	var hit_any := false
 	for body in melee_area.get_overlapping_bodies():
 		if body.is_in_group("enemy") and body.has_node("Stats"):
-			(body.get_node("Stats") as Stats).take_damage(melee_damage, self)
+			(body.get_node("Stats") as Stats).take_damage(dmg, self)
+			hit_any = true
+	if hit_any:
+		stats.register_skill_use("melee")
+
+func _try_interact() -> void:
+	# Busca o NPC mais próximo dentro do range. Não usamos Area2D porque o
+	# player precisa "olhar" pra interagir só com 1 NPC por vez, não com
+	# todos que estão sobrepostos.
+	var nearest: NPC = null
+	var nearest_dist := INTERACT_RANGE
+	for npc in get_tree().get_nodes_in_group("npc"):
+		if npc is NPC:
+			var d := global_position.distance_to(npc.global_position)
+			if d <= nearest_dist:
+				nearest = npc
+				nearest_dist = d
+	if nearest:
+		nearest.interact()
 
 func _on_damaged(amount: int, source: Node) -> void:
 	EventBus.player_damaged.emit(amount, source)
+	_play_hurt_flash()
+
+func _play_hurt_flash() -> void:
+	if _hurt_tween:
+		_hurt_tween.kill()
+	sprite.modulate = HURT_FLASH_COLOR
+	_hurt_tween = create_tween()
+	_hurt_tween.tween_property(sprite, "modulate", _base_modulate, HURT_FLASH_DURATION)
 
 func _on_enemy_killed(_enemy: Node, xp_reward: int) -> void:
 	stats.add_xp(xp_reward)
@@ -54,3 +110,19 @@ func _on_died() -> void:
 	EventBus.player_died.emit()
 	global_position = _spawn_position
 	stats.heal(stats.max_hp)
+
+func serialize() -> Dictionary:
+	return {
+		"position": [global_position.x, global_position.y],
+		"stats": stats.serialize(),
+		"inventory": inventory.serialize(),
+	}
+
+func deserialize(data: Dictionary) -> void:
+	var pos: Array = data.get("position", [0, 0])
+	if pos.size() >= 2:
+		global_position = Vector2(float(pos[0]), float(pos[1]))
+	if data.has("stats"):
+		stats.deserialize(data["stats"])
+	if data.has("inventory"):
+		inventory.deserialize(data["inventory"])

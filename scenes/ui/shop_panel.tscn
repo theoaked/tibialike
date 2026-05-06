@@ -1,0 +1,77 @@
+[gd_scene load_steps=2 format=3 uid="uid://b1shoppan001"]
+
+[ext_resource type="Script" path="res://scenes/ui/shop_panel.gd" id="1_shopscript"]
+
+[node name="ShopPanel" type="CanvasLayer"]
+layer = 7
+process_mode = 3
+script = ExtResource("1_shopscript")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.5)
+
+[node name="Root" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -220.0
+offset_right = 380.0
+offset_bottom = 220.0
+
+[node name="Margin" type="MarginContainer" parent="Root"]
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Root/Margin"]
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Root/Margin/VBox"]
+
+[node name="ShopName" type="Label" parent="Root/Margin/VBox/Header"]
+size_flags_horizontal = 3
+text = "Loja"
+
+[node name="Gold" type="Label" parent="Root/Margin/VBox/Header"]
+text = "Ouro: 0"
+
+[node name="Cols" type="HBoxContainer" parent="Root/Margin/VBox"]
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="BuyCol" type="VBoxContainer" parent="Root/Margin/VBox/Cols"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="BuyTitle" type="Label" parent="Root/Margin/VBox/Cols/BuyCol"]
+text = "Comprar"
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Margin/VBox/Cols/BuyCol"]
+size_flags_vertical = 3
+
+[node name="BuyList" type="VBoxContainer" parent="Root/Margin/VBox/Cols/BuyCol/Scroll"]
+size_flags_horizontal = 3
+
+[node name="SellCol" type="VBoxContainer" parent="Root/Margin/VBox/Cols"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="SellTitle" type="Label" parent="Root/Margin/VBox/Cols/SellCol"]
+text = "Vender"
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Margin/VBox/Cols/SellCol"]
+size_flags_vertical = 3
+
+[node name="SellList" type="VBoxContainer" parent="Root/Margin/VBox/Cols/SellCol/Scroll"]
+size_flags_horizontal = 3
+
+[node name="CloseRow" type="HBoxContainer" parent="Root/Margin/VBox"]
+alignment = 2
+
+[node name="Close" type="Button" parent="Root/Margin/VBox/CloseRow"]
+text = "Fechar (Esc)"

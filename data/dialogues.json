@@ -1,0 +1,98 @@
+{
+	"merchant_greet": {
+		"lines": [
+			"Bem-vindo, aventureiro!",
+			"Tenho poções e suprimentos para quem se aventura nas masmorras."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "general_store" },
+			{ "label": "Só estava de passagem.", "action": "close" }
+		]
+	},
+	"villager_greet": {
+		"lines": [
+			"Cuidado com os ratos perto da cidade.",
+			"Dizem que apareceram mais depois que a cripta foi reaberta..."
+		],
+		"choices": [
+			{
+				"label": "Posso ajudar com isso.",
+				"action": "goto",
+				"next": "villager_offer",
+				"condition": "quest_status:rat_problem:not_started"
+			},
+			{
+				"label": "Como vai a caçada?",
+				"action": "goto",
+				"next": "villager_in_progress",
+				"condition": "quest_status:rat_problem:active"
+			},
+			{
+				"label": "Os ratos foram exterminados.",
+				"action": "goto",
+				"next": "villager_turn_in",
+				"condition": "quest_status:rat_problem:completable"
+			},
+			{
+				"label": "Bom dia novamente.",
+				"action": "goto",
+				"next": "villager_after",
+				"condition": "quest_status:rat_problem:completed"
+			},
+			{ "label": "Obrigado pelo aviso.", "action": "close" }
+		]
+	},
+	"villager_offer": {
+		"lines": [
+			"Ah, sério? Que alívio!",
+			"Mate 3 ratos lá fora — pago 50 moedas e ainda te dou experiência pelo serviço."
+		],
+		"choices": [
+			{
+				"label": "Aceito.",
+				"action": "start_quest",
+				"quest_id": "rat_problem",
+				"next": "villager_offer_accepted"
+			},
+			{ "label": "Vou pensar.", "action": "close" }
+		]
+	},
+	"villager_offer_accepted": {
+		"lines": [
+			"Ótimo! Cuidado, eles mordem."
+		],
+		"choices": [
+			{ "label": "Até já.", "action": "close" }
+		]
+	},
+	"villager_in_progress": {
+		"lines": [
+			"Ainda há ratos por aí. Continue, por favor."
+		],
+		"choices": [
+			{ "label": "Voltarei logo.", "action": "close" }
+		]
+	},
+	"villager_turn_in": {
+		"lines": [
+			"Você matou todos? Que coragem!",
+			"Aqui estão suas moedas, conforme combinado."
+		],
+		"choices": [
+			{
+				"label": "Receber recompensa.",
+				"action": "turn_in_quest",
+				"quest_id": "rat_problem",
+				"next": "villager_after"
+			}
+		]
+	},
+	"villager_after": {
+		"lines": [
+			"Que bom ter você por perto. A cidade está mais segura."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	}
+}

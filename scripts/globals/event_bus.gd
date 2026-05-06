@@ -8,4 +8,32 @@ signal player_died()
 signal enemy_killed(enemy: Node, xp_reward: int)
 signal item_picked_up(item_id: String, amount: int)
 signal flag_changed(key: String, value: Variant)
-signal dialogue_requested(npc_id: String)
+
+# Diálogo / loja. Player emite dialogue_requested ao apertar interact em
+# frente a um NPC; DialoguePanel responde abrindo a UI. choice action
+# `open_shop` emite shop_requested; ShopPanel abre. Os panels emitem
+# *_closed quando fecham, pra quem precisa reagir (ex: GameState).
+signal dialogue_requested(npc: Node)
+signal dialogue_closed()
+signal shop_requested(shop_id: String)
+signal shop_closed()
+
+# Quests. QuestLog emite quando o estado muda; HUD/UI escutam.
+# - quest_started:    quest entrou em "active".
+# - quest_progress:   contador avançou (kill/collect).
+# - quest_completable: objetivo atingido, falta entregar pro NPC.
+# - quest_completed:  player entregou e recebeu reward.
+signal quest_started(quest_id: String)
+signal quest_progress(quest_id: String, current: int, total: int)
+signal quest_completable(quest_id: String)
+signal quest_completed(quest_id: String)
+
+# Magias / skill-up. SpellCaster emite spell_cast quando consegue lançar.
+# Stats emite skill_changed quando uma trilha (melee/magic/ranged) sobe.
+signal spell_cast(spell_id: String, caster: Node)
+signal skill_changed(track: String, level: int)
+
+# Save/load. Main emite após gravar/carregar com sucesso. HUD escuta pra
+# mostrar toast ("Jogo salvo!").
+signal game_saved()
+signal game_loaded()

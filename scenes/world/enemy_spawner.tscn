@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b1spawner001"]
+
+[ext_resource type="Script" path="res://scripts/world/enemy_spawner.gd" id="1_spawnerscript"]
+
+[node name="EnemySpawner" type="Node2D"]
+script = ExtResource("1_spawnerscript")

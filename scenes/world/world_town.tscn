@@ -1,6 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://b1world0001"]
+[gd_scene load_steps=4 format=3 uid="uid://b1world0001"]
 
 [ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1npc000001" path="res://scenes/npcs/npc.tscn" id="2_npc"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="3_spawner"]
 
 [sub_resource type="RectangleShape2D" id="WallShape"]
 size = Vector2(1280, 32)
@@ -48,8 +50,35 @@ shape = SubResource("WallShape")
 
 [node name="PlayerSpawn" type="Marker2D" parent="."]
 
-[node name="Rat1" parent="." instance=ExtResource("1_enemy")]
+[node name="RatSpawn1" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(220, -120)
+enemy_scene = ExtResource("1_enemy")
+respawn_delay = 20.0
 
-[node name="Rat2" parent="." instance=ExtResource("1_enemy")]
+[node name="RatSpawn2" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(-260, 140)
+enemy_scene = ExtResource("1_enemy")
+respawn_delay = 20.0
+
+[node name="RatSpawn3" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(360, 200)
+enemy_scene = ExtResource("1_enemy")
+respawn_delay = 20.0
+
+[node name="RatSpawn4" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(-380, -200)
+enemy_scene = ExtResource("1_enemy")
+respawn_delay = 20.0
+
+[node name="Merchant" parent="." instance=ExtResource("2_npc")]
+position = Vector2(-180, -60)
+npc_id = "merchant"
+npc_name = "Vendedor"
+dialogue_id = "merchant_greet"
+shop_id = "general_store"
+
+[node name="Villager" parent="." instance=ExtResource("2_npc")]
+position = Vector2(180, 60)
+npc_id = "villager"
+npc_name = "Aldeã"
+dialogue_id = "villager_greet"

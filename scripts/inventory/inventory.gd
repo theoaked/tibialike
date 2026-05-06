@@ -95,6 +95,30 @@ func spend_gold(amount: int) -> bool:
 	changed.emit()
 	return true
 
+func serialize() -> Dictionary:
+	# Guarda só slots ocupados como pares index→{item_id,count} — fica mais
+	# legível no JSON e tolerante a mudança de SLOTS_COUNT no futuro.
+	var packed: Array = []
+	for i in slots.size():
+		var slot: Dictionary = slots[i]
+		if slot.has("item_id"):
+			packed.append({"index": i, "item_id": slot["item_id"], "count": slot["count"]})
+	return {"slots": packed, "gold": gold}
+
+func deserialize(data: Dictionary) -> void:
+	slots.clear()
+	slots.resize(SLOTS_COUNT)
+	for i in SLOTS_COUNT:
+		slots[i] = {}
+	for entry: Dictionary in data.get("slots", []):
+		var idx := int(entry.get("index", -1))
+		if idx < 0 or idx >= SLOTS_COUNT:
+			continue
+		slots[idx] = {"item_id": String(entry.get("item_id", "")), "count": int(entry.get("count", 0))}
+	gold = int(data.get("gold", 0))
+	gold_changed.emit(gold)
+	changed.emit()
+
 func use_item(index: int) -> void:
 	if index < 0 or index >= SLOTS_COUNT:
 		return

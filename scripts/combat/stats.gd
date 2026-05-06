@@ -12,6 +12,11 @@ signal xp_changed(current: int, level: int)
 signal damaged(amount: int, source: Node)
 signal healed(amount: int)
 signal died
+## skill_changed: track in {"melee","magic","ranged"}, level é o novo nível.
+signal skill_changed(track: String, level: int)
+
+const HITS_PER_SKILL_UP := 10
+const SKILL_DAMAGE_PER_LEVEL := 0.02
 
 @export var max_hp: int = 100
 @export var max_mana: float = 50.0
@@ -27,6 +32,15 @@ var level: int = 1
 # Guard contra múltiplos take_damage no mesmo frame (ex: dois mobs batendo
 # no player simultaneamente) emitirem `died` mais de uma vez.
 var is_dead: bool = false
+
+# Skill-up por uso. Trilhas: melee, magic, ranged. Cada `HITS_PER_SKILL_UP`
+# usos sobe 1 nível. Dano sai com bônus `(1 + skill * SKILL_DAMAGE_PER_LEVEL)`.
+var melee_skill: int = 0
+var magic_skill: int = 0
+var ranged_skill: int = 0
+var _melee_uses: int = 0
+var _magic_uses: int = 0
+var _ranged_uses: int = 0
 
 func _ready() -> void:
 	hp = max_hp
@@ -101,3 +115,67 @@ func add_xp(amount: int) -> void:
 
 func xp_to_next_level() -> int:
 	return level * 100
+
+## Dano de saída com bônus por skill. Quem causa dano (player) chama isto
+## em vez de mandar `base_damage` cru, pra refletir o skill-up no hit.
+func compute_damage(base: int, track: String) -> int:
+	var skill := _skill_for(track)
+	return int(round(float(base) * (1.0 + skill * SKILL_DAMAGE_PER_LEVEL)))
+
+## Conta um uso da trilha. Sobe nível a cada HITS_PER_SKILL_UP usos.
+func register_skill_use(track: String) -> void:
+	match track:
+		"melee":
+			_melee_uses += 1
+			if _melee_uses % HITS_PER_SKILL_UP == 0:
+				melee_skill += 1
+				skill_changed.emit("melee", melee_skill)
+		"magic":
+			_magic_uses += 1
+			if _magic_uses % HITS_PER_SKILL_UP == 0:
+				magic_skill += 1
+				skill_changed.emit("magic", magic_skill)
+		"ranged":
+			_ranged_uses += 1
+			if _ranged_uses % HITS_PER_SKILL_UP == 0:
+				ranged_skill += 1
+				skill_changed.emit("ranged", ranged_skill)
+
+func _skill_for(track: String) -> int:
+	match track:
+		"melee": return melee_skill
+		"magic": return magic_skill
+		"ranged": return ranged_skill
+		_: return 0
+
+## Serialização para save/load. Não inclui max_* nem regen — esses vêm
+## do .tscn/classe e não devem variar com o save.
+func serialize() -> Dictionary:
+	return {
+		"hp": hp,
+		"mana": mana,
+		"stamina": stamina,
+		"xp": xp,
+		"level": level,
+		"melee_skill": melee_skill,
+		"magic_skill": magic_skill,
+		"ranged_skill": ranged_skill,
+		"melee_uses": _melee_uses,
+		"magic_uses": _magic_uses,
+		"ranged_uses": _ranged_uses,
+	}
+
+func deserialize(data: Dictionary) -> void:
+	hp = int(data.get("hp", max_hp))
+	mana = float(data.get("mana", max_mana))
+	stamina = float(data.get("stamina", max_stamina))
+	xp = int(data.get("xp", 0))
+	level = int(data.get("level", 1))
+	melee_skill = int(data.get("melee_skill", 0))
+	magic_skill = int(data.get("magic_skill", 0))
+	ranged_skill = int(data.get("ranged_skill", 0))
+	_melee_uses = int(data.get("melee_uses", 0))
+	_magic_uses = int(data.get("magic_uses", 0))
+	_ranged_uses = int(data.get("ranged_uses", 0))
+	is_dead = hp <= 0
+	refresh()

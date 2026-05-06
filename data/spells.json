@@ -1,0 +1,36 @@
+{
+	"magic_bolt": {
+		"name": "Magic Bolt",
+		"type": "projectile",
+		"resource": "mana",
+		"cost": 15,
+		"damage": 18,
+		"speed": 320,
+		"range": 320,
+		"cooldown": 0.6,
+		"skill_track": "magic",
+		"color": [0.5, 0.6, 1.0]
+	},
+	"arrow_shot": {
+		"name": "Disparo",
+		"type": "projectile",
+		"resource": "stamina",
+		"cost": 12,
+		"damage": 14,
+		"speed": 380,
+		"range": 380,
+		"cooldown": 0.5,
+		"skill_track": "ranged",
+		"color": [0.85, 0.7, 0.3]
+	},
+	"heal_self": {
+		"name": "Cura",
+		"type": "self_heal",
+		"resource": "mana",
+		"cost": 18,
+		"amount": 30,
+		"cooldown": 1.2,
+		"skill_track": "magic",
+		"color": [0.5, 1.0, 0.5]
+	}
+}

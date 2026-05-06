@@ -1,11 +1,10 @@
 extends Node
-## Singleton com o estado global da partida (player stats, flags de quest, etc).
-## Acessível de qualquer script como `GameState.<algo>`.
+## Singleton com o estado global da partida que NÃO está nos componentes
+## (player_class futura, flags de quest, etc). Estado de combate (level,
+## xp, hp) e inventário moram nos próprios componentes Stats/Inventory e
+## são salvos pelo SaveSystem via serialize().
 
 var player_class: String = "knight"
-var player_level: int = 1
-var player_xp: int = 0
-
 var quest_flags: Dictionary = {}
 
 func set_flag(key: String, value: Variant) -> void:

@@ -1,11 +1,15 @@
-[gd_scene load_steps=5 format=3 uid="uid://b1main00001"]
+[gd_scene load_steps=8 format=3 uid="uid://b1main00001"]
 
+[ext_resource type="Script" path="res://scenes/main.gd" id="0_main"]
 [ext_resource type="PackedScene" uid="uid://b1world0001" path="res://scenes/world/world_town.tscn" id="1_world"]
 [ext_resource type="PackedScene" uid="uid://b1player00001" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://b1hud00001" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" uid="uid://b1invpan0001" path="res://scenes/ui/inventory_panel.tscn" id="4_invpan"]
+[ext_resource type="PackedScene" uid="uid://b1dlgpan001" path="res://scenes/ui/dialogue_panel.tscn" id="5_dlgpan"]
+[ext_resource type="PackedScene" uid="uid://b1shoppan001" path="res://scenes/ui/shop_panel.tscn" id="6_shoppan"]
 
 [node name="Main" type="Node2D"]
+script = ExtResource("0_main")
 
 [node name="World" parent="." instance=ExtResource("1_world")]
 
@@ -14,3 +18,7 @@
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 
 [node name="InventoryPanel" parent="." instance=ExtResource("4_invpan")]
+
+[node name="DialoguePanel" parent="." instance=ExtResource("5_dlgpan")]
+
+[node name="ShopPanel" parent="." instance=ExtResource("6_shoppan")]

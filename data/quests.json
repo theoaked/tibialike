@@ -1,0 +1,9 @@
+{
+	"rat_problem": {
+		"name": "O problema dos ratos",
+		"description": "Mate 3 ratos perto da cidade.",
+		"giver_npc_id": "villager",
+		"objective": { "type": "kill", "target": "rat", "count": 3 },
+		"reward": { "gold": 50, "xp": 100 }
+	}
+}

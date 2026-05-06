@@ -1,8 +1,10 @@
-[gd_scene load_steps=7 format=3 uid="uid://b1player00001"]
+[gd_scene load_steps=9 format=3 uid="uid://b1player00001"]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/combat/stats.gd" id="2_stats"]
 [ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="3_inv"]
+[ext_resource type="Script" path="res://scripts/combat/spell_caster.gd" id="4_caster"]
+[ext_resource type="Script" path="res://scripts/combat/melee_fx.gd" id="5_meleefx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p1"]
 size = Vector2(20, 28)
@@ -41,3 +43,9 @@ monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeArea"]
 shape = SubResource("CircleShape2D_melee")
+
+[node name="SpellCaster" type="Node" parent="."]
+script = ExtResource("4_caster")
+
+[node name="MeleeFX" type="Node2D" parent="."]
+script = ExtResource("5_meleefx")
