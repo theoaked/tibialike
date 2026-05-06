@@ -1,0 +1,32 @@
+{
+	"gold_coin": {
+		"name": "Moeda de Ouro",
+		"description": "Brilha discretamente.",
+		"type": "currency",
+		"value": 1,
+		"stack": true
+	},
+	"rat_tail": {
+		"name": "Cauda de Rato",
+		"description": "Material rústico de baixo valor.",
+		"type": "misc",
+		"value": 2,
+		"stack": true
+	},
+	"small_health_potion": {
+		"name": "Poção de Cura Pequena",
+		"description": "Restaura 25 HP ao usar.",
+		"type": "potion",
+		"value": 30,
+		"stack": true,
+		"use_effect": { "heal": 25 }
+	},
+	"small_mana_potion": {
+		"name": "Poção de Mana Pequena",
+		"description": "Restaura 20 de mana ao usar.",
+		"type": "potion",
+		"value": 30,
+		"stack": true,
+		"use_effect": { "mana": 20 }
+	}
+}

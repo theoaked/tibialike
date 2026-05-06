@@ -1,0 +1,4 @@
+res://scenes/player/player.gd
+res://scenes/ui/hud.gd
+res://scripts/combat/stats.gd
+res://scripts/enemies/enemy.gd

@@ -1,0 +1,62 @@
+[gd_scene load_steps=2 format=3 uid="uid://b1hud00001"]
+
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_hud"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="Root"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 312.0
+offset_bottom = 260.0
+
+[node name="HPLabel" type="Label" parent="Root/VBox"]
+text = "HP"
+
+[node name="HPBar" type="ProgressBar" parent="Root/VBox"]
+modulate = Color(1, 0.35, 0.35, 1)
+custom_minimum_size = Vector2(280, 16)
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="ManaLabel" type="Label" parent="Root/VBox"]
+text = "Mana"
+
+[node name="ManaBar" type="ProgressBar" parent="Root/VBox"]
+modulate = Color(0.4, 0.55, 1, 1)
+custom_minimum_size = Vector2(280, 16)
+max_value = 50.0
+value = 50.0
+show_percentage = false
+
+[node name="StaminaLabel" type="Label" parent="Root/VBox"]
+text = "Stamina"
+
+[node name="StaminaBar" type="ProgressBar" parent="Root/VBox"]
+modulate = Color(1, 0.85, 0.3, 1)
+custom_minimum_size = Vector2(280, 16)
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="LevelLabel" type="Label" parent="Root/VBox"]
+text = "Level 1"
+
+[node name="XPBar" type="ProgressBar" parent="Root/VBox"]
+modulate = Color(0.55, 1, 0.45, 1)
+custom_minimum_size = Vector2(280, 10)
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
+[node name="GoldLabel" type="Label" parent="Root/VBox"]
+modulate = Color(1, 0.85, 0.2, 1)
+text = "Ouro: 0"

@@ -1,0 +1,9 @@
+{
+	"rat": {
+		"name": "Rato",
+		"loot": [
+			{ "item_id": "rat_tail", "count": 1 },
+			{ "item_id": "gold_coin", "count": 3 }
+		]
+	}
+}
