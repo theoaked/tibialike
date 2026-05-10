@@ -22,6 +22,7 @@ func save_game() -> bool:
 		return false
 	var data := {
 		"version": SAVE_VERSION,
+		"class": GameState.player_class,
 		"player": player.serialize(),
 		"quests": QuestLog.serialize(),
 		"flags": GameState.quest_flags.duplicate(true),
@@ -51,6 +52,14 @@ func load_game() -> bool:
 	if player == null:
 		push_error("SaveSystem.load_game: player não encontrado.")
 		return false
+	# Aplicar classe ANTES de deserialize do player: apply_class enche HP/
+	# mana/stamina cheios e ajusta max_*; em seguida deserialize sobrescreve
+	# os valores correntes (hp, mana etc) com o que foi salvo. A ordem
+	# importa porque max_hp precisa estar correto quando hp é restaurado.
+	if data.has("class"):
+		GameState.player_class = String(data["class"])
+		if not GameState.player_class.is_empty() and player.has_method("apply_class"):
+			player.apply_class(GameState.player_class)
 	if data.has("player"):
 		player.deserialize(data["player"])
 	if data.has("quests"):

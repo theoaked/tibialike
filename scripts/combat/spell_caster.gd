@@ -20,6 +20,14 @@ func _ready() -> void:
 	for i in loadout.size():
 		_cooldowns[i] = 0.0
 
+## Substitui o loadout em runtime (ex: aplicação de classe) e zera todos os
+## cooldowns. Slots com string vazia ficam reservados mas não disparam.
+func set_loadout(new_loadout: Array[String]) -> void:
+	loadout = new_loadout
+	_cooldowns.resize(loadout.size())
+	for i in loadout.size():
+		_cooldowns[i] = 0.0
+
 func _process(delta: float) -> void:
 	for i in _cooldowns.size():
 		if _cooldowns[i] > 0.0:
@@ -43,6 +51,8 @@ func cast(slot: int) -> bool:
 	if _cooldowns[slot] > 0.0:
 		return false
 	var spell_id := loadout[slot]
+	if spell_id.is_empty():
+		return false
 	var spell := SpellDB.get_spell(spell_id)
 	if spell.is_empty():
 		return false

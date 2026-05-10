@@ -53,22 +53,44 @@ shape = SubResource("WallShape")
 [node name="RatSpawn1" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(220, -120)
 enemy_scene = ExtResource("1_enemy")
+mob_id = "rat"
 respawn_delay = 20.0
 
 [node name="RatSpawn2" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(-260, 140)
 enemy_scene = ExtResource("1_enemy")
+mob_id = "rat"
 respawn_delay = 20.0
 
-[node name="RatSpawn3" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(360, 200)
-enemy_scene = ExtResource("1_enemy")
-respawn_delay = 20.0
-
-[node name="RatSpawn4" parent="." instance=ExtResource("3_spawner")]
+[node name="SpiderSpawn1" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(-380, -200)
 enemy_scene = ExtResource("1_enemy")
-respawn_delay = 20.0
+mob_id = "spider"
+respawn_delay = 25.0
+
+[node name="SpiderSpawn2" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(360, 220)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "spider"
+respawn_delay = 25.0
+
+[node name="WolfSpawn" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(450, -250)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "wolf"
+respawn_delay = 35.0
+
+[node name="SkeletonSpawn" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(-460, 250)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+respawn_delay = 40.0
+
+[node name="TrollSpawn" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(540, 0)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "troll"
+respawn_delay = 90.0
 
 [node name="Merchant" parent="." instance=ExtResource("2_npc")]
 position = Vector2(-180, -60)

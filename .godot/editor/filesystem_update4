@@ -1,5 +1,2 @@
-res://scripts/world/enemy_spawner.gd
-res://scenes/enemies/enemy.tscn
-res://scenes/player/player.gd
-res://scripts/combat/melee_fx.gd
 res://scripts/enemies/enemy.gd
+res://scripts/world/enemy_spawner.gd

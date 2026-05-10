@@ -148,6 +148,22 @@ func _skill_for(track: String) -> int:
 		"ranged": return ranged_skill
 		_: return 0
 
+## Aplica stats base de uma classe (PlayerClassDB) — max_hp/mana/stamina e
+## regens — e enche todas as barras. Não toca em xp/level/skills, só no
+## estado base. No load do save, a deserialize() sobrescreve hp/mana/stamina
+## com os valores salvos (ordem: apply_class -> deserialize).
+func apply_class_stats(stats_dict: Dictionary) -> void:
+	max_hp = int(stats_dict.get("max_hp", max_hp))
+	max_mana = float(stats_dict.get("max_mana", max_mana))
+	max_stamina = float(stats_dict.get("max_stamina", max_stamina))
+	mana_regen_per_sec = float(stats_dict.get("mana_regen_per_sec", mana_regen_per_sec))
+	stamina_regen_per_sec = float(stats_dict.get("stamina_regen_per_sec", stamina_regen_per_sec))
+	hp = max_hp
+	mana = max_mana
+	stamina = max_stamina
+	is_dead = false
+	refresh()
+
 ## Serialização para save/load. Não inclui max_* nem regen — esses vêm
 ## do .tscn/classe e não devem variar com o save.
 func serialize() -> Dictionary:

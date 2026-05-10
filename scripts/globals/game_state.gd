@@ -4,7 +4,10 @@ extends Node
 ## xp, hp) e inventário moram nos próprios componentes Stats/Inventory e
 ## são salvos pelo SaveSystem via serialize().
 
-var player_class: String = "knight"
+## Vazio = nenhuma classe escolhida ainda → main.gd mostra a tela de
+## seleção. Após escolha (ou load de save) é preenchido com o id da classe
+## (ex: "knight", "mage", "paladin").
+var player_class: String = ""
 var quest_flags: Dictionary = {}
 
 func set_flag(key: String, value: Variant) -> void:

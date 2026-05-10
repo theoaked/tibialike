@@ -13,6 +13,34 @@
 		"value": 2,
 		"stack": true
 	},
+	"spider_silk": {
+		"name": "Seda de Aranha",
+		"description": "Fibra resistente, útil para artesãos.",
+		"type": "misc",
+		"value": 6,
+		"stack": true
+	},
+	"wolf_pelt": {
+		"name": "Pele de Lobo",
+		"description": "Couro denso, valorizado por curtidores.",
+		"type": "misc",
+		"value": 12,
+		"stack": true
+	},
+	"bone": {
+		"name": "Osso",
+		"description": "Restos de mortos-vivos. Alquimistas pagam por ele.",
+		"type": "misc",
+		"value": 5,
+		"stack": true
+	},
+	"troll_hide": {
+		"name": "Couro de Troll",
+		"description": "Pele grossa e cara. Sinal de uma caçada bem-sucedida.",
+		"type": "misc",
+		"value": 30,
+		"stack": true
+	},
 	"small_health_potion": {
 		"name": "Poção de Cura Pequena",
 		"description": "Restaura 25 HP ao usar.",

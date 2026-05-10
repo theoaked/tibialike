@@ -30,6 +30,7 @@ ShopDB="*res://scripts/globals/shop_db.gd"
 QuestDB="*res://scripts/globals/quest_db.gd"
 QuestLog="*res://scripts/globals/quest_log.gd"
 SpellDB="*res://scripts/globals/spell_db.gd"
+PlayerClassDB="*res://scripts/globals/player_class_db.gd"
 SaveSystem="*res://scripts/globals/save_system.gd"
 
 [display]

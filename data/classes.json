@@ -1,0 +1,55 @@
+{
+	"knight": {
+		"name": "Cavaleiro",
+		"description": "Tanque corpo a corpo. Alto HP e stamina, pouca mana.",
+		"stats": {
+			"max_hp": 140,
+			"max_mana": 30,
+			"max_stamina": 120,
+			"mana_regen_per_sec": 0.5,
+			"stamina_regen_per_sec": 16.0
+		},
+		"melee_damage": 16,
+		"attack_stamina_cost": 12.0,
+		"loadout": ["heal_self", "", ""],
+		"starting_inventory": [
+			{"item_id": "small_health_potion", "count": 3}
+		]
+	},
+	"mage": {
+		"name": "Mago",
+		"description": "Conjurador frágil. Pouca HP, muita mana, regen alto.",
+		"stats": {
+			"max_hp": 70,
+			"max_mana": 140,
+			"max_stamina": 60,
+			"mana_regen_per_sec": 4.0,
+			"stamina_regen_per_sec": 8.0
+		},
+		"melee_damage": 6,
+		"attack_stamina_cost": 18.0,
+		"loadout": ["magic_bolt", "heal_self", ""],
+		"starting_inventory": [
+			{"item_id": "small_health_potion", "count": 1},
+			{"item_id": "small_mana_potion", "count": 3}
+		]
+	},
+	"paladin": {
+		"name": "Paladino",
+		"description": "Híbrido versátil. Mistura combate e magia.",
+		"stats": {
+			"max_hp": 110,
+			"max_mana": 80,
+			"max_stamina": 90,
+			"mana_regen_per_sec": 2.0,
+			"stamina_regen_per_sec": 12.0
+		},
+		"melee_damage": 12,
+		"attack_stamina_cost": 14.0,
+		"loadout": ["heal_self", "arrow_shot", ""],
+		"starting_inventory": [
+			{"item_id": "small_health_potion", "count": 2},
+			{"item_id": "small_mana_potion", "count": 1}
+		]
+	}
+}

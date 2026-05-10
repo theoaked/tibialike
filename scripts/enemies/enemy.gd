@@ -18,6 +18,7 @@ const PICKUP_SCENE := preload("res://scenes/world/item_pickup.tscn")
 @onready var hp_bar: ProgressBar = $HPBar
 @onready var melee_fx: Node2D = $MeleeFX
 @onready var body: ColorRect = $Body
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 const HURT_FLASH_COLOR := Color(1, 1, 1, 1)
 const HURT_FLASH_DURATION := 0.12
@@ -29,13 +30,61 @@ var _hurt_tween: Tween
 
 func _ready() -> void:
 	add_to_group("enemy")
-	_base_color = body.color
 	stats.died.connect(_on_died)
 	stats.hp_changed.connect(_on_hp_changed)
 	stats.damaged.connect(_on_damaged)
+	# Aplicar config DEPOIS de conectar signals: _apply_mob_config chama
+	# stats.refresh() pra a HPBar receber os valores corretos.
+	_apply_mob_config()
+	_base_color = body.color
 	hp_bar.max_value = stats.max_hp
 	hp_bar.value = stats.hp
 	hp_bar.visible = false
+
+## Aplica a definição do mob (MobDB) — stats de combate, cor/tamanho do
+## Body e shape de colisão. Permite que um único enemy.tscn vire qualquer
+## mob baseado no `enemy_id` (que o spawner pré-seta antes do _ready).
+func _apply_mob_config() -> void:
+	var mob := MobDB.get_mob(enemy_id)
+	if mob.is_empty():
+		return
+	move_speed = float(mob.get("move_speed", move_speed))
+	aggro_range = float(mob.get("aggro_range", aggro_range))
+	attack_range = float(mob.get("attack_range", attack_range))
+	attack_damage = int(mob.get("attack_damage", attack_damage))
+	attack_cooldown = float(mob.get("attack_cooldown", attack_cooldown))
+	xp_reward = int(mob.get("xp_reward", xp_reward))
+	var max_hp_override := int(mob.get("max_hp", 0))
+	if max_hp_override > 0:
+		stats.max_hp = max_hp_override
+		stats.hp = max_hp_override
+		stats.refresh()
+	var visual: Dictionary = mob.get("visual", {})
+	if visual.has("body_color"):
+		var c: Array = visual["body_color"]
+		var alpha := float(c[3]) if c.size() > 3 else 1.0
+		body.color = Color(float(c[0]), float(c[1]), float(c[2]), alpha)
+	if visual.has("body_size"):
+		var sz: Array = visual["body_size"]
+		var w := float(sz[0])
+		var h := float(sz[1])
+		body.offset_left = -w / 2.0
+		body.offset_top = -h / 2.0
+		body.offset_right = w / 2.0
+		body.offset_bottom = h / 2.0
+		# Duplicar a shape porque ela vem como sub_resource compartilhada
+		# entre todas as instâncias de enemy.tscn — modificar in-place
+		# bagunçaria os outros mobs.
+		var rect := collision_shape.shape.duplicate() as RectangleShape2D
+		rect.size = Vector2(w, h)
+		collision_shape.shape = rect
+		# HPBar acima do body. Largura proporcional ao mob.
+		var bar_w := maxf(28.0, w + 8.0)
+		var bar_y := -h / 2.0 - 6.0
+		hp_bar.offset_left = -bar_w / 2.0
+		hp_bar.offset_right = bar_w / 2.0
+		hp_bar.offset_top = bar_y - 4.0
+		hp_bar.offset_bottom = bar_y
 
 func _physics_process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)

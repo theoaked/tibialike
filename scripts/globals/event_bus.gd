@@ -37,3 +37,7 @@ signal skill_changed(track: String, level: int)
 # mostrar toast ("Jogo salvo!").
 signal game_saved()
 signal game_loaded()
+
+# Classe do player aplicada (nova partida ou load). SpellBar escuta para
+# reconstruir os slots já que o loadout muda por classe.
+signal class_applied(class_id: String)

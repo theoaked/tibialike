@@ -33,9 +33,9 @@ func _ready() -> void:
 	stats.damaged.connect(_on_damaged)
 	stats.died.connect(_on_died)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
-	# Loadout inicial pra dar pro player algo testável (poções).
-	inventory.add_item("small_health_potion", 2)
-	inventory.add_item("small_mana_potion", 1)
+	# Stats base, loadout de magias e inventário inicial vêm da classe via
+	# apply_class() / grant_starting_inventory(), chamados pelo Main após
+	# escolha do jogador ou load do save.
 
 func _physics_process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)
@@ -73,6 +73,38 @@ func _try_attack() -> void:
 			hit_any = true
 	if hit_any:
 		stats.register_skill_use("melee")
+
+## Aplica a definição da classe (PlayerClassDB) ao player. Reconfigura
+## stats base, dano melee, custo de stamina e o loadout do SpellCaster.
+## Idempotente — pode ser chamado em hot-swap (debug) sem quebrar estado.
+func apply_class(class_id: String) -> void:
+	var def := PlayerClassDB.get_class_def(class_id)
+	if def.is_empty():
+		return
+	var stats_dict: Dictionary = def.get("stats", {})
+	stats.apply_class_stats(stats_dict)
+	melee_damage = int(def.get("melee_damage", melee_damage))
+	attack_stamina_cost = float(def.get("attack_stamina_cost", attack_stamina_cost))
+	var loadout_raw: Array = def.get("loadout", [])
+	var loadout: Array[String] = []
+	for s in loadout_raw:
+		loadout.append(String(s))
+	spell_caster.set_loadout(loadout)
+	EventBus.class_applied.emit(class_id)
+
+## Concede o inventário inicial da classe. Separado de apply_class porque
+## no load do save o inventário vem do JSON salvo, não da classe — só
+## chamar em partida nova.
+func grant_starting_inventory(class_id: String) -> void:
+	var def := PlayerClassDB.get_class_def(class_id)
+	if def.is_empty():
+		return
+	var inv: Array = def.get("starting_inventory", [])
+	for entry in inv:
+		var item_id := String(entry.get("item_id", ""))
+		var count := int(entry.get("count", 1))
+		if not item_id.is_empty() and count > 0:
+			inventory.add_item(item_id, count)
 
 func _try_interact() -> void:
 	# Busca o NPC mais próximo dentro do range. Não usamos Area2D porque o

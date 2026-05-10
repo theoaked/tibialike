@@ -11,6 +11,10 @@ class_name EnemySpawner
 const DEFAULT_ENEMY := preload("res://scenes/enemies/enemy.tscn")
 
 @export var enemy_scene: PackedScene
+## Sobrescreve `enemy_id` da instância antes dela entrar na árvore. Vazio
+## = usa o que vier configurado na cena. Permite reusar a mesma enemy.tscn
+## pra spawners de mobs diferentes (rato/aranha/lobo/...).
+@export var mob_id: String = ""
 @export var respawn_delay: float = 20.0
 @export var spawn_on_ready: bool = true
 
@@ -32,6 +36,10 @@ func _spawn() -> void:
 		push_error("EnemySpawner em %s sem enemy_scene." % str(get_path()))
 		return
 	_current = enemy_scene.instantiate()
+	# Pré-setar enemy_id ANTES de entrar na árvore garante que o _ready do
+	# enemy chame _apply_mob_config com o mob certo.
+	if not mob_id.is_empty():
+		_current.set("enemy_id", mob_id)
 	var parent := get_parent()
 	if parent == null:
 		push_error("[Spawner %s] sem parent." % name)

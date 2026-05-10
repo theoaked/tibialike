@@ -12,18 +12,37 @@ var _cost_labels: Array = []
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
+	EventBus.class_applied.connect(_on_class_applied)
+	_try_bind_caster()
+	if _caster != null:
+		_build_slots()
+
+func _try_bind_caster() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null:
 		return
 	_caster = player.get_node_or_null("SpellCaster") as SpellCaster
+
+func _on_class_applied(_class_id: String) -> void:
+	_rebuild_slots()
+
+func _rebuild_slots() -> void:
+	for panel in _slot_panels:
+		if is_instance_valid(panel):
+			panel.queue_free()
+	_slot_panels.clear()
+	_cd_bars.clear()
+	_cost_labels.clear()
 	if _caster == null:
-		return
-	_build_slots()
+		_try_bind_caster()
+	if _caster != null:
+		_build_slots()
 
 func _build_slots() -> void:
 	for i in _caster.loadout.size():
-		var spell_id := _caster.loadout[i]
-		var spell := SpellDB.get_spell(spell_id)
+		var spell_id: String = _caster.loadout[i]
+		var is_empty := spell_id.is_empty()
+		var spell: Dictionary = SpellDB.get_spell(spell_id) if not is_empty else {}
 		var panel := PanelContainer.new()
 		panel.custom_minimum_size = SLOT_SIZE
 		var vbox := VBoxContainer.new()
@@ -32,15 +51,15 @@ func _build_slots() -> void:
 		key_label.text = "[%d]" % (i + 1)
 		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var name_label := Label.new()
-		name_label.text = spell.get("name", spell_id)
+		name_label.text = "—" if is_empty else String(spell.get("name", spell_id))
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var cost_label := Label.new()
-		cost_label.text = "%s %d" % [spell.get("resource", "?"), int(spell.get("cost", 0))]
+		cost_label.text = "" if is_empty else "%s %d" % [spell.get("resource", "?"), int(spell.get("cost", 0))]
 		cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cost_label.modulate = Color(0.7, 0.85, 1.0)
 		var cd_bar := ProgressBar.new()
 		cd_bar.show_percentage = false
-		cd_bar.max_value = float(spell.get("cooldown", 1.0))
+		cd_bar.max_value = float(spell.get("cooldown", 1.0)) if not is_empty else 1.0
 		cd_bar.value = 0.0
 		cd_bar.custom_minimum_size = Vector2(0, 4)
 		vbox.add_child(key_label)
@@ -48,6 +67,8 @@ func _build_slots() -> void:
 		vbox.add_child(cost_label)
 		vbox.add_child(cd_bar)
 		panel.add_child(vbox)
+		if is_empty:
+			panel.modulate = Color(0.4, 0.4, 0.4)
 		add_child(panel)
 		_slot_panels.append(panel)
 		_cd_bars.append(cd_bar)
