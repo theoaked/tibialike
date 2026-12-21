@@ -41,3 +41,24 @@ signal game_loaded()
 # Classe do player aplicada (nova partida ou load). SpellBar escuta para
 # reconstruir os slots já que o loadout muda por classe.
 signal class_applied(class_id: String)
+
+# Inventário do player mudou (add/remove/uso/compra/venda). Player relaya o
+# signal local `Inventory.changed` aqui — QuestLog escuta pra recalcular
+# quests de coleta (`collect`) sem precisar referenciar o nó do player.
+signal inventory_changed()
+
+# Equipamento. `item_id` vazio = slot ficou vazio (desequipou).
+signal equipment_changed(slot: String, item_id: String)
+
+# Magias aprendidas (pergaminho ou level-up). SpellCaster emite
+# `spell_learned` e `loadout_changed`; SpellBar reconstrói os slots no
+# segundo. `loadout_changed` também dispara no load do save.
+signal spell_learned(spell_id: String)
+signal loadout_changed()
+
+# Player subiu de nível (relay do `Stats.leveled_up`).
+signal player_leveled_up(level: int)
+
+# Mensagem curta pro jogador (toast no topo da HUD). Qualquer sistema pode
+# emitir — ex: "Sua classe não pode usar este item", "Nova magia!".
+signal toast_requested(message: String)

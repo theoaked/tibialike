@@ -37,6 +37,10 @@ func _ready() -> void:
 	EventBus.quest_completed.connect(_on_quest_completed)
 	EventBus.game_saved.connect(_on_game_saved)
 	EventBus.game_loaded.connect(_on_game_loaded)
+	EventBus.toast_requested.connect(show_toast)
+	# O tracker é montado dinamicamente (1 bloco por quest ativa); os 2
+	# labels do .tscn viram o primeiro bloco e os extras são criados aqui.
+	quest_progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func bind(player_stats: Stats) -> void:
 	stats = player_stats
@@ -75,43 +79,53 @@ func _on_xp(cur: int, level_value: int) -> void:
 func _on_gold(amount: int) -> void:
 	gold_label.text = "Ouro: %d" % amount
 
-func _on_quest_event(quest_id: String) -> void:
-	_refresh_tracker(quest_id)
+func _on_quest_event(_quest_id: String) -> void:
+	_refresh_tracker()
 
-func _on_quest_progress(quest_id: String, _current: int, _total: int) -> void:
-	_refresh_tracker(quest_id)
+func _on_quest_progress(_quest_id: String, _current: int, _total: int) -> void:
+	_refresh_tracker()
 
 func _on_quest_completed(_quest_id: String) -> void:
-	# Quest acabou — escolhe outra ativa, ou esconde.
-	_refresh_tracker(QuestLog.get_active_id())
+	_refresh_tracker()
 
-func _refresh_tracker(quest_id: String) -> void:
-	# Mostra a quest ativa do player. Se a quest_id passada não está mais
-	# active/completable (ex: foi entregue), troca pra outra ativa.
-	var status := QuestLog.get_status(quest_id) if not quest_id.is_empty() else QuestLog.Status.NOT_STARTED
-	if status != QuestLog.Status.ACTIVE and status != QuestLog.Status.COMPLETABLE:
-		quest_id = QuestLog.get_active_id()
-	if quest_id.is_empty():
-		quest_tracker.visible = false
-		return
-	var quest := QuestDB.get_quest(quest_id)
-	if quest.is_empty():
+## Redesenha o tracker com TODAS as quests em andamento (QuestLog é a
+## fonte da verdade — não importa qual quest disparou o evento). Cada quest
+## ocupa um par de labels: nome + progresso (texto depende do tipo, ver
+## QuestLog.describe_progress).
+func _refresh_tracker() -> void:
+	var ids := QuestLog.get_active_ids()
+	var box := quest_name_label.get_parent()
+	# Remove blocos extras de refreshes anteriores (mantém os 2 do .tscn).
+	for child in box.get_children():
+		if child != quest_name_label and child != quest_progress_label:
+			child.queue_free()
+	if ids.is_empty():
 		quest_tracker.visible = false
 		return
 	quest_tracker.visible = true
-	quest_name_label.text = quest.get("name", quest_id)
-	var obj: Dictionary = quest.get("objective", {})
-	var total: int = int(obj.get("count", 1))
-	var cur: int = QuestLog.get_progress(quest_id)
-	if QuestLog.get_status(quest_id) == QuestLog.Status.COMPLETABLE:
-		quest_progress_label.text = "Concluído — entregar!"
-	else:
-		quest_progress_label.text = "%d / %d" % [cur, total]
+	for i in ids.size():
+		var quest_id: String = ids[i]
+		var quest_name := String(QuestDB.get_quest(quest_id).get("name", quest_id))
+		var progress := QuestLog.describe_progress(quest_id)
+		if i == 0:
+			quest_name_label.text = quest_name
+			quest_progress_label.text = progress
+			continue
+		var name_l := Label.new()
+		name_l.text = quest_name
+		var prog_l := Label.new()
+		prog_l.text = progress
+		prog_l.modulate = quest_progress_label.modulate
+		prog_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(name_l)
+		box.add_child(prog_l)
 
 func _on_game_saved() -> void:
 	show_toast("Jogo salvo!")
 
 func _on_game_loaded() -> void:
+	# Load pode ter zerado quests sem emitir quest_* (ex: save sem quests).
+	_refresh_tracker()
 	show_toast("Jogo carregado!")
 
 ## Toast simples: aparece, segura por 1.5s, fade out 0.5s.
