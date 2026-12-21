@@ -9,6 +9,17 @@ class_name Enemy
 ## Mobs com bloco `ranged` em mobs.json (goblin_archer, necromancer) param
 ## no `attack_range` (maior) e disparam um Projectile hostil em vez de bater.
 ##
+## Grade (v4, estilo Tibia — ver `Grid`/`GridMover`): anda tile a tile, 1
+## criatura por tile (reserva o destino no início do passo). Persegue com
+## A* (`Grid.find_path`, desviando de paredes e de outras criaturas),
+## recalculando só quando o alvo muda de tile, a cada `PATH_REFRESH_STEPS`
+## passos ou quando o próximo passo é bloqueado. Melee = alvo num dos 8
+## tiles vizinhos. Ranged = atira se o alvo está a ≤ `attack_range` px com
+## linha de visão (`Grid.has_line_of_sight`); se o alvo chega a menos de
+## `RANGED_MIN_TILES`, recua um tile. Velocidade em tiles/s =
+## `move_speed × slow / 32` (o BossBehavior muda `move_speed` na fúria).
+## O leash do EnemySpawner chama `return_tick` com a física desligada.
+##
 ## Hooks visuais (opcionais, via nó filho "Visual"): set_motion(velocity),
 ## play_attack(dir), play_shoot(dir), play_hurt(), play_death() →
 ## signal death_finished.
@@ -17,6 +28,18 @@ const CORPSE_SCENE := preload("res://scenes/combat/corpse.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/combat/projectile.tscn")
 ## Espera máxima pelo `death_finished` do Visual antes de trocar pelo corpo.
 const DEATH_ANIM_TIMEOUT := 2.0
+## Recalcula o caminho pelo menos a cada N passos.
+const PATH_REFRESH_STEPS := 4
+## Sem caminho/passo possível: espera isto (s) antes de rodar o A* de novo.
+const REPATH_FAIL_WAIT := 0.35
+## Mob à distância recua se o alvo chegar mais perto que isto (tiles).
+const RANGED_MIN_TILES := 4
+## Colisão (CharacterBody2D) no máximo deste tamanho — cabe no tile. Só
+## serve pra projéteis/áreas; o movimento é pela grade.
+const MAX_COLLISION := 26.0
+
+## Emitido ao terminar cada passo (célula nova). Contrato v4.
+signal stepped(cell: Vector2i)
 
 @export var enemy_id: String = "rat"
 @export var move_speed: float = 60.0
@@ -48,8 +71,20 @@ var _slow_time: float = 0.0
 var _dying: bool = false
 var _corpse_spawned: bool = false
 
+## Tile lógico atual (durante o passo = tile de destino). Contrato v4.
+var current_cell: Vector2i:
+	get:
+		return _mover.cell if _mover else Grid.world_to_cell(global_position)
+var _mover: GridMover
+var _path: Array[Vector2i] = []
+var _path_goal := Vector2i(-99999, -99999)
+var _steps_since_path := 0
+var _repath_wait := 0.0
+
 func _ready() -> void:
 	add_to_group("enemy")
+	_mover = GridMover.new(self)
+	tree_exiting.connect(func(): Grid.release_all(self))
 	stats.died.connect(_on_died)
 	stats.hp_changed.connect(_on_hp_changed)
 	stats.damaged.connect(_on_damaged)
@@ -90,6 +125,10 @@ func _apply_mob_config() -> void:
 		var sz: Array = visual["body_size"]
 		var w := float(sz[0])
 		var h := float(sz[1])
+		# v4: cabe num tile (o visual pode ser maior, ex.: troll/chefes).
+		var k := minf(1.0, MAX_COLLISION / maxf(w, h))
+		w *= k
+		h *= k
 		if body:
 			body.offset_left = -w / 2.0
 			body.offset_top = -h / 2.0
@@ -111,37 +150,186 @@ func _apply_mob_config() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _dying:
+		# Termina o passo em andamento (o corpo fica no centro do tile).
+		_mover.tick(delta)
+		velocity = Vector2.ZERO
 		return
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_repath_wait = maxf(0.0, _repath_wait - delta)
 	if _slow_time > 0.0:
 		_slow_time = maxf(0.0, _slow_time - delta)
 		if _slow_time == 0.0:
 			_slow_factor = 1.0
+	if _mover.needs_sync():
+		_mover.sync()
+	var left := _mover.tick(delta)
+	if left >= 0.0:
+		_steps_since_path += 1
+		stepped.emit(_mover.cell)
+	if not _mover.moving:
+		_think(maxf(left, 0.0))
+	velocity = _mover.velocity()
+	_visual_call("set_motion", [velocity])
+
+## Velocidade atual (px/s) com lentidão.
+func get_move_speed() -> float:
+	return move_speed * _slow_factor
+
+## Tile lógico (destino durante o passo).
+func get_cell() -> Vector2i:
+	if _mover == null or _mover.needs_sync():
+		return Grid.world_to_cell(global_position)
+	return _mover.cell
+
+func is_moving() -> bool:
+	return _mover != null and _mover.moving
+
+## Decide o próximo passo/ataque (só parado no centro de um tile).
+func _think(left: float) -> void:
 	if not is_instance_valid(_target):
 		_target = get_tree().get_first_node_in_group("player")
 	if _target == null:
-		velocity = Vector2.ZERO
-		move_and_slide()
 		return
 	var to_target := _target.global_position - global_position
 	var distance := to_target.length()
 	if distance > aggro_range:
-		velocity = Vector2.ZERO
-	elif distance > attack_range:
-		velocity = to_target.normalized() * move_speed * _slow_factor
+		_path.clear()
+		return
+	var my := _mover.cell
+	var tc := Grid.cell_of(_target)
+	var cd := Grid.cell_distance(my, tc)
+	if _ranged.is_empty():
+		if cd <= 1:
+			_try_attack(to_target)
+		else:
+			_advance_toward(tc, left, get_move_speed())
+		return
+	# À distância: atira com linha de visão; recua se o alvo colar.
+	if distance <= attack_range and Grid.has_line_of_sight(my, tc):
+		if cd < RANGED_MIN_TILES and _attack_cd > 0.0 and _step_away(tc, left):
+			return
+		_try_attack(to_target)
 	else:
-		velocity = Vector2.ZERO
-		if _attack_cd <= 0.0:
-			_attack_cd = attack_cooldown
-			if not _ranged.is_empty():
-				_visual_call("play_shoot", [to_target])
-				_shoot(to_target)
-			else:
-				_visual_call("play_attack", [to_target])
-				melee_fx.play(to_target)
-				if _target.has_node("Stats"):
-					(_target.get_node("Stats") as Stats).take_damage(attack_damage, self)
-	move_and_slide()
+		_advance_toward(tc, left, get_move_speed())
+
+func _try_attack(to_target: Vector2) -> void:
+	if _attack_cd > 0.0:
+		_visual_call("face", [to_target])
+		return
+	_attack_cd = attack_cooldown
+	if not _ranged.is_empty():
+		_visual_call("play_shoot", [to_target])
+		_shoot(to_target)
+	else:
+		_visual_call("play_attack", [to_target])
+		melee_fx.play(to_target)
+		if _target.has_node("Stats"):
+			(_target.get_node("Stats") as Stats).take_damage(attack_damage, self)
+
+## Um passo do caminho A* até `goal` (o tile do alvo pode estar ocupado por
+## ele — o caminho termina ao lado). Sem mapa: passo guloso.
+func _advance_toward(goal: Vector2i, left: float, px_speed: float) -> bool:
+	var my := _mover.cell
+	if goal == my:
+		return false
+	if not Grid.has_map():
+		return _greedy_step(goal, left, px_speed)
+	if _repath_wait > 0.0:
+		return false  # última busca não achou passo: espera um pouco
+	if _path.size() < 2 or _path_goal != goal or _path[0] != my or _steps_since_path >= PATH_REFRESH_STEPS:
+		_repath(goal)
+	for attempt in 2:
+		if _path.size() >= 2:
+			var nxt: Vector2i = _path[1]
+			if nxt == goal and Grid.is_occupied(goal, self):
+				return false  # já está ao lado do alvo
+			if _mover.try_step(nxt - my, px_speed):
+				_path.remove_at(0)
+				if left > 0.0:
+					_mover.tick(left)
+				return true
+		if attempt == 0:
+			_repath(goal)  # bloqueado (outra criatura entrou no caminho)
+	# Sem passo possível (cercado / alvo inalcançável): não refaz o A* todo
+	# frame.
+	_repath_wait = REPATH_FAIL_WAIT
+	return false
+
+func _repath(goal: Vector2i) -> void:
+	_path = Grid.find_path(_mover.cell, goal, self)
+	_path_goal = goal
+	_steps_since_path = 0
+
+## Sem A* (sem mapa): tenta a direção do alvo e as 2 vizinhas.
+func _greedy_step(goal: Vector2i, left: float, px_speed: float) -> bool:
+	var d := Grid.dir8(Vector2(goal - _mover.cell))
+	var i := Grid.DIRS8_RING.find(d)
+	var tries: Array[Vector2i] = [d]
+	if i >= 0:
+		tries.append(Grid.DIRS8_RING[(i + 1) % 8])
+		tries.append(Grid.DIRS8_RING[(i + 7) % 8])
+	for t in tries:
+		if _mover.cell + t == goal:
+			continue
+		if _mover.try_step(t, px_speed):
+			if left > 0.0:
+				_mover.tick(left)
+			return true
+	return false
+
+## Recua um tile para longe de `from_cell` (mob à distância), preferindo
+## tiles que mantêm a linha de visão.
+func _step_away(from_cell: Vector2i, left: float) -> bool:
+	var my := _mover.cell
+	var cur := Vector2(my - from_cell).length()
+	var best := Vector2i.ZERO
+	var best_score := -INF
+	for d: Vector2i in Grid.DIRS8:
+		var c := my + d
+		if not Grid.can_step(my, d, self):
+			continue
+		var dist := Vector2(c - from_cell).length()
+		if dist <= cur:
+			continue
+		var score := dist + (2.0 if Grid.has_line_of_sight(c, from_cell) else 0.0)
+		if score > best_score:
+			best_score = score
+			best = d
+	if best == Vector2i.ZERO:
+		return false
+	if _mover.try_step(best, get_move_speed()):
+		if left > 0.0:
+			_mover.tick(left)
+		return true
+	return false
+
+## Leash (EnemySpawner, com a física do mob desligada): anda pela grade até
+## `home` a `move_speed × speed_mult`. true = chegou (ou o tile de casa está
+## ocupado e já está ao lado).
+func return_tick(delta: float, home: Vector2i, speed_mult: float) -> bool:
+	_repath_wait = maxf(0.0, _repath_wait - delta)
+	if _mover.needs_sync():
+		_mover.sync()
+	var left := _mover.tick(delta)
+	if left >= 0.0:
+		_steps_since_path += 1
+		stepped.emit(_mover.cell)
+	var arrived := false
+	if not _mover.moving:
+		var my := _mover.cell
+		if my == home or (Grid.cell_distance(my, home) <= 1 and not Grid.can_enter(home, self)):
+			arrived = true
+		else:
+			_advance_toward(home, maxf(left, 0.0), move_speed * speed_mult)
+	velocity = _mover.velocity()
+	_visual_call("set_motion", [velocity])
+	return arrived
+
+## Teleporta para o tile livre mais próximo de `pos` (leash travado etc.).
+func grid_teleport(pos: Vector2) -> void:
+	_path.clear()
+	_mover.teleport(pos)
+	velocity = Vector2.ZERO
 	_visual_call("set_motion", [velocity])
 
 ## Chama um método do CharacterVisual (nó filho "Visual") se existir.
@@ -205,6 +393,8 @@ func _on_died() -> void:
 	# Sai da IA/colisão/alvos durante a animação de morte.
 	remove_from_group("enemy")
 	velocity = Vector2.ZERO
+	# O tile fica livre na hora (corpo no chão não bloqueia).
+	Grid.release_all(self)
 	collision_shape.set_deferred("disabled", true)
 	if hp_bar:
 		hp_bar.visible = false
@@ -227,7 +417,9 @@ func _finish_death(loot: Array) -> void:
 		var corpse := CORPSE_SCENE.instantiate() as Corpse
 		corpse.mob_id = enemy_id
 		corpse.loot = loot
-		corpse.position = position
+		# No centro do tile lógico do mob.
+		var center := Grid.cell_to_world(get_cell())
+		corpse.position = (parent as Node2D).to_local(center) if parent is Node2D else center
 		parent.add_child.call_deferred(corpse)
 	queue_free()
 

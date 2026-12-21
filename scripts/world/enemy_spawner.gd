@@ -15,7 +15,11 @@ class_name EnemySpawner
 ## Leash: se o mob se afastar mais que `leash_range` px do spawner (ou
 ## entrar numa `SafeZone`, ex: dentro dos muros), ele larga o alvo, volta
 ## andando pro spawn e recupera a vida. O spawner pilota o mob nesse
-## trecho (desliga o _physics_process dele) — o enemy.gd não precisa saber.
+## trecho (desliga o _physics_process dele e chama `Enemy.return_tick`, que
+## anda pela grade até o tile do spawner).
+##
+## Grade (v4): o spawner se centraliza no tile em que está e o mob nasce no
+## tile livre mais próximo dele (reservado pelo GridMover do mob).
 
 const DEFAULT_ENEMY := preload("res://scenes/enemies/enemy.tscn")
 const BossBehavior := preload("res://scripts/world/boss_behavior.gd")
@@ -45,9 +49,11 @@ var _current: Node = null
 var _timer: Timer
 var _returning: bool = false
 var _return_time: float = 0.0
+var _return_limit: float = RETURN_STUCK_TIME
 
 func _ready() -> void:
 	add_to_group("enemy_spawner")
+	position = Grid.snap(position)
 	if enemy_scene == null:
 		enemy_scene = DEFAULT_ENEMY
 	_timer = Timer.new()
@@ -100,10 +106,12 @@ func _spawn() -> void:
 		behavior.config = MobDB.get_mob(mob_id)["boss"]
 		_current.add_child(behavior)
 	_returning = false
-	# call_deferred porque durante o _ready inicial do mapa o parent
-	# ainda está montando seus filhos e bloqueia add_child imediato.
+	# Posição antes de entrar na árvore: o mob já nasce centralizado no tile
+	# (o GridMover dele pega o tile livre mais próximo, se este estiver
+	# ocupado). call_deferred porque durante o _ready inicial do mapa o
+	# parent ainda está montando seus filhos e bloqueia add_child imediato.
+	(_current as Node2D).position = position
 	parent.add_child.call_deferred(_current)
-	(_current as Node2D).set_deferred("global_position", global_position)
 	_current.tree_exited.connect(_on_enemy_freed)
 
 func _on_enemy_freed() -> void:
@@ -136,25 +144,33 @@ func _physics_process(delta: float) -> void:
 			_start_return(mob)
 		return
 	_return_time += delta
-	var to_home := global_position - mob.global_position
-	if to_home.length() <= 6.0 or _return_time >= RETURN_STUCK_TIME:
+	if _return_time >= _return_limit or not mob.has_method("return_tick"):
 		_finish_return(mob)
 		return
-	var speed := float(mob.get("move_speed")) if mob.get("move_speed") != null else 60.0
-	mob.velocity = to_home.normalized() * speed * RETURN_SPEED_MULT
-	mob.move_and_slide()
-	var visual := mob.get_node_or_null("Visual")
-	if visual and visual.has_method("set_motion"):
-		visual.set_motion(mob.velocity)
+	if mob.return_tick(delta, Grid.world_to_cell(global_position), RETURN_SPEED_MULT):
+		_finish_return(mob)
 
 func _start_return(mob: CharacterBody2D) -> void:
 	_returning = true
 	_return_time = 0.0
+	# Tempo de sobra pra andar de volta pela grade (mob lento longe de casa
+	# não teleporta à toa); mínimo RETURN_STUCK_TIME.
+	var speed := float(mob.get("move_speed")) if mob.get("move_speed") != null else 60.0
+	var dist := mob.global_position.distance_to(global_position)
+	_return_limit = maxf(RETURN_STUCK_TIME, dist / maxf(1.0, speed * RETURN_SPEED_MULT) * 1.8)
 	mob.set_physics_process(false)
 
 func _finish_return(mob: CharacterBody2D) -> void:
 	_returning = false
-	mob.global_position = global_position
+	# Travou no caminho (ou não é Enemy): teleporta pro tile livre mais
+	# perto de casa. Chegou (em casa ou ao lado, se a casa está ocupada):
+	# fica onde está.
+	var home := Grid.world_to_cell(global_position)
+	if mob.has_method("grid_teleport"):
+		if Grid.cell_distance(Grid.cell_of(mob), home) > 1:
+			mob.grid_teleport(global_position)
+	else:
+		mob.global_position = global_position
 	mob.velocity = Vector2.ZERO
 	var stats := mob.get_node_or_null("Stats") as Stats
 	if stats and not stats.is_dead:

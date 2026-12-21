@@ -120,11 +120,12 @@ func _apply_visual() -> void:
 		# Aplicar _scale_for_mob de novo deixava o corpo (ex: chefe) ~2x maior
 		# que o mob vivo. Alinha o pé como o CharacterVisual faz (o mob caído
 		# fica onde estava em pé).
-		var foot := _body_size().y / 2.0
-		sprite.scale = Vector2.ONE
-		sprite.position = Vector2(0, foot - CharacterVisual.LPC_FOOT * float(lpc.get("scale", 1.0)))
+		# v4: × escala base dos personagens (~1 tile), pé em FOOT_Y.
+		var base := CharacterVisual.base_scale()
+		sprite.scale = Vector2(base, base)
+		sprite.position = Vector2(0, CharacterVisual.FOOT_Y - CharacterVisual.LPC_FOOT * float(lpc.get("scale", 1.0)) * base)
 		return
-	var s := _scale_for_mob()
+	var s := CharacterVisual.static_scale_for_mob(mob_id)
 	sprite.scale = Vector2(s, s)
 	if not is_corpse_art:
 		sprite.rotation = deg_to_rad(90.0)
@@ -136,18 +137,6 @@ func _sprite_lookup_has(method: String) -> bool:
 			return true
 	return false
 
-func _scale_for_mob() -> float:
-	var visual: Dictionary = MobDB.get_mob(mob_id).get("visual", {})
-	var sz: Array = visual.get("body_size", [])
-	if sz.size() < 2:
-		return 1.0
-	return clampf(maxf(float(sz[0]), float(sz[1])) / 24.0, 0.8, 2.2)
-
-## Tamanho da colisão do mob (body_size do mobs.json; padrão do enemy.tscn).
-func _body_size() -> Vector2:
-	var sz: Array = MobDB.get_mob(mob_id).get("visual", {}).get("body_size", [])
-	return Vector2(float(sz[0]), float(sz[1])) if sz.size() >= 2 else Vector2(16, 14)
-
 func _draw() -> void:
 	if sprite == null or not sprite.visible:
 		# Placeholder: retângulo deitado na cor do mob, escurecido.
@@ -155,8 +144,9 @@ func _draw() -> void:
 		var c: Array = visual.get("body_color", [0.5, 0.3, 0.3, 1.0])
 		var sz: Array = visual.get("body_size", [20, 16])
 		var col := Color(float(c[0]), float(c[1]), float(c[2])) * (EMPTY_MODULATE if loot.is_empty() else FULL_MODULATE)
-		var w := float(sz[1])
-		var h := float(sz[0])
+		# Cabe no tile (v4).
+		var w := minf(float(sz[1]), 28.0)
+		var h := minf(float(sz[0]), 28.0)
 		draw_rect(Rect2(-w / 2.0, -h / 2.0, w, h), col)
 	# Brilho indicando que ainda há loot.
 	if not loot.is_empty():
