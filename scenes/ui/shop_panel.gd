@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Painel de loja. Escuta `EventBus.shop_requested(shop_id)`. Lista o stock
 ## com botão "Comprar"; lista o inventário do player com botão "Vender" pelo
 ## `value` * `sell_price_ratio`. Pausa o jogo igual ao DialoguePanel.
+## Navegável por foco (gamepad: d-pad + A); o foco é mantido na mesma
+## posição quando as listas são reconstruídas após comprar/vender.
 
 @onready var shop_name_label: Label = $Root/Margin/VBox/Header/ShopName
 @onready var gold_label: Label = $Root/Margin/VBox/Header/Gold
@@ -32,6 +34,7 @@ func _on_shop_requested(shop_id: String) -> void:
 	get_tree().paused = true
 	show()
 	_refresh()
+	UIFocus.focus_first($Root)
 
 func _find_player_inventory() -> Inventory:
 	var player := get_tree().get_first_node_in_group("player")
@@ -40,12 +43,16 @@ func _find_player_inventory() -> Inventory:
 	return player.get_node_or_null("Inventory") as Inventory
 
 func _refresh() -> void:
+	var keep_focus := UIFocus.focused_index($Root)
 	gold_label.text = "Ouro: %d" % _player_inventory.gold
 	_rebuild_buy_list()
 	_rebuild_sell_list()
+	if keep_focus >= 0:
+		UIFocus.focus_index($Root, keep_focus)
 
 func _rebuild_buy_list() -> void:
 	for child in buy_list.get_children():
+		buy_list.remove_child(child)
 		child.queue_free()
 	for entry in _shop_data.get("stock", []):
 		var item_id := String(entry["item_id"])
@@ -79,6 +86,7 @@ func _rebuild_buy_list() -> void:
 
 func _rebuild_sell_list() -> void:
 	for child in sell_list.get_children():
+		sell_list.remove_child(child)
 		child.queue_free()
 	var ratio := float(_shop_data.get("sell_price_ratio", 0.5))
 	# Agrega inventário por item_id pra mostrar 1 linha por tipo.
@@ -141,12 +149,15 @@ func _close() -> void:
 	_player_inventory = null
 	_shop_data = {}
 	hide()
+	get_viewport().gui_release_focus()
 	get_tree().paused = false
 	EventBus.shop_closed.emit()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact"):
+	# `interact` só fecha pelo teclado (E): no gamepad ele é o botão A, que
+	# confirma o botão focado.
+	if event.is_action_pressed("ui_cancel") or (event.is_action_pressed("interact") and not UIFocus.is_joypad(event)):
 		_close()
 		get_viewport().set_input_as_handled()
