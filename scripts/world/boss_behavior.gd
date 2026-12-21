@@ -47,6 +47,9 @@ func _physics_process(delta: float) -> void:
 	var summon: Dictionary = config.get("summon", {})
 	if summon.is_empty() or _boss == null or not _boss.is_physics_processing():
 		return
+	# Chefe morrendo (animação de morte) não invoca mais.
+	if not _boss.is_in_group("enemy"):
+		return
 	_summon_cd -= delta
 	if _summon_cd > 0.0:
 		return
