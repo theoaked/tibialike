@@ -29,8 +29,8 @@ var _time_left: float = LIFETIME
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("corpse")
-	# Abaixo dos personagens.
-	z_index = -1
+	# z_index 0 (o chão do mapa também é 0; com -1 o corpo sumiria atrás
+	# dos tiles). O player fica fora do mapa, na Main, e é desenhado depois.
 	_apply_visual()
 	_update_empty_visual()
 

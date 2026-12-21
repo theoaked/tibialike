@@ -18,6 +18,7 @@ var _corpse: Corpse = null
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
+	($Root as PanelContainer).add_theme_stylebox_override("panel", UIFocus.panel_style())
 	EventBus.loot_requested.connect(open)
 	take_all_button.pressed.connect(_on_take_all)
 	close_button.pressed.connect(close)

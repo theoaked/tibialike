@@ -66,3 +66,13 @@ static func _collect(root: Node, out: Array[Control]) -> void:
 
 static func is_joypad(event: InputEvent) -> bool:
 	return event is InputEventJoypadButton or event is InputEventJoypadMotion
+
+## Fundo opaco padrão dos painéis de sistemas (perks, level-up, loot).
+static func panel_style() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.11, 0.11, 0.14, 0.97)
+	sb.border_color = Color(0.45, 0.4, 0.3)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(4)
+	return sb

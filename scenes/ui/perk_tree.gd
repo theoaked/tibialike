@@ -162,6 +162,7 @@ func _build() -> void:
 
 	var panel := PanelContainer.new()
 	center.add_child(panel)
+	panel.add_theme_stylebox_override("panel", UIFocus.panel_style())
 	_root = panel
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -280,8 +281,9 @@ func _build_tree() -> void:
 				continue
 			var line := Line2D.new()
 			line.width = 3.0
-			line.add_point(_node_center(nodes[req]))
-			line.add_point(_node_center(def))
+			# Da base do requisito ao topo do nó (não atravessa o texto).
+			line.add_point(_node_pos(nodes[req]) + Vector2(NODE_SIZE.x / 2.0, NODE_SIZE.y))
+			line.add_point(_node_pos(def) + Vector2(NODE_SIZE.x / 2.0, 0))
 			line.set_meta("from", String(req))
 			line.set_meta("to", String(perk_id))
 			_tree_area.add_child(line)
@@ -302,9 +304,6 @@ func _build_tree() -> void:
 
 func _node_pos(def: Dictionary) -> Vector2:
 	return Vector2(int(def.get("col", 0)) * COL_W, TREE_TOP + int(def.get("row", 0)) * ROW_H)
-
-func _node_center(def: Dictionary) -> Vector2:
-	return _node_pos(def) + NODE_SIZE / 2.0
 
 # --- Estado / redesenho ------------------------------------------------------
 

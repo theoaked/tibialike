@@ -67,6 +67,7 @@ func _build() -> void:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(520, 0)
 	center.add_child(panel)
+	panel.add_theme_stylebox_override("panel", UIFocus.panel_style())
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 16)
