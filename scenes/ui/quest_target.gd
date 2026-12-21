@@ -156,7 +156,8 @@ static func _enemies_of(tree: SceneTree, mob_id: String) -> Array:
 static func _ground_items(tree: SceneTree, item_id: String) -> Array:
 	var out: Array = []
 	for n in map_root(tree).find_children("*", "Area2D", true, false):
-		if n.get("item_id") != null and str(n.get("item_id")) == item_id:
+		# Pickup já coletado esperando respawn fica escondido (ItemPickup).
+		if n.get("item_id") != null and str(n.get("item_id")) == item_id and (n as CanvasItem).visible:
 			out.append(n)
 	return out
 

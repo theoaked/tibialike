@@ -2,6 +2,13 @@ extends Area2D
 ## Item dropado no chão. Quando o player encosta, é adicionado ao Inventory
 ## dele e o pickup se remove. Se o inventário estiver cheio, o pickup
 ## permanece no chão (player precisa usar/dropar algo pra liberar slot).
+##
+## Pickups colocados no mapa pelo editor (ex: ervas da cidade) são
+## persistentes: ao serem coletados o WorldManager guarda o id estável
+## (`<map_id>:<caminho do nó no mapa>`) e eles ficam escondidos até
+## `WorldManager.PICKUP_RESPAWN` s de jogo — inclusive depois de recarregar
+## o mapa (voltar da dungeon) ou do load do save. Pickups criados em runtime
+## (sobra de recompensa/baú com mochila cheia) não têm id e somem de vez.
 
 @export var item_id: String = "gold_coin"
 @export var count: int = 1
@@ -24,6 +31,30 @@ func _ready() -> void:
 	sprite.modulate = color
 	_apply_icon()
 	label.text = ("x%d" % count) if count > 1 else ""
+	var left := WorldManager.pickup_respawn_left(get_persist_id())
+	if left > 0.0:
+		_set_active(false)
+		_schedule_respawn(left)
+
+## Id estável do pickup no mapa ("" = não persiste). Só nós salvos na cena
+## do mapa (owner = raiz do mapa, que tem `map_id`).
+func get_persist_id() -> String:
+	if owner == null or owner.get("map_id") == null:
+		return ""
+	return "%s:%s" % [String(owner.get("map_id")), String(owner.get_path_to(self))]
+
+func _set_active(active: bool) -> void:
+	visible = active
+	set_deferred("monitoring", active)
+
+func _schedule_respawn(seconds: float) -> void:
+	get_tree().create_timer(seconds, false).timeout.connect(_respawn)
+
+func _respawn() -> void:
+	if WorldManager.pickup_respawn_left(get_persist_id()) > 0.0:
+		_schedule_respawn(WorldManager.pickup_respawn_left(get_persist_id()))
+		return
+	_set_active(true)
 
 ## Ícone do item no chão (assets/sprites/items/<id>.png). Sem arte, fica o
 ## quadradinho colorido por categoria.
@@ -36,7 +67,7 @@ func _apply_icon() -> void:
 	sprite.scale = Vector2(0.6, 0.6)
 
 func _on_body_entered(body: Node) -> void:
-	if not body.is_in_group("player"):
+	if not visible or not body.is_in_group("player"):
 		return
 	var inv_node: Node = body.get_node_or_null("Inventory")
 	if inv_node == null:
@@ -47,7 +78,13 @@ func _on_body_entered(body: Node) -> void:
 	if picked > 0:
 		EventBus.item_picked_up.emit(item_id, picked)
 	if leftover == 0:
-		queue_free()
+		var pid := get_persist_id()
+		if pid.is_empty():
+			queue_free()
+		else:
+			WorldManager.mark_pickup_collected(pid)
+			_set_active(false)
+			_schedule_respawn(WorldManager.PICKUP_RESPAWN)
 	else:
 		count = leftover
 		label.text = "x%d" % count

@@ -9,6 +9,8 @@ extends Node
 ##   current_map_id / get_current_map()
 ##   is_chest_opened(id) / mark_chest_opened(id) / get_chest_items(id, class)
 ##   register_boss_kill(mob_id) / boss_kills(mob_id)
+##   mark_pickup_collected(id) / pickup_respawn_left(id) — itens de mapa
+##     (ex: ervas) coletados ficam fora até PICKUP_RESPAWN s de jogo
 ##   serialize() / deserialize(data)   — chamados pelo SaveSystem
 ## Signals: `EventBus.map_changed(map_id)`, `EventBus.chest_opened`,
 ## `EventBus.boss_defeated`.
@@ -27,12 +29,18 @@ const DEFAULT_MAP := "town"
 const DEFAULT_SPAWN := "PlayerSpawn"
 const CHESTS_PATH := "res://data/chests.json"
 const FADE_TIME := 0.25
+## Segundos de jogo (sem pausa) até um pickup de mapa coletado voltar.
+const PICKUP_RESPAWN := 600.0
 
 var current_map_id: String = DEFAULT_MAP
 ## chest_id -> true
 var opened_chests: Dictionary = {}
 ## mob_id -> quantas vezes o chefe foi derrotado
 var bosses_defeated: Dictionary = {}
+## Relógio de jogo (s): só anda com a árvore despausada. Vai no save.
+var play_time: float = 0.0
+## id persistente do ItemPickup ("<map_id>:<caminho>") -> play_time da coleta
+var collected_pickups: Dictionary = {}
 
 var _chests: Dictionary = {}
 var _changing: bool = false
@@ -44,6 +52,10 @@ func _ready() -> void:
 	_load_chests()
 	_build_fade()
 	EventBus.player_died.connect(_on_player_died)
+
+func _process(delta: float) -> void:
+	if not get_tree().paused:
+		play_time += delta
 
 # ------------------------------------------------------------------ mapas
 
@@ -79,11 +91,13 @@ func change_map(map_id: String, spawn_point_name: String = DEFAULT_SPAWN) -> voi
 	_changing = false
 
 ## Troca imediata, sem fade (usada pelo load do save e por testes).
-func load_map_now(map_id: String, spawn_point_name: String = DEFAULT_SPAWN) -> void:
+## `force` recarrega mesmo se já estiver no mapa (load do save: mobs, chefe,
+## corpos e itens de chão voltam ao estado salvo).
+func load_map_now(map_id: String, spawn_point_name: String = DEFAULT_SPAWN, force: bool = false) -> void:
 	if not MAPS.has(map_id):
 		push_warning("WorldManager: mapa '%s' desconhecido — usando %s." % [map_id, DEFAULT_MAP])
 		map_id = DEFAULT_MAP
-	_swap_map(map_id, spawn_point_name)
+	_swap_map(map_id, spawn_point_name, force)
 
 ## Chamado pelo Main no boot: o mapa inicial (World do main.tscn) já está
 ## na árvore — só sincroniza id, câmera e avisa os ouvintes.
@@ -98,14 +112,14 @@ func attach_initial_map() -> void:
 		_apply_camera_limits(player, world)
 	EventBus.map_changed.emit(current_map_id)
 
-func _swap_map(map_id: String, spawn_point_name: String) -> void:
+func _swap_map(map_id: String, spawn_point_name: String, force: bool = false) -> void:
 	var main := _get_main()
 	if main == null:
 		push_error("WorldManager: Main não encontrado.")
 		return
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	var old := main.get_node_or_null("World")
-	var same_map: bool = old != null and old.get("map_id") == map_id
+	var same_map: bool = old != null and old.get("map_id") == map_id and not force
 	if not same_map:
 		_clear_loose_nodes(main, old)
 		var index: int = old.get_index() if old else 0
@@ -202,6 +216,22 @@ func is_chest_opened(chest_id: String) -> bool:
 func mark_chest_opened(chest_id: String) -> void:
 	opened_chests[chest_id] = true
 
+# ------------------------------------------------------------------ pickups
+
+func mark_pickup_collected(pickup_id: String) -> void:
+	if not pickup_id.is_empty():
+		collected_pickups[pickup_id] = play_time
+
+## Segundos até o pickup voltar (0 = disponível).
+func pickup_respawn_left(pickup_id: String) -> float:
+	if pickup_id.is_empty() or not collected_pickups.has(pickup_id):
+		return 0.0
+	var left := PICKUP_RESPAWN - (play_time - float(collected_pickups[pickup_id]))
+	if left <= 0.0:
+		collected_pickups.erase(pickup_id)
+		return 0.0
+	return left
+
 # ------------------------------------------------------------------ chefes
 
 func register_boss_kill(mob_id: String) -> void:
@@ -220,6 +250,8 @@ func serialize() -> Dictionary:
 		"map_id": current_map_id,
 		"opened_chests": opened_chests.duplicate(),
 		"bosses_defeated": bosses_defeated.duplicate(),
+		"play_time": play_time,
+		"collected_pickups": collected_pickups.duplicate(),
 	}
 
 ## Restaura o estado do mundo e carrega o mapa salvo (sem fade). Saves
@@ -230,12 +262,18 @@ func deserialize(data: Dictionary) -> void:
 	var bd: Dictionary = data.get("bosses_defeated", {})
 	for k in bd.keys():
 		bosses_defeated[String(k)] = int(bd[k])
-	load_map_now(String(data.get("map_id", DEFAULT_MAP)), DEFAULT_SPAWN)
+	play_time = float(data.get("play_time", 0.0))
+	collected_pickups = {}
+	var cp: Dictionary = data.get("collected_pickups", {})
+	for k in cp.keys():
+		collected_pickups[String(k)] = float(cp[k])
+	load_map_now(String(data.get("map_id", DEFAULT_MAP)), DEFAULT_SPAWN, true)
 
 ## Partida nova: zera o estado do mundo e volta pra cidade.
 func reset() -> void:
 	opened_chests.clear()
 	bosses_defeated.clear()
+	collected_pickups.clear()
 	load_map_now(DEFAULT_MAP, DEFAULT_SPAWN)
 
 # ------------------------------------------------------------------ util
