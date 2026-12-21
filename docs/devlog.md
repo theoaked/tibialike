@@ -14,6 +14,7 @@ inteiro.
 | 2026-05-10 | 10a | Classes (Cavaleiro, Mago, Paladino) em `data/classes.json` + tela de seleção de classe; loadout de magias e inventário inicial por classe; classe no save | `7351867` |
 | 2026-05-10 | 10b | Mobs data-driven: stats e visual de cada mob vêm do `mobs.json` (uma única `enemy.tscn` vira qualquer mob via `mob_id` do spawner); aranha, lobo, esqueleto e troll | `7351867` |
 | 2026-12-21 | rodada v2 (10c) | Equipamento, magias novas, pergaminhos, mobs à distância, 4 NPCs novos, cadeia de 5 quests, arte CC0 e TileMap da cidade | `332cf6c` … `80da903` |
+| 2026-12-21 | rodada v3 (10d) | Dungeons Cripta e Caverna com chefes e baús, arredores da cidade, troca de mapas, respawn por rank; árvore de talentos (substitui pergaminhos); corpos lootáveis; animação LPC com paper doll; placas de inimigos, minimapa, marcador de quest e barra de chefe; gamepad completo | `e14033c` … `052acf8` |
 
 As etapas 1–9 seguiram o roadmap original do README: cada uma adicionou um
 sistema mínimo jogável, sempre com conteúdo em JSON e comunicação por
@@ -147,15 +148,190 @@ Ao final, as branches foram mescladas na `main`:
 - **Tema de UI não feito**: painéis usam o tema padrão do Godot.
 - **Necromante sem spawner**: existe nos dados, mas só aparecerá com a dungeon.
 
+> Resolvido na rodada v3: dungeon e Necromante (chefe da Caverna), troca de
+> magias de slot (rodapé da árvore de talentos), skill-ups com aviso
+> (`skill_changed` agora é emitido), baús no save.
+
+## Rodada v3 — 2026-12-21
+
+### O que o usuário pediu
+
+Depois de jogar a v2, o usuário pediu um "mundo vivo" mais parecido com
+Tibia:
+
+- personagens **animados** (andar, atacar, morrer) e o **equipamento
+  aparecendo** no boneco;
+- **dungeons** com chefes;
+- mobs **fora da cidade** e renascendo devagar, como num MMO;
+- **corpos** para saquear em vez de itens espalhados no chão;
+- uma forma mais interessante de evoluir do que pergaminhos;
+- saber **onde ir** (minimapa, marcador de quest) e **quão perigoso** é
+  cada mob (nível, rank);
+- jogar com **controle**.
+
+### Perguntas feitas antes de começar (e respostas)
+
+Algumas escolhas mudavam o escopo inteiro, então foram perguntadas ao
+usuário antes de dividir o trabalho:
+
+| Pergunta | Resposta do usuário | Consequência |
+|---|---|---|
+| Animação: spritesheets de verdade ou só animar por código os sprites estáticos do DCSS? | **Spritesheets** | Precisávamos de um pack com animações em 4 direções e camadas de roupa/arma. |
+| O pack que serve é o **LPC (Liberated Pixel Cup)**, licença **CC-BY-SA 3.0 / GPL 3.0** (exige atribuição e que derivados mantenham a licença). Aprova? | **Aprovado**, com créditos obrigatórios | `tools/build_lpc.py` gera os créditos por arquivo e recusa camada sem crédito ou com NC/ND. O DCSS (CC0) continua para mapa/ícones. |
+| A árvore de talentos convive com pergaminhos e magias por level, ou substitui? | **Substitui tudo** | `scroll_*`, `use_effect.learn_spell` e `spells_by_level` foram removidos; toda magia nova vem de talento ativo; o Mestre Arcano virou o NPC do reset. |
+| Quantas dungeons? | **2**: Cripta (fácil) e Caverna (difícil, chefe Necromante) | Escopo do agente de mundo. |
+
+As decisões foram gravadas no topo de `docs/roadmap_v3.md` (seção
+"Decisões do usuário") para todos os agentes lerem a mesma coisa.
+
+### Como o trabalho foi dividido
+
+Uma sessão coordenadora escreveu o contrato (`e14033c`,
+`docs/roadmap_v3.md`), disparou **4 agentes em paralelo**, cada um num git
+worktree próprio, e depois fez os merges. Em seguida vieram **QA** e
+**Documentação** (este texto).
+
+| Agente | Responsabilidade | Dono de (arquivos) | Principais commits |
+|---|---|---|---|
+| **A — Arte/Animação** | `CharacterVisual` (LPC + fallback procedural), camadas LPC, aparência dos itens/NPCs/mobs, corpos (`SpriteLookup.for_corpse`), ícones v3 | `assets/**`, `scripts/visual/**`, `sprite_lookup.gd`, nós visuais de player/enemy/npc, `tools/` de arte, `assets/CREDITS.md`, `data/appearance.json` | `316a3f6`, `38b6540`, `8214ce1` |
+| **B — Mundo/Dungeons** | `WorldManager`, mapas town/crypt/cave, `MapExit`, `SafeZone`/leash, respawn por rank, `BossBehavior`, baús, quests `crypt_warrior` e `necromancer_bane`, save com mapa/baús/chefes | `scenes/world/**`, `scripts/world/**`, `main.tscn`/`main.gd`, parte de mapa do `save_system.gd`, mobs/quests/diálogos **novos** de dungeon, `data/chests.json` | `a9860bc`, `eda7830`, `b0436bc`, `2b9d54e`, `cf4b923` |
+| **C — Sistemas** | `PerkSystem` + `perks.json` + modal de level-up + árvore (P/Start), reset no Mestre Arcano, buffs/modificadores no `Stats`, corpos lootáveis + `LootPanel`, interface `interactable`, gamepad completo | `perks.json`, `perk_system.gd`, `scenes/ui/perk_*`, `corpse.*`, `loot_panel.*`, `[input]` do `project.godot`, lógica de `player.gd`/`enemy.gd`/`spell_caster.gd`/`stats.gd`, `classes/items/spells/shops.json` | `b2d7e8c`, `5967d20`, `bcd2457`, `1b34499`, `c0beba1` |
+| **D — HUD/Indicadores** | Placas de inimigos (nome, nível, vida, rank, cor por dificuldade), "!"/"?" nos NPCs, minimapa + marcador de quest, barra de chefe, painel de fundo da HUD, `level`/`rank` dos mobs existentes | `scenes/ui/minimap.*`, `nameplate*`, `quest_target.gd`, `hud.gd`, campos `level`/`rank` dos mobs **existentes** | `aa2e41b`, `2c37133`, `d340378` |
+
+### Como o contrato evitou dependências
+
+Os quatro trabalhavam ao mesmo tempo, então ninguém podia esperar o código
+do outro. O `roadmap_v3.md` fixou **interfaces** antes de começar:
+
+- **`CharacterVisual`**: nó filho chamado `Visual` com métodos fixos
+  (`set_motion`, `play_attack/cast/shoot/hurt/death`, `death_finished`…).
+  O agente C chamava `_visual_call("play_death")` no `enemy.gd` sem o
+  Visual existir ainda na branch dele; se o nó/método não existe, a chamada
+  é ignorada e o mob morre sem animação. Regra: **fallback obrigatório**,
+  nada quebra sem arte.
+- **Grupos como contrato**: `enemy` (placas e minimapa acham os mobs
+  sozinhos — o agente D não editou `enemy.tscn`), `npc`, `map_exit`,
+  `spawn_point`, `minimap_ground` (cada mapa do B marca o chão; o minimapa
+  do D lê), `interactable`.
+- **Dados com dono**: `level`/`rank` dos mobs existentes eram do D, mobs
+  novos de dungeon do B; `appearance.json` do A, `items.json` do C. Cada
+  um só acrescentava chaves próprias.
+- **Sem campo novo obrigatório**: o marcador de quest foi especificado para
+  funcionar só com o que já existia (NPC, spawner, saída); o `marker_map`
+  das quests de dungeon é um atalho **opcional** que o B adicionou.
+- **Instanciar em runtime em vez de editar cenas compartilhadas**: o
+  Player cria `LootPanel`/`PerkTree`/`PerkLevelUp` ao lado dele, as placas
+  nascem dentro do HUD, o `BossBehavior` é pendurado pelo spawner. Menos
+  gente mexendo em `main.tscn`/`enemy.tscn` = menos conflito.
+
+### Ordem de merge e conflitos
+
+A ordem foi escolhida do menos para o mais invasivo, para cada merge achar
+a base mais estável possível: **D → B → A → C**.
+
+1. **`89b4e63` — HUD (D)**: entrou limpo (só arquivos novos de UI, `hud.gd`
+   e campos `level`/`rank`).
+2. **`6cba27b` — Mundo (B)**: conflito em `data/mobs.json` — o D tinha posto
+   `level`/`rank` nos mobs existentes e o B tinha reescrito o Necromante
+   (chefe da Caverna) e acrescentado mobs novos. **Resolução**: manter os
+   campos do D em todos e, no Necromante, a **versão do B** (stats de chefe:
+   1400 HP, nível 10, bloco `boss`), porque era o B quem balanceava a
+   dungeon.
+3. **`6efbc8e` — Arte (A)**: o A já tinha trazido a `main` (B + D) para a
+   branch dele (`e2a9999`) e conferido tudo lá; o merge na `main` foi direto.
+4. **`052acf8` — Sistemas (C)**: o C também atualizou a branch com a `main`
+   (`602242f`, conflitos em `mobs.json` e `project.godot`) e adaptou baú e
+   MapExit à interface `interactable` (`1b34499`). No merge final:
+   - conflito em `scenes/player/player.gd` (A e C tinham posto ganchos de
+     animação de jeitos diferentes) → ficou o `_visual_call` do C;
+   - **animação duplicada**: o `enemy.gd` chamava o Visual duas vezes e o
+     `CharacterVisual` também reagia a `EventBus.spell_cast` mirando **pelo
+     mouse** — com gamepad, o boneco conjurava virado para o lado errado. O
+     coordenador removeu a escuta no Visual: **só o `SpellCaster` anima a
+     magia**, com a direção da mira (`_play_visual`).
+
+### Decisões e porquês
+
+- **LPC com paper doll** em vez de um sprite por combinação: cada peça
+  (armadura, elmo, arma) é uma camada; o boneco final é a pilha delas, num
+  único relógio de animação. Equipamento novo = uma linha no
+  `appearance.json`, não um spritesheet novo.
+- **Recolor offline** (`build_lpc.py`): o gerador LPC recolore por paleta
+  no navegador; fazemos o mesmo ao gerar os PNGs, então o jogo só carrega
+  imagens prontas (sem shader).
+- **Fallback procedural**: mobs sem LPC (rato, morcego, slime, aranha,
+  lobo) continuam com o sprite DCSS, animado por código. Nada depende de a
+  arte estar completa.
+- **Talentos recalculados do zero** (`Stats.set_modifiers` substitui, não
+  soma): load, reset e compra sempre chegam no mesmo número; não há "bônus
+  fantasma" acumulado. Pela mesma razão, o save guarda só os ranks.
+- **Save antigo ganha pontos retroativos** (`level − 1`) e perde da barra as
+  magias de pergaminho (`sanitize_loadout`) — ninguém fica preso com save
+  da v2.
+- **Corpos guardam o loot já sorteado** (rolado antes de `enemy_killed`,
+  para o item de quest ainda cair no abate que completa a quest).
+- **Interação centralizada no player** (`interactable`): antes NPC, baú e
+  escada tratavam a tecla cada um; dois alvos próximos reagiam juntos.
+- **Respawn por rank + leash + zona segura**: deixa a cidade tranquila e a
+  caça com cara de MMO; chefe "renasce ao reentrar" sai de graça porque o
+  WorldManager recria o mapa inteiro a cada troca.
+- **Troca de mapa dentro de `main.tscn`** (só o nó `World` muda): Player,
+  HUD e painéis continuam vivos, sem precisar salvar/restaurar estado entre
+  cenas.
+- **Placas em espaço de tela** (CanvasLayer do HUD) em vez de filhas do
+  mob: texto nítido com o zoom 2× e nenhuma edição em `enemy.tscn`.
+- **Gamepad no padrão de foco do Godot** (`ui_accept`/`ui_cancel`, d-pad
+  move o foco): todos os painéis ficaram navegáveis sem código de cursor
+  próprio. Mira: analógico direito > mouse > última direção.
+
+### Lições aprendidas
+
+- **Worktrees nascem de um commit antigo.** Os worktrees dos agentes foram
+  criados a partir do `origin/main`, que estava atrás da `main` local (o
+  contrato `e14033c` e os merges recentes não estavam lá). Resultado: um
+  agente pode começar sem o `roadmap_v3.md` ou sem o código dos outros. Correção adotada: **primeiro
+  comando de todo agente = `git merge --ff-only main`** e conferir o topo
+  do `git log`.
+- **O Godot reescreve arquivos de texto ao rodar.** O `--import` headless
+  pode converter espaços em tabs no `README.md` e marcou `*.png.import` como
+  modificados (CRLF/LF). Sempre olhar o `git diff` antes de commitar e
+  descartar o que não foi mudança intencional.
+- **Interfaces por duck typing aguentam o paralelo**: as chamadas
+  "se existir, chama" (`has_method`, `get_node_or_null("Visual")`)
+  permitiram integrar quatro branches com poucos conflitos (`mobs.json`,
+  `project.godot` e `player.gd`).
+- **Mesmo arquivo de dados com dois donos dá conflito** (`mobs.json`).
+  Dividir por chave (mobs existentes × novos) reduziu, mas não eliminou —
+  na próxima rodada vale separar em arquivos ou definir a ordem de merge
+  pensando nisso.
+
+### Ressalvas conhecidas (v3)
+
+- **Morte sem penalidade**: volta à cidade com HP cheio, sem perder nada.
+- **Ervas no chão não persistem** no save (voltam ao reabrir o jogo).
+- **Sem indicador de buff/lentidão** na HUD (só o toast ao lançar).
+- **Mobs sem LPC** (rato, morcego, slime, aranha, lobo) usam o sprite DCSS
+  animado por código — não têm animação de verdade.
+- **`bosses_defeated` só conta vitórias**: não bloqueia o respawn do chefe
+  (de propósito: ele volta ao reentrar).
+- **`B` é magia 3 e "cancelar"**: com painel aberto ele só fecha o painel
+  (os painéis consomem o evento); funciona, mas pode confundir.
+- **`SAVE_VERSION` continua 1**: os campos novos (`perks`, `world`) são
+  opcionais e saves antigos carregam, então a versão não foi incrementada.
+- QA pós-merge em andamento enquanto este devlog era escrito.
+
 ## Próximos passos
 
-1. **Dungeon (10d)** — nova cena com os tiles de dungeon/cripta que já estão
-   no atlas (`dungeon_floor_*`, `crypt_*`, `dungeon_wall_*`, porta, baú,
-   tocha), transição cidade ↔ dungeon, spawner do Necromante como chefe.
-2. **Múltiplos saves** — slot picker na tela inicial.
-3. **UI de magias** — reorganizar a barra / esquecer magia.
-4. **Persistência do mundo** — itens no chão (ervas) e baús no save.
-5. **Feedback** — ícone/tinta de lentidão, painel de skills, sons.
-6. **Tema de UI** — fontes e painéis no estilo do jogo.
-7. **Validação de dados** — script que confere se todos os IDs citados nos
-   JSON existem (hoje só a sintaxe é validada; ver `docs/adding_content.md`).
+1. **Múltiplos saves** — slot picker na tela inicial.
+2. **Penalidade de morte** — perder parte do XP/ouro ou deixar um corpo do
+   player para recuperar (estilo Tibia).
+3. **Feedback** — ícones de buff/lentidão na HUD, painel de skills, sons.
+4. **Arte LPC para os bichos** (rato, lobo, aranha…) ou spritesheets
+   próprios com licença compatível.
+5. **Tema de UI** — fontes e painéis no estilo do jogo.
+6. **Validação de dados** — script que confere se todos os IDs citados nos
+   JSON existem (spell de perk, item de baú, mob de spawner, parte do
+   `appearance.json`).
+7. **Mais conteúdo** — terceira dungeon, mais talentos (exige aumentar a
+   tela da árvore: as 5 linhas de cada ramo já estão ocupadas), quests
+   repetíveis.
