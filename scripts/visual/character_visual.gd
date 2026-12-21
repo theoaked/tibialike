@@ -20,8 +20,10 @@ class_name CharacterVisual
 ##
 ## O pai não precisa chamar quase nada: o Visual lê `velocity` do pai
 ## (CharacterBody2D) todo frame, escuta `Stats.damaged` (flash) e, no
-## player, `EventBus.spell_cast` / `class_applied` / `Equipment.changed`.
-## Ataque melee e morte são chamados pelo dono (`play_attack`, `play_death`).
+## player, `EventBus.class_applied` / `Equipment.changed`. Ataque melee e
+## morte são chamados pelo dono (`play_attack`, `play_death`); a animação
+## de magia (cast/shoot/attack) vem só do `SpellCaster._play_visual`, que
+## conhece a direção da mira — o Visual não escuta `spell_cast`.
 
 signal death_finished
 
