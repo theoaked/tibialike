@@ -114,6 +114,16 @@ func _apply_visual() -> void:
 		sprite.visible = false
 		return
 	sprite.texture = tex
+	var lpc := LpcAppearance.mob_entry(mob_id)
+	if is_corpse_art and not lpc.is_empty():
+		# Quadro LPC da morte: já vem na escala da aparência (appearance.json).
+		# Aplicar _scale_for_mob de novo deixava o corpo (ex: chefe) ~2x maior
+		# que o mob vivo. Alinha o pé como o CharacterVisual faz (o mob caído
+		# fica onde estava em pé).
+		var foot := _body_size().y / 2.0
+		sprite.scale = Vector2.ONE
+		sprite.position = Vector2(0, foot - CharacterVisual.LPC_FOOT * float(lpc.get("scale", 1.0)))
+		return
 	var s := _scale_for_mob()
 	sprite.scale = Vector2(s, s)
 	if not is_corpse_art:
@@ -132,6 +142,11 @@ func _scale_for_mob() -> float:
 	if sz.size() < 2:
 		return 1.0
 	return clampf(maxf(float(sz[0]), float(sz[1])) / 24.0, 0.8, 2.2)
+
+## Tamanho da colisão do mob (body_size do mobs.json; padrão do enemy.tscn).
+func _body_size() -> Vector2:
+	var sz: Array = MobDB.get_mob(mob_id).get("visual", {}).get("body_size", [])
+	return Vector2(float(sz[0]), float(sz[1])) if sz.size() >= 2 else Vector2(16, 14)
 
 func _draw() -> void:
 	if sprite == null or not sprite.visible:
