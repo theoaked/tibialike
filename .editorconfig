@@ -1,0 +1,22 @@
+# Indentação por tipo de arquivo (VS Code, JetBrains etc. respeitam).
+# Obs.: o editor do Godot 4.6 NÃO lê .editorconfig. Se README.md/docs
+# estiverem abertos na aba Script do Godot, "Converter indentação ao
+# salvar" (padrão ligado) troca os 4 espaços dos blocos de código por
+# tabs. Feche o .md no Godot ou desligue em Editor > Configurações do
+# Editor > Editor de Texto > Comportamento > Arquivos > Convert Indent on
+# Save (ou tire "md" de Docks > FileSystem > TextFile Extensions).
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+
+[*.gd]
+indent_style = tab
+
+[*.{md,py}]
+indent_style = space
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
