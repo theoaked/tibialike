@@ -44,11 +44,15 @@ composição de camadas da "paper doll" do DCSS) — marcados na tabela abaixo.
    (sobrescreve os PNGs em `assets/sprites/**` e `assets/tiles/world_tiles.png`;
    é determinístico).
 4. `godot --headless --path . --import`
-5. Só se quiser recriar o TileSet/mapa do zero:
+5. Só se quiser recriar os mapas do zero:
    `godot --headless --path . --script res://tools/build_town_tiles.gd`
-   (**sobrescreve** `scenes/world/town_tiles.tscn` e `tiles/world_tileset.tres`
-   — perde edições feitas à mão no editor).
-6. Conferir se NPC/spawner/PlayerSpawn ficou colado em parede/água/árvore:
+   (**sobrescreve** `scenes/world/town_tiles.tscn`; o `tiles/world_tileset.tres`
+   só é regravado com `-- --tileset` ou se não existir) e
+   `godot --headless --path . --script res://tools/build_dungeons.gd`
+   (**sobrescreve** `crypt_tiles.tscn` e `cave_tiles.tscn`). Ambos perdem
+   edições feitas à mão no editor.
+6. Conferir, em todos os mapas, se NPC/spawner/baú/escada/spawn point ficou
+   colado em parede/água/árvore (ou spawner dentro da cidade):
    `godot --headless --path . --script res://tools/check_tile_collisions.gd`
 
 ## Convenção de caminhos (lookup em `scripts/globals/sprite_lookup.gd`)
