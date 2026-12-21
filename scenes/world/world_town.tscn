@@ -57,6 +57,7 @@ script = ExtResource("6_safe")
 size = Vector2(1280, 704)
 
 [node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(-16, -16)
 
 [node name="FromCrypt" type="Marker2D" parent="." groups=["spawn_point"]]
 position = Vector2(-944, -720)
@@ -79,166 +80,166 @@ target_spawn = "PlayerSpawn"
 prompt = "E para entrar na Caverna"
 
 [node name="Merchant" parent="." instance=ExtResource("2_npc")]
-position = Vector2(-180, -60)
+position = Vector2(-176, -48)
 npc_id = "merchant"
 npc_name = "Vendedor"
 dialogue_id = "merchant_greet"
 shop_id = "general_store"
 
 [node name="Villager" parent="." instance=ExtResource("2_npc")]
-position = Vector2(180, 60)
+position = Vector2(176, 48)
 npc_id = "villager"
 npc_name = "Aldeã"
 dialogue_id = "villager_greet"
 
 [node name="Blacksmith" parent="." instance=ExtResource("2_npc")]
-position = Vector2(-320, 20)
+position = Vector2(-336, 16)
 npc_id = "blacksmith"
 npc_name = "Ferreiro"
 dialogue_id = "blacksmith_greet"
 shop_id = "blacksmith_shop"
 
 [node name="Healer" parent="." instance=ExtResource("2_npc")]
-position = Vector2(80, -170)
+position = Vector2(80, -176)
 npc_id = "healer"
 npc_name = "Curandeira"
 dialogue_id = "healer_greet"
 shop_id = "healer_shop"
 
 [node name="Guard" parent="." instance=ExtResource("2_npc")]
-position = Vector2(-40, 170)
+position = Vector2(-48, 176)
 npc_id = "guard"
 npc_name = "Guarda"
 dialogue_id = "guard_greet"
 
 [node name="MageTrainer" parent="." instance=ExtResource("2_npc")]
-position = Vector2(300, 90)
+position = Vector2(304, 80)
 npc_id = "mage_trainer"
 npc_name = "Mestre Arcano"
 dialogue_id = "mage_trainer_greet"
 shop_id = "mage_shop"
 
 [node name="RatSpawn1" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(-50, 770)
+position = Vector2(-48, 784)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "rat"
 
 [node name="RatSpawn2" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(90, 800)
+position = Vector2(80, 784)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "rat"
 
 [node name="RatSpawn3" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(20, 880)
+position = Vector2(16, 880)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "rat"
 
 [node name="SlimeSpawn1" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(-940, 750)
+position = Vector2(-944, 752)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "slime"
 
 [node name="SlimeSpawn2" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(-820, 830)
+position = Vector2(-816, 816)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "slime"
 
 [node name="BatSpawn1" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(-880, 700)
+position = Vector2(-880, 688)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "bat"
 
 [node name="WolfSpawn1" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(-60, -760)
+position = Vector2(-48, -752)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "wolf"
 
 [node name="WolfSpawn2" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(90, -740)
+position = Vector2(80, -752)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "wolf"
 
 [node name="SpiderSpawn1" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(16, -850)
+position = Vector2(16, -848)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "spider"
 
 [node name="SpiderSpawn2" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(-1160, 40)
+position = Vector2(-1168, 48)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "spider"
 
 [node name="SpiderSpawn3" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(-1050, 140)
+position = Vector2(-1040, 144)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "spider"
 
 [node name="SpiderSpawn4" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(860, 760)
+position = Vector2(848, 752)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "spider"
 
 [node name="SkeletonSpawn1" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(-1040, -760)
+position = Vector2(-1040, -752)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "skeleton"
 
 [node name="SkeletonSpawn2" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(-850, -830)
+position = Vector2(-848, -816)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "skeleton"
 
 [node name="BatSpawn2" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(-1010, -860)
+position = Vector2(-1008, -848)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "bat"
 
 [node name="GoblinSpawn1" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(790, -800)
+position = Vector2(784, -816)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "goblin"
 
 [node name="GoblinSpawn2" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(880, -740)
+position = Vector2(880, -752)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "goblin"
 
 [node name="GoblinArcherSpawn" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(900, -870)
+position = Vector2(912, -880)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "goblin_archer"
 
 [node name="GoblinSpawn3" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(970, 830)
+position = Vector2(976, 816)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "goblin"
 
 [node name="TrollSpawn" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(1170, 16)
+position = Vector2(1168, 16)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "troll"
 
 [node name="OrcSpawn" parent="." instance=ExtResource("3_spawner")]
-position = Vector2(1060, -90)
+position = Vector2(1072, -80)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "orc"
 
 [node name="HerbPickup1" parent="." instance=ExtResource("4_pickup")]
-position = Vector2(-960, 840)
+position = Vector2(-976, 848)
 item_id = "healing_herb"
 count = 1
 
 [node name="HerbPickup2" parent="." instance=ExtResource("4_pickup")]
-position = Vector2(130, 860)
+position = Vector2(144, 848)
 item_id = "healing_herb"
 count = 1
 
 [node name="HerbPickup3" parent="." instance=ExtResource("4_pickup")]
-position = Vector2(-1110, 150)
+position = Vector2(-1104, 144)
 item_id = "healing_herb"
 count = 1
 
 [node name="HerbPickup4" parent="." instance=ExtResource("4_pickup")]
-position = Vector2(-800, 860)
+position = Vector2(-816, 848)
 item_id = "healing_herb"
 count = 1

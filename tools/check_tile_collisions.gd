@@ -4,6 +4,10 @@ extends SceneTree
 ## cima (ou colado) de um tile com colisão (parede, água funda, árvore...)
 ## ou dentro de uma casa (piso de madeira). Também confere se algum spawner
 ## de mob ficou dentro de uma SafeZone (ex: dentro dos muros da cidade).
+## v4 (grade): todos esses pontos precisam estar no CENTRO de um tile
+## (`célula * 32 + 16`, ver `Grid`) e dois deles não podem dividir o mesmo
+## tile (ex.: NPC em cima de spawner). Desalinhado → sugere o centro mais
+## próximo que seja andável.
 ## Útil depois de mover nós no editor ou repintar/regerar um mapa.
 ##
 ##   godot --headless --path . --script res://tools/check_tile_collisions.gd
@@ -18,6 +22,7 @@ const WORLDS := [
 	"res://scenes/world/world_cave.tscn",
 ]
 const MARGIN := 14.0  # px de folga em volta do ponto (≈ meio corpo)
+const TILE := 32
 const INTERESTING_PROPS := [&"npc_id", &"mob_id", &"item_id", &"chest_id", &"target_map"]
 
 var _done := false
@@ -108,9 +113,42 @@ func _check_world(world_path: String) -> int:
 			if z.has_point(spawners[node_name]):
 				print("[%s] PROBLEMA: spawner %s em %s está dentro da zona segura" % [world_path, node_name, spawners[node_name]])
 				problems += 1
+	# Grade: centro do tile + 1 ponto por tile.
+	var by_cell := {}
+	for node_name: String in points:
+		var pos: Vector2 = points[node_name]
+		var cell := Vector2i(floori(pos.x / TILE), floori(pos.y / TILE))
+		var center := Vector2(cell * TILE) + Vector2(TILE, TILE) / 2.0
+		if not pos.is_equal_approx(center):
+			print("[%s] PROBLEMA: %s em %s fora do centro do tile (sugestão: %s)" % [world_path, node_name, pos, _suggest(layers, pos, tiles_offset)])
+			problems += 1
+		if by_cell.has(cell):
+			print("[%s] PROBLEMA: %s e %s no mesmo tile %s" % [world_path, by_cell[cell], node_name, cell])
+			problems += 1
+		else:
+			by_cell[cell] = node_name
 	print("[%s] %d pontos checados (%d spawners), %d problema(s)." % [world_path, points.size(), spawners.size(), problems])
 	tiles_root.free()
 	return problems
+
+## Centro de tile andável (sem colisão, fora de casa, com chão) mais perto
+## de `pos` — só pra sugerir a correção.
+func _suggest(layers: Array[TileMapLayer], pos: Vector2, tiles_offset: Vector2) -> Vector2:
+	var best := pos
+	var best_d := INF
+	var c0 := Vector2i(floori(pos.x / TILE), floori(pos.y / TILE))
+	for dy in range(-3, 4):
+		for dx in range(-3, 4):
+			var center := Vector2((c0 + Vector2i(dx, dy)) * TILE) + Vector2(TILE, TILE) / 2.0
+			var local := center - tiles_offset
+			var fl := _floor_at(layers, local)
+			if _solid_at(layers, local) != "" or fl == "" or fl.begins_with("wood"):
+				continue
+			var d := center.distance_squared_to(pos)
+			if d < best_d:
+				best_d = d
+				best = center
+	return best
 
 ## Nome do tile com colisão nessa posição (local ao nó de tiles), ou "".
 func _solid_at(layers: Array[TileMapLayer], pos: Vector2) -> String:
