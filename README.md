@@ -2,11 +2,15 @@
 
 RPG single-player 2D top-down inspirado em Tibia, feito em **Godot 4.6** (GDScript).
 
-Você escolhe uma classe (Cavaleiro, Mago ou Paladino), caça mobs ao redor da
-cidade, junta loot, compra equipamento e magias nos NPCs e faz uma cadeia de
-quests. Todo o conteúdo (itens, mobs, magias, quests, diálogos, lojas,
-classes) fica em arquivos JSON em `data/` — dá pra adicionar coisa nova sem
-mexer em código (ver [`docs/adding_content.md`](docs/adding_content.md)).
+Você escolhe uma vocação (Cavaleiro, Mago ou Paladino), caça mobs nas
+clareiras da floresta em volta da cidade, saqueia os corpos, compra
+equipamento nos NPCs, evolui pela **árvore de talentos** e desce em **duas
+dungeons** com chefes (Cripta e Caverna). Todo o conteúdo (itens, mobs,
+magias, talentos, quests, diálogos, lojas, classes, baús, aparência) fica em
+arquivos JSON em `data/` — dá pra adicionar coisa nova sem mexer em código
+(ver [`docs/adding_content.md`](docs/adding_content.md)).
+
+Funciona com **teclado + mouse** ou **controle (gamepad)**.
 
 ## Pré-requisitos
 
@@ -33,26 +37,55 @@ mexer em código (ver [`docs/adding_content.md`](docs/adding_content.md)).
 - Dentro do editor, pressione **F5** (ou o botão ▶ no canto superior direito).
 - A cena principal já está configurada em `project.godot` (`scenes/main.tscn`).
 - **Partida nova**: se não houver save, aparece a tela de **seleção de classe**.
-  Clique em "Escolher" num dos cards.
-- **Continuar**: se houver save, ele é carregado automaticamente.
+  Clique em "Escolher" num dos cards (no controle: d-pad + A).
+- **Continuar**: se houver save, ele é carregado automaticamente — inclusive
+  no mapa onde você salvou (cidade, Cripta ou Caverna).
 - Para **recomeçar do zero** (e ver a tela de classe de novo), apague o save
   (caminho na seção [Save / Load](#save--load)).
 
 ## Controles
 
+### Teclado e mouse
+
 | Tecla | Ação |
 |---|---|
 | `W A S D` ou setas | Mover |
-| `Mouse esquerdo` (segurar) | Ataque corpo a corpo na direção do mouse (gasta stamina) |
+| `Mouse esquerdo` (segurar) | Ataque corpo a corpo na direção da mira (gasta stamina) |
+| `Mouse esquerdo` em cima de um corpo/NPC/baú próximo | Interage com ele (em vez de atacar) |
 | `1` `2` `3` `4` `5` | Lançar a magia do slot correspondente da barra inferior |
-| `E` | Falar com o NPC mais próximo (até ~56 px). Também fecha a loja |
+| `E` | Interagir com o que estiver mais perto: NPC, corpo, baú ou escada |
 | `I` | Abrir/fechar inventário + equipamento |
-| `Esc` | Fechar a loja |
+| `P` | Abrir/fechar a árvore de talentos |
+| `M` | Minimapa: pequeno → mapa grande → oculto → pequeno… |
+| `Esc` | Fechar o painel aberto (loja, diálogo, loot, árvore, inventário) |
 | `F5` | Quick save |
 | `F9` | Quick load |
 
-O cursor do sistema é trocado por uma **mira** (crosshair): projéteis e
-golpes saem na direção dela.
+O cursor do sistema é trocado por uma **mira** (crosshair): projéteis,
+golpes e magias de área "no ponto mirado" saem na direção dela.
+
+### Controle (gamepad)
+
+Nomes no padrão Xbox (no PlayStation: A = ✕, B = ○, X = □, Y = △,
+Back = Share/Create, Start = Options).
+
+| Botão | Ação |
+|---|---|
+| Analógico esquerdo ou d-pad | Mover |
+| Analógico direito | Mirar (a crosshair segue). Solto, a mira continua na última direção por ~0,6 s e depois segue a direção do movimento |
+| `RT` (gatilho direito, segurar) | Ataque corpo a corpo |
+| `X` / `Y` / `B` / `LB` / `RB` | Magias dos slots 1 / 2 / 3 / 4 / 5 |
+| `A` | Interagir (NPC, corpo, baú, escada) |
+| `Back` (Select/View) | Inventário |
+| `Start` (Menu) | Árvore de talentos |
+| `L3` (apertar o analógico esquerdo) | Minimapa (alterna os modos) |
+
+Dentro dos painéis (inventário, loja, diálogo, loot, árvore, level-up):
+**d-pad/analógico** move o foco entre os botões, **A** confirma e **B**
+fecha/cancela. Save/load (F5/F9) só pelo teclado.
+
+Você pode alternar entre mouse e controle a qualquer momento: o jogo usa
+como mira o último dispositivo que você mexeu.
 
 ## Classes
 
@@ -65,191 +98,376 @@ Escolhidas na tela inicial. Os números vêm de `data/classes.json`.
 | Ganho por level (HP / Mana / Stamina) | +15 / +5 / +10 | +5 / +20 / +3 | +10 / +10 / +6 |
 | Dano corpo a corpo base | 16 (custa 12 stamina) | 6 (custa 18 stamina) | 12 (custa 14 stamina) |
 | Magias iniciais | Cura | Magic Bolt, Cura | Cura, Disparo |
-| Magias por level | Redemoinho (lv 3) | Seta de Fogo (lv 3), Lança de Gelo (lv 5), Grande Cura (lv 8) | Flecha Sagrada (lv 4), Grande Cura (lv 8) |
+| Ramos da árvore de talentos | Armas · Defesa · Vigor | Fogo · Gelo · Arcano | Arco · Luz · Fé |
 | Equipamento inicial | Espada Enferrujada, Armadura de Couro, Escudo de Madeira | Cajado de Carvalho, Gorro de Couro | Arco Curto, Armadura de Couro |
 | Itens iniciais | 3 Poção de Cura Pequena, 1 Poção de Vigor | 1 Poção de Cura Pequena, 3 Poção de Mana Pequena | 2 Poção de Cura Pequena, 1 Poção de Mana Pequena |
 
-- **Cavaleiro**: tanque de corpo a corpo. Único que usa Machado de Batalha e
-  Armadura de Placas.
+- **Cavaleiro**: tanque de corpo a corpo. Único que usa machados, a Lâmina
+  da Cripta, o Montante e as armaduras de placas/obsidiana.
 - **Mago**: frágil, muita mana. Cajados, mantos e chapéus dão **poder mágico**,
   que aumenta o dano e a cura das magias.
-- **Paladino**: híbrido. Arcos dão ataque **à distância** (somam no Disparo e
-  na Flecha Sagrada, não no golpe corpo a corpo).
+- **Paladino**: híbrido. Arcos dão ataque **à distância** (somam no Disparo,
+  Tiro Triplo, Flecha Sagrada e Chuva de Flechas, não no golpe corpo a corpo).
 
 XP para o próximo level = `level × 100`. Ao subir de level, HP/mana/stamina
-máximos crescem e as barras **enchem**.
+máximos crescem, as barras **enchem** e você ganha **1 ponto de talento**.
 
-## HUD
+## Árvore de talentos (perks)
 
-- **Canto superior esquerdo**: HP, Mana, Stamina, Level/XP e Ouro.
-- **Canto superior direito**: tracker de quests — lista **todas** as quests
-  em andamento com o progresso de cada uma.
-- **Topo central**: avisos curtos ("toasts") — nova quest, nova magia, level
-  up, "Sua classe não pode usar…", "Jogo salvo!" etc.
-- **Parte inferior**: barra de magias com 5 slots (tecla, ícone, nome, custo
-  e barrinha de cooldown). Slot vazio aparece como "—".
+É **a única forma de ganhar magias novas** (não existem mais pergaminhos nem
+"magia por level"). Cada classe tem sua árvore em `data/perks.json`, com 3
+ramos (colunas) de 5 talentos cada.
 
-## Combate
+**Como funciona**
 
-- **Corpo a corpo**: segure o botão esquerdo. Cada golpe (a cada 0,6 s) gasta
-  stamina e acerta todos os inimigos num raio de ~38 px em volta do player.
-  Um arco branco mostra o golpe, mesmo quando erra.
-- **Dano do golpe** = (dano base da classe + ataque corpo a corpo do
-  equipamento) × (1 + skill melee × 2%).
-- **Defesa**: cada 2 pontos de defesa reduzem 1 de dano recebido; o dano
-  mínimo é sempre 1. A defesa do player é a soma do equipamento; alguns mobs
-  (Orc, Necromante) também têm defesa.
-- **Skill-up por uso**: cada 10 golpes que acertam, 10 magias da trilha
-  `magic` ou 10 da trilha `ranged` sobem 1 nível naquela trilha (+2% de dano
-  por nível). Ainda não há UI que mostre os skills (são salvos no save).
-- **Mobs à distância** (Goblin Arqueiro, Necromante) param longe e atiram
-  projéteis. Os projéteis somem ao bater em paredes/árvores/água funda.
-- **Morte**: o player volta ao ponto inicial com HP cheio (sem perda de
-  itens/XP por enquanto).
+1. Cada level acima do 1 dá **1 ponto** (no level 5 você teve 4 pontos no total).
+2. Ao subir de level abre um **modal** (o jogo pausa) listando os talentos que
+   dá pra comprar agora. Você pode comprar ali, clicar em **"Ver árvore"** ou
+   em **"Depois"** para guardar o ponto.
+3. A árvore completa abre com **`P`** (teclado) ou **`Start`** (controle).
+4. Tipos de talento:
+   - **Ativo** (azul no modal): ensina uma magia/técnica. Ela vai para o
+     primeiro slot vazio da barra; se a barra (5 slots) estiver cheia, a
+     árvore abre pedindo para você escolher qual slot substituir.
+   - **Passivo** (verde): bônus permanente (+% de dano, crítico, defesa,
+     HP/mana/stamina máximos, regeneração, velocidade, desconto no custo).
+     Muitos têm vários **ranks** (ex.: 0/3) — cada rank soma o bônus de novo.
+5. Para comprar, o talento precisa: ter os **requisitos** (talentos acima dele
+   ligados por linhas), o **level mínimo** e pontos suficientes (alguns custam 2).
+6. Cores na árvore: **dourado** = no máximo, **amarelo-claro** = comprado
+   parcialmente, **verde** = dá pra comprar agora, **branco** = liberado mas
+   sem pontos, **cinza** = bloqueado. O painel à direita mostra os detalhes.
+7. No rodapé da árvore fica a **barra de magias**: clique num slot e depois em
+   outro para trocar de lugar; magias conhecidas que estão fora da barra
+   aparecem como "+ Nome" para colocar num slot.
+
+**Reset**: o **Mestre Arcano** (na cidade) faz você esquecer todos os
+talentos por `max(100, level × 40)` de ouro. Todos os pontos voltam e a barra
+volta às magias iniciais da classe.
+
+**Talentos ativos por classe** (os passivos estão em `data/perks.json` e na
+própria árvore):
+
+| Classe | Talento ativo (magia) | Level mínimo | Requer |
+|---|---|---|---|
+| Cavaleiro | Redemoinho | — | Treino com Armas |
+| Cavaleiro | Pele de Ferro | 3 | Couraça |
+| Cavaleiro | Grito de Guerra | 6 | Golpe Certeiro |
+| Cavaleiro | Pisão | 7 | Pele de Ferro |
+| Mago | Seta de Fogo | — | Afinidade com Fogo |
+| Mago | Lança de Gelo | 3 | Mente Gélida |
+| Mago | Nova de Gelo | 5 | Lança de Gelo |
+| Mago | Grande Cura | 6 | Foco |
+| Mago | Escudo Arcano | 7 | Nova de Gelo |
+| Mago | Meteoro | 8 | Combustão |
+| Paladino | Tiro Triplo | 3 | Pontaria |
+| Paladino | Flecha Sagrada | 3 | Poder Sagrado |
+| Paladino | Bênção | 5 | Flecha Sagrada |
+| Paladino | Chuva de Flechas | 7 | Tiro Triplo |
+| Paladino | Grande Cura | 8 | Bênção |
 
 ## Magias
 
 Todas em `data/spells.json`. Dano/cura mostrados são os valores base.
 
-| Magia | Tipo | Custo | Efeito | Cooldown | Quem aprende |
+| Magia | Tipo | Custo | Efeito | Recarga | Como ganhar |
 |---|---|---|---|---|---|
-| Magic Bolt (`magic_bolt`) | projétil | 15 mana | 18 de dano | 0,6 s | Mago (inicial) |
-| Disparo (`arrow_shot`) | projétil | 12 stamina | 14 de dano | 0,5 s | Paladino (inicial) |
-| Cura (`heal_self`) | cura própria | 18 mana | +30 HP | 1,2 s | todas (inicial) |
-| Seta de Fogo (`fire_bolt`) | projétil | 25 mana | 32 de dano | 1,0 s | Mago |
-| Lança de Gelo (`ice_lance`) | projétil | 22 mana | 22 de dano + deixa o alvo 50% mais lento por 2,5 s | 1,2 s | Mago |
-| Redemoinho (`whirlwind`) | área | 35 stamina | 22 de dano em todos num raio de 72 px | 2,5 s | Cavaleiro |
-| Flecha Sagrada (`holy_arrow`) | projétil | 20 mana | 24 de dano, **×2** contra Esqueleto e Necromante | 0,9 s | Paladino |
-| Grande Cura (`great_heal`) | cura própria | 45 mana | +80 HP | 2,5 s | Mago, Paladino |
+| Magic Bolt | projétil | 15 mana | 18 de dano | 0,6 s | Mago (inicial) |
+| Disparo | projétil | 12 stamina | 14 de dano | 0,5 s | Paladino (inicial) |
+| Cura | cura própria | 18 mana | +30 HP | 1,2 s | todas (inicial) |
+| Seta de Fogo | projétil | 25 mana | 32 de dano | 1,0 s | talento (Mago) |
+| Lança de Gelo | projétil | 22 mana | 22 de dano + alvo 50% mais lento por 2,5 s | 1,2 s | talento (Mago) |
+| Nova de Gelo | área em volta | 30 mana | 16 de dano num raio de 90 px + alvos 60% mais lentos por 3 s | 4 s | talento (Mago) |
+| Meteoro | área **no ponto mirado** (até 260 px) | 45 mana | 55 de dano num raio de 70 px | 4 s | talento (Mago) |
+| Escudo Arcano | buff | 35 mana | +10 de defesa por 8 s | 16 s | talento (Mago) |
+| Redemoinho | área em volta | 35 stamina | 22 de dano num raio de 72 px | 2,5 s | talento (Cavaleiro) |
+| Pisão | área em volta | 40 stamina | 30 de dano num raio de 96 px + alvos 50% mais lentos por 2 s | 5 s | talento (Cavaleiro) |
+| Grito de Guerra | buff | 30 stamina | +25% de dano corpo a corpo por 8 s | 15 s | talento (Cavaleiro) |
+| Pele de Ferro | buff | 25 stamina | +8 de defesa por 6 s | 14 s | talento (Cavaleiro) |
+| Tiro Triplo | 3 projéteis em leque | 20 stamina | 12 de dano cada | 1,2 s | talento (Paladino) |
+| Flecha Sagrada | projétil | 20 mana | 24 de dano, **×2** contra Esqueleto e Necromante | 0,9 s | talento (Paladino) |
+| Chuva de Flechas | área no ponto mirado (até 300 px) | 35 stamina | 26 de dano num raio de 80 px | 5 s | talento (Paladino) |
+| Bênção | buff | 30 mana | +20% de dano à distância e mágico por 10 s | 20 s | talento (Paladino) |
+| Grande Cura | cura própria | 45 mana | +80 HP | 2,5 s | talento (Mago, Paladino) |
 
-**Bônus do equipamento**: magias da trilha `magic` (Magic Bolt, Seta de Fogo,
-Lança de Gelo, Cura, Grande Cura) somam o **poder mágico** do equipamento no
-dano/cura. Magias `ranged` (Disparo, Flecha Sagrada) somam o ataque **à
-distância** (arcos); Redemoinho (`melee`) soma o ataque corpo a corpo.
+- **Bônus do equipamento**: magias da trilha `magic` somam o **poder mágico**
+  no dano/cura; magias `ranged` somam o ataque **à distância** (arcos);
+  magias `melee` (Redemoinho, Pisão) somam o ataque corpo a corpo.
+- **Talentos passivos** de "+% dano" e "chance de crítico" também valem para
+  as magias. Talentos de "custo" deixam magias e golpes mais baratos.
+- Com o controle, magias "no ponto mirado" caem a ~150 px na direção da mira.
 
-### Como aprender magias
+## Combate
 
-1. **Subindo de level** — a magia da tabela da sua classe entra sozinha
-   na barra.
-2. **Pergaminhos** — compre no **Mestre Arcano** (ou consiga como loot),
-   abra o inventário (`I`) e clique no pergaminho. A magia vai para o
-   **primeiro slot vazio** da barra (teclas 1–5) e o pergaminho é consumido.
-   Se sua classe não puder aprender, se você já conhecer a magia ou se a
-   barra estiver cheia, aparece um aviso e o pergaminho **não** é gasto.
+- **Corpo a corpo**: segure o botão esquerdo (ou `RT`). Cada golpe (a cada
+  0,6 s) gasta stamina e acerta todos os inimigos num raio de ~38 px em volta
+  do player. Um arco branco mostra o golpe, mesmo quando erra.
+- **Dano do golpe** = (dano base da classe + ataque corpo a corpo do
+  equipamento) × (1 + skill melee × 2% + bônus de talentos/buffs). Com
+  **crítico** (talentos), o golpe causa ×1,5.
+- **Defesa**: cada 2 pontos de defesa reduzem 1 de dano recebido; o dano
+  mínimo é sempre 1. A defesa do player = equipamento + talentos + buffs.
+- **Skill-up por uso**: cada 10 golpes que acertam, 10 magias da trilha
+  `magic` ou 10 da trilha `ranged` sobem 1 nível naquela trilha (+2% de dano
+  por nível). Aparece um aviso no topo ("Skill de magia subiu para 3").
+- **Mobs à distância** (Goblin Arqueiro, Xamã Orc, Necromante) param longe e
+  atiram projéteis. Os projéteis somem ao bater em paredes/árvores/água funda.
+- **Mobs não entram na cidade**: se um mob perseguir você até dentro dos
+  muros (ou se afastar demais do lugar onde nasceu), ele desiste, volta
+  andando e recupera a vida.
+- **Morte**: o player volta ao ponto inicial da cidade com HP cheio (sem
+  perda de itens/XP por enquanto). Se morrer numa dungeon, volta para a cidade.
 
-> Ainda não existe UI para reorganizar/trocar magias de slot.
+## Corpos e loot
 
-## Equipamento
+Os mobs **não jogam mais itens no chão**: ao morrer eles tocam a animação de
+morte e deixam um **corpo** com o loot já sorteado.
 
-Abra o inventário (`I`): a linha de cima mostra os 4 slots — **Arma, Armadura,
-Elmo, Escudo** — e um resumo "Ataque · Distância · Defesa · Poder mágico".
+1. Chegue perto do corpo e aperte **`E`** (ou **`A`** no controle), ou
+   **clique** nele.
+2. Abre o painel de **loot** (o jogo pausa): **"Pegar"** em cada item ou
+   **"Pegar tudo"**. O ouro vai direto para a carteira.
+3. Se a mochila estiver cheia, o que não couber **fica no corpo** (aparece
+   um aviso).
+4. O corpo some **60 s** depois da morte, ou **10 s** depois de esvaziado.
+   Corpo vazio fica mais apagado.
+
+## Equipamento e aparência
+
+Abra o inventário (`I` / `Back`): a linha de cima mostra os 4 slots — **Arma,
+Armadura, Elmo, Escudo** — e um resumo "Ataque · Distância · Defesa · Poder
+mágico".
 
 - **Equipar**: clique no item na mochila. O item que estava no slot volta para
   a mochila.
 - **Desequipar**: clique no slot de equipamento (precisa de espaço na mochila).
-- Passe o mouse sobre um item para ver descrição e bônus.
+- Passe o mouse (ou o foco do controle) sobre um item para ver descrição e bônus.
 - Itens de outra classe podem ser comprados/vendidos, mas não equipados (na
   loja aparecem em cinza com "(outra classe)").
+- **O equipamento aparece no personagem**: o player é desenhado em camadas
+  (paper doll LPC) — trocar de arma, armadura, elmo ou escudo muda o visual
+  na hora. A animação de ataque também depende da arma (espada golpeia,
+  cajado estoca, arco atira).
 
 | Item | Slot | Bônus | Classes | Onde conseguir |
 |---|---|---|---|---|
 | Espada Enferrujada | Arma | Ataque 3 | Cav., Pal. | Ferreiro (40 g); inicial do Cavaleiro |
 | Espada de Ferro | Arma | Ataque 7 | Cav., Pal. | Ferreiro (300 g) |
 | Machado de Batalha | Arma | Ataque 12 | Cav. | Ferreiro (800 g); Orc (2%) |
+| Lâmina da Cripta | Arma | Ataque 10 | Cav. | Baú da Cripta |
+| Montante de Obsidiana | Arma | Ataque 16 | Cav. | Tesouro da Caverna |
 | Cajado de Carvalho | Arma | Ataque 1, Poder mágico 4 | Mago | Mestre Arcano (60 g); inicial do Mago |
-| Cajado Arcano | Arma | Ataque 2, Poder mágico 10 | Mago | Mestre Arcano (900 g); Necromante (10%) |
+| Cajado de Osso | Arma | Ataque 2, Poder mágico 7 | Mago | Baú da Cripta |
+| Cajado Arcano | Arma | Ataque 2, Poder mágico 10 | Mago | Mestre Arcano (900 g); Necromante (25%) |
+| Cajado do Necromante | Arma | Ataque 3, Poder mágico 15 | Mago | Tesouro da Caverna |
 | Arco Curto | Arma | Ataque 4 (distância) | Pal. | Ferreiro (80 g); Goblin Arqueiro (5%); inicial do Paladino |
-| Arco Élfico | Arma | Ataque 9 (distância), Poder mágico 2 | Pal. | Ferreiro (900 g) |
+| Arco de Osso | Arma | Ataque 7 (distância), Poder mágico 1 | Pal. | Baú da Cripta |
+| Arco Élfico | Arma | Ataque 9 (distância), Poder mágico 2 | Pal. | Ferreiro (900 g); Necromante (20%) |
+| Arco Longo do Caçador | Arma | Ataque 13 (distância), Poder mágico 3 | Pal. | Tesouro da Caverna |
 | Armadura de Couro | Armadura | Defesa 3 | todas | Vendedor/Ferreiro (80 g) |
-| Cota de Malha | Armadura | Defesa 6 | Cav., Pal. | Ferreiro (400 g) |
-| Armadura de Placas | Armadura | Defesa 10 | Cav. | Ferreiro (1200 g) |
+| Cota de Malha | Armadura | Defesa 6 | Cav., Pal. | Ferreiro (400 g); Guerreiro Esqueleto (15%) |
+| Armadura de Placas | Armadura | Defesa 10 | Cav. | Ferreiro (1200 g); Troll das Cavernas (3%) |
+| Couraça de Obsidiana | Armadura | Defesa 14 | Cav. | Tesouro da Caverna |
 | Manto de Mago | Armadura | Defesa 2, Poder mágico 4 | Mago | Mestre Arcano (400 g) |
+| Manto Sombrio | Armadura | Defesa 5, Poder mágico 7 | Mago | Tesouro da Caverna |
+| Cota do Patrulheiro | Armadura | Defesa 10, Poder mágico 2 | Pal. | Tesouro da Caverna |
 | Gorro de Couro | Elmo | Defesa 1 | todas | Vendedor (30 g); Goblin (5%) |
-| Elmo de Ferro | Elmo | Defesa 3 | Cav., Pal. | Ferreiro (250 g); Orc (5%) |
-| Chapéu de Mago | Elmo | Defesa 1, Poder mágico 3 | Mago | Mestre Arcano (300 g) |
+| Elmo de Ferro | Elmo | Defesa 3 | Cav., Pal. | Ferreiro (250 g); Orc (5%); Baú da Cripta |
+| Chapéu de Mago | Elmo | Defesa 1, Poder mágico 3 | Mago | Mestre Arcano (300 g); Baú da Cripta |
 | Escudo de Madeira | Escudo | Defesa 2 | Cav., Pal. | Ferreiro (50 g) |
-| Escudo de Ferro | Escudo | Defesa 5 | Cav., Pal. | Ferreiro (380 g); Esqueleto (4%) |
+| Escudo de Ferro | Escudo | Defesa 5 | Cav., Pal. | Ferreiro (380 g); Esqueleto (4%); Guerreiro Esqueleto (25%) |
 
-## Inventário, poções e loot
+## Inventário e poções
 
 - 20 slots; itens empilháveis vão até 99 por slot. O ouro fica numa carteira
   separada (não ocupa slot).
-- Ande por cima de um item no chão para pegá-lo. Se a mochila estiver cheia,
-  ele fica no chão.
-- Clique numa poção para usar:
+- Itens no chão (as Ervas Curativas da floresta) são pegos ao passar por
+  cima. Se a mochila estiver cheia, ficam no chão.
+- Clique numa poção (ou `A` no controle) para usar:
 
 | Poção | Efeito | Onde comprar |
 |---|---|---|
 | Poção de Cura Pequena | +25 HP | Vendedor / Curandeira (20 g) |
-| Poção de Mana Pequena | +20 mana | Vendedor / Curandeira (20 g) |
+| Poção de Mana Pequena | +20 mana | Vendedor / Curandeira / Mestre Arcano (20 g) |
 | Poção de Cura | +60 HP | Curandeira (50 g) |
-| Poção de Mana | +50 mana | Curandeira (50 g) |
+| Poção de Mana | +50 mana | Curandeira / Mestre Arcano (50 g) |
 | Poção de Vigor | +60 stamina | Curandeira (35 g) |
 
 - **Venda**: qualquer loja compra seus itens por **50% do valor** (`value`
   em `items.json`). Itens de quest e ouro não podem ser vendidos.
 
+## O mapa
+
+```
+                    [Caverna] (bem ao nordeste, trilha a partir da clareira NE)
+                        |
+ [Cemitério/Cripta]  [Norte]   [Nordeste]
+          \            |           /
+ [Oeste] -- estrada em anel em volta da muralha -- [Leste]
+          /     ( CIDADE murada — zona segura )      \
+ [Sudoeste]          [Sul]                     [Sudeste]
+```
+
+- **Cidade (zona segura)**: no centro, cercada por muralha, com portões ao
+  **norte, sul e leste**. Lá ficam os 6 NPCs, a praça com fonte, 4 casas e
+  um lago. **Nenhum mob nasce dentro dos muros** e os que perseguem você até
+  lá desistem e voltam.
+- **Arredores**: uma estrada em anel contorna a muralha; dela saem trilhas
+  para **clareiras** na floresta, onde ficam os mobs (ver [Mobs](#mobs)).
+- **Entrada da Cripta**: escada no **cemitério a noroeste** (saia pelo
+  portão norte, siga o anel para oeste e pegue a trilha do canto noroeste).
+  Chegando na escada aparece "E para descer à Cripta".
+- **Entrada da Caverna**: bem mais longe, a **nordeste além da floresta** —
+  vá até a clareira nordeste (goblins) e continue pela trilha que sai dela.
+  Prompt: "E para entrar na Caverna".
+- Na troca de mapa a tela escurece rapidamente e o nome do lugar aparece no
+  topo. O minimapa mostra as escadas em **ciano**.
+
+## Dungeons e chefes
+
+| | Cripta (fácil) | Caverna (difícil) |
+|---|---|---|
+| Entrada | Cemitério, noroeste da cidade | Nordeste, além da floresta |
+| Mobs | Esqueleto, Morcego, Slime | Goblin, Goblin Arqueiro, Orc, Xamã Orc, Troll das Cavernas (elite) |
+| Chefe | **Guerreiro Esqueleto** (Nv 5) | **Necromante** (Nv 10) |
+| Recompensa | Baú da Cripta | Tesouro da Caverna |
+| Level sugerido | ~5 | ~9–10 |
+
+- Cada dungeon tem salas ligadas por corredores; o chefe fica na **última
+  sala**, com o baú ao lado e uma **escada de saída** direto para a cidade.
+  A escada da entrada também leva de volta.
+- **Chefes** têm placa dourada, nome maior e uma **barra de vida grande no
+  topo da tela** enquanto você luta com eles. Eles:
+  - **entram em fúria** com pouca vida (ficam mais rápidos e atacam mais
+    rápido — Guerreiro abaixo de 50%, Necromante abaixo de 40%);
+  - **invocam esqueletos** de tempos em tempos enquanto você está perto
+    (Guerreiro: 1 por vez, até 2; Necromante: 2 por vez, até 4).
+- **Respawn**:
+  - mobs normais: 90 s + 9 s por level acima do 1 (máximo 180 s);
+  - elites (Troll, Troll das Cavernas): 300 s;
+  - chefes: só **ao sair e entrar de novo na dungeon** (o mapa é recriado) —
+    ou depois de ~10 min se você ficar lá dentro.
+- Morrer dentro de uma dungeon leva você de volta à cidade.
+
+## Baús
+
+- Ficam na sala do chefe de cada dungeon. Chegue perto e aperte `E` / `A`.
+- Cada baú abre **uma única vez por save** (fica salvo). Os itens vão direto
+  para a mochila; o que não couber cai no chão ao lado.
+- O conteúdo depende da sua classe (`data/chests.json`):
+
+| Baú | Para todos | Cavaleiro | Mago | Paladino |
+|---|---|---|---|---|
+| Baú da Cripta | 250 ouro, 3 Poção de Cura, 2 Poção de Mana | Lâmina da Cripta, Elmo de Ferro | Cajado de Osso, Chapéu de Mago | Arco de Osso, Elmo de Ferro |
+| Tesouro da Caverna | 800 ouro, 5 Poção de Cura, 5 Poção de Mana, 2 Essência Sombria | Montante e Couraça de Obsidiana | Cajado do Necromante, Manto Sombrio | Arco Longo do Caçador, Cota do Patrulheiro |
+
 ## NPCs
 
-Todos ficam dentro da cidade. Chegue perto e aperte `E`. O jogo pausa
-enquanto o diálogo ou a loja estão abertos.
+Todos ficam dentro da cidade. Chegue perto e aperte `E` / `A` (ou clique).
+O jogo pausa enquanto o diálogo ou a loja estão abertos.
+
+Sobre a cabeça do NPC aparece **"!" amarelo** quando ele tem uma quest para
+oferecer e **"?" dourado** quando você tem algo para entregar a ele.
 
 | NPC | O que faz |
 |---|---|
 | **Vendedor** | Loja Geral: Poção de Cura Pequena (20 g), Poção de Mana Pequena (20 g), Gorro de Couro (30 g), Armadura de Couro (80 g) |
 | **Aldeã** | Quest "O problema dos ratos" |
-| **Ferreiro** | Forja do Ferreiro: armas, armaduras, elmos e escudos (ver tabela de equipamento). Destino da carta da quest "Carta urgente" |
-| **Curandeira** | Ervas e Poções (todas as poções). Quests "Remédio de ervas" e "O amuleto roubado" |
-| **Guarda** | Quests "Carta urgente" e "Caçada de lobos" |
-| **Mestre Arcano** | Torre Arcana: pergaminhos (Seta de Fogo 300 g, Lança de Gelo 400 g, Redemoinho 350 g, Flecha Sagrada 350 g, Grande Cura 500 g) e itens de mago (Cajado de Carvalho, Cajado Arcano, Manto, Chapéu). Explica como os pergaminhos funcionam |
+| **Ferreiro** | Forja: armas, armaduras, elmos e escudos (ver tabela de equipamento). Destino da carta da quest "Carta urgente" |
+| **Curandeira** | Ervas e Poções (todas as poções). Quests "Remédio de ervas", "O amuleto roubado" e "A sombra na caverna" |
+| **Guarda** | Quests "Carta urgente", "Caçada de lobos" e "O Guerreiro da Cripta" |
+| **Mestre Arcano** | Torre Arcana: poções de mana e itens de mago (Cajado de Carvalho, Cajado Arcano, Manto, Chapéu). Explica a árvore de talentos e faz o **reset** dela por ouro |
 
 ## Quests
 
 As quests ficam em `data/quests.json`. Várias podem estar ativas ao mesmo
-tempo; o tracker (canto superior direito) mostra todas. Ao aceitar ou entregar,
-aparece um aviso no topo.
+tempo; o tracker (direita, abaixo do minimapa) mostra todas, cada uma na cor
+do seu marcador no minimapa. Ao aceitar ou entregar, aparece um aviso no topo.
 
-Ordem/cadeia (a seta indica pré-requisito):
+Cadeia completa (a seta indica pré-requisito):
 
 ```
-O problema dos ratos (Aldeã) ──► Carta urgente (Guarda) ──► Caçada de lobos (Guarda) ──┐
-                                                                                         ├─► O amuleto roubado (Curandeira)
-Remédio de ervas (Curandeira, livre desde o início) ─────────────────────────────────────┘
+O problema dos ratos (Aldeã) ──► Carta urgente (Guarda) ──► Caçada de lobos (Guarda) ──┬──► O Guerreiro da Cripta (Guarda) ──┐
+                                                                                        │                                    │
+Remédio de ervas (Curandeira, livre desde o início) ──────────────────────────────────┴──► O amuleto roubado (Curandeira) ──┴──► A sombra na caverna (Curandeira)
 ```
 
 | Quest | Quem dá | Requisito | Como completar | Recompensa |
 |---|---|---|---|---|
-| O problema dos ratos | Aldeã | — | Matar 3 Ratos e voltar à Aldeã | 50 ouro, 100 XP |
-| Remédio de ervas | Curandeira | — | Ter 5 Ervas Curativas na mochila e voltar. Há 3 ervas no chão da cidade e os Slimes deixam cair (50%) | 60 ouro, 150 XP, 2 Poção de Cura |
+| O problema dos ratos | Aldeã | — | Matar 3 Ratos (clareira sul) e voltar à Aldeã | 50 ouro, 100 XP |
+| Remédio de ervas | Curandeira | — | Ter 5 Ervas Curativas na mochila e voltar. Há 4 ervas no chão (sul, sudoeste e oeste) e os Slimes deixam cair (50%) | 60 ouro, 150 XP, 2 Poção de Cura |
 | Carta urgente | Guarda | O problema dos ratos | Ao aceitar você recebe a Carta Lacrada. Fale com o Ferreiro ("Trago uma carta do Guarda.") e volte ao Guarda | 80 ouro, 120 XP |
-| Caçada de lobos | Guarda | Carta urgente | Matar 4 Lobos e voltar ao Guarda | 150 ouro, 300 XP, 3 Poção de Vigor |
-| O amuleto roubado | Curandeira | Remédio de ervas **e** Caçada de lobos | Matar o Troll (leste da cidade) — o Amuleto Perdido só cai enquanto esta quest está ativa — e voltar | 300 ouro, 600 XP, 3 Poção de Cura, 3 Poção de Mana |
+| Caçada de lobos | Guarda | Carta urgente | Matar 4 Lobos (clareira norte) e voltar ao Guarda | 150 ouro, 300 XP, 3 Poção de Vigor |
+| O amuleto roubado | Curandeira | Remédio de ervas **e** Caçada de lobos | Matar o Troll (clareira leste) — o Amuleto Perdido só cai enquanto esta quest está ativa — pegar no corpo e voltar | 300 ouro, 600 XP, 3 Poção de Cura, 3 Poção de Mana |
+| O Guerreiro da Cripta | Guarda | Caçada de lobos | Descer na Cripta (noroeste) e derrotar o Guerreiro Esqueleto | 400 ouro, 900 XP, 3 Poção de Cura |
+| A sombra na caverna | Curandeira | O amuleto roubado **e** O Guerreiro da Cripta | Atravessar a Caverna (nordeste) e derrotar o Necromante | 1200 ouro, 3000 XP, 5 Poção de Cura, 5 Poção de Mana |
 
 Dicas:
+- Siga o **marcador** da quest no minimapa (ver [HUD](#hud)): ele aponta
+  para o NPC, para a clareira dos mobs certos ou, se o alvo estiver em outra
+  dungeon, para a escada que leva até lá.
 - Quests de **coleta** contam o que está **na mochila agora**. Se você vender
   ou usar os itens, o progresso volta. Ao entregar, os itens são removidos.
 - Se o NPC ainda não confia em você (requisito faltando), ele diz o que fazer
   antes.
 
+## HUD
+
+| Onde | O quê |
+|---|---|
+| Superior esquerdo | HP, Mana, Stamina, Level/XP e Ouro (sobre um painel escuro) |
+| Superior direito | **Minimapa** e, abaixo dele, o **tracker de quests** |
+| Topo central | **Barra do chefe** (nome, nível e vida) quando você está lutando com um chefe; avisos curtos ("toasts") logo abaixo |
+| Parte inferior | Barra de magias com 5 slots: tecla e botão do controle, ícone, nome, custo e recarga. Slot vazio = "—" |
+| Sobre os inimigos | **Placa** com nome, nível e vida |
+| Sobre os NPCs | "!" (quest disponível) ou "?" (entregar/falar) |
+
+**Minimapa** (`M` / `L3` alterna: pequeno → mapa grande no centro da tela →
+oculto):
+
+- ponto branco com seta = você; azul = NPCs; ciano = escadas/saídas;
+  vermelho = mobs normais, prateado = elites, dourado = chefes;
+- **marcador de quest**: um losango na cor da quest (a 1ª do tracker é a
+  maior); se o alvo está fora da área visível, vira uma seta na borda.
+
+**Placas dos inimigos**:
+
+- Aparecem quando o mob está ferido, perto de você (~180 px) ou com o mouse
+  em cima. Chefes mostram a placa sempre.
+- **Cor do nome** = dificuldade comparando o level do mob com o seu:
+
+  | Diferença (mob − você) | Cor |
+  |---|---|
+  | −5 ou menos | cinza (fácil demais) |
+  | −4 a −2 | verde |
+  | −1 a +1 | amarelo (parelho) |
+  | +2 a +3 | laranja |
+  | +4 ou mais | vermelho (perigoso) |
+
+- **Rank**: elite = estrela e moldura **prateadas**; chefe = estrela e
+  moldura dupla **douradas** e nome maior.
+
 ## Mobs
 
-Definidos em `data/mobs.json`; os spawners ficam em
-`scenes/world/world_town.tscn` e recriam o mob alguns segundos depois que ele
-morre.
+Definidos em `data/mobs.json`; os spawners ficam nas cenas
+`scenes/world/world_<mapa>.tscn`. Respawn em [Dungeons e chefes](#dungeons-e-chefes).
 
-| Mob | HP | Dano | XP | Observação | Loot |
-|---|---|---|---|---|---|
-| Rato | 30 | 4 | 25 | 2 spawners perto do centro | Cauda de Rato, 5 ouro |
-| Morcego | 22 | 3 | 18 | rápido; oeste | Asa de Morcego (60%), 3 ouro |
-| Slime | 45 | 5 | 30 | lento | Gel de Slime (70%), Erva Curativa (50%), 4 ouro |
-| Aranha | 40 | 5 | 35 | 2 spawners | Seda de Aranha, 6 ouro |
-| Goblin | 60 | 7 | 50 | sudeste | Orelha de Goblin, 10 ouro, Gorro de Couro (5%) |
-| Goblin Arqueiro | 45 | 6 | 60 | **atira à distância**; noroeste | Orelha de Goblin, 12 ouro, Arco Curto (5%) |
-| Lobo | 80 | 9 | 70 | 2 spawners ao norte | Pele de Lobo, 12 ouro |
-| Esqueleto | 110 | 8 | 90 | sudoeste; morto-vivo (Flecha Sagrada ×2) | Osso, 15 ouro, Escudo de Ferro (4%) |
-| Orc | 160 | 13 | 150 | defesa 4; leste | Presa de Orc, 30 ouro, Elmo de Ferro (5%), Machado de Batalha (2%) |
-| Troll | 250 | 18 | 220 | leste; renasce a cada 90 s | Couro de Troll, 50 ouro, Amuleto Perdido (só durante a quest) |
-| Necromante | 400 | 16 | 600 | chefe, **atira à distância**, defesa 3 — **ainda não aparece no mapa** (fica para a dungeon) | 2 Essência Sombria, 120 ouro, Cajado Arcano (10%), Pergaminho Grande Cura (25%) |
+| Mob | Nv | Rank | HP | Dano | XP | Onde | Observação | Loot |
+|---|---|---|---|---|---|---|---|---|
+| Rato | 1 | normal | 30 | 4 | 25 | clareira sul | — | Cauda de Rato, 5 ouro |
+| Morcego | 2 | normal | 22 | 3 | 18 | sudoeste, cemitério; Cripta | rápido | Asa de Morcego (60%), 3 ouro |
+| Slime | 2 | normal | 45 | 5 | 30 | sudoeste; Cripta | lento | Gel de Slime (70%), Erva Curativa (50%), 4 ouro |
+| Aranha | 2 | normal | 40 | 5 | 35 | norte, oeste, sudeste | — | Seda de Aranha, 6 ouro |
+| Lobo | 3 | normal | 80 | 9 | 70 | clareira norte | — | Pele de Lobo, 12 ouro |
+| Goblin | 4 | normal | 60 | 7 | 50 | nordeste, sudeste; Caverna | — | Orelha de Goblin, 10 ouro, Gorro de Couro (5%) |
+| Goblin Arqueiro | 5 | normal | 45 | 6 | 60 | nordeste; Caverna | **atira à distância** | Orelha de Goblin, 12 ouro, Arco Curto (5%) |
+| Esqueleto | 5 | normal | 110 | 8 | 90 | cemitério (noroeste); Cripta | morto-vivo (Flecha Sagrada ×2) | Osso, 15 ouro, Escudo de Ferro (4%) |
+| Orc | 7 | normal | 160 | 13 | 150 | clareira leste; Caverna | defesa 4 | Presa de Orc, 30 ouro, Elmo de Ferro (5%), Machado de Batalha (2%) |
+| Troll | 8 | **elite** | 250 | 18 | 220 | clareira leste | — | Couro de Troll, 50 ouro, Amuleto Perdido (só durante a quest) |
+| Xamã Orc | 8 | normal | 140 | 14 | 180 | Caverna | **atira bolas de fogo**, defesa 2 | Presa de Orc, 35 ouro, Poção de Mana (15%) |
+| Troll das Cavernas | 9 | **elite** | 520 | 24 | 450 | Caverna | defesa 6 | 2 Couro de Troll, 80 ouro, Poção de Cura (30%), Armadura de Placas (3%) |
+| Guerreiro Esqueleto | 5 | **chefe** | 480 | 12 | 700 | Cripta (sala final) | defesa 5, fúria < 50%, invoca esqueletos | 3 Osso, 90 ouro, Escudo de Ferro (25%), Cota de Malha (15%) |
+| Necromante | 10 | **chefe** | 1400 | 20 | 2000 | Caverna (sala final) | **atira à distância**, defesa 5, fúria < 40%, invoca esqueletos | 3 Essência Sombria, 250 ouro, Cajado Arcano (25%), Arco Élfico (20%) |
 
 ## Save / Load
 
@@ -258,55 +476,70 @@ morre.
 - Arquivo: `user://save_slot_1.json` — no Windows,
   `%APPDATA%\Godot\app_userdata\TibiaLikeRPG\save_slot_1.json`. É JSON
   legível.
-- O save guarda: classe, posição, HP/mana/stamina, XP/level, skills,
-  inventário + ouro, **equipamento**, **magias da barra**, estado de todas as
-  quests e flags.
-- **Não** guarda: mobs vivos (renascem), cooldowns, e itens que estavam no
-  chão (as ervas do chão voltam ao reabrir o jogo).
+- O save guarda: classe, **mapa atual** e posição, HP/mana/stamina, XP/level,
+  skills, inventário + ouro, equipamento, barra de magias, **talentos e
+  pontos livres**, estado de todas as quests, flags, **baús abertos** e
+  **chefes derrotados**.
+- **Não** guarda: mobs vivos e corpos (renascem/somem), cooldowns e buffs, e
+  itens que estavam no chão (as ervas voltam ao reabrir o jogo).
+- Saves antigos (de antes dos talentos) carregam normalmente: você recebe
+  os pontos de talento retroativos (level − 1) e começa na cidade; magias
+  que vinham de pergaminho saem da barra.
 - Para recomeçar do zero, apague o `save_slot_1.json`.
 
 ## Visual e créditos
 
-- Sprites de mobs, classes, NPCs, ícones de itens/magias e tiles da cidade vêm
-  do pack **Dungeon Crawl Stone Soup (CC0, domínio público)** + alguns
-  desenhos procedurais. **Nenhum asset do Tibia** é usado.
-- Lista completa de origem de cada arquivo e como regenerar:
+- **Personagens animados** (player, NPCs e vários mobs: esqueletos, goblins,
+  orcs, trolls, Necromante): camadas do **LPC — Liberated Pixel Cup**
+  (Universal LPC Spritesheet Character Generator), licença **CC-BY-SA 3.0 /
+  GPL 3.0** (algumas também OGA-BY). Andam, atacam, conjuram, atiram, sofrem
+  dano e morrem nas 4 direções. **Atribuição obrigatória**: os autores de
+  cada camada estão em [`assets/lpc/CREDITS_LPC.md`](assets/lpc/CREDITS_LPC.md).
+- **Mapa, ícones de item/magia, projéteis e mobs sem LPC** (rato, morcego,
+  slime, aranha, lobo): pack **Dungeon Crawl Stone Soup (CC0, domínio
+  público)** + alguns desenhos procedurais. Mobs sem LPC são animados por
+  código (balanço ao andar, investida, flash, tombar na morte).
+- Lista completa de origem de cada arquivo, licenças e como regenerar:
   [`assets/CREDITS.md`](assets/CREDITS.md).
+- **Nenhum asset do Tibia** (ou de outro jogo comercial) é usado, nem nada
+  com cláusula "não comercial".
 - Se faltar o PNG de algo (ex.: mob novo), o jogo usa um retângulo colorido
   no lugar — nada quebra.
-- O mapa da cidade é um **TileMap** (`scenes/world/town_tiles.tscn`):
-  muralha, praça com fonte, 4 casas, lago, estradas e floresta.
 
 ## Estrutura do projeto
 
 ```
 scenes/          Cenas .tscn (+ scripts de cena: player.gd, main.gd, UI)
-  player/        Player (Stats, Inventory, Equipment, SpellCaster como filhos)
+  player/        Player (Stats, Inventory, Equipment, SpellCaster, Visual como filhos)
   enemies/       enemy.tscn genérico (vira qualquer mob via mob_id)
   npcs/          npc.tscn genérico
-  combat/        projectile.tscn
-  world/         world_town.tscn (mapa), town_tiles.tscn (TileMap), spawner, item no chão
-  ui/            HUD, barra de magias, inventário, diálogo, loja, seleção de classe
+  combat/        projectile.tscn, corpse.tscn
+  world/         mapas world_town/crypt/cave, TileMaps (*_tiles.tscn), spawner, baú, item no chão
+  ui/            HUD, minimapa, placas, barra de magias, inventário, diálogo, loja,
+                 loot, árvore de talentos, level-up, seleção de classe
 scripts/
-  globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem) + SpriteLookup
-  combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX
+  globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem) + SpriteLookup
+  combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse
   inventory/     Inventory, Equipment, ItemPickup
   enemies/       Enemy (IA)
   npcs/          NPC
-  world/         EnemySpawner
-  visual/        Scripts só de arte (sprite de mob/NPC/player)
-data/            JSON de conteúdo (items, mobs, spells, quests, dialogues, shops, classes)
-assets/          sprites/, tiles/ e CREDITS.md
-tools/           Scripts de geração/validação (assets, TileMap, colisões)
+  world/         WorldManager (autoload), GameMap, MapExit, SafeZone, EnemySpawner, BossBehavior, Chest
+  visual/        CharacterVisual (animação LPC + fallback) e LpcAppearance
+data/            JSON de conteúdo (items, mobs, spells, perks, quests, dialogues,
+                 shops, classes, chests, appearance)
+assets/          sprites/, tiles/, lpc/ (camadas animadas) e CREDITS.md
+tools/           Scripts de geração/validação (assets, LPC, TileMaps, dungeons, colisões)
 docs/            Documentação
 ```
 
 Documentação:
 - [`docs/architecture.md`](docs/architecture.md) — como o código está organizado e por quê.
 - [`docs/adding_content.md`](docs/adding_content.md) — receitas passo a passo
-  (itens, mobs, magias, quests, NPCs, sprites, mapa, validações).
+  (itens, mobs, magias, talentos, aparência, mapas/dungeons, baús, quests,
+  input, validações).
 - [`docs/devlog.md`](docs/devlog.md) — histórico do desenvolvimento e decisões.
-- [`docs/roadmap_v2.md`](docs/roadmap_v2.md) — contrato de IDs da rodada v2.
+- [`docs/roadmap_v3.md`](docs/roadmap_v3.md) — contrato e status da rodada v3
+  ([`roadmap_v2.md`](docs/roadmap_v2.md): rodada anterior).
 
 ## Roadmap
 
@@ -322,22 +555,27 @@ Documentação:
 10. Mais conteúdo
     - ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
     - ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
-    - ✅ 10c — Rodada v2: equipamento, magias novas, pergaminhos, mobs à
-      distância, 4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
-    - ⬜ 10d — Dungeon (tiles de dungeon já prontos no atlas)
+    - ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
+      4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
+    - ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
+      arredores da cidade, árvore de talentos, corpos lootáveis, animação
+      LPC com paper doll, minimapa/placas/barra de chefe, gamepad
 
 ## Solução de problemas
 
 - **"Cannot open project"**: confirme que está abrindo o `project.godot`, não a pasta inteira.
 - **Tela preta ao rodar**: verifique em *Project → Project Settings →
   Application → Run → Main Scene* se aponta para `res://scenes/main.tscn`.
-- **Erro de autoload**: confirme em *Project Settings → Autoload* que
-  `GameState`, `EventBus`, `ItemDB`, `MobDB`, `DialogueDB`, `ShopDB`,
-  `QuestDB`, `QuestLog`, `SpellDB`, `PlayerClassDB` e `SaveSystem` estão
-  registrados.
-- **Sprites aparecem como retângulos coloridos**: o Godot ainda não importou
-  os PNGs. Abra o projeto no editor e espere a importação terminar (ou rode o
-  import headless — ver `docs/adding_content.md`).
+- **Erro de autoload**: confirme em *Project Settings → Globals → Autoload*
+  que `GameState`, `EventBus`, `ItemDB`, `MobDB`, `DialogueDB`, `ShopDB`,
+  `QuestDB`, `QuestLog`, `SpellDB`, `PlayerClassDB`, `SaveSystem`,
+  `PerkSystem` e `WorldManager` estão registrados.
+- **Sprites aparecem como retângulos coloridos / personagem sem animação**:
+  o Godot ainda não importou os PNGs. Abra o projeto no editor e espere a
+  importação terminar (ou rode o import headless — ver `docs/adding_content.md`).
+- **Controle não responde**: conecte-o antes de abrir o jogo; no Windows,
+  controles Xbox/XInput funcionam direto. Mexa no controle uma vez para a
+  mira passar a seguir o analógico.
 - **Erros estranhos depois de um `git pull`**: feche o Godot, apague a pasta
   `.godot/` (é só cache) e abra de novo.
 - **Save antigo com comportamento estranho**: apague o `save_slot_1.json` e
