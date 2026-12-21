@@ -44,6 +44,9 @@ var collected_pickups: Dictionary = {}
 
 var _chests: Dictionary = {}
 var _changing: bool = false
+## Incrementado a cada troca pedida; o change_map com fade só aplica a dele
+## se ninguém trocou o mapa no meio (ex: load do save durante o fade).
+var _swap_serial: int = 0
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
 
@@ -79,12 +82,16 @@ func change_map(map_id: String, spawn_point_name: String = DEFAULT_SPAWN) -> voi
 		push_error("WorldManager.change_map: mapa desconhecido '%s'." % map_id)
 		return
 	_changing = true
+	_swap_serial += 1
+	var serial := _swap_serial
 	var tw := create_tween()
 	tw.tween_property(_fade_rect, "color:a", 1.0, FADE_TIME)
 	await tw.finished
 	# Fora do flush de física: liberar/adicionar corpos aqui é seguro.
 	await get_tree().physics_frame
-	_swap_map(map_id, spawn_point_name)
+	# Um load (F9) durante o fade já trocou o mapa: não sobrescreve.
+	if serial == _swap_serial:
+		_swap_map(map_id, spawn_point_name)
 	var tw2 := create_tween()
 	tw2.tween_property(_fade_rect, "color:a", 0.0, FADE_TIME)
 	await tw2.finished
@@ -97,6 +104,7 @@ func load_map_now(map_id: String, spawn_point_name: String = DEFAULT_SPAWN, forc
 	if not MAPS.has(map_id):
 		push_warning("WorldManager: mapa '%s' desconhecido — usando %s." % [map_id, DEFAULT_MAP])
 		map_id = DEFAULT_MAP
+	_swap_serial += 1
 	_swap_map(map_id, spawn_point_name, force)
 
 ## Chamado pelo Main no boot: o mapa inicial (World do main.tscn) já está
