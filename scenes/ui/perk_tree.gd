@@ -19,7 +19,13 @@ const NODE_SIZE := Vector2(176, 48)
 const COL_W := 212.0
 const ROW_H := 74.0
 const TREE_TOP := 30.0
-const TREE_SIZE := Vector2(3 * 212.0, 30.0 + 5 * 74.0)
+## Margem à esquerda da 1ª coluna: espaço pras linhas que contornam nós
+## pelo lado esquerdo (ver _link_points).
+const TREE_LEFT := 20.0
+const TREE_SIZE := Vector2(20.0 + 3 * 212.0, 30.0 + 5 * 74.0)
+## Distância (px) da lateral do nó até cada "pista" vertical de uma
+## ligação que contorna nós (o vão entre colunas tem COL_W - NODE_SIZE.x).
+const LANE_OFFSETS := [9.0, 18.0, 27.0]
 
 const COLOR_MAXED := Color(1.0, 0.82, 0.35)
 const COLOR_PARTIAL := Color(1.0, 0.95, 0.7)
@@ -269,11 +275,12 @@ func _build_tree() -> void:
 		bl.text = String(branches[i])
 		bl.add_theme_font_size_override("font_size", 16)
 		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		bl.position = Vector2(i * COL_W, 0)
+		bl.position = Vector2(TREE_LEFT + i * COL_W, 0)
 		bl.size = Vector2(NODE_SIZE.x, 24)
 		_tree_area.add_child(bl)
 	var nodes := PerkSystem.get_nodes(_class_id)
 	# Linhas primeiro (ficam atrás dos botões).
+	var lanes_used: Array = []  # [{x, lo, hi}] pistas verticais ocupadas
 	for perk_id in nodes.keys():
 		var def: Dictionary = nodes[perk_id]
 		for req in def.get("requires", []):
@@ -281,9 +288,9 @@ func _build_tree() -> void:
 				continue
 			var line := Line2D.new()
 			line.width = 3.0
-			# Da base do requisito ao topo do nó (não atravessa o texto).
-			line.add_point(_node_pos(nodes[req]) + Vector2(NODE_SIZE.x / 2.0, NODE_SIZE.y))
-			line.add_point(_node_pos(def) + Vector2(NODE_SIZE.x / 2.0, 0))
+			line.joint_mode = Line2D.LINE_JOINT_ROUND
+			for pt in _link_points(nodes, nodes[req], def, lanes_used):
+				line.add_point(pt)
 			line.set_meta("from", String(req))
 			line.set_meta("to", String(perk_id))
 			_tree_area.add_child(line)
@@ -303,7 +310,67 @@ func _build_tree() -> void:
 		_node_buttons[String(perk_id)] = b
 
 func _node_pos(def: Dictionary) -> Vector2:
-	return Vector2(int(def.get("col", 0)) * COL_W, TREE_TOP + int(def.get("row", 0)) * ROW_H)
+	return Vector2(TREE_LEFT + int(def.get("col", 0)) * COL_W, TREE_TOP + int(def.get("row", 0)) * ROW_H)
+
+## Pontos da linha requisito -> nó. Se não há nó no caminho reto (mesma
+## coluna, linhas vizinhas, ou colunas diferentes), vai da base do
+## requisito ao topo do nó. Se pula linhas e há nó no meio da coluna
+## (ex: Pontaria -> Olho de Águia passando por Tiro Triplo), contorna em
+## cotovelo pela lateral: sai do lado do requisito, desce pelo vão entre
+## colunas e entra pelo lado do nó. Ligações cujas linhas se sobrepõem
+## usam pistas (x) diferentes (`lanes_used`).
+func _link_points(nodes: Dictionary, from_def: Dictionary, to_def: Dictionary, lanes_used: Array) -> Array:
+	var a := _node_pos(from_def)
+	var b := _node_pos(to_def)
+	var col := int(from_def.get("col", 0))
+	var r0 := int(from_def.get("row", 0))
+	var r1 := int(to_def.get("row", 0))
+	var blocked := false
+	if col == int(to_def.get("col", 0)) and absi(r1 - r0) > 1:
+		for d in nodes.values():
+			var r := int((d as Dictionary).get("row", 0))
+			if int((d as Dictionary).get("col", 0)) == col and r > mini(r0, r1) and r < maxi(r0, r1):
+				blocked = true
+				break
+	if not blocked:
+		return [a + Vector2(NODE_SIZE.x / 2.0, NODE_SIZE.y), b + Vector2(NODE_SIZE.x / 2.0, 0)]
+	var lo := mini(r0, r1)
+	var hi := maxi(r0, r1)
+	# Pistas = posições x absolutas no vão entre colunas (o vão é dividido
+	# entre a coluna da esquerda e a da direita, então a pista é checada
+	# por x, não por coluna). Preferência: mais perto do próprio nó,
+	# alternando direita/esquerda; sem pista livre, usa a 1ª.
+	var pick_x := a.x + NODE_SIZE.x + LANE_OFFSETS[0]
+	var pick_side := 1
+	var pick_lane := 0
+	var found := false
+	for lane in LANE_OFFSETS.size():
+		for side in [1, -1]:
+			var x_edge_c := a.x + NODE_SIZE.x if side > 0 else a.x
+			var x_c: float = x_edge_c + float(LANE_OFFSETS[lane]) * side
+			if x_c < 1.0 or x_c > TREE_SIZE.x - 1.0:
+				continue
+			var free := true
+			for u: Dictionary in lanes_used:
+				if absf(float(u["x"]) - x_c) < 4.0 and int(u["lo"]) <= hi and lo <= int(u["hi"]):
+					free = false
+					break
+			if free:
+				pick_x = x_c
+				pick_side = side
+				pick_lane = lane
+				found = true
+				break
+		if found:
+			break
+	lanes_used.append({"x": pick_x, "lo": lo, "hi": hi})
+	var x_edge := a.x + NODE_SIZE.x if pick_side > 0 else a.x
+	var x_lane := pick_x
+	# Pistas mais afastadas entram/saem um pouco fora do meio do nó.
+	var dy := 6.0 * float(pick_lane)
+	var y0 := a.y + NODE_SIZE.y / 2.0 + dy
+	var y1 := b.y + NODE_SIZE.y / 2.0 - dy
+	return [Vector2(x_edge, y0), Vector2(x_lane, y0), Vector2(x_lane, y1), Vector2(x_edge, y1)]
 
 # --- Estado / redesenho ------------------------------------------------------
 

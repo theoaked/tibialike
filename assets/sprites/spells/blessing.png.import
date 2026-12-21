@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bro6a3jmodtkt"
-path="res://.godot/imported/scroll_ice_lance.png-aa0aeab3e0aa339f58d2344dd368d3c0.ctex"
+uid="uid://rgodb7v13eka"
+path="res://.godot/imported/blessing.png-9ca9eb0d54d6c25aed4be0a02011f8ec.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/scroll_ice_lance.png"
-dest_files=["res://.godot/imported/scroll_ice_lance.png-aa0aeab3e0aa339f58d2344dd368d3c0.ctex"]
+source_file="res://assets/sprites/spells/blessing.png"
+dest_files=["res://.godot/imported/blessing.png-9ca9eb0d54d6c25aed4be0a02011f8ec.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1d34mysxhi3w"
-path="res://.godot/imported/scroll_fire_bolt.png-3f3bca6b597c4bdea3e837607f51ec0f.ctex"
+uid="uid://cppff8elmxvi3"
+path="res://.godot/imported/triple_shot.png-4a1d36f3e0613c903bfb1f07405a11d6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/scroll_fire_bolt.png"
-dest_files=["res://.godot/imported/scroll_fire_bolt.png-3f3bca6b597c4bdea3e837607f51ec0f.ctex"]
+source_file="res://assets/sprites/spells/triple_shot.png"
+dest_files=["res://.godot/imported/triple_shot.png-4a1d36f3e0613c903bfb1f07405a11d6.ctex"]
 
 [params]
 

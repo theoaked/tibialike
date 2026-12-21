@@ -39,6 +39,9 @@ var _traveled: float = 0.0
 var _spent: bool = false
 
 func _ready() -> void:
+	# O WorldManager limpa este grupo na troca de mapa (projéteis do player
+	# soltos no Main e hostis dentro do mapa).
+	add_to_group("projectile")
 	if hostile:
 		collision_layer = ENEMY_PROJECTILE_LAYER
 		collision_mask = 2 | 1

@@ -47,14 +47,6 @@ enum AimSource { MOUSE, PAD }
 @onready var spell_caster: SpellCaster = $SpellCaster
 @onready var equipment: Equipment = $Equipment
 @onready var melee_fx: Node2D = $MeleeFX
-# Sprite estático (pode ser trocado pelo CharacterVisual do Agente de arte).
-@onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
-
-const HURT_FLASH_COLOR := Color(1.5, 0.3, 0.3, 1)
-const HURT_FLASH_DURATION := 0.18
-var _base_modulate: Color = Color.WHITE
-var _hurt_tween: Tween
-
 var _attack_cd: float = 0.0
 var _spawn_position: Vector2
 
@@ -68,8 +60,6 @@ var _suppress_attack: bool = false
 func _ready() -> void:
 	add_to_group("player")
 	_spawn_position = global_position
-	if sprite:
-		_base_modulate = sprite.modulate
 	stats.damaged.connect(_on_damaged)
 	stats.died.connect(_on_died)
 	stats.leveled_up.connect(_on_leveled_up)
@@ -148,7 +138,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	# Ações cast_1..cast_N no Input Map (N = SpellCaster.MAX_SLOTS).
 	for i in SpellCaster.MAX_SLOTS:
-		if event.is_action_pressed("cast_%d" % (i + 1)):
+		var action := "cast_%d" % (i + 1)
+		if event.is_action_pressed(action):
+			# Gatilho analógico (LT = cast_3) manda vários eventos de eixo
+			# enquanto está apertado: só a borda de descida conta.
+			if event is InputEventJoypadMotion and not Input.is_action_just_pressed(action):
+				return
 			spell_caster.cast(i)
 			return
 
@@ -301,19 +296,10 @@ func _try_click_interact() -> bool:
 
 # --- Eventos -----------------------------------------------------------------
 
+## O flash vermelho de dano é do Visual (CharacterVisual escuta
+## Stats.damaged sozinho e chama play_hurt) — aqui só o relay pro EventBus.
 func _on_damaged(amount: int, source: Node) -> void:
 	EventBus.player_damaged.emit(amount, source)
-	_visual_call("play_hurt")
-	_play_hurt_flash()
-
-func _play_hurt_flash() -> void:
-	if sprite == null or not sprite.visible:
-		return
-	if _hurt_tween:
-		_hurt_tween.kill()
-	sprite.modulate = HURT_FLASH_COLOR
-	_hurt_tween = create_tween()
-	_hurt_tween.tween_property(sprite, "modulate", _base_modulate, HURT_FLASH_DURATION)
 
 func _on_enemy_killed(_enemy: Node, xp_reward: int) -> void:
 	stats.add_xp(xp_reward)

@@ -5,7 +5,7 @@ extends HBoxContainer
 
 const SLOT_SIZE := Vector2(96, 56)
 ## Botão do gamepad de cada slot (ver ações cast_N no project.godot).
-const PAD_BUTTONS := ["X", "Y", "B", "LB", "RB"]
+const PAD_BUTTONS := ["X", "Y", "LT", "LB", "RB"]
 
 var _caster: SpellCaster
 var _slot_panels: Array = []

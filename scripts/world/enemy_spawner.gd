@@ -126,6 +126,11 @@ func _physics_process(delta: float) -> void:
 	var mob := _current as CharacterBody2D
 	if mob == null or not is_instance_valid(mob) or not mob.is_inside_tree() or leash_range <= 0.0:
 		return
+	# Morrendo (animação de morte tocando; o Enemy sai do grupo "enemy"):
+	# não pilota mais — senão o corpo "deslizava" de volta pro spawn.
+	if not mob.is_in_group("enemy"):
+		_returning = false
+		return
 	if not _returning:
 		if mob.global_position.distance_to(global_position) > leash_range or _in_safe_zone(mob.global_position):
 			_start_return(mob)
