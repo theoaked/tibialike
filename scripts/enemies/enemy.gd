@@ -30,6 +30,8 @@ const PROJECTILE_SCENE := preload("res://scenes/combat/projectile.tscn")
 const DEATH_ANIM_TIMEOUT := 2.0
 ## Recalcula o caminho pelo menos a cada N passos.
 const PATH_REFRESH_STEPS := 4
+## Sem caminho/passo possível: espera isto (s) antes de rodar o A* de novo.
+const REPATH_FAIL_WAIT := 0.35
 ## Mob à distância recua se o alvo chegar mais perto que isto (tiles).
 const RANGED_MIN_TILES := 4
 ## Colisão (CharacterBody2D) no máximo deste tamanho — cabe no tile. Só
@@ -77,6 +79,7 @@ var _mover: GridMover
 var _path: Array[Vector2i] = []
 var _path_goal := Vector2i(-99999, -99999)
 var _steps_since_path := 0
+var _repath_wait := 0.0
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -152,6 +155,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_repath_wait = maxf(0.0, _repath_wait - delta)
 	if _slow_time > 0.0:
 		_slow_time = maxf(0.0, _slow_time - delta)
 		if _slow_time == 0.0:
@@ -230,6 +234,8 @@ func _advance_toward(goal: Vector2i, left: float, px_speed: float) -> bool:
 		return false
 	if not Grid.has_map():
 		return _greedy_step(goal, left, px_speed)
+	if _repath_wait > 0.0:
+		return false  # última busca não achou passo: espera um pouco
 	if _path.size() < 2 or _path_goal != goal or _path[0] != my or _steps_since_path >= PATH_REFRESH_STEPS:
 		_repath(goal)
 	for attempt in 2:
@@ -244,6 +250,9 @@ func _advance_toward(goal: Vector2i, left: float, px_speed: float) -> bool:
 				return true
 		if attempt == 0:
 			_repath(goal)  # bloqueado (outra criatura entrou no caminho)
+	# Sem passo possível (cercado / alvo inalcançável): não refaz o A* todo
+	# frame.
+	_repath_wait = REPATH_FAIL_WAIT
 	return false
 
 func _repath(goal: Vector2i) -> void:
@@ -298,6 +307,7 @@ func _step_away(from_cell: Vector2i, left: float) -> bool:
 ## `home` a `move_speed × speed_mult`. true = chegou (ou o tile de casa está
 ## ocupado e já está ao lado).
 func return_tick(delta: float, home: Vector2i, speed_mult: float) -> bool:
+	_repath_wait = maxf(0.0, _repath_wait - delta)
 	if _mover.needs_sync():
 		_mover.sync()
 	var left := _mover.tick(delta)

@@ -49,6 +49,7 @@ var _current: Node = null
 var _timer: Timer
 var _returning: bool = false
 var _return_time: float = 0.0
+var _return_limit: float = RETURN_STUCK_TIME
 
 func _ready() -> void:
 	add_to_group("enemy_spawner")
@@ -143,7 +144,7 @@ func _physics_process(delta: float) -> void:
 			_start_return(mob)
 		return
 	_return_time += delta
-	if _return_time >= RETURN_STUCK_TIME or not mob.has_method("return_tick"):
+	if _return_time >= _return_limit or not mob.has_method("return_tick"):
 		_finish_return(mob)
 		return
 	if mob.return_tick(delta, Grid.world_to_cell(global_position), RETURN_SPEED_MULT):
@@ -152,6 +153,11 @@ func _physics_process(delta: float) -> void:
 func _start_return(mob: CharacterBody2D) -> void:
 	_returning = true
 	_return_time = 0.0
+	# Tempo de sobra pra andar de volta pela grade (mob lento longe de casa
+	# não teleporta à toa); mínimo RETURN_STUCK_TIME.
+	var speed := float(mob.get("move_speed")) if mob.get("move_speed") != null else 60.0
+	var dist := mob.global_position.distance_to(global_position)
+	_return_limit = maxf(RETURN_STUCK_TIME, dist / maxf(1.0, speed * RETURN_SPEED_MULT) * 1.8)
 	mob.set_physics_process(false)
 
 func _finish_return(mob: CharacterBody2D) -> void:
