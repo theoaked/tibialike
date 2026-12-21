@@ -1,7 +1,9 @@
 extends Node
-## Carrega data/mobs.json — apenas dados não-visuais (loot, talvez stats no
-## futuro). Stats atuais ainda vêm do @export na cena do inimigo, dá pra
-## migrar para cá quando virar gargalo.
+## Carrega data/mobs.json — definição completa de cada mob: stats de combate
+## (max_hp, move_speed, aggro/attack_range, attack_damage, cooldown,
+## xp_reward, defense), bloco `ranged` opcional, `visual` (cor/tamanho do
+## placeholder) e `loot`. O `Enemy._apply_mob_config` lê daqui no _ready e
+## sobrescreve os @export da cena; o @export só vale para mob sem entrada.
 
 const MOBS_PATH := "res://data/mobs.json"
 
