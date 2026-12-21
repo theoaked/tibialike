@@ -1,0 +1,257 @@
+extends Node
+## Autoload `WorldManager`: troca o mapa atual dentro de `main.tscn`
+## mantendo Player, HUD e painéis. Também guarda o estado do mundo que vai
+## no save: mapa atual, baús abertos e chefes derrotados.
+##
+## API:
+##   change_map(map_id, spawn_point_name)  — com fade de tela (assíncrono)
+##   load_map_now(map_id, spawn_point_name) — sem fade, síncrono (load do save)
+##   current_map_id / get_current_map()
+##   is_chest_opened(id) / mark_chest_opened(id) / get_chest_items(id, class)
+##   register_boss_kill(mob_id) / boss_kills(mob_id)
+##   serialize() / deserialize(data)   — chamados pelo SaveSystem
+## Signals: `EventBus.map_changed(map_id)`, `EventBus.chest_opened`,
+## `EventBus.boss_defeated`.
+##
+## Mapas: `scenes/world/world_<map_id>.tscn` (raiz com `game_map.gd`).
+## Ao trocar, o mapa antigo é liberado inteiro (mobs, corpos, drops e
+## projéteis de inimigo moram nele) e os projéteis/FX do player soltos no
+## Main também são removidos. Mapa recarregado = mobs e chefe renascem.
+
+const MAPS := {
+	"town": "res://scenes/world/world_town.tscn",
+	"crypt": "res://scenes/world/world_crypt.tscn",
+	"cave": "res://scenes/world/world_cave.tscn",
+}
+const DEFAULT_MAP := "town"
+const DEFAULT_SPAWN := "PlayerSpawn"
+const CHESTS_PATH := "res://data/chests.json"
+const FADE_TIME := 0.25
+
+var current_map_id: String = DEFAULT_MAP
+## chest_id -> true
+var opened_chests: Dictionary = {}
+## mob_id -> quantas vezes o chefe foi derrotado
+var bosses_defeated: Dictionary = {}
+
+var _chests: Dictionary = {}
+var _changing: bool = false
+var _fade_layer: CanvasLayer
+var _fade_rect: ColorRect
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_load_chests()
+	_build_fade()
+	EventBus.player_died.connect(_on_player_died)
+
+# ------------------------------------------------------------------ mapas
+
+func is_changing() -> bool:
+	return _changing
+
+func has_map(map_id: String) -> bool:
+	return MAPS.has(map_id)
+
+## Mapa atual (nó `World` do Main) ou null.
+func get_current_map() -> Node:
+	var main := _get_main()
+	return main.get_node_or_null("World") if main else null
+
+## Troca de mapa com fade. Seguro de chamar de dentro de callbacks de física
+## (body_entered): a troca real acontece depois do fade-out.
+func change_map(map_id: String, spawn_point_name: String = DEFAULT_SPAWN) -> void:
+	if _changing:
+		return
+	if not MAPS.has(map_id):
+		push_error("WorldManager.change_map: mapa desconhecido '%s'." % map_id)
+		return
+	_changing = true
+	var tw := create_tween()
+	tw.tween_property(_fade_rect, "color:a", 1.0, FADE_TIME)
+	await tw.finished
+	# Fora do flush de física: liberar/adicionar corpos aqui é seguro.
+	await get_tree().physics_frame
+	_swap_map(map_id, spawn_point_name)
+	var tw2 := create_tween()
+	tw2.tween_property(_fade_rect, "color:a", 0.0, FADE_TIME)
+	await tw2.finished
+	_changing = false
+
+## Troca imediata, sem fade (usada pelo load do save e por testes).
+func load_map_now(map_id: String, spawn_point_name: String = DEFAULT_SPAWN) -> void:
+	if not MAPS.has(map_id):
+		push_warning("WorldManager: mapa '%s' desconhecido — usando %s." % [map_id, DEFAULT_MAP])
+		map_id = DEFAULT_MAP
+	_swap_map(map_id, spawn_point_name)
+
+## Chamado pelo Main no boot: o mapa inicial (World do main.tscn) já está
+## na árvore — só sincroniza id, câmera e avisa os ouvintes.
+func attach_initial_map() -> void:
+	var world := get_current_map()
+	if world == null:
+		return
+	if world.get("map_id") != null:
+		current_map_id = String(world.get("map_id"))
+	var player := get_tree().get_first_node_in_group("player")
+	if player:
+		_apply_camera_limits(player, world)
+	EventBus.map_changed.emit(current_map_id)
+
+func _swap_map(map_id: String, spawn_point_name: String) -> void:
+	var main := _get_main()
+	if main == null:
+		push_error("WorldManager: Main não encontrado.")
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var old := main.get_node_or_null("World")
+	var same_map: bool = old != null and old.get("map_id") == map_id
+	if not same_map:
+		_clear_loose_nodes(main, old)
+		var index: int = old.get_index() if old else 0
+		if old:
+			main.remove_child(old)
+			old.queue_free()
+		var scene := load(MAPS[map_id]) as PackedScene
+		var world := scene.instantiate()
+		world.name = "World"
+		main.add_child(world)
+		main.move_child(world, index)
+	current_map_id = map_id
+	var world_now := main.get_node_or_null("World")
+	if player:
+		var sp: Node2D = world_now.get_spawn_point(spawn_point_name) if world_now and world_now.has_method("get_spawn_point") else null
+		if sp == null and world_now and world_now.has_method("get_spawn_point"):
+			sp = world_now.get_spawn_point(DEFAULT_SPAWN)
+		if sp:
+			player.global_position = sp.global_position
+		if player is CharacterBody2D:
+			(player as CharacterBody2D).velocity = Vector2.ZERO
+		_apply_camera_limits(player, world_now)
+	if not same_map and world_now:
+		var title := String(world_now.get("display_name")) if world_now.get("display_name") != null else map_id
+		EventBus.toast_requested.emit(title)
+	EventBus.map_changed.emit(map_id)
+
+## Remove projéteis/FX soltos no Main (o player adiciona os dele no
+## current_scene) e qualquer coisa marcada como projétil/corpo. Só mexe em
+## Node2D criados em runtime (owner != Main) — nós de `main.tscn` ficam.
+func _clear_loose_nodes(main: Node, old_world: Node) -> void:
+	for child in main.get_children():
+		if child == old_world or child.is_in_group("player") or child.owner == main:
+			continue
+		if child is Node2D:
+			child.queue_free()
+	for group in ["projectile", "corpse"]:
+		for n in get_tree().get_nodes_in_group(group):
+			n.queue_free()
+
+## Limita a câmera do player à área pintada do mapa.
+func _apply_camera_limits(player: Node, world: Node) -> void:
+	var cam := player.get_node_or_null("Camera2D") as Camera2D
+	if cam == null or world == null or not world.has_method("get_world_rect"):
+		return
+	var r: Rect2 = world.get_world_rect()
+	if r.size == Vector2.ZERO:
+		return
+	cam.limit_left = int(r.position.x)
+	cam.limit_top = int(r.position.y)
+	cam.limit_right = int(r.end.x)
+	cam.limit_bottom = int(r.end.y)
+	cam.reset_smoothing()
+
+func _on_player_died() -> void:
+	# O player volta pro spawn dele (na cidade). Se morreu numa dungeon,
+	# leva ele pra cidade de verdade. Deferred: o player.gd reposiciona
+	# logo depois de emitir player_died.
+	var world := get_current_map()
+	if world and bool(world.get("is_dungeon")):
+		change_map.call_deferred(DEFAULT_MAP, DEFAULT_SPAWN)
+
+# ------------------------------------------------------------------ baús
+
+func _load_chests() -> void:
+	var f := FileAccess.open(CHESTS_PATH, FileAccess.READ)
+	if f == null:
+		push_error("WorldManager: não consegui abrir %s" % CHESTS_PATH)
+		return
+	var parsed = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("WorldManager: %s não é um JSON object válido" % CHESTS_PATH)
+		return
+	_chests = parsed
+
+func get_chest(chest_id: String) -> Dictionary:
+	return _chests.get(chest_id, {})
+
+## Itens do baú para a classe: `gold` + `items` + `by_class[class_id]`.
+func get_chest_items(chest_id: String, class_id: String = "") -> Array:
+	var def := get_chest(chest_id)
+	var out: Array = []
+	if int(def.get("gold", 0)) > 0:
+		out.append({"item_id": "gold_coin", "count": int(def["gold"])})
+	for e in def.get("items", []):
+		out.append({"item_id": String(e.get("item_id", "")), "count": int(e.get("count", 1))})
+	for e in def.get("by_class", {}).get(class_id, []):
+		out.append({"item_id": String(e.get("item_id", "")), "count": int(e.get("count", 1))})
+	return out
+
+func is_chest_opened(chest_id: String) -> bool:
+	return bool(opened_chests.get(chest_id, false))
+
+func mark_chest_opened(chest_id: String) -> void:
+	opened_chests[chest_id] = true
+
+# ------------------------------------------------------------------ chefes
+
+func register_boss_kill(mob_id: String) -> void:
+	bosses_defeated[mob_id] = int(bosses_defeated.get(mob_id, 0)) + 1
+	var mob_name := String(MobDB.get_mob(mob_id).get("name", mob_id))
+	EventBus.toast_requested.emit("Chefe derrotado: %s!" % mob_name)
+	EventBus.boss_defeated.emit(mob_id, current_map_id)
+
+func boss_kills(mob_id: String) -> int:
+	return int(bosses_defeated.get(mob_id, 0))
+
+# ------------------------------------------------------------------ save
+
+func serialize() -> Dictionary:
+	return {
+		"map_id": current_map_id,
+		"opened_chests": opened_chests.duplicate(),
+		"bosses_defeated": bosses_defeated.duplicate(),
+	}
+
+## Restaura o estado do mundo e carrega o mapa salvo (sem fade). Saves
+## antigos sem `world` caem na cidade.
+func deserialize(data: Dictionary) -> void:
+	opened_chests = data.get("opened_chests", {}).duplicate()
+	bosses_defeated = {}
+	var bd: Dictionary = data.get("bosses_defeated", {})
+	for k in bd.keys():
+		bosses_defeated[String(k)] = int(bd[k])
+	load_map_now(String(data.get("map_id", DEFAULT_MAP)), DEFAULT_SPAWN)
+
+## Partida nova: zera o estado do mundo e volta pra cidade.
+func reset() -> void:
+	opened_chests.clear()
+	bosses_defeated.clear()
+	load_map_now(DEFAULT_MAP, DEFAULT_SPAWN)
+
+# ------------------------------------------------------------------ util
+
+func _get_main() -> Node:
+	var scene := get_tree().current_scene
+	if scene and scene.has_node("World"):
+		return scene
+	return null
+
+func _build_fade() -> void:
+	_fade_layer = CanvasLayer.new()
+	_fade_layer.layer = 100
+	add_child(_fade_layer)
+	_fade_rect = ColorRect.new()
+	_fade_rect.color = Color(0, 0, 0, 0)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade_layer.add_child(_fade_rect)

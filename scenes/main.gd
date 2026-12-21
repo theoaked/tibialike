@@ -4,11 +4,16 @@ extends Node2D
 ##  - hotkeys de save/load (F5/F9)
 ##
 ## A árvore de cena é montada via `main.tscn` (World, Player, HUD, painéis).
+## `World` é o mapa atual — o autoload WorldManager troca esse nó ao passar
+## por uma escada (MapExit), mantendo Player/HUD/painéis.
 ## Aqui só ficam comportamentos globais que não cabem em nenhum nó específico.
 
 const CLASS_SELECT_SCENE := preload("res://scenes/ui/class_select.tscn")
 
 func _ready() -> void:
+	# Mapa inicial (World = world_town). O WorldManager troca este nó por
+	# outro mapa (crypt/cave) via MapExit ou no load do save.
+	WorldManager.attach_initial_map.call_deferred()
 	# Adiado: precisa do Player/Stats/Inventory/HUD já no _ready deles
 	# antes de aplicar classe / estado salvo.
 	if SaveSystem.has_save():

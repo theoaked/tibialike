@@ -74,3 +74,11 @@ signal loot_closed()
 # Mensagem curta pro jogador (toast no topo da HUD). Qualquer sistema pode
 # emitir — ex: "Sua classe não pode usar este item", "Nova magia!".
 signal toast_requested(message: String)
+
+# Mundo / mapas (WorldManager). `map_changed` dispara depois que o mapa novo
+# entrou na árvore e o player já foi posicionado no spawn point.
+signal map_changed(map_id: String)
+# Baú de recompensa aberto (1x por save). `items` = [{item_id, count}].
+signal chest_opened(chest_id: String, items: Array)
+# Chefe de dungeon derrotado (mob com rank "boss").
+signal boss_defeated(mob_id: String, map_id: String)

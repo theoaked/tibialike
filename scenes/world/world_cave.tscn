@@ -1,0 +1,129 @@
+[gd_scene load_steps=7 format=3 uid="uid://b1worldcave01"]
+
+[ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/world/cave_tiles.tscn" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/game_map.gd" id="4_map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://b1chest00001" path="res://scenes/world/chest.tscn" id="6_chest"]
+
+[node name="WorldCave" type="Node2D"]
+script = ExtResource("4_map")
+map_id = "cave"
+display_name = "Caverna"
+is_dungeon = true
+
+[node name="CaveTiles" parent="." instance=ExtResource("3_tiles")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(272, 784)
+
+[node name="ExitToTown" type="Area2D" parent="."]
+position = Vector2(144, 784)
+script = ExtResource("5_exit")
+target_map = "town"
+target_spawn = "FromCave"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="ExitBossRoom" type="Area2D" parent="."]
+position = Vector2(2416, 688)
+script = ExtResource("5_exit")
+target_map = "town"
+target_spawn = "FromCave"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="GoblinSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(688, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 280.0
+
+[node name="GoblinSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(880, 400)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 280.0
+
+[node name="GoblinArcherSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(816, 208)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin_archer"
+leash_range = 280.0
+
+[node name="GoblinSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(688, 1200)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 280.0
+
+[node name="GoblinSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(784, 1296)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 280.0
+
+[node name="GoblinArcherSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(880, 1360)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin_archer"
+leash_range = 280.0
+
+[node name="OrcSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1296, 720)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 280.0
+
+[node name="OrcSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1488, 880)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 280.0
+
+[node name="OrcShamanSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1392, 816)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc_shaman"
+leash_range = 280.0
+
+[node name="OrcShamanSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1872, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc_shaman"
+leash_range = 280.0
+
+[node name="GoblinArcherSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(2064, 336)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin_archer"
+leash_range = 280.0
+
+[node name="OrcSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1968, 208)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 280.0
+
+[node name="CaveTrollSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1968, 1328)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "cave_troll"
+leash_range = 280.0
+
+[node name="OrcSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1872, 1232)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 280.0
+
+[node name="BossSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(2320, 816)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "necromancer"
+leash_range = 320.0
+
+[node name="RewardChest" parent="." instance=ExtResource("6_chest")]
+position = Vector2(2448, 816)
+chest_id = "cave_reward"

@@ -1,9 +1,18 @@
 extends SceneTree
-## Gera `assets/tiles/world_tileset.tres` (TileSet com colisão) e
-## `scenes/world/town_tiles.tscn` (mapa da cidade pintado em 2 TileMapLayers).
+## Gera `scenes/world/town_tiles.tscn` (cidade + arredores pintados em 2
+## TileMapLayers) e, se pedido, `assets/tiles/world_tileset.tres` (TileSet
+## com colisão, compartilhado por todos os mapas).
 ##
 ## Rodar (na raiz do projeto, depois de `--import`):
 ##   godot --headless --path . --script res://tools/build_town_tiles.gd
+##   godot --headless --path . --script res://tools/build_town_tiles.gd -- --tileset
+## (o TileSet só é regravado com `--tileset` ou se ainda não existir).
+##
+## Layout: cidade murada no centro (zona segura, sem mobs) com portões
+## abertos ao norte, sul e leste; estrada em anel por fora da muralha;
+## floresta densa com clareiras (CLEARINGS) ligadas ao anel por trilhas —
+## é nas clareiras que ficam os spawners de world_town.tscn. A clareira
+## "graveyard" tem a escada da Cripta e a "cave" a entrada da Caverna.
 ##
 ## ATENÇÃO: rodar de novo SOBRESCREVE town_tiles.tscn (perde pinturas feitas
 ## à mão no editor). Depois que o mapa for editado no editor, trate a cena
@@ -46,12 +55,18 @@ const TILES := {
 	"chest": [Vector2i(2, 5), "obj"], "dead_tree": [Vector2i(3, 5), "obj"],
 }
 
-# Mapa total (células): x -30..29, y -20..19 => cobre a câmera nas bordas.
-const MAP_MIN := Vector2i(-30, -20)
-const MAP_MAX := Vector2i(29, 19)
+# Mapa total (células): x -50..49, y -40..39 (3200 x 2560 px). A câmera é
+# limitada a esta área pelo WorldManager.
+const MAP_MIN := Vector2i(-50, -40)
+const MAP_MAX := Vector2i(49, 39)
+# Borda de árvores sem falhas (fecha o mapa).
+const BORDER := 3
 # Muralha (anel com colisão). Interior jogável: x -19..18, y -10..9.
 const WALL_MIN := Vector2i(-20, -11)
 const WALL_MAX := Vector2i(19, 10)
+# Estrada em anel por fora da muralha (faixa de 2 tiles na borda deste ret.).
+const RING_MIN := Vector2i(-23, -14)
+const RING_MAX := Vector2i(22, 13)
 # Praça central pavimentada.
 const PLAZA_MIN := Vector2i(-7, -5)
 const PLAZA_MAX := Vector2i(6, 4)
@@ -65,12 +80,25 @@ const HOUSES := [
 # Lago: água funda + anel raso (raso é andável).
 const LAKE_DEEP_MIN := Vector2i(-17, -5)
 const LAKE_DEEP_MAX := Vector2i(-14, -3)
-# Pontos que precisam ficar livres de árvores/objetos (spawns e NPCs atuais
-# do world_town.tscn, em pixels). Raio de folga em células.
+# Clareiras na floresta: id -> [centro (célula), raio, ponto de chegada no
+# anel (a trilha vai na horizontal a partir do centro e depois na vertical)].
+const CLEARINGS := {
+	"north": [Vector2i(0, -24), 6, Vector2i(0, -14)],
+	"northeast": [Vector2i(26, -26), 6, Vector2i(21, -14)],
+	"east": [Vector2i(34, 0), 7, Vector2i(22, 0)],
+	"southeast": [Vector2i(28, 24), 6, Vector2i(21, 13)],
+	"south": [Vector2i(0, 24), 6, Vector2i(0, 13)],
+	"southwest": [Vector2i(-28, 24), 6, Vector2i(-22, 13)],
+	"west": [Vector2i(-35, 2), 6, Vector2i(-22, 2)],
+	"graveyard": [Vector2i(-30, -25), 7, Vector2i(-22, -14)],
+	# A caverna fica mais longe: a trilha sai da clareira nordeste.
+	"cave": [Vector2i(40, -33), 5, Vector2i(26, -26)],
+}
+# Pontos que precisam ficar livres de árvores/objetos dentro da cidade
+# (NPCs e PlayerSpawn de world_town.tscn, em pixels). Raio em células.
 const KEEP_CLEAR_PX := [
-	Vector2(0, 0), Vector2(220, -120), Vector2(-260, 140), Vector2(-380, -200),
-	Vector2(360, 220), Vector2(450, -250), Vector2(-460, 250), Vector2(540, 0),
-	Vector2(-180, -60), Vector2(180, 60),
+	Vector2(0, 0), Vector2(-180, -60), Vector2(180, 60), Vector2(-320, 20),
+	Vector2(80, -170), Vector2(-40, 170), Vector2(300, 90),
 ]
 const KEEP_CLEAR_RADIUS := 3
 
@@ -78,13 +106,15 @@ var _rng := RandomNumberGenerator.new()
 
 func _init() -> void:
 	_rng.seed = 20261221
-	var tileset := _build_tileset()
-	var err := ResourceSaver.save(tileset, TILESET_PATH)
-	if err != OK:
-		push_error("Falha ao salvar TileSet: %d" % err)
-		quit(1)
-		return
-	tileset = load(TILESET_PATH)
+	var err := OK
+	if "--tileset" in OS.get_cmdline_user_args() or not ResourceLoader.exists(TILESET_PATH):
+		err = ResourceSaver.save(_build_tileset(), TILESET_PATH)
+		if err != OK:
+			push_error("Falha ao salvar TileSet: %d" % err)
+			quit(1)
+			return
+		print("TileSet regravado: %s" % TILESET_PATH)
+	var tileset: TileSet = load(TILESET_PATH)
 	var root := _build_scene(tileset)
 	var packed := PackedScene.new()
 	packed.pack(root)
@@ -93,7 +123,7 @@ func _init() -> void:
 		push_error("Falha ao salvar cena: %d" % err)
 		quit(1)
 		return
-	print("OK: %s e %s gerados." % [TILESET_PATH, SCENE_PATH])
+	print("OK: %s gerado." % SCENE_PATH)
 	root.free()
 	quit(0)
 
@@ -137,6 +167,9 @@ func _build_scene(tileset: TileSet) -> Node2D:
 	var objects := TileMapLayer.new()
 	objects.name = "Objects"
 	objects.tile_set = tileset
+	# Contrato do minimapa: o chão de cada mapa fica no grupo
+	# "minimap_ground" (persistente na cena).
+	ground.add_to_group("minimap_ground", true)
 	root.add_child(ground)
 	root.add_child(objects)
 	ground.owner = root
@@ -172,6 +205,92 @@ func _is_road(c: Vector2i) -> bool:
 		return true
 	return false
 
+func _gate_cells() -> Array[Vector2i]:
+	return [Vector2i(-1, WALL_MIN.y), Vector2i(0, WALL_MIN.y),
+		Vector2i(-1, WALL_MAX.y), Vector2i(0, WALL_MAX.y),
+		Vector2i(WALL_MAX.x, -1), Vector2i(WALL_MAX.x, 0)]
+
+## Estrada em anel (faixa de 2 tiles) + trechos portão -> anel.
+func _is_outer_road(c: Vector2i) -> bool:
+	if _in_rect(c, RING_MIN, RING_MAX) and not _in_rect(c, RING_MIN + Vector2i(2, 2), RING_MAX - Vector2i(2, 2)):
+		return true
+	# Portões norte/sul (x -1..0) e leste (y -1..0) até o anel.
+	if _in_rect(c, Vector2i(-1, RING_MIN.y), Vector2i(0, WALL_MIN.y)):
+		return true
+	if _in_rect(c, Vector2i(-1, WALL_MAX.y), Vector2i(0, RING_MAX.y)):
+		return true
+	if _in_rect(c, Vector2i(WALL_MAX.x, -1), Vector2i(RING_MAX.x, 0)):
+		return true
+	return false
+
+## Trilha 2 tiles de largura: horizontal de `a` até x de `b`, depois vertical.
+func _on_path(c: Vector2i, a: Vector2i, b: Vector2i) -> bool:
+	var x0 := mini(a.x, b.x)
+	var x1 := maxi(a.x, b.x)
+	if c.x >= x0 and c.x <= x1 + 1 and (c.y == a.y or c.y == a.y + 1):
+		return true
+	var y0 := mini(a.y, b.y)
+	var y1 := maxi(a.y, b.y)
+	return c.y >= y0 and c.y <= y1 + 1 and (c.x == b.x or c.x == b.x + 1)
+
+## Id da clareira que contém a célula ("" se nenhuma).
+func _clearing_at(c: Vector2i) -> String:
+	for id: String in CLEARINGS:
+		var center: Vector2i = CLEARINGS[id][0]
+		var r: int = CLEARINGS[id][1]
+		if Vector2(c - center).length() <= r + 0.3:
+			return id
+	return ""
+
+func _is_trail(c: Vector2i) -> bool:
+	for id: String in CLEARINGS:
+		if _on_path(c, CLEARINGS[id][0], CLEARINGS[id][2]):
+			return true
+	return false
+
+## Arredores: anel, trilhas, clareiras e floresta.
+func _paint_outside(ground: TileMapLayer, objects: TileMapLayer, c: Vector2i) -> void:
+	var border := c.x < MAP_MIN.x + BORDER or c.x > MAP_MAX.x - BORDER \
+		or c.y < MAP_MIN.y + BORDER or c.y > MAP_MAX.y - BORDER
+	if border:
+		_put(ground, c, _pick(["grass_0", "grass_1", "grass_2"], [5, 3, 2]))
+		_put(objects, c, _pick(["tree_0", "tree_1"], [1, 1]))
+		return
+	if _is_outer_road(c) or _is_trail(c):
+		_put(ground, c, _pick(["dirt_0", "dirt_1"], [3, 1]))
+		return
+	var clearing := _clearing_at(c)
+	if clearing == "graveyard":
+		_put(ground, c, _pick(["grass_2", "grass_1", "dirt_1"], [6, 3, 1]))
+		return
+	if clearing == "cave":
+		_put(ground, c, _pick(["dirt_0", "dirt_1", "limestone"], [3, 2, 1]))
+		return
+	if clearing != "":
+		_put(ground, c, _pick(
+			["grass_0", "grass_1", "grass_2", "grass_flowers_red", "grass_flowers_yellow", "grass_flowers_blue"],
+			[40, 25, 15, 3, 3, 3]))
+		return
+	_put(ground, c, _pick(["grass_0", "grass_1", "grass_2"], [5, 3, 2]))
+	# Faixa limpa de 1 tile entre a muralha e o anel.
+	if _in_rect(c, RING_MIN + Vector2i(2, 2), RING_MAX - Vector2i(2, 2)):
+		return
+	# Floresta: densa, com algumas falhas e arbustos (arbusto não colide).
+	if _rng.randf() < 0.62:
+		_put(objects, c, _pick(["tree_0", "tree_1", "bush_0", "dead_tree"], [6, 6, 2, 1]))
+
+## Decoração especial das clareiras (lápides no cemitério da cripta, rochas
+## em volta da caverna).
+func _decorate_clearings(objects: TileMapLayer) -> void:
+	var g: Vector2i = CLEARINGS["graveyard"][0]
+	for off: Vector2i in [Vector2i(-4, -4), Vector2i(4, -4), Vector2i(-5, 1), Vector2i(5, 2), Vector2i(-2, 5)]:
+		_put(objects, g + off, "statue")
+	for off: Vector2i in [Vector2i(-6, -2), Vector2i(6, -2), Vector2i(0, -6)]:
+		_put(objects, g + off, "dead_tree")
+	var cv: Vector2i = CLEARINGS["cave"][0]
+	for x in range(-3, 4):
+		_put(objects, cv + Vector2i(x, -3), "stump" if absi(x) == 3 else "dead_tree")
+
 func _keep_clear(c: Vector2i) -> bool:
 	for p: Vector2 in KEEP_CLEAR_PX:
 		var pc := Vector2i(floori(p.x / TILE), floori(p.y / TILE))
@@ -198,10 +317,7 @@ func _paint(ground: TileMapLayer, objects: TileMapLayer) -> void:
 				_put(ground, c, _pick(["town_wall_0", "town_wall_1"], [3, 1]))
 				continue
 			if not inside:
-				_put(ground, c, _pick(["grass_0", "grass_1", "grass_2"], [5, 3, 2]))
-				# Floresta fora da muralha.
-				if _rng.randf() < 0.55:
-					_put(objects, c, _pick(["tree_0", "tree_1", "bush_0", "dead_tree"], [6, 6, 2, 1]))
+				_paint_outside(ground, objects, c)
 				continue
 			if house_cells.has(c):
 				continue  # pintado abaixo
@@ -229,12 +345,10 @@ func _paint(ground: TileMapLayer, objects: TileMapLayer) -> void:
 			elif r < 0.09:
 				_put(objects, c, _pick(["bush_0", "bush_1"], [1, 1]))
 
-	# Portões decorativos nas pontas das estradas (fechados = colisão; o
-	# mapa ainda não tem saída).
-	for c: Vector2i in [Vector2i(-1, WALL_MIN.y), Vector2i(0, WALL_MIN.y),
-			Vector2i(-1, WALL_MAX.y), Vector2i(0, WALL_MAX.y),
-			Vector2i(WALL_MAX.x, -1), Vector2i(WALL_MAX.x, 0)]:
-		_put(ground, c, "door_closed")
+	# Portões abertos nas pontas das estradas (norte, sul, leste): sem
+	# colisão, ligam a cidade ao anel externo.
+	for c: Vector2i in _gate_cells():
+		_put(ground, c, "door_open")
 
 	# Casas: parede de tijolo + piso de madeira + porta aberta + móveis.
 	for h: Array in HOUSES:
@@ -252,6 +366,8 @@ func _paint(ground: TileMapLayer, objects: TileMapLayer) -> void:
 		_put(objects, door, "door_open")
 		_put(objects, Vector2i(a.x + 1, a.y + 1), "crate")
 		_put(objects, Vector2i(b.x - 1, a.y + 1), "chest")
+
+	_decorate_clearings(objects)
 
 	# Fonte e estátuas na praça (fora do spawn do player em 0,0).
 	_put(objects, Vector2i(-1, -4), "fountain")

@@ -1,18 +1,24 @@
 extends SceneTree
-## Confere se algum NPC / spawner / item no chão / PlayerSpawn do
-## world_town.tscn ficou em cima (ou colado) de um tile com colisão (parede,
-## água funda, árvore...) ou dentro de uma casa (piso de madeira).
-## Útil depois de mover nós no editor ou repintar o mapa.
+## Confere, em TODOS os mapas (`scenes/world/world_*.tscn`), se algum NPC /
+## spawner / item no chão / baú / escada (MapExit) / spawn point ficou em
+## cima (ou colado) de um tile com colisão (parede, água funda, árvore...)
+## ou dentro de uma casa (piso de madeira). Também confere se algum spawner
+## de mob ficou dentro de uma SafeZone (ex: dentro dos muros da cidade).
+## Útil depois de mover nós no editor ou repintar/regerar um mapa.
 ##
 ##   godot --headless --path . --script res://tools/check_tile_collisions.gd
 ##
-## Lê a cena via SceneState (sem instanciar scripts de gameplay, que dependem
-## de autoloads indisponíveis no modo --script). Sai com código 1 se achar
-## problema.
+## Lê as cenas via SceneState (sem instanciar scripts de gameplay, que
+## dependem de autoloads). Os tiles vêm da cena instanciada `*_tiles.tscn`
+## filha da raiz do mapa. Sai com código 1 se achar problema.
 
-const WORLD := "res://scenes/world/world_town.tscn"
-const TILES := "res://scenes/world/town_tiles.tscn"
+const WORLDS := [
+	"res://scenes/world/world_town.tscn",
+	"res://scenes/world/world_crypt.tscn",
+	"res://scenes/world/world_cave.tscn",
+]
 const MARGIN := 14.0  # px de folga em volta do ponto (≈ meio corpo)
+const INTERESTING_PROPS := [&"npc_id", &"mob_id", &"item_id", &"chest_id", &"target_map"]
 
 var _done := false
 
@@ -21,55 +27,92 @@ func _process(_delta: float) -> bool:
 	# registrados — senão os scripts referenciados pela cena não compilam.
 	if not _done:
 		_done = true
-		_run()
+		var problems := 0
+		for w: String in WORLDS:
+			problems += _check_world(w)
+		print("TOTAL: %d problema(s) em %d mapa(s)." % [problems, WORLDS.size()])
+		quit(1 if problems > 0 else 0)
 	return false
 
-func _run() -> void:
-	var tiles_root: Node = (load(TILES) as PackedScene).instantiate()
-	var layers: Array[TileMapLayer] = []
-	for c in tiles_root.get_children():
-		if c is TileMapLayer:
-			layers.append(c)
-	var state := (load(WORLD) as PackedScene).get_state()
+func _check_world(world_path: String) -> int:
+	var state := (load(world_path) as PackedScene).get_state()
+	var tiles_root: Node = null
 	var tiles_offset := Vector2.ZERO
 	var points := {}
+	var spawners := {}
+	var safe_zones: Array[Rect2] = []
 	for i in state.get_node_count():
 		var path := String(state.get_node_path(i))
 		var node_name := String(state.get_node_name(i))
 		var pos := Vector2.ZERO
 		var interesting := false
+		var is_spawner := false
+		var zone_size := Vector2.ZERO
 		for p in state.get_node_property_count(i):
 			var prop := state.get_node_property_name(i, p)
 			var val = state.get_node_property_value(i, p)
 			if prop == &"position":
 				pos = val
-			elif prop in [&"npc_id", &"mob_id", &"item_id"]:
+			elif prop in INTERESTING_PROPS:
 				interesting = true
+				if prop == &"mob_id":
+					is_spawner = true
+			elif prop == &"size" and val is Vector2:
+				zone_size = val
+			elif prop == &"script" and val is Script and String(val.resource_path).ends_with("safe_zone.gd"):
+				interesting = false
 		if state.get_node_type(i) == &"Marker2D":
 			interesting = true
-		if node_name == "TownTiles":
+		var inst := state.get_node_instance(i)
+		if inst and inst.resource_path.ends_with("_tiles.tscn") and path.count("/") == 1:
+			tiles_root = inst.instantiate()
 			tiles_offset = pos
+		if node_name == "SafeZone" and zone_size != Vector2.ZERO:
+			safe_zones.append(Rect2(pos - zone_size / 2.0, zone_size))
 		# Só filhos diretos da raiz (path "./Nome").
 		if interesting and path.count("/") == 1:
 			points[node_name] = pos
+			if is_spawner:
+				spawners[node_name] = pos
+	if tiles_root == null:
+		print("[%s] PROBLEMA: nenhuma cena *_tiles.tscn filha da raiz." % world_path)
+		return 1
+	var layers: Array[TileMapLayer] = []
+	var has_minimap_ground := false
+	for c in tiles_root.get_children():
+		if c is TileMapLayer:
+			layers.append(c)
+			if c.is_in_group("minimap_ground"):
+				has_minimap_ground = true
 	var problems := 0
+	if not has_minimap_ground:
+		print("[%s] PROBLEMA: nenhum TileMapLayer no grupo minimap_ground." % world_path)
+		problems += 1
 	for node_name: String in points:
 		var pos: Vector2 = points[node_name]
 		for offset in [Vector2.ZERO, Vector2(MARGIN, 0), Vector2(-MARGIN, 0), Vector2(0, MARGIN), Vector2(0, -MARGIN)]:
 			var hit := _solid_at(layers, pos + offset - tiles_offset)
 			if hit != "":
-				print("PROBLEMA: %s em %s encosta no tile '%s'" % [node_name, pos, hit])
+				print("[%s] PROBLEMA: %s em %s encosta no tile '%s'" % [world_path, node_name, pos, hit])
 				problems += 1
 				break
 		var floor_name := _floor_at(layers, pos - tiles_offset)
 		if floor_name.begins_with("wood"):
-			print("PROBLEMA: %s em %s está dentro de uma casa (piso '%s')" % [node_name, pos, floor_name])
+			print("[%s] PROBLEMA: %s em %s está dentro de uma casa (piso '%s')" % [world_path, node_name, pos, floor_name])
 			problems += 1
-	print("%d pontos checados, %d problema(s)." % [points.size(), problems])
+		elif floor_name == "":
+			print("[%s] PROBLEMA: %s em %s está fora da área pintada" % [world_path, node_name, pos])
+			problems += 1
+	for node_name: String in spawners:
+		for z: Rect2 in safe_zones:
+			if z.has_point(spawners[node_name]):
+				print("[%s] PROBLEMA: spawner %s em %s está dentro da zona segura" % [world_path, node_name, spawners[node_name]])
+				problems += 1
+	print("[%s] %d pontos checados (%d spawners), %d problema(s)." % [world_path, points.size(), spawners.size(), problems])
 	tiles_root.free()
-	quit(1 if problems > 0 else 0)
+	return problems
 
-## Nome do tile com colisão nessa posição (local ao TownTiles), ou "".
+## Nome do tile com colisão nessa posição (local ao nó de tiles), ou "".
 func _solid_at(layers: Array[TileMapLayer], pos: Vector2) -> String:
 	for layer in layers:
 		var data := layer.get_cell_tile_data(layer.local_to_map(pos))
