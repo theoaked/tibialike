@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4xddw0b17e6d"
-path="res://.godot/imported/scroll_whirlwind.png-aabd1450b59f8aa2ada8ed40f838ac5a.ctex"
+uid="uid://tg0yqa4mau31"
+path="res://.godot/imported/arcane_shield.png-89b40cd197cacb54a7dae1390970a2ec.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/scroll_whirlwind.png"
-dest_files=["res://.godot/imported/scroll_whirlwind.png-aabd1450b59f8aa2ada8ed40f838ac5a.ctex"]
+source_file="res://assets/sprites/spells/arcane_shield.png"
+dest_files=["res://.godot/imported/arcane_shield.png-89b40cd197cacb54a7dae1390970a2ec.ctex"]
 
 [params]
 

@@ -237,11 +237,6 @@ ITEMS = {
     "wooden_shield": "item/armor/shields/buckler_1_new.png",
     "iron_shield": "item/armor/shields/shield_1.png",
     "lost_amulet": "item/amulet/face_1_gold.png",
-    "scroll_fire_bolt": "item/scroll/scroll-red.png",
-    "scroll_ice_lance": "item/scroll/scroll-blue.png",
-    "scroll_whirlwind": "item/scroll/scroll-grey.png",
-    "scroll_holy_arrow": "item/scroll/scroll-yellow.png",
-    "scroll_great_heal": "item/scroll/scroll-green.png",
 }
 
 

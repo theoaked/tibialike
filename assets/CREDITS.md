@@ -104,6 +104,25 @@ CC0 do pack acima; nenhum dos arquivos usados está em
 | `sprites/items/shadow_robe.png` | DCSS item/armour/robe_art2.png (escurecido) |
 | `sprites/items/ranger_mail.png` | DCSS item/armour/scale_mail2.png (recolor verde) |
 
+## Ícones das magias de perks (rodada v3)
+
+Gerados por `tools/build_spell_icons_v3.py` a partir do mesmo zip
+"Dungeon Crawl Stone Soup Full" (CC0) usado por `tools/build_assets.py`.
+Tiro Triplo usa o FX de projétil de `arrow_shot` (campo `fx` do spells.json);
+as demais magias novas são área/buff e não têm sprite de projétil.
+
+| Arquivo | Origem |
+|---|---|
+| `sprites/spells/ground_slam.png` | DCSS gui/spells/earth/shatter_new.png |
+| `sprites/spells/battle_cry.png` | DCSS gui/spells/enchantment/berserker_rage_new.png |
+| `sprites/spells/iron_skin.png` | DCSS gui/spells/earth/stoneskin_new.png (recolor aço) |
+| `sprites/spells/frost_nova.png` | DCSS gui/spells/ice/ozocubus_refrigeration_new.png |
+| `sprites/spells/meteor.png` | DCSS gui/spells/fire/fire_storm_new.png |
+| `sprites/spells/arcane_shield.png` | DCSS gui/spells/ice/condensation_shield_new.png (recolor roxo) |
+| `sprites/spells/triple_shot.png` | DCSS gui/spells/poison/poison_arrow_new.png (recolor dourado) |
+| `sprites/spells/arrow_rain.png` | DCSS gui/spells/earth/sandblast_new.png (recolor dourado) |
+| `sprites/spells/blessing.png` | DCSS gui/spells/summoning/mass_abjuration.png (recolor dourado) |
+
 ## Origem de cada arquivo (pack DCSS)
 
 Caminhos relativos a `assets/`. "DCSS x" = arquivo `x` dentro do pack.
@@ -154,11 +173,6 @@ Caminhos relativos a `assets/`. "DCSS x" = arquivo `x` dentro do pack.
 | `sprites/items/wooden_shield.png` | DCSS item/armor/shields/buckler_1_new.png |
 | `sprites/items/iron_shield.png` | DCSS item/armor/shields/shield_1.png |
 | `sprites/items/lost_amulet.png` | DCSS item/amulet/face_1_gold.png |
-| `sprites/items/scroll_fire_bolt.png` | DCSS item/scroll/scroll-red.png |
-| `sprites/items/scroll_ice_lance.png` | DCSS item/scroll/scroll-blue.png |
-| `sprites/items/scroll_whirlwind.png` | DCSS item/scroll/scroll-grey.png |
-| `sprites/items/scroll_holy_arrow.png` | DCSS item/scroll/scroll-yellow.png |
-| `sprites/items/scroll_great_heal.png` | DCSS item/scroll/scroll-green.png |
 | `sprites/items/rusty_sword.png` | DCSS item/weapon/long_sword_1_new.png (recolor ferrugem) |
 | `sprites/items/troll_hide.png` | DCSS item/armor/torso/animal_skin_2_new.png (recolor) |
 | `sprites/items/dark_essence.png` | DCSS item/misc/misc_orb.png (recolor) |

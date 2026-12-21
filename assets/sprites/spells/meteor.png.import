@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4bwudbtu0ry0"
-path="res://.godot/imported/scroll_great_heal.png-6d6c6d66c4f4ed694e012e6982e225b1.ctex"
+uid="uid://c2f20ivfx3cr8"
+path="res://.godot/imported/meteor.png-507fe85528a55311072de75d9bfa7605.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/scroll_great_heal.png"
-dest_files=["res://.godot/imported/scroll_great_heal.png-6d6c6d66c4f4ed694e012e6982e225b1.ctex"]
+source_file="res://assets/sprites/spells/meteor.png"
+dest_files=["res://.godot/imported/meteor.png-507fe85528a55311072de75d9bfa7605.ctex"]
 
 [params]
 

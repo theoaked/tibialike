@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfje6dcb86jb6"
-path="res://.godot/imported/scroll_holy_arrow.png-34b9192410ce6d9527cc227a6096d64f.ctex"
+uid="uid://djgloriy0w5c3"
+path="res://.godot/imported/arrow_rain.png-8675ee58b48eb3f52f2b089af5ed9cb7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/scroll_holy_arrow.png"
-dest_files=["res://.godot/imported/scroll_holy_arrow.png-34b9192410ce6d9527cc227a6096d64f.ctex"]
+source_file="res://assets/sprites/spells/arrow_rain.png"
+dest_files=["res://.godot/imported/arrow_rain.png-8675ee58b48eb3f52f2b089af5ed9cb7.ctex"]
 
 [params]
 
