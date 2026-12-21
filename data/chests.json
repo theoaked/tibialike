@@ -1,0 +1,29 @@
+{
+	"crypt_reward": {
+		"name": "Baú da Cripta",
+		"gold": 250,
+		"items": [
+			{ "item_id": "health_potion", "count": 3 },
+			{ "item_id": "mana_potion", "count": 2 }
+		],
+		"by_class": {
+			"knight": [{ "item_id": "crypt_blade", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }],
+			"mage": [{ "item_id": "bone_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }],
+			"paladin": [{ "item_id": "bone_bow", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }]
+		}
+	},
+	"cave_reward": {
+		"name": "Tesouro da Caverna",
+		"gold": 800,
+		"items": [
+			{ "item_id": "health_potion", "count": 5 },
+			{ "item_id": "mana_potion", "count": 5 },
+			{ "item_id": "dark_essence", "count": 2 }
+		],
+		"by_class": {
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }]
+		}
+	}
+}

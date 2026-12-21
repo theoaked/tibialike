@@ -244,6 +244,78 @@
 		"stack": false,
 		"equip": { "slot": "shield", "defense": 5, "classes": ["knight", "paladin"] }
 	},
+	"crypt_blade": {
+		"name": "Lâmina da Cripta",
+		"description": "Aço antigo, frio ao toque. Tirada do baú do Guerreiro Esqueleto.",
+		"type": "weapon",
+		"value": 350,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 10, "classes": ["knight"] }
+	},
+	"bone_staff": {
+		"name": "Cajado de Osso",
+		"description": "Ossos entalhados com runas da cripta.",
+		"type": "weapon",
+		"value": 350,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 2, "magic_power": 7, "classes": ["mage"] }
+	},
+	"bone_bow": {
+		"name": "Arco de Osso",
+		"description": "Leve e tenso. A corda nunca afrouxa.",
+		"type": "weapon",
+		"value": 350,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 7, "magic_power": 1, "ranged": true, "classes": ["paladin"] }
+	},
+	"obsidian_greatsword": {
+		"name": "Montante de Obsidiana",
+		"description": "Lâmina negra forjada nas profundezas da caverna.",
+		"type": "weapon",
+		"value": 900,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 16, "classes": ["knight"] }
+	},
+	"necro_staff": {
+		"name": "Cajado do Necromante",
+		"description": "Pulsa com a magia que ergueu os mortos.",
+		"type": "weapon",
+		"value": 900,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 3, "magic_power": 15, "classes": ["mage"] }
+	},
+	"hunter_longbow": {
+		"name": "Arco Longo do Caçador",
+		"description": "Alcance e força para derrubar trolls de longe.",
+		"type": "weapon",
+		"value": 900,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 13, "magic_power": 3, "ranged": true, "classes": ["paladin"] }
+	},
+	"obsidian_plate": {
+		"name": "Couraça de Obsidiana",
+		"description": "Placas negras que absorvem golpes como pedra.",
+		"type": "armor",
+		"value": 1000,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 14, "classes": ["knight"] }
+	},
+	"shadow_robe": {
+		"name": "Manto Sombrio",
+		"description": "Tecido escuro que sussurra feitiços esquecidos.",
+		"type": "armor",
+		"value": 1000,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 5, "magic_power": 7, "classes": ["mage"] }
+	},
+	"ranger_mail": {
+		"name": "Cota do Patrulheiro",
+		"description": "Malha leve reforçada com couro de troll.",
+		"type": "armor",
+		"value": 1000,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 10, "magic_power": 2, "classes": ["paladin"] }
+	},
 	"healing_herb": {
 		"name": "Erva Curativa",
 		"description": "Folhas perfumadas que a Curandeira usa nos seus remédios.",

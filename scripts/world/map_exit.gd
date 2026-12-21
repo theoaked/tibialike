@@ -1,0 +1,91 @@
+extends Area2D
+class_name MapExit
+## Saída de mapa (escada / passagem). Quando o player entra na área:
+##  - `auto_trigger = true`  → troca de mapa na hora;
+##  - `auto_trigger = false` → mostra o prompt (ex: "E para descer") e espera
+##    a ação `interact`.
+## O destino é `target_map` + `target_spawn` (nome de um Marker2D no grupo
+## `spawn_point` do mapa destino). Desenha a própria escada (não depende de
+## tile no atlas).
+
+@export var target_map: String = "town"
+@export var target_spawn: String = "PlayerSpawn"
+@export var prompt: String = "E para descer"
+@export var auto_trigger: bool = false
+## "down" desenha escada descendo (entrada de dungeon), "up" subindo,
+## "none" não desenha nada (passagem invisível).
+@export_enum("down", "up", "none") var stairs_style: String = "down"
+@export var area_size: Vector2 = Vector2(32, 32)
+
+var _player_inside: bool = false
+var _label: Label
+
+func _ready() -> void:
+	add_to_group("map_exit")
+	collision_layer = 8  # Interactable
+	collision_mask = 2   # Player
+	monitorable = false
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = area_size
+	shape.shape = rect
+	add_child(shape)
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+	_label = Label.new()
+	_label.text = prompt
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.position = Vector2(-60, -area_size.y / 2.0 - 22)
+	_label.size = Vector2(120, 16)
+	_label.add_theme_font_size_override("font_size", 10)
+	_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_label.add_theme_constant_override("outline_size", 3)
+	_label.visible = false
+	add_child(_label)
+	queue_redraw()
+
+func _draw() -> void:
+	if stairs_style == "none":
+		return
+	var w := area_size.x
+	var h := area_size.y
+	var r := Rect2(-w / 2.0, -h / 2.0, w, h)
+	draw_rect(r, Color(0.08, 0.07, 0.07))
+	# Degraus: claros em cima (escada descendo) ou embaixo (subindo).
+	var steps := 5
+	for i in steps:
+		var t := float(i) / float(steps - 1)
+		if stairs_style == "up":
+			t = 1.0 - t
+		var shade := lerpf(0.62, 0.18, t)
+		var inset := lerpf(1.0, 6.0, t)
+		var y := r.position.y + i * h / steps
+		draw_rect(Rect2(r.position.x + inset, y + 1, w - inset * 2.0, h / steps - 2),
+			Color(shade, shade * 0.95, shade * 0.88))
+	draw_rect(r, Color(0.35, 0.3, 0.25), false, 1.0)
+
+func _on_body_entered(body: Node) -> void:
+	if not body.is_in_group("player"):
+		return
+	_player_inside = true
+	if auto_trigger:
+		activate()
+	else:
+		_label.visible = true
+
+func _on_body_exited(body: Node) -> void:
+	if body.is_in_group("player"):
+		_player_inside = false
+		_label.visible = false
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _player_inside and not auto_trigger and event.is_action_pressed("interact"):
+		get_viewport().set_input_as_handled()
+		activate()
+
+## Dispara a troca de mapa (também usado pelos testes).
+func activate() -> void:
+	if WorldManager.is_changing():
+		return
+	_label.visible = false
+	WorldManager.change_map(target_map, target_spawn)

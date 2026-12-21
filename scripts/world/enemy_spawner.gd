@@ -1,35 +1,85 @@
 extends Node2D
 class_name EnemySpawner
 ## Spawner de inimigos. Mantém 1 instância viva na sua posição. Quando o
-## mob morre/é removido (`tree_exited`), arma um Timer de `respawn_delay`
-## e instancia outro. Trocou os Rat fixos do mapa pra dar continuidade ao
-## farm/quest tipo Tibia.
+## mob morre/é removido (`tree_exited`), arma um Timer e instancia outro.
 ##
-## Como configurar: instancie no mapa, atribua `enemy_scene` no inspector
-## (ou deixe vazio pra usar `DEFAULT_ENEMY` = rato) e ajuste `respawn_delay`.
+## Como configurar: instancie no mapa (SÓ fora dos muros da cidade ou em
+## dungeon), defina `mob_id` e, se quiser, `respawn_delay`.
+##
+## Respawn (`respawn_delay` < 0 = automático, pelo rank/level do mobs.json):
+##   normal → 90 s + 9 s por level acima do 1 (máx. 180 s)
+##   elite  → 300 s
+##   boss   → 600 s (na prática renasce quando o jogador sai e volta à
+##            dungeon: o WorldManager recria o mapa inteiro).
+##
+## Leash: se o mob se afastar mais que `leash_range` px do spawner (ou
+## entrar numa `SafeZone`, ex: dentro dos muros), ele larga o alvo, volta
+## andando pro spawn e recupera a vida. O spawner pilota o mob nesse
+## trecho (desliga o _physics_process dele) — o enemy.gd não precisa saber.
 
 const DEFAULT_ENEMY := preload("res://scenes/enemies/enemy.tscn")
+const BossBehavior := preload("res://scripts/world/boss_behavior.gd")
+
+const RESPAWN_NORMAL_MIN := 90.0
+const RESPAWN_NORMAL_MAX := 180.0
+const RESPAWN_PER_LEVEL := 9.0
+const RESPAWN_ELITE := 300.0
+const RESPAWN_BOSS := 600.0
+## Volta pro spawn um pouco mais rápido do que anda.
+const RETURN_SPEED_MULT := 1.4
+## Se ficar preso voltando (parede/árvore), teleporta depois disto.
+const RETURN_STUCK_TIME := 4.0
 
 @export var enemy_scene: PackedScene
 ## Sobrescreve `enemy_id` da instância antes dela entrar na árvore. Vazio
 ## = usa o que vier configurado na cena. Permite reusar a mesma enemy.tscn
 ## pra spawners de mobs diferentes (rato/aranha/lobo/...).
 @export var mob_id: String = ""
-@export var respawn_delay: float = 20.0
+## Segundos até renascer. < 0 = automático pelo rank/level (ver acima).
+@export var respawn_delay: float = -1.0
 @export var spawn_on_ready: bool = true
+## Distância máxima (px) que o mob persegue a partir do spawner. 0 = sem leash.
+@export var leash_range: float = 360.0
 
 var _current: Node = null
 var _timer: Timer
+var _returning: bool = false
+var _return_time: float = 0.0
 
 func _ready() -> void:
+	add_to_group("enemy_spawner")
 	if enemy_scene == null:
 		enemy_scene = DEFAULT_ENEMY
 	_timer = Timer.new()
 	_timer.one_shot = true
 	_timer.timeout.connect(_spawn)
 	add_child(_timer)
+	EventBus.enemy_killed.connect(_on_enemy_killed)
 	if spawn_on_ready:
 		_spawn()
+
+## Rank do mob ("normal" | "elite" | "boss"), lido do mobs.json.
+func get_rank() -> String:
+	return String(MobDB.get_mob(mob_id).get("rank", "normal")) if not mob_id.is_empty() else "normal"
+
+func get_level() -> int:
+	return int(MobDB.get_mob(mob_id).get("level", 1)) if not mob_id.is_empty() else 1
+
+## Delay efetivo de respawn (export ou automático).
+func get_respawn_delay() -> float:
+	if respawn_delay >= 0.0:
+		return respawn_delay
+	match get_rank():
+		"boss":
+			return RESPAWN_BOSS
+		"elite":
+			return RESPAWN_ELITE
+	return clampf(RESPAWN_NORMAL_MIN + (get_level() - 1) * RESPAWN_PER_LEVEL,
+		RESPAWN_NORMAL_MIN, RESPAWN_NORMAL_MAX)
+
+## Mob vivo deste spawner (ou null).
+func get_current() -> Node:
+	return _current if is_instance_valid(_current) else null
 
 func _spawn() -> void:
 	if enemy_scene == null:
@@ -44,16 +94,70 @@ func _spawn() -> void:
 	if parent == null:
 		push_error("[Spawner %s] sem parent." % name)
 		return
+	if not MobDB.get_mob(mob_id).get("boss", {}).is_empty():
+		var behavior := BossBehavior.new()
+		behavior.name = "BossBehavior"
+		behavior.config = MobDB.get_mob(mob_id)["boss"]
+		_current.add_child(behavior)
+	_returning = false
 	# call_deferred porque durante o _ready inicial do mapa o parent
-	# (`WorldTown`) ainda está montando seus filhos e bloqueia add_child
-	# imediato. Após o frame, a árvore está estável e o nó entra normalmente.
+	# ainda está montando seus filhos e bloqueia add_child imediato.
 	parent.add_child.call_deferred(_current)
 	(_current as Node2D).set_deferred("global_position", global_position)
 	_current.tree_exited.connect(_on_enemy_freed)
 
 func _on_enemy_freed() -> void:
 	_current = null
+	_returning = false
 	# Spawner pode estar saindo da árvore junto (cena fechando) — checa.
 	if not is_inside_tree():
 		return
-	_timer.start(respawn_delay)
+	_timer.start(get_respawn_delay())
+
+func _on_enemy_killed(enemy: Node, _xp: int) -> void:
+	if enemy != _current or not is_inside_tree():
+		return
+	if get_rank() == "boss":
+		WorldManager.register_boss_kill(mob_id)
+
+# ------------------------------------------------------------------ leash
+
+func _physics_process(delta: float) -> void:
+	var mob := _current as CharacterBody2D
+	if mob == null or not is_instance_valid(mob) or not mob.is_inside_tree() or leash_range <= 0.0:
+		return
+	if not _returning:
+		if mob.global_position.distance_to(global_position) > leash_range or _in_safe_zone(mob.global_position):
+			_start_return(mob)
+		return
+	_return_time += delta
+	var to_home := global_position - mob.global_position
+	if to_home.length() <= 6.0 or _return_time >= RETURN_STUCK_TIME:
+		_finish_return(mob)
+		return
+	var speed := float(mob.get("move_speed")) if mob.get("move_speed") != null else 60.0
+	mob.velocity = to_home.normalized() * speed * RETURN_SPEED_MULT
+	mob.move_and_slide()
+	var visual := mob.get_node_or_null("Visual")
+	if visual and visual.has_method("set_motion"):
+		visual.set_motion(mob.velocity)
+
+func _start_return(mob: CharacterBody2D) -> void:
+	_returning = true
+	_return_time = 0.0
+	mob.set_physics_process(false)
+
+func _finish_return(mob: CharacterBody2D) -> void:
+	_returning = false
+	mob.global_position = global_position
+	mob.velocity = Vector2.ZERO
+	var stats := mob.get_node_or_null("Stats") as Stats
+	if stats and not stats.is_dead:
+		stats.heal(stats.max_hp)
+	mob.set_physics_process(true)
+
+func _in_safe_zone(point: Vector2) -> bool:
+	for z in get_tree().get_nodes_in_group("safe_zone"):
+		if z.has_method("contains") and z.contains(point):
+			return true
+	return false
