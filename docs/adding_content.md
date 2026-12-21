@@ -16,16 +16,25 @@ editar JSON em `data/`; os passos no editor do Godot estão indicados.
   precisa reabrir o editor.
 - Saves antigos continuam funcionando: item/magia/talento removidos viram
   slot vazio (talento removido devolve o ponto).
+- **Tudo que você coloca num mapa** (NPC, spawner, baú, escada, erva no
+  chão, spawn point) vai no **centro de um tile**: `célula × 32 + 16`
+  (ver [Posicionar no centro do tile](#posicionar-no-centro-do-tile-npc-spawner-baú)).
+- **Testes headless mexem no save** se você não isolar o `APPDATA` — ver
+  [Validações](#rodar-as-validações-headless).
 
 Sumário:
 [Item comum](#item-comum-ou-poção) ·
 [Item equipável](#item-equipável) ·
+[Descrição e raridade](#descrição-e-raridade-tier-de-item) ·
 [Magia](#magia-nova) ·
+[Efeito visual](#efeito-visual-novo-vfx) ·
 [Talento (perk)](#talento-perk) ·
 [Mob](#mob-novo) ·
 [Chefe](#chefe-boss) ·
 [Spawner](#colocar-o-mob-no-mapa-spawner) ·
+[Centro do tile](#posicionar-no-centro-do-tile-npc-spawner-baú) ·
 [Aparência LPC](#aparência-lpc-paper-doll) ·
+[Escala](#ajustar-a-escala-de-um-mob-ou-personagem) ·
 [NPC com loja](#npc-com-loja) ·
 [Quests](#quests) ·
 [Condições de diálogo](#condições-e-ações-de-diálogo) ·
@@ -34,6 +43,7 @@ Sumário:
 [Mapa/dungeon novo](#novo-mapa-ou-dungeon) ·
 [Baú](#baú-de-recompensa) ·
 [Mapa de tiles](#editar-o-mapa-de-tiles-no-editor) ·
+[Tema da UI](#mudar-o-tema-da-ui-cores-bordas-fonte) ·
 [Input/gamepad](#adicionar-uma-ação-de-input-teclado--gamepad) ·
 [Validações](#rodar-as-validações-headless)
 
@@ -97,12 +107,48 @@ Sumário:
    funciona, só não aparece desenhado no player.
 5. Coloque à venda (ex.: `blacksmith_shop` em `data/shops.json`), no loot de
    um mob ou num baú.
-6. Teste: F5 → compre/pegue → `I` → clique no item → ele vai para o slot, o
-   resumo "Ataque · Distância · Defesa · Poder mágico" muda e o personagem
-   troca de visual.
+6. Teste: F5 → compre/pegue → `I` → passe o mouse (ou o foco) no item: o
+   painel de detalhes mostra os stats e a comparação "▲/▼" com o que está
+   equipado → clique no item → ele vai para o slot, o resumo "Ataque ·
+   Distância · Defesa · Poder mágico" muda e o personagem troca de visual.
 
 > Os bônus são lidos do JSON na hora; mudar o `attack` de um item já vale
 > para quem está com ele equipado (inclusive em saves antigos).
+
+## Descrição e raridade (tier) de item
+
+O texto do tooltip e do painel de detalhes é montado por
+`ItemDB.describe` (stats, classes, preço, uso) — você **não** escreve os
+números. O que vem do `items.json`:
+
+```json
+"steel_sword": {
+  "name": "Espada de Aço",
+  "description": "Lâmina equilibrada da forja da cidade. Melhor que a de ferro, sem chegar ao machado.",
+  "lore": "Dizem que o ferreiro a temperou no rio.",
+  "tier": "rare",
+  ...
+}
+```
+
+- `description`: uma ou duas frases **úteis para decidir** (de onde vem,
+  para quem serve, com o que comparar). Aparece em itálico no fim.
+- `lore` (opcional): frase de sabor, aparece entre aspas depois da
+  descrição.
+- `tier` (opcional): `common`, `uncommon`, `rare`, `epic` ou `quest`. Muda
+  a **cor do nome** (marrom-escuro, verde, azul, roxo, dourado) e o texto
+  "· Raro". **Sem o campo**, a raridade sai do `value`: ≤ 50 comum, ≤ 200
+  incomum, ≤ 500 raro, acima disso épico; `"type": "quest"` = missão. Hoje
+  nenhum item usa `tier` — todos estão no automático. Use o campo só para
+  forçar (ex.: item barato mas especial).
+- Cores e nomes ficam em `TIERS` (`scripts/globals/item_db.gd`). Para uma
+  raridade nova (ex.: `legendary`), acrescente lá `"legendary":
+  ["Lendário", "#b8860b"]` e use no JSON. As cores precisam ser legíveis
+  no pergaminho (escuras).
+- A comparação (▲ verde / ▼ vermelho) é automática para todo item com
+  `equip`: compara com o item equipado **no mesmo slot**.
+
+Teste: F5 → `I` (ou uma loja) → passe o mouse/foco no item.
 
 ## Magia nova
 
@@ -157,7 +203,8 @@ Sumário:
    Com **`"at_aim": true`** + `"range": 260`, o centro da área é o **ponto
    mirado** (cursor, limitado a `range` px; no gamepad, 150 px na direção da
    mira) — ex.: Meteoro e Chuva de Flechas. Acerta todos os mobs a até
-   `radius` px e desenha um anel (AreaFX). `slow` é opcional.
+   `radius` px (o raio é em px, **não** em tiles: 32 px = 1 tile) e mostra
+   o efeito `vfx.area` (sem ele, um anel simples). `slow` é opcional.
 
    **Buff temporário** (`buff`):
    ```json
@@ -183,6 +230,11 @@ Sumário:
      (`ranged`+projétil = atirar, `melee` = golpe, resto = conjurar).
    - `color`: `[r, g, b]` de 0 a 1 — cor do projétil/anel quando não há sprite.
    - `classes`: quem pode aprender. Sem o campo = todas.
+   - `vfx` (opcional, mas recomendado): efeitos visuais por fase, ids de
+     `data/vfx.json` — ex.: `"vfx": {"cast": "fire_cast", "trail":
+     "fire_trail", "impact": "fire_explosion"}`. Ver [Efeito visual
+     novo](#efeito-visual-novo-vfx). Sem `vfx`, a magia funciona igual,
+     só com o anel/sprite simples.
 3. **Como o jogador ganha a magia** (uma das duas):
    - **Inicial**: em `data/classes.json`, ponha o id no `loadout` da classe
      (array de 5 posições; `""` = slot vazio). Só vale para partida nova.
@@ -195,6 +247,110 @@ Sumário:
    - ícone da barra: `assets/sprites/spells/<spell_id>.png` (sem ele, a barra
      usa o sprite do `fx`).
 5. Teste: F5 → compre o talento (P) → aperte a tecla/botão do slot.
+
+## Efeito visual novo (VFX)
+
+Os efeitos ficam em `data/vfx.json` (biblioteca) e as magias apontam para
+eles pelo campo `vfx` do `data/spells.json`. É só visual: errar aqui
+nunca muda dano nem quebra o jogo (id inexistente = nada aparece).
+
+### 1. Reaproveitar um efeito que já existe
+
+O jeito mais rápido. Na magia, preencha as fases que fazem sentido:
+
+| Fase | Para qual `type` | Quando aparece |
+|---|---|---|
+| `cast` | todas | no conjurador, ao lançar |
+| `trail` | `projectile` | rastro que segue o projétil |
+| `impact` | `projectile` | onde o projétil acerta (ou bate na parede) |
+| `area` | `area` | no centro da área (recebe o `radius` da magia) |
+| `self` | `self_heal` | no conjurador, depois da cura |
+| `aura` | `buff` | presa ao conjurador **enquanto o buff durar** |
+| `status` | com `slow` | presa em cada alvo lento, pela duração do `slow` |
+
+```json
+"poison_dart": {
+  ...
+  "vfx": {"cast": "bow_cast", "trail": "arrow_trail", "impact": "arrow_impact"}
+}
+```
+
+Ids prontos (veja `data/vfx.json`): conjuração `arcane_cast`, `fire_cast`,
+`ice_cast`, `holy_cast`, `heal_cast`, `great_heal_cast`, `bow_cast`,
+`battle_cry_cast`, `iron_skin_cast`; rastros `arcane_trail`, `fire_trail`,
+`ice_trail`, `holy_trail`, `arrow_trail`, `dark_trail`; impactos
+`arcane_impact`, `fire_explosion`, `fire_explosion_small`, `ice_shatter`,
+`holy_impact`, `arrow_impact`, `dark_impact`; áreas `whirlwind`,
+`frost_nova`, `ground_slam`, `meteor`, `arrow_rain`; cura `heal_glow`,
+`great_heal_glow`; auras `battle_cry_aura`, `iron_skin_aura`,
+`arcane_shield_aura`, `blessing_aura`; status `frost_slow`, `daze`.
+
+### 2. Criar um efeito novo
+
+Exemplo: um impacto venenoso verde. Em `data/vfx.json` → `effects`,
+copie um parecido (ex.: `arcane_impact`) e mude o nome e as cores:
+
+```json
+"poison_impact": {
+  "parts": [
+    {"kind": "flash", "size": 26, "color": [0.4, 1.0, 0.3, 0.6], "time": 0.2},
+    {"kind": "particles", "texture": "smoke", "amount": 10, "life": 0.5,
+     "speed": [10, 30], "scale": [0.3, 0.5], "color": [0.3, 0.8, 0.2, 0.8]},
+    {"kind": "ring", "radius": 12, "from": 0.2, "color": [0.4, 1.0, 0.3, 0.8], "width": 2, "time": 0.3}
+  ]
+}
+```
+
+- **`parts`**: lista de pedaços; cada um tem `kind` e, opcional, `delay`
+  (s) para começar depois. O efeito some sozinho quando o último termina.
+- **Kinds mais usados**: `flash` (brilho: `size`, `color`, `time`),
+  `particles` (partículas — chaves no comentário de `VFX.make_particles`
+  em `scripts/vfx/vfx.gd`: `texture`, `amount` até 64, `life`, `speed`
+  `[min,max]`, `spread` em graus, `direction` (`"up"`, `"down"`,
+  `"param"` = direção da mira, ou `[x,y]`), `gravity`, `scale`, `color`,
+  `color_end`, `additive`, `emission` `point/circle/ring/rect`…), `ring`
+  (anel que cresce: `radius` ou `radius_mult` × raio da magia, `from`,
+  `width`, `fill`, `ellipse`), `sigil` (círculo mágico girando), `shake`
+  (`strength` em px, `time`) e `spawn` (`id` de outro efeito, `offset`).
+  Os demais (`cracks`, `swirl`, `crystals`, `pillar`, `shadow`, `faller`)
+  estão descritos no `_doc` do topo do arquivo.
+- **`layer`**: `"top"` (padrão, por cima dos personagens) ou `"ground"`
+  (no chão, por baixo deles — use para círculos e marcas). Um efeito
+  "top" pode puxar uma parte "ground" com `{"kind": "spawn", "id": ...}`.
+- **Efeito de área** escala com a magia usando `radius_mult` (ex.:
+  `"radius_mult": 1.0` = exatamente o `radius` da magia).
+- **Texturas**: `soft`, `glow`, `ring`, `spark`, `star`, `plus`, `shard`,
+  `smoke`, `rock` (`assets/vfx/`, brancas — a cor vem do `color`) ou um
+  caminho `res://...png`.
+- **Cores** `[r, g, b, a]` de 0 a 1. `"additive": true` deixa brilhante
+  (bom para fogo/magia; ruim para fumaça).
+- **Aura/status** (preso ao personagem): `"type": "aura"` (ou
+  `"status"`) com `color` e blocos opcionais `ring`, `bubble`, `halo`,
+  `orbit`, `particles` e `tint` (cor que tinge o personagem). Copie
+  `blessing_aura` ou `frost_slow` como base.
+- **Rastro**: `"type": "trail"` com as chaves de partículas direto no
+  efeito + `glow` opcional (`arcane_trail` de base).
+- Depois ligue na magia: `"vfx": {"impact": "poison_impact"}`.
+- **Projétil de mob** (sem magia): em `vfx.json` → `projectiles`, use a
+  chave do `ranged.fx` do mob: `"poison_spit": {"trail": "...",
+  "impact": "poison_impact"}`.
+
+### 3. Testar
+
+1. Valide o JSON ([Validações](#rodar-as-validações-headless), passo 4).
+2. F5, lance a magia. Erros de digitação no **id** não dão erro nenhum —
+   o efeito simplesmente não aparece; confira o nome nos dois arquivos.
+3. Ajuste fino: mude números, salve o `.json` e rode F5 de novo (o JSON
+   é lido ao iniciar).
+
+> Limites: no máximo 140 efeitos e 40 números ao mesmo tempo; acima
+> disso, efeitos novos são ignorados. Efeitos pesados (muitas partículas
+> × muitos alvos) podem bater nesse teto em lutas grandes.
+>
+> Textura de partícula nova: desenhe em `tools/build_vfx_textures.py`
+> (ou salve um PNG branco com alfa em `assets/vfx/`), rode
+> `python tools/build_vfx_textures.py`, importe no Godot e registre em
+> `assets/CREDITS.md`.
 
 ## Talento (perk)
 
@@ -313,20 +469,28 @@ entrada em `data/mobs.json`.
      level do player; também alonga o respawn (+9 s por level).
    - `rank`: `normal`, `elite` (placa prateada, respawn 300 s) ou `boss`
      (placa dourada, barra de chefe no topo, respawn só ao reentrar no mapa).
-   - `max_hp`, `move_speed` (px/s), `aggro_range` (distância em que começa a
-     perseguir), `attack_range`, `attack_damage`, `attack_cooldown` (s),
-     `xp_reward`.
+   - `max_hp`, `move_speed` (px/s; ÷ 32 = tiles por segundo — 64 = 2
+     tiles/s; o player anda 140), `aggro_range` (px; distância em que
+     começa a perseguir), `attack_range`, `attack_damage`,
+     `attack_cooldown` (s), `xp_reward`.
+   - **Grade (v4)**: mob corpo a corpo ataca quando está num dos **8
+     tiles vizinhos** do player — o `attack_range` dele **não é usado**
+     (pode deixar ~28 por compatibilidade). Só os mobs `ranged` usam o
+     `attack_range` (distância de tiro, em px).
    - `defense` (opcional): reduz o dano que o mob recebe (2 de defesa = −1).
    - `visual.body_color` `[r,g,b,a]`: cor do retângulo quando não há arte.
-   - `visual.body_size` `[largura, altura]`: tamanho da **colisão**. Sem LPC,
-     também define a escala do sprite estático (maior lado ÷ 24, entre
-     0,8× e 2,2×).
+   - `visual.body_size` `[largura, altura]`: tamanho da colisão (limitada a
+     26 px para caber no tile; só serve para projéteis e áreas — o
+     movimento é pela grade). Sem LPC, também define a **escala do sprite**
+     estático: maior lado ÷ 28, entre 0,7× e 1,4× (ver
+     [Escala](#ajustar-a-escala-de-um-mob-ou-personagem)).
 3. **Loot** (vai para o **corpo**): cada entrada tem `item_id` e `count`.
    Opcionais:
    - `chance`: de 0.0 a 1.0 (0.05 = 5%). Sem o campo = sempre cai.
    - `only_during_quest: "<quest_id>"`: só cai enquanto a quest está ativa.
 4. **Mob que ataca à distância**: acrescente o bloco `ranged` e aumente
-   `attack_range` (é a distância de onde ele para e atira):
+   `attack_range` (é a distância de onde ele atira, se tiver **linha de
+   visão**; se o player chegar a menos de 4 tiles, ele recua):
    ```json
    "attack_range": 200.0,
    "ranged": {
@@ -338,7 +502,10 @@ entrada em `data/mobs.json`.
    ```
    O dano do projétil é o `attack_damage`. `fx` = sprite em
    `assets/sprites/fx/<fx>.png` (existem `enemy_arrow`, `dark_bolt` e os
-   das magias, ex.: `fire_bolt`, usado pelo Xamã Orc).
+   das magias, ex.: `fire_bolt`, usado pelo Xamã Orc). O rastro e o
+   impacto desse projétil vêm de `data/vfx.json` → `projectiles.<fx>` (ver
+   [Efeito visual](#efeito-visual-novo-vfx)); `fx` sem entrada lá = sem
+   rastro.
 5. **Visual**: se o mob for humanoide, dê uma aparência LPC
    ([Aparência LPC](#aparência-lpc-paper-doll) → `mobs`). Senão, um sprite
    estático `assets/sprites/mobs/<mob_id>.png` olhando para a **esquerda**
@@ -365,8 +532,12 @@ quest funcionam sozinhos para qualquer mob novo.
      `move_speed` e `attack_cooldown` (menor = ataca mais rápido), deixa o
      chefe avermelhado e mostra "X entra em fúria!".
    - **Invocação**: a cada `interval` s, se o player estiver a até `range`
-     px, cria `count` lacaios (`mob_id`) em volta, com no máximo
+     px, cria `count` lacaios (`mob_id`) em **tiles livres** em volta (até 2
+     tiles de distância; sem tile livre, invoca menos), com no máximo
      `max_alive` vivos ao mesmo tempo.
+   - Efeitos visuais automáticos: aura vermelha na fúria (`boss_enrage`),
+     portal no chão na invocação (`boss_summon`) e explosão na morte
+     (`boss_death`) — qualquer mob com bloco `boss` ganha.
 2. Coloque o spawner do chefe na última sala da dungeon (nome sugerido
    `BossSpawn`), com um [baú](#baú-de-recompensa) e um `MapExit` de volta
    por perto.
@@ -388,11 +559,57 @@ quest funcionam sozinhos para qualquer mob novo.
    - `Leash Range`: distância máxima que o mob persegue antes de voltar
      (padrão 360 px; 0 = sem leash);
    - `Enemy Scene`: pode deixar vazio (usa `enemy.tscn`).
-6. Posicione (1 tile = 32 px). **Na cidade, só fora dos muros** — nas
-   clareiras da floresta. Dentro da `SafeZone` o mob nunca fica (e o
-   checador acusa erro). Evite paredes, água funda e árvores.
+6. Posicione **no centro de um tile** (ver a próxima seção). **Na
+   cidade, só fora dos muros** — nas clareiras da floresta. Dentro da
+   `SafeZone` o mob nunca fica (e o checador acusa erro). Evite paredes,
+   água funda e árvores.
 7. **Ctrl+S** para salvar a cena.
 8. Rode `check_tile_collisions` ([Validações](#rodar-as-validações-headless)).
+
+## Posicionar no centro do tile (NPC, spawner, baú)
+
+Desde a v4 tudo anda numa grade de **32 px**. Cada coisa fixa no mapa
+precisa ficar no **centro** de um tile, e só uma por tile.
+
+**Fórmula**: centro (px) = `célula × 32 + 16`, em X e em Y.
+
+| Célula | Centro (px) |
+|---|---|
+| 0 | 16 |
+| 1 | 48 |
+| 10 | 336 |
+| −1 | −16 |
+| −5 | −144 |
+
+Para achar a célula de uma posição: `floor(px ÷ 32)`. Ex.: um NPC em
+`(330, −150)` está na célula `(10, −5)` → centro `(336, −144)`.
+
+**No editor** (jeito fácil): com a cena `world_<mapa>.tscn` aberta, ligue
+o **snap** na barra de cima da viewport 2D (ícone de ímã *Use Grid Snap*,
+ou `Shift+G`). Em *Configure Snap…* ponha **Grid Offset = 16, 16** e
+**Grid Step = 32, 32**. Arrastando, o nó cai sempre num centro de tile.
+Ou digite a posição no Inspector (*Transform → Position*).
+
+O que acontece se errar:
+
+- **NPC** e **spawner** se centralizam sozinhos ao rodar (`Grid.snap`),
+  mas podem cair num tile diferente do que você imaginou (ex.: em cima de
+  outro NPC).
+- **Baú**, **escada** (`MapExit`), **erva no chão** e **spawn points**
+  **não** se ajustam — ficam tortos na grade.
+- Em qualquer caso o **checador acusa**: rode
+  `check_tile_collisions` ([Validações](#rodar-as-validações-headless)).
+  Ele imprime, por exemplo:
+  ```
+  [res://scenes/world/world_town.tscn] PROBLEMA: Fisher em (330.0, -150.0) fora do centro do tile (sugestão: (336.0, -144.0))
+  [res://scenes/world/world_town.tscn] PROBLEMA: Fisher e Guard no mesmo tile (10, -5)
+  ```
+  A sugestão já é o centro **andável** mais próximo (sem parede, sem
+  casa). Copie para o Inspector e salve.
+
+NPCs e baús são corpos sólidos: o tile deles fica **bloqueado** para
+andar. Deixe pelo menos um tile livre na frente (o player interage nos 8
+tiles em volta).
 
 ## Aparência LPC (paper doll)
 
@@ -432,7 +649,10 @@ Os nomes disponíveis são as chaves de `PARTS` em `tools/build_lpc.py`
   "zombie": { "body": "male", "scale": 1.1, "layers": ["body_zombie", "head_zombie", "pants_brown"] }
   ```
   `body`: `male`, `female`, `teen` ou `muscular` (precisa existir a variante
-  da parte para esse corpo). `scale`: tamanho (chefes usam 1,15–1,4).
+  da parte para esse corpo). `scale`: tamanho **relativo** — multiplica a
+  escala base de todos os personagens (0,7; ver
+  [Escala](#ajustar-a-escala-de-um-mob-ou-personagem)). Goblin 0,85,
+  orc 1,1, troll 1,3, chefes 1,35–1,4.
 - A ordem de desenho vem do `z` de cada parte (do gerador LPC), não da
   ordem na lista. Parte com nome errado é **ignorada** (o resto aparece).
 - Teste: F5 e olhe o personagem; para equipamento, equipe pelo inventário.
@@ -477,6 +697,34 @@ Requer Python 3 + Pillow (`pip install pillow`) e git.
    `CREDITS_LPC.md`. **A atribuição é obrigatória** pela licença
    CC-BY-SA/GPL — nunca apague linhas de crédito.
 
+## Ajustar a escala de um mob ou personagem
+
+Desde a v4 os personagens cabem em **~1 tile** (32 px). Três botões, do
+mais específico ao mais geral — todos em JSON:
+
+1. **Um mob/NPC/classe com LPC**: `data/appearance.json` → a entrada dele
+   → `"scale"`. É **relativo**: escala final = `0,7 × scale`.
+   ```json
+   "troll": {"body": "muscular", "scale": 1.3, "layers": [...]}
+   ```
+   - 1,0 = tamanho padrão (~1 tile); 1,3 ≈ troll; 1,4 = chefes.
+   - **Não passe de ~1,5 tile** (`scale` ≈ 1,45): o corpo invade os tiles
+     vizinhos, a placa de nome fica longe e o golpe parece "errar".
+   - O corpo no chão (loot) usa a mesma escala sozinho.
+2. **Um mob sem LPC** (sprite DCSS: rato, morcego, slime, aranha, lobo):
+   `data/mobs.json` → `visual.body_size`. Escala do sprite = maior lado
+   ÷ 28, limitada entre 0,7 e 1,4. Ex.: `[22, 28]` → 28 ÷ 28 = 1,0.
+   (O `body_size` também é a colisão, limitada a 26 px.)
+3. **Todos de uma vez**: `data/appearance.json` → `defaults.scale`:
+   ```json
+   "defaults": {"scale": {"lpc": 0.7, "static_div": 28.0}}
+   ```
+   `lpc` = escala base de todo personagem LPC (player, NPCs, mobs
+   humanoides). `static_div` = divisor dos sprites DCSS (maior = menores).
+
+Teste: F5 e compare o personagem com um tile do chão (a grama/pedra do
+mapa tem exatamente 1 tile). O pé fica perto da borda de baixo do tile.
+
 ## NPC com loja
 
 1. **Loja** em `data/shops.json`:
@@ -507,7 +755,11 @@ Requer Python 3 + Pillow (`pip install pillow`) e git.
    - Inspector: `Npc Id` = `fisher`, `Npc Name` = `Pescador` (aparece acima
      dele), `Dialogue Id` = `fisher_greet`, `Shop Id` = `fisher_shop` (vazio
      se não vende).
-   - Posicione num lugar livre **dentro dos muros** e salve (Ctrl+S).
+   - Posicione num lugar livre **dentro dos muros**, **no centro de um
+     tile** (`célula × 32 + 16` — ver [Centro do
+     tile](#posicionar-no-centro-do-tile-npc-spawner-baú)), e salve
+     (Ctrl+S). O NPC bloqueia o tile dele: deixe espaço para o player
+     chegar ao lado.
 4. **Aparência**: entrada em `appearance.json` → `npcs` → `fisher`
    ([Aparência LPC](#aparência-lpc-paper-doll)); sem ela, usa
    `assets/sprites/npcs/fisher.png` ou o retângulo colorido.
@@ -795,8 +1047,10 @@ Exemplo: uma dungeon `mine` (Mina). Todo mapa é uma cena
    ```
    Todos recebem `gold` + `items`; `by_class` acrescenta itens só para a
    classe do jogador.
-2. No mapa, instancie `scenes/world/chest.tscn` e preencha `Chest Id` =
-   `mine_reward`. Salve.
+2. No mapa, instancie `scenes/world/chest.tscn`, preencha `Chest Id` =
+   `mine_reward` e posicione **no centro de um tile** (o baú não se ajusta
+   sozinho — ver [Centro do tile](#posicionar-no-centro-do-tile-npc-spawner-baú)).
+   Salve e rode o checador.
 3. Abre **uma vez por save** (`opened_chests`). Para testar de novo, apague
    o save.
 
@@ -835,11 +1089,69 @@ Passo a passo:
    - Os portões da cidade são ao norte, sul e leste; a `SafeZone` cobre o
      interior dos muros (`size` 1280×704 em `world_town.tscn`). Se mudar a
      muralha, ajuste o `size` dela.
+   - **Por onde se anda** (v4) sai destes tiles: tile com colisão (em
+     qualquer camada) ou sem chão em `Ground` = bloqueado para player e
+     mobs. Uma passagem precisa ter **1 tile inteiro** livre; na
+     diagonal, os dois tiles do lado também precisam estar livres (não dá
+     para passar "espremido" entre duas quinas).
 7. **Ctrl+S**.
 8. Para ver NPCs/spawners junto, abra `world_<mapa>.tscn` e mova os nós
    **nessa** cena, não na de tiles.
 9. Rode o checador e o jogo. Para ver colisões no jogo: **Debug → Visible
    Collision Shapes** antes do F5.
+
+## Mudar o tema da UI (cores, bordas, fonte)
+
+O visual dos menus é **gerado por script** em duas etapas:
+
+1. `tools/build_ui_textures.py` (Python + Pillow) **desenha** os PNGs de
+   `assets/ui/textures/` (pergaminho, madeira, botões, moldura de foco,
+   tooltip, scrollbar, barras).
+2. `tools/build_ui_theme.gd` (Godot headless) monta os dois temas a
+   partir desses PNGs e das fontes:
+   `assets/ui/medieval_theme.tres` (global) e
+   `assets/ui/medieval_hud_theme.tres` (HUD).
+
+> ⚠️ **Não edite os `.tres` à mão** (nem pelo painel Theme do editor) se
+> pretende rodar o script de novo: o `build_ui_theme.gd` **sobrescreve os
+> dois arquivos** e o ajuste manual se perde. Mude as constantes dos
+> scripts e regenere.
+
+**O que mudar e onde**
+
+| Quero mudar… | Arquivo | O quê |
+|---|---|---|
+| Cor do texto, títulos, texto dos botões | `tools/build_ui_theme.gd` | constantes `INK`, `INK_MUTED`, `INK_TITLE`, `INK_HEADER`, `BTN_TEXT*`, `LIGHT_TEXT`, `GOLD` |
+| Tamanho da letra | `tools/build_ui_theme.gd` | `BODY_SIZE` (Jersey 10: **use múltiplos de 10**, senão borra) e `TITLE_SIZE` |
+| Fonte | `assets/ui/fonts/` + `tools/build_ui_theme.gd` | troque `FONT_BODY`/`FONT_TITLE`. Só fontes livres (OFL/CC0) — copie o arquivo de licença junto e registre em `assets/CREDITS.md` |
+| Cor do pergaminho/madeira/dourado das bordas | `tools/build_ui_textures.py` | paleta no topo (`WOOD*`, `GOLD*`, `PARCH*`, `OUTLINE`) |
+| Espessura da borda / desenho do painel | `tools/build_ui_textures.py` (`parchment_panel(border=...)`, `button(...)`…) **e** `tools/build_ui_theme.gd` (`_sbt(arquivo, margem, ...)`) | a margem 9-slice no `.gd` (px, já ampliados 2×) **tem que bater** com a borda desenhada no `.py` |
+| Respiro interno dos painéis | `tools/build_ui_theme.gd` | o `Vector4(esq, cima, dir, baixo)` do `_sbt` |
+| Nova variação (ex.: `DangerLabel`) | `tools/build_ui_theme.gd` → `_build_main` | `t.set_type_variation("DangerLabel", "Label")` + `t.set_color("font_color", "DangerLabel", Color(...))`; no nó: Inspector → *Theme Type Variation* = `DangerLabel` |
+
+**Regenerar** (PowerShell, na pasta do projeto, com o `$godot` e o
+`APPDATA` isolado da seção [Validações](#rodar-as-validações-headless)):
+
+```powershell
+python tools/build_ui_textures.py
+& $godot --headless --path . --import
+& $godot --headless --path . --script res://tools/build_ui_theme.gd
+```
+
+A última linha deve imprimir `build_ui_theme: ... -> OK | ... -> OK`.
+Depois abra o jogo (F5) e confira inventário, loja, diálogo e HUD.
+
+- Precisa do Pillow (`pip install pillow`). As texturas são
+  determinísticas (semente fixa): rodar de novo sem mudar nada gera os
+  mesmos PNGs.
+- O `--import` vem **antes** do `build_ui_theme.gd` porque o tema carrega
+  os PNGs importados. Na primeira importação depois de clonar podem
+  aparecer erros do tema (texturas ainda não importadas): rode o
+  `--import` de novo e eles somem.
+- Ajuste só para testar? Pode mexer no `.tres` pelo editor, ver o
+  resultado e depois **passar o valor para o script**.
+- Para um Control específico sem mexer no tema: Inspector → *Theme
+  Overrides*. Prefira variação de tipo se for reaproveitar.
 
 ## Adicionar uma ação de input (teclado + gamepad)
 
@@ -847,15 +1159,20 @@ Passo a passo:
 2. Digite o nome (ex.: `dodge`) e clique em **Add**.
 3. Clique no **+** da ação e aperte a tecla. Clique no **+** de novo e
    aperte o botão no controle (ou escolha em *Joypad Buttons*/*Joypad
-   Axes*). Botões já usados: A, B, X, Y, LB, RB, Back, Start, L3, RT;
-   **livres**: LT, R3 e o botão Guide.
+   Axes*). Botões já usados: A, B, X, Y, LB, RB, LT, RT, Back, Start, L3;
+   **livres**: R3 e o botão Guide.
 4. No script: `Input.is_action_pressed("dodge")` (polling) ou
    `event.is_action_pressed("dodge")` em `_unhandled_input`.
 5. Se a ação abrir um painel, trate `ui_cancel` para fechar e chame
    `get_viewport().set_input_as_handled()` — senão o mesmo botão também
    chega no player.
 6. Painéis novos: dê foco ao primeiro botão com
-   `UIFocus.focus_first(painel)` para o controle conseguir navegar.
+   `UIFocus.focus_first(painel)` para o controle conseguir navegar. Se o
+   painel deve pausar o jogo, use `process_mode = ALWAYS`,
+   `UIPause.acquire(self)` ao abrir e `UIPause.release(self)` ao fechar
+   (e não abra se `UIPause.is_blocked(self)`). Se a lista for reconstruída
+   depois de um clique, use `UIFocus.remember`/`restore` para o foco não
+   sumir (ver `scenes/ui/shop_panel.gd`).
 7. Atualize as tabelas de controles do README e do `docs/architecture.md`.
 
 > Ao salvar o Input Map, o Godot reescreve o `project.godot` inteiro.
@@ -888,16 +1205,34 @@ acrescente o nome do botão em `PAD_BUTTONS` (`scenes/ui/spell_bar.gd`).
 "Headless" = rodar o Godot sem abrir janela, só no terminal. Use o
 executável **`_console.exe`** (ele mostra as mensagens no terminal).
 
+> ⚠️ **Proteja o seu save antes.** O Godot guarda o save em `user://`
+> (`%APPDATA%\Godot\app_userdata\TibiaLikeRPG\`), e essa pasta é **a
+> mesma** para o jogo no editor, para o jogo headless e para qualquer
+> cópia do projeto (inclusive os worktrees dos agentes). Um teste que
+> salva, carrega ou apaga o save mexe no **seu** `save_slot_1.json` — na
+> rodada v4 um teste de agente moveu esse arquivo (ver o devlog). Por
+> isso, **em todo terminal de teste**, aponte o `APPDATA` para uma pasta
+> descartável **antes** de rodar o Godot. Vale só para aquele terminal; o
+> jogo aberto normalmente continua usando o save de verdade.
+
 No **PowerShell**, na pasta do projeto (onde está o `project.godot`):
 
 ```powershell
 # Caminho do Godot (ajuste se estiver em outro lugar)
 $godot = "C:\Users\eduar\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64_console.exe"
 
+# 0) user:// isolado (só neste terminal): o save de teste vai para cá
+$appdataReal = $env:APPDATA   # guarda o original pra voltar depois
+$env:APPDATA = "$env:TEMP\tibialike_test_appdata"
+New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
+
 # 1) Importar assets (PNGs novos, primeira vez após clonar, depois de trocar sprites/LPC)
+#    Na 1ª vez depois de clonar podem sair erros do tema (texturas ainda não
+#    importadas): rode de novo — na segunda eles somem.
 & $godot --headless --path . --import
 
-# 2) Algo em cima de tile sólido ou spawner dentro da cidade? (todos os mapas; 0 = ok, 1 = problema)
+# 2) Pontos do mapa: em cima de tile sólido, spawner dentro da cidade,
+#    fora do centro do tile ou dois no mesmo tile? (0 = ok, 1 = problema)
 & $godot --headless --path . --script res://tools/check_tile_collisions.gd
 "código de saída: $LASTEXITCODE"
 
@@ -914,9 +1249,22 @@ Saída do passo 2 quando está tudo certo: uma linha por mapa
 problema(s).`) e no fim `TOTAL: 0 problema(s) em 3 mapa(s).` Cada problema
 aparece como `[<mapa>] PROBLEMA: <Nó> em (x, y) encosta no tile '<tile>'`
 (ou "dentro de uma casa", "fora da área pintada", "spawner … dentro da zona
-segura") — mova o nó na cena `world_<mapa>.tscn`.
+segura", "fora do centro do tile (sugestão: …)", "<A> e <B> no mesmo
+tile") — mova o nó na cena `world_<mapa>.tscn` (ver [Centro do
+tile](#posicionar-no-centro-do-tile-npc-spawner-baú)).
 
 Observações:
+- O `$env:APPDATA` vale só para aquele terminal, até fechá-lo. Para
+  voltar ao normal sem fechar: `$env:APPDATA = $appdataReal`. Nunca rode
+  os testes num terminal onde você não isolou o `APPDATA` (confira com
+  `$env:APPDATA`).
+- Para ver o save de teste:
+  `Get-ChildItem "$env:APPDATA\Godot\app_userdata\TibiaLikeRPG"`. Para
+  começar do zero, apague essa pasta (é descartável).
+- Agentes/scripts automáticos devem **sempre** isolar o `APPDATA` (cada
+  um com a sua pasta). O QA da v4 está adicionando também um caminho de
+  save alternativo por argumento/variável; quando entrar, ele será
+  documentado aqui.
 - O passo 1 pode marcar vários `*.png.import` como modificados no
   `git status` só por fim de linha (CRLF/LF). Se `git diff` não mostrar
   mudança real, descarte com `git checkout -- assets`.
@@ -931,4 +1279,6 @@ Observações:
   (cidade) e `... --script res://tools/build_dungeons.gd` (dungeons; passe
   `-- crypt` ou `-- cave` para gerar só uma).
 - Regenerar arte: DCSS → `assets/CREDITS.md` (`python tools/build_assets.py
-  "<pasta do pack>"`); LPC → [Adicionar uma parte nova](#adicionar-uma-parte-nova-com-licença-e-créditos).
+  "<pasta do pack>"`); LPC → [Adicionar uma parte nova](#adicionar-uma-parte-nova-com-licença-e-créditos);
+  partículas de VFX → `python tools/build_vfx_textures.py` + `--import`;
+  tema da UI → [Mudar o tema da UI](#mudar-o-tema-da-ui-cores-bordas-fonte).
