@@ -15,6 +15,7 @@ inteiro.
 | 2026-05-10 | 10b | Mobs data-driven: stats e visual de cada mob vêm do `mobs.json` (uma única `enemy.tscn` vira qualquer mob via `mob_id` do spawner); aranha, lobo, esqueleto e troll | `7351867` |
 | 2026-12-21 | rodada v2 (10c) | Equipamento, magias novas, pergaminhos, mobs à distância, 4 NPCs novos, cadeia de 5 quests, arte CC0 e TileMap da cidade | `332cf6c` … `80da903` |
 | 2026-12-21 | rodada v3 (10d) | Dungeons Cripta e Caverna com chefes e baús, arredores da cidade, troca de mapas, respawn por rank; árvore de talentos (substitui pergaminhos); corpos lootáveis; animação LPC com paper doll; placas de inimigos, minimapa, marcador de quest e barra de chefe; gamepad completo | `e14033c` … `052acf8` |
+| 2026-12-21 | rodada v4 (10e) | Movimento em grade de tiles (player e mobs, A*, 1 criatura por tile), personagens ~1 tile; inventário pausa (`UIPause`), foco da loja no controle, loja sem scroll horizontal; tema medieval global; descrição e comparação de itens; VFX data-driven nas magias, números de dano, tremor de tela | `1b14268` … `bf6bc6b` |
 
 As etapas 1–9 seguiram o roadmap original do README: cada uma adicionou um
 sistema mínimo jogável, sempre com conteúdo em JSON e comunicação por
@@ -321,18 +322,210 @@ a base mais estável possível: **D → B → A → C**.
   opcionais e saves antigos carregam, então a versão não foi incrementada.
 - QA pós-merge em andamento enquanto este devlog era escrito.
 
+> Resolvido na rodada v4: tema de UI e fontes próprias; indicador visual
+> de buff e de lentidão (auras/status no personagem — ainda não na HUD).
+
+## Rodada v4 — 2026-12-21
+
+### O que o usuário pediu
+
+Depois de jogar a v3, oito pedidos:
+
+1. Diminuir NPCs, mobs e personagens (estavam maiores que um tile).
+2. Inventário aberto **pausa** o jogo.
+3. Bug: na loja, com controle, depois de vender **um** item o cursor
+   (foco) sumia.
+4. Loja com barra de scroll **horizontal** sobrando.
+5. Fundo dos menus com temática **medieval**.
+6. Descrições dos itens que permitam **comparar** (ex.: um cajado vs.
+   outro).
+7. Mapa em tiles e movimento **sempre dentro dos tiles**, inclusive mobs
+   (como no Tibia).
+8. Mais **efeitos visuais** nas magias e habilidades.
+
+### Decisões do coordenador
+
+Gravadas em `docs/roadmap_v4.md` (`1b14268`) antes de disparar os
+agentes:
+
+- **Grade estilo Tibia** de `TILE = 32` px, alinhada ao TileMap que já
+  existia (centro = `célula × 32 + 16`), em vez de uma grade nova. Segurar
+  a direção anda tile a tile com interpolação suave; **diagonal
+  permitida** (×1,4 no tempo, sem cortar quina); **uma criatura por tile**,
+  reservando o tile no início do passo. Velocidade em tiles/s derivada do
+  `speed`/`move_speed` atual — nada de rebalancear os JSON.
+- **Mobs com `AStarGrid2D`** por mapa (sólidos do TileMap + ocupação
+  dinâmica), recalculado com moderação; melee = alvo num dos 8 vizinhos;
+  ranged mantém distância. Leash e SafeZone continuam.
+- **Projéteis, mira e raio das magias de área continuam livres** (em px).
+  Prender tudo na grade mudaria o balanceamento e a sensação de mirar com
+  o mouse/analógico, sem pedido do usuário para isso.
+- **Escala** ~1 tile (LPC ~0,7; chefes/troll até ~1,5 tile).
+- **Tema** = um `Theme` global no `project.godot`, pergaminho/madeira em
+  9-slice, fonte pixel livre (OFL/CC0), assets gerados por script.
+- **Descrição de item**: tooltip rico **e** painel de detalhes que segue
+  o foco (o tooltip não existe no controle), com comparação ▲/▼ contra o
+  item equipado no mesmo slot.
+- **Interfaces fixadas no contrato** para os três trabalharem ao mesmo
+  tempo: `Grid.world_to_cell/cell_to_world/is_walkable/is_occupied/
+  reserve/release`, `current_cell` + `stepped(cell)` em Player/Enemy;
+  `VFX.spawn/damage_number/screen_shake` ("sem efeito → não faz nada");
+  `ItemDB.describe/compare_with_equipped`. Os números de dano seriam
+  ligados **sem editar `stats.gd`**.
+
+### Agentes e donos
+
+| Agente | Responsabilidade | Dono de (arquivos) | Commits |
+|---|---|---|---|
+| **G — Grade/Movimento/Escala** | autoload `Grid`, `GridMover`, player e mobs na grade, A*, linha de visão, leash e lacaios por tile, escala ~1 tile, pontos do mapa no centro do tile, checador de alinhamento | `player.gd` (movimento), `enemy.gd`, `enemy_spawner.gd`, `boss_behavior.gd`, `scripts/world/grid*.gd`, escala em `character_visual.gd`/`appearance.json`, `corpse.gd`, `npc.gd`, posições nas cenas de mapa, `tools/check_tile_collisions.gd` | `dd1436b`, `7ec5f25`, `5f45479`, `b652ffe`, `1c9fe9f`, `4d9ba69` |
+| **U — UI** | tema medieval (texturas, fontes, `.tres` gerados), `UIPause`, foco/scroll da loja, `ItemDB.describe`/comparação, tooltip rico e painel de detalhes, descrições dos itens | `scenes/ui/**` (HUD/minimapa/placas só recebem o tema), `assets/ui/**`, `[gui]` do `project.godot`, texto do `item_db.gd`, `description` do `items.json` | `85aba29`, `85574bd`, `142a612`, `e66621d` |
+| **V — Efeitos visuais** | autoload `VFX`, `data/vfx.json`, texturas de partícula, efeitos em todas as magias/projéteis/golpe/chefes, números de dano, tremor | `scripts/vfx/**`, `assets/vfx/**`, partes visuais de `spell_caster.gd`/`projectile.gd`/`melee_fx.gd`, campo `vfx` do `spells.json` | `d86645c`, `7b64295`, `eaa000c`, `97e0483`, `661412b` |
+
+Depois: **QA** (em andamento enquanto este texto era escrito) e
+**Documentação** (este texto e os commits `docs: ...`).
+
+### Ordem de merge
+
+Do menos para o mais dependente: **U → G → V**.
+
+1. **`7dec4da` — UI (U)**: entrou limpo. Mexia quase só em
+   `scenes/ui/**` e `assets/ui/**`.
+2. **`bc1500d` — Grade (G)**: entrou limpo. Tocava `player.gd`,
+   `enemy.gd` e os mapas, que o U não tinha mexido.
+3. **`bf6bc6b` — VFX (V)**: o V era quem mais dependia dos outros (a
+   escala muda o tamanho certo de cada efeito; o golpe passou a ser em 3
+   tiles). Então **o próprio V trouxe a `main` (G + U) para a branch dele**
+   (`97e0483`) e resolveu ali os pontos em comum — os dois lados tinham
+   mexido em `project.godot` (autoloads `Grid` e `VFX` na mesma seção) e em
+   `scripts/world/boss_behavior.gd` (G: lacaios por tile; V: efeitos de
+   fúria/invocação). Depois **recalibrou** os efeitos para a grade e a
+   escala 0,7 (`661412b`: arco do golpe cobrindo exatamente os 3 tiles,
+   números empilhados, fonte própria dos números, créditos). O merge na
+   `main` não teve conflito no coordenador.
+
+### Decisões e porquês
+
+- **"Tile lógico" = destino durante o passo.** A IA, o golpe, o save e a
+  ocupação usam um tile só. Usar o destino (já reservado) evita o player
+  "fugir" de um golpe no meio do passo e o mob atacar um tile vazio.
+- **Sem `move_and_slide`.** Na grade a posição é interpolada pelo
+  `GridMover`; a física continuaria empurrando o corpo para fora do
+  centro. A colisão ficou só para projéteis e áreas.
+- **Walkability calculada dos próprios tiles** (camada com colisão,
+  falta de chão, `StaticBody2D` de NPC/baú/parede invisível), cacheada por
+  mapa. Ninguém precisa manter um "mapa de passagem" separado: pintar uma
+  parede no editor já bloqueia a passagem.
+- **A* com ocupação temporária.** As células ocupadas por outras
+  criaturas viram sólidas só durante a busca (e voltam depois). Assim os
+  mobs contornam uns aos outros sem um A* por mob.
+- **A* com moderação** (alvo mudou de tile, a cada 4 passos, ou passo
+  bloqueado) e **espera de 0,35 s** quando não há caminho (`4d9ba69`):
+  sem isso, um mob cercado refazia o A* todo frame.
+- **Leash com tempo proporcional à distância** (`4d9ba69`): andando pela
+  grade, mob lento e longe de casa teleportava à toa com o limite fixo de
+  4 s.
+- **Golpe em arco de 3 tiles** (mirado + 2 vizinhos) em vez de "os 8 em
+  volta": mantém a ideia de mirar e combina com o arco desenhado.
+- **Escala por dado, não por código**: `appearance.json → defaults.scale`
+  (`lpc` 0,7 e `static_div` 28). Dá para ajustar tudo sem tocar em
+  script.
+- **`UIPause` em vez de `paused = true/false` em cada painel**: com o
+  inventário pausando, fechar um painel por cima do outro despausaria o
+  jogo por engano. Um contador de "quem segura a pausa" resolve.
+- **Bug do foco da loja**: vender emite dois `changed` (sai o item, entra
+  o ouro); a lista era reconstruída duas vezes e o botão que ia receber o
+  foco já estava destruído. Solução: reconstrução **adiada e agrupada** +
+  `UIFocus.remember/restore` (devolve o foco ao mesmo item ou ao vizinho).
+- **Tema gerado por script** (`build_ui_textures.py` +
+  `build_ui_theme.gd`): licença limpa (CC0 nosso), reprodutível, e mudar
+  uma cor é mudar uma constante. Custo: editar o `.tres` à mão é perdido
+  na próxima geração.
+- **Dois temas** (global + HUD): o pergaminho claro não é legível por
+  cima do mapa; o HUD usa madeira escura com texto claro.
+- **Raridade derivada do `value`** quando não há `tier`: nenhum item
+  precisou ser editado para ganhar cor.
+- **VFX 100% data-driven e "só visual"**: `data/vfx.json` com partes
+  combináveis, id desconhecido não faz nada. O V não editou `stats.gd`:
+  os números escutam todo `Stats` que entra na árvore
+  (`SceneTree.node_added`).
+- **Crítico de projétil marcado no lançamento** (`mark_hit_crit`): o dano
+  do projétil é sorteado quando ele sai, não quando acerta; sem isso o
+  número mostraria o crítico errado.
+- **Tetos de efeitos** (140 efeitos, 40 números, 64 partículas por bloco):
+  melhor perder uma faísca do que travar numa luta grande.
+
+### Lições aprendidas
+
+- **O `user://` é compartilhado entre worktrees — e um save real pode ter
+  sido perdido.** O Godot escolhe a pasta de dados pelo **nome do
+  projeto** (`%APPDATA%\Godot\app_userdata\TibiaLikeRPG\`), não pela pasta
+  onde o projeto está. Então o jogo do usuário, o editor e **todos** os
+  worktrees dos agentes leem e escrevem o **mesmo** `save_slot_1.json`.
+  Durante a v4, um teste headless de um agente **moveu o
+  `save_slot_1.json`** dessa pasta. Isso pode ter apagado o save de verdade do usuário — **não conseguimos
+  confirmar** se havia um save lá naquele momento nem se ele foi
+  restaurado depois. Foi um erro do processo (o teste deveria ter usado
+  uma pasta própria desde o início), não do usuário. Se o seu save sumiu
+  ou voltou para um ponto antigo nesta data, a causa provável é esta; um
+  backup em outro lugar (OneDrive, cópia manual) é o único jeito de
+  recuperar. **Daqui em diante**: todo teste roda com a variável
+  `APPDATA` apontando para uma pasta descartável (receita em
+  `docs/adding_content.md` → Validações), cada agente com a sua; e o QA
+  está adicionando um **caminho de save alternativo por
+  argumento/variável**, para o jogo nunca precisar tocar o save real
+  durante testes.
+- **A primeira `--import` depois de clonar mostra erros do tema.** O
+  `medieval_theme.tres` aponta para PNGs/fontes que ainda não foram
+  importados quando ele é lido. Rodar a importação de novo resolve; não é
+  bug do tema. Ficou documentado no README e nas validações.
+- **Quem depende de todo mundo traz a `main` para si.** O V trouxe G + U
+  para a branch dele, resolveu os conflitos e recalibrou ali. O
+  coordenador só fez merges sem conflito — repetir na próxima rodada.
+- **Contrato com "não faz nada se faltar"** de novo funcionou: o V ligou
+  os efeitos em arquivos de outros donos (`spell_caster.gd`,
+  `projectile.gd`, `boss_behavior.gd`) com chamadas de uma linha
+  (`VFX.spawn(...)`) que não fazem nada se o efeito não existir — pouco
+  conflito e nenhum risco de quebrar a lógica.
+- **Mudar a unidade de movimento mexe em tudo que mede distância**:
+  alcance de interação (56 → 48 px, para pegar os 8 vizinhos e não 2
+  tiles adiante), arco do golpe, posição do corpo, invocação de lacaios,
+  leash e pontos do mapa. Vale listar esses "consumidores" no contrato
+  da próxima vez.
+
+### Ressalvas conhecidas (v4)
+
+- **Tremor de tela sem opção no jogo**: só desliga pela configuração de
+  projeto `game/vfx/screen_shake` (ver README → Efeitos visuais).
+- **Inventário pausado permite tomar poção e trocar equipamento "no tempo
+  parado"**, no meio da luta. Foi o pedido (pausar); se ficar fácil
+  demais, dá para bloquear o uso de poção com o jogo pausado.
+- **Projéteis e áreas não usam a grade**: o raio das magias de área é em
+  px; um mob na borda do tile pode ficar dentro ou fora conforme a
+  posição exata do centro.
+- **`MeleeArea` do player ficou sem uso** (o golpe é por tile) — sobra
+  inofensiva na cena.
+- **Setas ▲/▼** não existem na fonte Jersey 10; aparecem com a fonte de
+  fallback do sistema (traço um pouco diferente).
+- **Nenhum item usa `tier`** ainda: toda raridade vem do `value`.
+- **Teto de 140 efeitos**: em lutas muito grandes, efeitos novos podem
+  não aparecer (proposital).
+- **QA pós-merge em andamento** enquanto este devlog era escrito
+  (inclusive o caminho de save alternativo).
+
 ## Próximos passos
 
-1. **Múltiplos saves** — slot picker na tela inicial.
+1. **Save seguro para testes** — caminho de save por argumento/variável
+   (em andamento no QA da v4) e **múltiplos saves** com slot picker na
+   tela inicial.
 2. **Penalidade de morte** — perder parte do XP/ouro ou deixar um corpo do
    player para recuperar (estilo Tibia).
 3. **Feedback** — ícones de buff/lentidão na HUD, painel de skills, sons.
-4. **Arte LPC para os bichos** (rato, lobo, aranha…) ou spritesheets
+4. **Menu de opções** — tremor de tela, volume, escala da UI.
+5. **Arte LPC para os bichos** (rato, lobo, aranha…) ou spritesheets
    próprios com licença compatível.
-5. **Tema de UI** — fontes e painéis no estilo do jogo.
 6. **Validação de dados** — script que confere se todos os IDs citados nos
    JSON existem (spell de perk, item de baú, mob de spawner, parte do
-   `appearance.json`).
+   `appearance.json`, ids de `vfx` das magias e de `projectiles`).
 7. **Mais conteúdo** — terceira dungeon, mais talentos (exige aumentar a
    tela da árvore: as 5 linhas de cada ramo já estão ocupadas), quests
-   repetíveis.
+   repetíveis, `tier`/`lore` nos itens especiais.

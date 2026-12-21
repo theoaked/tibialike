@@ -3,6 +3,9 @@
 Contrato da rodada v4 (iniciada 2026-12-21). Mesmo modelo da v3: cada
 agente é dono de arquivos; fora deles, só mudanças mínimas e localizadas.
 
+**Status: ✅ entregue** (QA pós-merge em andamento) — ver [Status da
+entrega](#status-da-entrega-2026-12-21) no fim.
+
 ## Pedidos do usuário
 
 1. Diminuir NPCs, mobs e personagens.
@@ -60,3 +63,39 @@ Depois: **QA** e **Documentação**.
   observando o grupo `enemy`/`player`), sem editar `stats.gd`.
 - Descrição (U): `ItemDB.describe(item_id) -> String` e
   `ItemDB.compare_with_equipped(item_id, equipment) -> Array[{label, delta}]`.
+
+## Status da entrega (2026-12-21)
+
+Rodada concluída e mesclada na `main` (merges `7dec4da` U, `bc1500d` G,
+`bf6bc6b` V — sem conflito no coordenador; o V trouxe a `main` para a
+branch dele em `97e0483`). QA pós-merge em andamento. Documentação:
+README, `docs/architecture.md`, `docs/adding_content.md` e a seção
+"Rodada v4" do `docs/devlog.md`.
+
+| Pedido / item do contrato | Status | Onde |
+|---|---|---|
+| 1. Diminuir personagens (~1 tile; chefes/troll ≤ ~1,5) | ✅ | `appearance.json` → `defaults.scale` (LPC 0,7; DCSS ÷ 28), `CharacterVisual.base_scale/static_scale_for_mob`, `corpse.gd`, colisões menores |
+| 2. Inventário pausa | ✅ | `UIPause` (pausa compartilhada entre todos os painéis), `inventory_panel.gd` |
+| 3. Foco da loja no controle | ✅ | reconstrução adiada + `UIFocus.remember/restore` (`shop_panel.gd`, `loot_panel.gd`) |
+| 4. Loja sem scroll horizontal | ✅ | linhas ícone \| nome + preço \| botão; só scroll vertical |
+| 5. Menus com tema medieval | ✅ | `assets/ui/medieval_theme.tres` (global) + `medieval_hud_theme.tres`, gerados por `tools/build_ui_textures.py` + `tools/build_ui_theme.gd`; fontes OFL |
+| 6. Descrição para comparar itens | ✅ | `ItemDB.describe/compare_with_equipped/compare_bbcode`, `ItemInfo`, `ItemDetails`, `ItemButton`/`ItemLabel`; raridade por `tier` ou `value` |
+| 7. Movimento em tiles (player e mobs) | ✅ | autoload `Grid` (walkability, ocupação, A*, linha de visão), `GridMover`, `player.gd`, `enemy.gd`, spawner/leash/lacaios por tile |
+| 8. Mais efeitos visuais nas magias | ✅ | autoload `VFX`, `data/vfx.json`, campo `vfx` em todas as 17 magias, projéteis de mob, golpe, chefes |
+| Interface `Grid` (`world_to_cell`, `cell_to_world`, `is_walkable`, `is_occupied`, `reserve`, `release`) | ✅ | `scripts/world/grid.gd` (+ `can_step`, `find_path`, `has_line_of_sight`, `nearest_free`…) |
+| `current_cell` + `signal stepped(cell)` em Player e Enemy | ✅ | `player.gd`, `enemy.gd` |
+| Interface `VFX` (`spawn`, `damage_number`, `screen_shake`; sem efeito → nada) | ✅ | `scripts/vfx/vfx.gd` |
+| Números de dano sem editar `stats.gd` | ✅ | `VFX` observa `SceneTree.node_added` e conecta `damaged`/`healed`/`died` |
+| Pontos do mapa no centro do tile, 1 por tile | ✅ | `world_town.tscn` etc.; `tools/check_tile_collisions.gd` confere |
+| Projéteis/mira/raio de área livres | ✅ (mantido) | — |
+
+Extras além do contrato: tremor de tela configurável
+(`game/vfx/screen_shake`), auras de buff e status (lentidão, atordoamento,
+fúria) presas ao personagem, "tranco" visual no acerto, mobs à distância
+que recuam e só atiram com linha de visão, leash com tempo proporcional à
+distância.
+
+Pendências/ressalvas (detalhes no devlog): tremor sem opção dentro do
+jogo; `MeleeArea` do player sem uso; nenhum item com `tier` explícito;
+caminho de save alternativo para testes sendo feito pelo QA (lição do
+save compartilhado entre worktrees).
