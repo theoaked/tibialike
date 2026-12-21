@@ -1,7 +1,9 @@
 extends Node2D
 ## Efeito visual do swing melee. Filho de qualquer entidade que ataque
 ## em melee. Quando `play(direction)` é chamado, gira pra direção e
-## desenha um arco que aparece por `duration` segundos com fade.
+## desenha um corte em crescente que VARRE o arco (a ponta anda de um lado
+## ao outro deixando um rastro que afina e some). Os golpes alternam o
+## sentido da varredura. A faísca no alvo atingido vem do VFX (Stats.damaged).
 
 @export var duration: float = 0.15
 @export var arc_radius: float = 38.0
@@ -9,7 +11,16 @@ extends Node2D
 @export var arc_thickness: float = 4.0
 @export var arc_color: Color = Color(1, 1, 1, 0.85)
 
+## Fração da duração em que a ponta varre o arco (o resto é o fade).
+const SWEEP_PART := 0.6
+## Comprimento do rastro atrás da ponta (fração do arco total).
+const TRAIL_LEN := 0.75
+const SEGMENTS := 20
+
 var _alpha: float = 0.0
+var _progress: float = 0.0
+var _flip: bool = false
+var _tween: Tween
 
 func _ready() -> void:
 	visible = false
@@ -19,12 +30,23 @@ func play(direction: Vector2) -> void:
 	if direction.length() < 0.001:
 		return
 	rotation = direction.angle()
+	_flip = not _flip
 	visible = true
 	_alpha = 1.0
+	_progress = 0.0
 	queue_redraw()
-	var tw := create_tween()
-	tw.tween_method(_set_alpha, 1.0, 0.0, duration)
-	tw.tween_callback(func(): visible = false)
+	if _tween:
+		_tween.kill()
+	# Golpe um pouco mais longo que o arco antigo, pra varredura aparecer.
+	var total := maxf(duration, 0.1) * 1.4
+	_tween = create_tween()
+	_tween.tween_method(_set_progress, 0.0, 1.0, total * SWEEP_PART).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_method(_set_alpha, 1.0, 0.0, total * (1.0 - SWEEP_PART))
+	_tween.tween_callback(func(): visible = false)
+
+func _set_progress(value: float) -> void:
+	_progress = value
+	queue_redraw()
 
 func _set_alpha(value: float) -> void:
 	_alpha = value
@@ -33,16 +55,45 @@ func _set_alpha(value: float) -> void:
 func _draw() -> void:
 	if not visible:
 		return
-	var color := Color(arc_color.r, arc_color.g, arc_color.b, arc_color.a * _alpha)
-	# Arco aproximado por linha discretizada — em rotação local, o "frente"
-	# é +X. Desenhamos no semi-plano direito.
-	var half_angle := deg_to_rad(arc_half_angle_deg)
-	var segments := 18
-	var start := -half_angle
-	var step := (half_angle * 2.0) / segments
-	var prev := Vector2(cos(start), sin(start)) * arc_radius
-	for i in range(1, segments + 1):
-		var a := start + step * i
-		var cur := Vector2(cos(a), sin(a)) * arc_radius
-		draw_line(prev, cur, color, arc_thickness)
-		prev = cur
+	var half := deg_to_rad(arc_half_angle_deg)
+	var sgn := -1.0 if _flip else 1.0
+	# Ponta (lead) e cauda (tail) em fração do arco [0..1].
+	var lead := _progress
+	var tail := maxf(0.0, lead - TRAIL_LEN)
+	if _alpha < 1.0:
+		# Fade: a cauda alcança a ponta enquanto some.
+		tail = lerpf(tail, lead, 1.0 - _alpha)
+	if lead - tail < 0.01:
+		return
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	var cols := PackedColorArray()
+	for i in SEGMENTS + 1:
+		var f := float(i) / float(SEGMENTS)
+		var u := lerpf(tail, lead, f)  # 0 = cauda, 1 = ponta
+		var ang := sgn * lerpf(-half, half, u)
+		var thick := arc_thickness * 1.8 * pow(f, 0.8)
+		var dir := Vector2.from_angle(ang)
+		outer.append(dir * (arc_radius + thick * 0.35))
+		inner.append(dir * (arc_radius - thick))
+	# Crescente em quads (draw_primitive não triangula — a cauda tem
+	# espessura ~0 e um polígono único falharia).
+	for i in range(1, outer.size()):
+		var f0 := float(i - 1) / float(SEGMENTS)
+		var f1 := float(i) / float(SEGMENTS)
+		var a0 := arc_color.a * _alpha * f0
+		var a1 := arc_color.a * _alpha * f1
+		var co0 := Color(arc_color.r, arc_color.g, arc_color.b, a0 * 0.6)
+		var co1 := Color(arc_color.r, arc_color.g, arc_color.b, a1 * 0.6)
+		var ci0 := Color(arc_color.r, arc_color.g, arc_color.b, a0 * 0.1)
+		var ci1 := Color(arc_color.r, arc_color.g, arc_color.b, a1 * 0.1)
+		draw_primitive(PackedVector2Array([outer[i - 1], outer[i], inner[i], inner[i - 1]]),
+			PackedColorArray([co0, co1, ci1, ci0]), PackedVector2Array())
+	# Fio brilhante na borda externa, mais forte perto da ponta.
+	for i in range(1, outer.size()):
+		var f := float(i) / float(SEGMENTS)
+		var c := Color(1, 1, 1, arc_color.a * _alpha * f)
+		draw_line(outer[i - 1], outer[i], c.lerp(arc_color, 0.35), maxf(1.0, arc_thickness * 0.5 * f), true)
+	# Brilho na ponta.
+	var tip := outer[outer.size() - 1]
+	draw_circle(tip, arc_thickness * 0.6, Color(1, 1, 1, 0.8 * _alpha))

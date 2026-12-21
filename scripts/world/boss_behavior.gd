@@ -40,6 +40,7 @@ func _on_hp_changed(cur: int, mx: int) -> void:
 	if "attack_cooldown" in _boss:
 		_boss.attack_cooldown *= float(config.get("enrage_cooldown_mult", 0.6))
 	_boss.modulate = Color(1.35, 0.75, 0.75)
+	VFX.spawn("boss_enrage", _boss.global_position, {"target": _boss})
 	var mob_name := String(MobDB.get_mob(String(_boss.get("enemy_id"))).get("name", "O chefe"))
 	EventBus.toast_requested.emit("%s entra em fúria!" % mob_name)
 
@@ -68,6 +69,7 @@ func _physics_process(delta: float) -> void:
 		m.set("enemy_id", String(summon.get("mob_id", "skeleton")))
 		var ang := TAU * float(i) / float(n) + randf() * 0.6
 		m.position = _boss.position + Vector2.from_angle(ang) * 36.0
+		VFX.spawn("boss_summon", map.to_global(m.position) if map is Node2D else _boss.global_position)
 		map.add_child.call_deferred(m)
 		_minions.append(m)
 	var mob_name := String(MobDB.get_mob(String(_boss.get("enemy_id"))).get("name", "O chefe"))
