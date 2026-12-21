@@ -178,9 +178,10 @@ func apply_slow(factor: float, duration: float) -> void:
 	_slow_factor = minf(_slow_factor, clampf(factor, 0.05, 1.0))
 	_slow_time = maxf(_slow_time, duration)
 
+## O Visual já escuta Stats.damaged e chama play_hurt sozinho; aqui só o
+## flash do placeholder (Body) quando não há Visual/arte.
 func _on_damaged(_amount: int, _source: Node) -> void:
-	_visual_call("play_hurt")
-	if body == null:
+	if body == null or not body.visible:
 		return
 	if _hurt_tween:
 		_hurt_tween.kill()
