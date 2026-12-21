@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/combat/stats.gd" id="2_stats"]
 [ext_resource type="Script" path="res://scripts/combat/melee_fx.gd" id="3_meleefx"]
-[ext_resource type="Script" path="res://scripts/visual/mob_sprite.gd" id="4_mobsprite"]
+[ext_resource type="Script" path="res://scripts/visual/character_visual.gd" id="4_visual"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e1"]
 size = Vector2(16, 14)
@@ -20,8 +20,8 @@ offset_right = 10.0
 offset_bottom = 8.0
 color = Color(0.85, 0.3, 0.3, 1)
 
-[node name="Sprite" type="Sprite2D" parent="."]
-script = ExtResource("4_mobsprite")
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("4_visual")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_e1")

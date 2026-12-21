@@ -74,6 +74,7 @@ func _try_attack() -> void:
 	if dir.length() < 0.001:
 		dir = Vector2.RIGHT
 	melee_fx.play(dir)
+	$Visual.play_attack(dir)
 	var dmg := stats.compute_damage(melee_damage + equipment.get_attack("melee"), "melee")
 	var hit_any := false
 	for body in melee_area.get_overlapping_bodies():

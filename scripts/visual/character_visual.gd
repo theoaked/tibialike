@@ -1,0 +1,501 @@
+extends Node2D
+class_name CharacterVisual
+## Visual animado de personagem (player, inimigo, NPC). Nó filho `Visual`.
+## Contrato: docs/roadmap_v3.md ("Visual de personagem").
+##
+## Dois modos, escolhidos sozinhos no _ready:
+##  - **LPC** (paper doll): várias camadas `Sprite2D` (corpo, cabeça, cabelo,
+##    roupa, armadura, elmo, arma, escudo...) recortando quadros de atlas
+##    gerados por `tools/build_lpc.py`. Um único relógio (`_frame`) dirige
+##    todas as camadas, então ficam sempre sincronizadas. Aparência vem de
+##    `data/appearance.json` (ver `LpcAppearance`).
+##  - **Procedural** (fallback): sprite estático do `SpriteLookup` (DCSS)
+##    animado por código — bob/inclinação ao andar, investida no ataque,
+##    pulso no cast, flash no hit, tombar + escurecer na morte. Sem sprite
+##    nenhum, o ColorRect `Body` do pai continua sendo o visual.
+##
+## Animações LPC: walk (parado = quadro 0 do walk), slash (melee), thrust
+## (melee de cajado), spellcast, shoot (arco), hurt (= morte LPC).
+## 4 direções: linhas 0 cima, 1 esquerda, 2 baixo, 3 direita.
+##
+## O pai não precisa chamar quase nada: o Visual lê `velocity` do pai
+## (CharacterBody2D) todo frame, escuta `Stats.damaged` (flash) e, no
+## player, `EventBus.spell_cast` / `class_applied` / `Equipment.changed`.
+## Ataque melee e morte são chamados pelo dono (`play_attack`, `play_death`).
+
+signal death_finished
+
+const ROW_UP := 0
+const ROW_LEFT := 1
+const ROW_DOWN := 2
+const ROW_RIGHT := 3
+
+## Quadros por segundo de cada animação.
+const FPS := {"walk": 10.0, "slash": 15.0, "thrust": 16.0, "spellcast": 12.0, "shoot": 22.0, "hurt": 9.0}
+## Distância (px) entre o centro do quadro LPC (64x64) e a sola do pé.
+const LPC_FOOT := 30.0
+const MOVE_EPS := 5.0
+const DEATH_HOLD := 0.35
+
+const PLAYER_FLASH := Color(1.6, 0.45, 0.45, 1.0)
+const MOB_FLASH := Color(2.2, 2.2, 2.2, 1.0)
+const FLASH_TIME := 0.16
+
+## Lê `velocity` do pai automaticamente. Desligue se for chamar
+## `set_motion` à mão.
+@export var auto_motion := true
+
+var kind := "player"  # "player" | "enemy" | "npc"
+var body_type := "male"
+var lpc_scale := 1.0
+
+var _base_layers: Array = []      # nomes de parte da aparência base
+var _equipped: Dictionary = {}    # slot -> item_id (player)
+var _layers: Array = []           # [{sprite, anims}]
+var _has_lpc := false
+
+var _rig: Node2D                  # recebe offsets procedurais
+var _static: Sprite2D             # modo procedural
+var _static_faces_left := false
+var _fallback_body: CanvasItem    # ColorRect do pai (sem arte)
+
+var _row := ROW_DOWN
+var _moving := false
+var _anim := "walk"
+var _frame := 0
+var _frame_time := 0.0
+var _action := ""                 # animação de ação em curso ("" = nenhuma)
+var _dead := false
+var _time := 0.0
+var _foot_y := 14.0
+var _flash_color := MOB_FLASH
+var _flash_tween: Tween
+var _fx_tween: Tween
+var _npc_check := 0.0
+
+func _ready() -> void:
+	_rig = Node2D.new()
+	_rig.name = "Rig"
+	add_child(_rig)
+	var p := get_parent()
+	if p == null:
+		return
+	if p.get("enemy_id") != null:
+		kind = "enemy"
+	elif p.get("npc_id") != null:
+		kind = "npc"
+	else:
+		kind = "player"
+	_fallback_body = p.get_node_or_null("Body") as CanvasItem
+	_flash_color = PLAYER_FLASH if kind == "player" else MOB_FLASH
+	match kind:
+		"player":
+			_foot_y = 14.0
+			var cls := GameState.player_class if not GameState.player_class.is_empty() else "knight"
+			_apply_class_entry(cls)
+			EventBus.class_applied.connect(set_class)
+			EventBus.spell_cast.connect(_on_spell_cast)
+			var eq := p.get_node_or_null("Equipment")
+			if eq and eq.has_signal("changed"):
+				eq.changed.connect(_on_equipment_node_changed.bind(eq))
+		"npc":
+			_foot_y = 14.0
+			var npc_id := String(p.get("npc_id"))
+			var e := LpcAppearance.entry("npcs", npc_id)
+			if e.is_empty():
+				_setup_static(SpriteLookup.for_npc(npc_id), false, 1.0)
+			else:
+				_set_base(e)
+		"enemy":
+			# Adiado: o Enemy só ajusta a colisão (body_size do mobs.json)
+			# no próprio _ready, que roda depois do _ready dos filhos.
+			_setup_enemy.call_deferred()
+	var stats := p.get_node_or_null("Stats")
+	if stats and stats.has_signal("damaged"):
+		stats.damaged.connect(func(_a, _s): play_hurt())
+
+# ---------------------------------------------------------------------------
+# API pública (contrato)
+# ---------------------------------------------------------------------------
+
+## Atualiza idle/walk e direção a partir da velocidade.
+func set_motion(velocity: Vector2) -> void:
+	if _dead:
+		return
+	_moving = velocity.length() > MOVE_EPS
+	if _moving and _action.is_empty():
+		_row = _row_for(velocity)
+
+## Golpe corpo a corpo (slash; cajados usam thrust — `attack_anim` do item).
+func play_attack(dir: Vector2) -> void:
+	_start_action(_attack_anim(), dir)
+	if not _has_lpc:
+		_lunge(dir, 6.0, 0.18)
+
+## Conjuração (spellcast).
+func play_cast(dir: Vector2) -> void:
+	_start_action("spellcast", dir)
+	if not _has_lpc:
+		_pulse()
+
+## Disparo. Sem arco equipado (ex: necromante, magia ranged sem arco),
+## cai pra spellcast.
+func play_shoot(dir: Vector2) -> void:
+	_start_action("shoot" if _has_weapon_anim("shoot") else "spellcast", dir)
+	if not _has_lpc:
+		_lunge(dir, 3.0, 0.14)
+
+## Feedback de dano: flash + tremidinha. (A animação "hurt" do LPC é a de
+## morte, usada em play_death.)
+func play_hurt() -> void:
+	if _dead:
+		return
+	if _flash_tween:
+		_flash_tween.kill()
+	_rig.modulate = _flash_color
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_rig, "modulate", Color.WHITE, FLASH_TIME)
+	if _fallback_body and _fallback_body.visible:
+		_fallback_body.modulate = _flash_color
+		_flash_tween.parallel().tween_property(_fallback_body, "modulate", Color.WHITE, FLASH_TIME)
+
+## Morte. Emite `death_finished` ao terminar (sempre — mesmo sem arte).
+func play_death() -> void:
+	if _dead:
+		return
+	_dead = true
+	_moving = false
+	if _flash_tween:
+		_flash_tween.kill()
+	_rig.modulate = Color.WHITE
+	if _has_lpc:
+		_action = "hurt"
+		_anim = "hurt"
+		_frame = 0
+		_frame_time = 0.0
+		_apply_frame()
+		var total := 6.0 / float(FPS["hurt"]) + DEATH_HOLD
+		get_tree().create_timer(total).timeout.connect(_emit_death)
+		return
+	if _fx_tween:
+		_fx_tween.kill()
+	_fx_tween = create_tween()
+	var target: CanvasItem = _rig if _static != null else _fallback_body
+	if _static != null:
+		var side := 1.0 if (_static.flip_h != _static_faces_left) else -1.0
+		_fx_tween.tween_property(_rig, "rotation", side * PI / 2.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_fx_tween.parallel().tween_property(_rig, "position:y", _rig.position.y + 4.0, 0.3)
+	if target:
+		_fx_tween.parallel().tween_property(target, "modulate", Color(0.45, 0.4, 0.4, 0.85), 0.45)
+	_fx_tween.tween_interval(DEATH_HOLD)
+	_fx_tween.tween_callback(_emit_death)
+
+## Aparência base da classe (player). Reaplica o equipamento atual.
+func set_class(class_id: String) -> void:
+	_apply_class_entry(class_id)
+	var eq := get_parent().get_node_or_null("Equipment") if get_parent() else null
+	if eq and eq.get("slots") is Dictionary:
+		set_equipment(eq.slots)
+
+## Equipamento (slot -> item_id). Camadas vêm de appearance.json/items.
+func set_equipment(equipped: Dictionary) -> void:
+	_equipped = equipped.duplicate()
+	_rebuild()
+
+## Vira para a direção sem andar.
+func face(dir: Vector2) -> void:
+	if dir.length() < 0.001 or _dead:
+		return
+	_row = _row_for(dir)
+	_apply_frame()
+
+# ---------------------------------------------------------------------------
+# Montagem
+# ---------------------------------------------------------------------------
+
+func _apply_class_entry(class_id: String) -> void:
+	var e := LpcAppearance.entry("classes", class_id)
+	if e.is_empty():
+		e = LpcAppearance.entry("classes", "knight")
+	if e.is_empty():
+		_setup_static(SpriteLookup.for_class(class_id), false, 1.0)
+		return
+	_set_base(e)
+
+func _set_base(e: Dictionary) -> void:
+	body_type = String(e.get("body", "male"))
+	lpc_scale = float(e.get("scale", 1.0))
+	_base_layers = e.get("layers", [])
+	_rebuild()
+
+const EQUIP_ORDER := ["armor", "helmet", "shield", "weapon"]
+
+func _rebuild() -> void:
+	if _rig == null or _base_layers.is_empty():
+		return
+	var names: Array = _base_layers.duplicate()
+	for slot in EQUIP_ORDER:
+		var item_id := String(_equipped.get(slot, ""))
+		if not item_id.is_empty():
+			names.append_array(LpcAppearance.item_layers(item_id, body_type))
+	var resolved := LpcAppearance.resolve(names, body_type)
+	if resolved.is_empty():
+		return
+	_clear_rig()
+	for l: Dictionary in resolved:
+		var s := Sprite2D.new()
+		s.texture = load(l["texture"])
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.region_enabled = true
+		s.centered = true
+		_rig.add_child(s)
+		_layers.append({"sprite": s, "anims": l["anims"], "part": l["part"]})
+	_has_lpc = true
+	_rig.scale = Vector2(lpc_scale, lpc_scale)
+	_rig.position = Vector2(0, _foot_y - LPC_FOOT * lpc_scale)
+	if _fallback_body:
+		_fallback_body.visible = false
+	_apply_frame()
+
+func _clear_rig() -> void:
+	for c in _rig.get_children():
+		c.queue_free()
+	_layers.clear()
+	_static = null
+
+func _setup_static(tex: Texture2D, faces_left: bool, s: float) -> void:
+	_clear_rig()
+	_has_lpc = false
+	if tex == null:
+		return  # sem arte: o ColorRect `Body` do pai continua visível
+	_static = Sprite2D.new()
+	_static.texture = tex
+	_static.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_static_faces_left = faces_left
+	_rig.add_child(_static)
+	_rig.scale = Vector2(s, s)
+	_rig.position = Vector2.ZERO
+	if _fallback_body:
+		_fallback_body.visible = false
+
+## Enemy: pé na base da colisão; LPC se houver aparência (ou "parente"
+## por convenção de id), senão sprite DCSS com escala proporcional ao
+## tamanho da colisão (troll > rato).
+func _setup_enemy() -> void:
+	var p := get_parent()
+	if p == null:
+		return
+	var sz := Vector2(16, 14)
+	var cs := p.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if cs and cs.shape is RectangleShape2D:
+		sz = (cs.shape as RectangleShape2D).size
+	_foot_y = sz.y / 2.0
+	var mob_id := String(p.get("enemy_id"))
+	var e := LpcAppearance.mob_entry(mob_id)
+	if e.is_empty():
+		var s := clampf(maxf(sz.x, sz.y) / 24.0, 0.8, 2.2)
+		_setup_static(SpriteLookup.for_mob_fallback(mob_id), true, s)
+	else:
+		_set_base(e)
+
+func _on_equipment_node_changed(eq: Node) -> void:
+	var slots: Variant = eq.get("slots")
+	if slots is Dictionary:
+		set_equipment(slots)
+
+func _on_spell_cast(spell_id: String, caster: Node) -> void:
+	if caster != get_parent():
+		return
+	var spell := SpellDB.get_spell(spell_id)
+	var dir := Vector2.ZERO
+	var p := get_parent() as Node2D
+	if p and String(spell.get("type", "")) == "projectile":
+		dir = p.get_global_mouse_position() - p.global_position
+	match String(spell.get("skill_track", "magic")):
+		"ranged":
+			play_shoot(dir)
+		"melee":
+			play_attack(dir)
+		_:
+			play_cast(dir)
+
+# ---------------------------------------------------------------------------
+# Animação
+# ---------------------------------------------------------------------------
+
+func _attack_anim() -> String:
+	var weapon := String(_equipped.get("weapon", ""))
+	if not weapon.is_empty():
+		var a := String(LpcAppearance.entry("items", weapon).get("attack_anim", ""))
+		if not a.is_empty():
+			return a
+	return "slash"
+
+## Alguma camada que não seja o corpo tem esta animação? (arco -> shoot)
+func _has_weapon_anim(anim: String) -> bool:
+	for l: Dictionary in _layers:
+		var part := String(l["part"])
+		if (part.begins_with("bow") or part.begins_with("staff") or part.begins_with("sword")
+				or part.begins_with("axe") or part.begins_with("club") or part.begins_with("dagger")) \
+				and (l["anims"] as Dictionary).has(anim):
+			return true
+	return false
+
+func _start_action(anim: String, dir: Vector2) -> void:
+	if _dead:
+		return
+	if dir.length() > 0.001:
+		_row = _row_for(dir)
+	if not _has_lpc:
+		if _static and absf(dir.x) > 0.001:
+			_static.flip_h = (dir.x > 0.0) == _static_faces_left
+		return
+	_action = anim
+	_anim = anim
+	_frame = 0
+	_frame_time = 0.0
+	_apply_frame()
+
+func _row_for(v: Vector2) -> int:
+	if absf(v.x) > absf(v.y):
+		return ROW_RIGHT if v.x > 0.0 else ROW_LEFT
+	return ROW_DOWN if v.y > 0.0 else ROW_UP
+
+func _process(delta: float) -> void:
+	_time += delta
+	var p := get_parent()
+	if auto_motion and p is CharacterBody2D:
+		set_motion((p as CharacterBody2D).velocity)
+	elif kind == "npc":
+		_npc_look(delta)
+	if _has_lpc:
+		_tick_lpc(delta)
+	elif _static != null and not _dead:
+		_tick_static()
+
+func _tick_lpc(delta: float) -> void:
+	if _action.is_empty():
+		if _moving:
+			if _anim != "walk":
+				_anim = "walk"
+				_frame = 1
+			_frame_time += delta
+			var step := 1.0 / float(FPS["walk"])
+			while _frame_time >= step:
+				_frame_time -= step
+				_frame += 1
+				if _frame > 8:
+					_frame = 1  # quadro 0 é a pose parada
+		else:
+			_anim = "walk"
+			_frame = 0
+			_frame_time = 0.0
+		_apply_frame()
+		return
+	_frame_time += delta
+	var fstep := 1.0 / float(FPS.get(_action, 12.0))
+	var frames := _frame_count(_action)
+	while _frame_time >= fstep:
+		_frame_time -= fstep
+		_frame += 1
+	if _frame >= frames:
+		if _dead:
+			_frame = frames - 1  # fica caído
+		else:
+			_action = ""
+			_anim = "walk"
+			_frame = 0
+	_apply_frame()
+
+func _frame_count(anim: String) -> int:
+	for l: Dictionary in _layers:
+		if String(l["part"]).begins_with("body") and (l["anims"] as Dictionary).has(anim):
+			return int(l["anims"][anim][3])
+	var n := 0
+	for l: Dictionary in _layers:
+		if (l["anims"] as Dictionary).has(anim):
+			n = maxi(n, int(l["anims"][anim][3]))
+	return maxi(n, 1)
+
+## Aplica (anim, linha, quadro) em todas as camadas. Camada sem a animação:
+## usa a pose parada do walk na mesma direção (ex: manto sem "thrust",
+## escudo sem "spellcast"); sem walk, ou na morte, some.
+func _apply_frame() -> void:
+	for l: Dictionary in _layers:
+		var s: Sprite2D = l["sprite"]
+		var anims: Dictionary = l["anims"]
+		var info: Array = []
+		var col := _frame
+		var row := _row
+		if anims.has(_anim):
+			info = anims[_anim]
+		elif _anim != "hurt" and anims.has("walk"):
+			info = anims["walk"]
+			col = 0
+		if info.is_empty():
+			s.visible = false
+			continue
+		var fs := float(info[2])
+		var cols := int(info[3])
+		var rows := int(info[4])
+		col = clampi(col, 0, cols - 1)
+		row = 0 if rows == 1 else clampi(row, 0, rows - 1)
+		s.visible = true
+		s.region_rect = Rect2(float(info[0]) + col * fs, float(info[1]) + row * fs, fs, fs)
+
+func _tick_static() -> void:
+	# Bob + leve inclinação ao andar; flip pelo lado do movimento.
+	var p := get_parent() as CharacterBody2D
+	if p and absf(p.velocity.x) > 1.0:
+		_static.flip_h = (p.velocity.x > 0.0) == _static_faces_left
+	if _fx_tween and _fx_tween.is_running():
+		return
+	if _moving:
+		_rig.position.y = -absf(sin(_time * 11.0)) * 2.5
+		_rig.rotation = sin(_time * 11.0) * 0.06
+	else:
+		_rig.position.y = sin(_time * 2.5) * 0.6
+		_rig.rotation = 0.0
+
+func _lunge(dir: Vector2, dist: float, dur: float) -> void:
+	if _static == null or _dead:
+		return
+	if _fx_tween:
+		_fx_tween.kill()
+	var d := dir.normalized() * dist if dir.length() > 0.001 else Vector2.ZERO
+	_rig.rotation = 0.0
+	_fx_tween = create_tween()
+	_fx_tween.tween_property(_rig, "position", d, dur * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_fx_tween.tween_property(_rig, "position", Vector2.ZERO, dur * 0.6)
+
+func _pulse() -> void:
+	if _static == null or _dead:
+		return
+	if _fx_tween:
+		_fx_tween.kill()
+	var base := _rig.scale
+	_fx_tween = create_tween()
+	_fx_tween.tween_property(_rig, "scale", base * 1.12, 0.1)
+	_fx_tween.tween_property(_rig, "scale", base, 0.15)
+
+## NPC olha para o player quando ele chega perto; senão, para baixo.
+func _npc_look(delta: float) -> void:
+	_npc_check -= delta
+	if _npc_check > 0.0:
+		return
+	_npc_check = 0.25
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var me := get_parent() as Node2D
+	if player == null or me == null:
+		return
+	var to := player.global_position - me.global_position
+	if to.length() < 80.0:
+		if _has_lpc:
+			face(to)
+		elif _static:
+			_static.flip_h = to.x < 0.0
+	elif _has_lpc and _row != ROW_DOWN:
+		face(Vector2.DOWN)
+
+func _emit_death() -> void:
+	death_finished.emit()
