@@ -161,6 +161,8 @@ func cast(slot: int) -> bool:
 		_:
 			push_warning("SpellCaster: type desconhecido em %s" % spell_id)
 	_play_visual(owner_node, track, String(spell.get("type", "")), dir)
+	# Efeito de conjuração (círculo/brilho no conjurador) — só visual.
+	VFX.spawn(VFX.spell_vfx(spell, "cast"), (owner_node as Node2D).global_position, {"dir": dir, "target": owner_node})
 	EventBus.spell_cast.emit(spell_id, owner_node)
 	return true
 
@@ -210,6 +212,10 @@ func _cast_projectile(spell: Dictionary, owner_node: Node, stats: Stats, directi
 			offset = spread * (float(i) - float(count - 1) / 2.0)
 		var damage := _spell_damage(spell, stats)
 		var proj := PROJECTILE_SCENE.instantiate() as Projectile
+		# Visual: rastro/impacto do campo `vfx` e se este dano foi crítico
+		# (o número flutuante sai no acerto, bem depois do sorteio).
+		proj.vfx = spell.get("vfx", {})
+		proj.crit = stats.last_hit_crit
 		proj.global_position = origin
 		proj.setup(direction.rotated(offset), damage, float(spell.get("speed", 300)), float(spell.get("range", 300)), owner_node, color)
 		# Efeitos extras opcionais (ice_lance / holy_arrow).
@@ -224,6 +230,9 @@ func _cast_projectile(spell: Dictionary, owner_node: Node, stats: Stats, directi
 func _cast_self_heal(spell: Dictionary, stats: Stats) -> void:
 	# Poder mágico do equipamento também fortalece curas.
 	stats.heal(int(spell.get("amount", 0)) + _magic_power())
+	var who := stats.get_parent() as Node2D
+	if who:
+		VFX.spawn(VFX.spell_vfx(spell, "self"), who.global_position, {"target": who})
 
 ## Dano em área. Padrão: ao redor do dono (Redemoinho). Com `"at_aim": true`
 ## o centro é o ponto mirado (Meteoro, Chuva de Flechas), limitado a `range`.
@@ -235,6 +244,7 @@ func _cast_area(spell: Dictionary, owner_node: Node, stats: Stats, direction: Ve
 		origin = _aim_point(owner_node, origin, direction, float(spell.get("range", 200)))
 	var radius := float(spell.get("radius", 64))
 	var slow: Dictionary = spell.get("slow", {})
+	var status_fx := VFX.spell_vfx(spell, "status")
 	for enemy in owner_node.get_tree().get_nodes_in_group("enemy"):
 		if not (enemy is Node2D) or not enemy.has_node("Stats"):
 			continue
@@ -242,6 +252,10 @@ func _cast_area(spell: Dictionary, owner_node: Node, stats: Stats, direction: Ve
 			(enemy.get_node("Stats") as Stats).take_damage(_spell_damage(spell, stats), owner_node)
 			if not slow.is_empty() and enemy.has_method("apply_slow"):
 				enemy.apply_slow(float(slow.get("factor", 1.0)), float(slow.get("duration", 0.0)))
+				VFX.spawn(status_fx, (enemy as Node2D).global_position, {"target": enemy, "duration": float(slow.get("duration", 0.0))})
+	# Visual da área: efeito do campo `vfx.area`; sem ele, o anel simples.
+	if VFX.spawn(VFX.spell_vfx(spell, "area"), origin, {"radius": radius, "dir": direction}) != null:
+		return
 	var color_arr: Array = spell.get("color", [1.0, 1.0, 1.0])
 	var fx := AreaFX.new()
 	fx.global_position = origin
@@ -263,6 +277,12 @@ func _cast_buff(spell: Dictionary, owner_node: Node, stats: Stats) -> void:
 	var duration := float(buff.get("duration", 5.0))
 	buff.erase("duration")
 	stats.add_timed_modifier(buff, duration)
+	# Aura enquanto o buff durar (some quando o modificador expira).
+	var aura := VFX.spawn(VFX.spell_vfx(spell, "aura"), (owner_node as Node2D).global_position,
+		{"target": owner_node, "duration": duration, "mods": buff})
+	if aura != null:
+		EventBus.toast_requested.emit("%s (%ds)" % [String(spell.get("name", "Buff")), int(duration)])
+		return
 	var color_arr: Array = spell.get("color", [1.0, 1.0, 1.0])
 	var fx := AreaFX.new()
 	fx.global_position = (owner_node as Node2D).global_position

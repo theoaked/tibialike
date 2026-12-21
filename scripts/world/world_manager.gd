@@ -164,7 +164,7 @@ func _clear_loose_nodes(main: Node, old_world: Node) -> void:
 			continue
 		if child is Node2D:
 			child.queue_free()
-	for group in ["projectile", "corpse"]:
+	for group in ["projectile", "corpse", "vfx"]:
 		for n in get_tree().get_nodes_in_group(group):
 			n.queue_free()
 

@@ -32,6 +32,12 @@ var bonus_vs: Dictionary = {}
 ## do player descobrem sozinhos via EventBus.spell_cast; projéteis de
 ## inimigo devem setar antes do add_child (ex: "enemy_arrow", "dark_bolt").
 var fx_id: String = ""
+## Efeitos visuais (campo `vfx` da magia: `trail`, `impact`). Vazio = usa o
+## padrão do `fx_id` em data/vfx.json → `projectiles` (projéteis de mob).
+var vfx: Dictionary = {}
+## O dano deste projétil foi crítico (sorteado no lançamento) — só pro
+## número flutuante.
+var crit: bool = false
 
 var _traveled: float = 0.0
 # Já acertou algo neste frame (queue_free só remove no fim do frame; sem
@@ -67,7 +73,7 @@ func _physics_process(delta: float) -> void:
 	position += direction * step
 	_traveled += step
 	if _traveled >= max_range:
-		queue_free()
+		_finish("")
 
 func _on_body_entered(body: Node) -> void:
 	if _spent:
@@ -80,17 +86,21 @@ func _on_body_entered(body: Node) -> void:
 		# O dono pode ter morrido enquanto o projétil voava — não repassar
 		# referência de nó já liberado pros signals de dano.
 		var src: Node = source if is_instance_valid(source) else null
+		if not hostile:
+			VFX.mark_hit_crit(body, crit)
 		(body.get_node("Stats") as Stats).take_damage(final_damage, src)
 		if slow_factor < 1.0 and slow_duration > 0.0 and body.has_method("apply_slow"):
 			body.apply_slow(slow_factor, slow_duration)
+			if body is Node2D:
+				VFX.spawn(_vfx_id("status"), (body as Node2D).global_position, {"target": body, "duration": slow_duration})
 		_spent = true
-		queue_free()
+		_finish(_vfx_id("impact"))
 		return
 	# Bateu numa parede (layer 1) — só some. TileMapLayer = parede/água/
 	# árvore pintada no mapa de tiles.
 	if body is StaticBody2D or body is TileMapLayer:
 		_spent = true
-		queue_free()
+		_finish(_vfx_id("impact"))
 
 # --- Visual (sprite de FX) ---------------------------------------------------
 
@@ -99,7 +109,10 @@ const FX_SCALE := 0.75
 func _setup_fx_sprite() -> void:
 	if not fx_id.is_empty():
 		_apply_fx_sprite(fx_id)
+		_start_trail()
 		return
+	if not vfx.is_empty():
+		_start_trail()
 	# O SpellCaster emite spell_cast logo DEPOIS de adicionar o projétil na
 	# árvore — pegamos o id da magia daí, sem acoplar SpellCaster ao visual.
 	EventBus.spell_cast.connect(_on_spell_cast, CONNECT_ONE_SHOT)
@@ -107,6 +120,9 @@ func _setup_fx_sprite() -> void:
 func _on_spell_cast(spell_id: String, caster: Node) -> void:
 	if caster == source and fx_id.is_empty():
 		_apply_fx_sprite(spell_id)
+		if vfx.is_empty():
+			vfx = SpellDB.get_spell(spell_id).get("vfx", {}) if SpellDB.has_spell(spell_id) else {}
+		_start_trail()
 
 func _apply_fx_sprite(id: String) -> void:
 	fx_id = id
@@ -121,3 +137,21 @@ func _apply_fx_sprite(id: String) -> void:
 	var rect := get_node_or_null("Body") as CanvasItem
 	if rect:
 		rect.visible = false
+
+# --- Efeitos (VFX) -------------------------------------------------------------
+
+## Id do efeito da fase (`trail`/`impact`/`status`): da magia ou, sem
+## `vfx`, o padrão do sprite (`projectiles.<fx_id>` em data/vfx.json).
+func _vfx_id(phase: String) -> String:
+	var d: Dictionary = vfx if not vfx.is_empty() else VFX.projectile_vfx(fx_id)
+	return String(d.get(phase, ""))
+
+func _start_trail() -> void:
+	VFX.attach_trail(_vfx_id("trail"), self)
+
+## Some do mundo: impacto (se houver), solta o rastro pra terminar sozinho.
+func _finish(impact_id: String) -> void:
+	if not impact_id.is_empty():
+		VFX.spawn(impact_id, global_position, {"dir": direction})
+	VFX.detach_trail(self)
+	queue_free()
