@@ -336,45 +336,5 @@
 		"type": "quest",
 		"value": 0,
 		"stack": false
-	},
-	"scroll_fire_bolt": {
-		"name": "Pergaminho: Seta de Fogo",
-		"description": "Ensina a magia Seta de Fogo. Somente magos.",
-		"type": "scroll",
-		"value": 150,
-		"stack": true,
-		"use_effect": { "learn_spell": "fire_bolt" }
-	},
-	"scroll_ice_lance": {
-		"name": "Pergaminho: Lança de Gelo",
-		"description": "Ensina a magia Lança de Gelo. Somente magos.",
-		"type": "scroll",
-		"value": 200,
-		"stack": true,
-		"use_effect": { "learn_spell": "ice_lance" }
-	},
-	"scroll_whirlwind": {
-		"name": "Pergaminho: Redemoinho",
-		"description": "Ensina a técnica Redemoinho. Somente cavaleiros.",
-		"type": "scroll",
-		"value": 175,
-		"stack": true,
-		"use_effect": { "learn_spell": "whirlwind" }
-	},
-	"scroll_holy_arrow": {
-		"name": "Pergaminho: Flecha Sagrada",
-		"description": "Ensina a magia Flecha Sagrada. Somente paladinos.",
-		"type": "scroll",
-		"value": 175,
-		"stack": true,
-		"use_effect": { "learn_spell": "holy_arrow" }
-	},
-	"scroll_great_heal": {
-		"name": "Pergaminho: Grande Cura",
-		"description": "Ensina a magia Grande Cura. Magos e paladinos.",
-		"type": "scroll",
-		"value": 250,
-		"stack": true,
-		"use_effect": { "learn_spell": "great_heal" }
 	}
 }

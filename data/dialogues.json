@@ -404,21 +404,35 @@
 		]
 	},
 	"mage_trainer_greet": {
-		"lines": ["Saudações. Busca conhecimento arcano?", "Meus pergaminhos ensinam técnicas que levariam anos para dominar sozinho."],
+		"lines": ["Saudações. Busca conhecimento arcano?", "Já não ensino com pergaminhos: cada aventureiro trilha a própria árvore de talentos. Mas posso ajudá-lo a recomeçá-la."],
 		"choices": [
-			{ "label": "Quero ver os pergaminhos.", "action": "open_shop", "shop_id": "mage_shop" },
-			{ "label": "Como funcionam os pergaminhos?", "action": "goto", "next": "mage_trainer_info" },
+			{ "label": "Quero esquecer meus talentos ({reset_cost} ouro).", "action": "goto", "next": "mage_trainer_reset_confirm", "condition": "perks_spent" },
+			{ "label": "Quero ver seus itens arcanos.", "action": "open_shop", "shop_id": "mage_shop" },
+			{ "label": "Como funcionam os talentos?", "action": "goto", "next": "mage_trainer_info" },
 			{ "label": "Até logo.", "action": "close" }
 		]
 	},
 	"mage_trainer_info": {
 		"lines": [
-			"Leia o pergaminho no seu inventário e a magia ocupa o primeiro espaço livre da sua barra (teclas 1 a 5).",
-			"Mas atenção: cada técnica pertence a uma vocação. Um mago não domina o Redemoinho, e um cavaleiro não conjura fogo.",
-			"Com experiência, algumas magias também surgem naturalmente ao subir de nível."
+			"A cada nível que você sobe, ganha um ponto de talento. Gaste-o na sua árvore (tecla P, ou Start no controle).",
+			"Talentos ativos ensinam técnicas e magias novas; os passivos fortalecem o corpo e a mente.",
+			"Se escolher mal, volte aqui: por um punhado de ouro eu faço você esquecer tudo e devolvo seus pontos."
 		],
 		"choices": [
-			{ "label": "Quero ver os pergaminhos.", "action": "open_shop", "shop_id": "mage_shop" },
+			{ "label": "Quero esquecer meus talentos ({reset_cost} ouro).", "action": "goto", "next": "mage_trainer_reset_confirm", "condition": "perks_spent" },
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"mage_trainer_reset_confirm": {
+		"lines": ["Esquecer custa {reset_cost} moedas de ouro. Todos os seus talentos serão apagados e os pontos devolvidos.", "Sua barra de magias volta ao básico da sua vocação. Tem certeza?"],
+		"choices": [
+			{ "label": "Sim, esquecer tudo ({reset_cost} ouro).", "action": "reset_perks", "next": "mage_trainer_reset_done" },
+			{ "label": "Melhor não.", "action": "close" }
+		]
+	},
+	"mage_trainer_reset_done": {
+		"lines": ["Feito. Sua mente está limpa — você tem {perk_points} pontos para redistribuir."],
+		"choices": [
 			{ "label": "Obrigado.", "action": "close" }
 		]
 	},

@@ -6,7 +6,7 @@ extends CanvasLayer
 ## Choice fields:
 ##  - label  (str)  texto do botão
 ##  - action (str)  "close" | "goto" | "open_shop" | "start_quest" | "turn_in_quest"
-##                  | "talk_quest_target"
+##                  | "talk_quest_target" | "reset_perks"
 ##  - next   (str)  id da próxima entrada (para `goto`/após `start_quest`/
 ##                  após `turn_in_quest`/após `talk_quest_target`)
 ##  - shop_id (str) usado por `open_shop`
@@ -18,6 +18,13 @@ extends CanvasLayer
 ##      "quest_available:<id>"        not_started E requisitos (`requires`) cumpridos
 ##      "quest_locked:<id>"           not_started mas requisitos NÃO cumpridos
 ##      "has_item:<item_id>[:<n>]"    player tem pelo menos n (default 1)
+##      "perks_spent"                 player tem algum talento comprado
+##  - `reset_perks` (Mestre Arcano): cobra PerkSystem.reset_cost() em ouro e
+##    devolve todos os pontos da árvore; sucesso segue pra `next`, falha
+##    (sem ouro/sem talentos) fecha com toast.
+##  - Placeholders no `label` e nas `lines`: {reset_cost}, {perk_points}.
+##
+## Navegação por foco: o primeiro botão recebe foco (gamepad: d-pad + A).
 
 @onready var name_label: Label = $Root/Margin/VBox/Name
 @onready var lines_label: RichTextLabel = $Root/Margin/VBox/Lines
@@ -43,14 +50,14 @@ func _show_dialogue(dialogue_id: String) -> void:
 		return
 	name_label.text = _current_npc.npc_name if _current_npc else ""
 	var lines: Array = data.get("lines", [])
-	lines_label.text = "\n\n".join(lines)
+	lines_label.text = _format("\n\n".join(lines))
 	_clear_choices()
 	var choices: Array = data.get("choices", [])
 	for c in choices:
 		if not _check_condition(c.get("condition", "")):
 			continue
 		var btn := Button.new()
-		btn.text = c.get("label", "...")
+		btn.text = _format(String(c.get("label", "...")))
 		btn.pressed.connect(_on_choice_pressed.bind(c))
 		choices_box.add_child(btn)
 	# Garantia: se nenhuma choice passou pelo filtro, oferece um "Tchau".
@@ -61,6 +68,13 @@ func _show_dialogue(dialogue_id: String) -> void:
 		choices_box.add_child(btn)
 	get_tree().paused = true
 	show()
+	UIFocus.focus_first(choices_box)
+
+## Substitui placeholders dinâmicos nos textos do diálogo.
+func _format(text: String) -> String:
+	if not text.contains("{"):
+		return text
+	return text.replace("{reset_cost}", str(PerkSystem.reset_cost())).replace("{perk_points}", str(PerkSystem.points))
 
 func _check_condition(cond: Variant) -> bool:
 	# Array = AND de várias condições.
@@ -88,6 +102,8 @@ func _check_condition(cond: Variant) -> bool:
 				var inv := _player_inventory()
 				var n := int(parts[2]) if parts.size() >= 3 else 1
 				return inv != null and inv.has_item(parts[1], n)
+		"perks_spent":
+			return not PerkSystem.ranks.is_empty()
 	push_warning("DialoguePanel: condition desconhecida: %s" % text)
 	return true
 
@@ -134,6 +150,11 @@ func _on_choice_pressed(choice: Dictionary) -> void:
 				_close()
 				return
 			_advance_or_close(choice)
+		"reset_perks":
+			if not PerkSystem.reset_with_gold():
+				_close()
+				return
+			_advance_or_close(choice)
 		_:
 			push_warning("DialoguePanel: action desconhecida: %s" % action)
 			_close()
@@ -149,9 +170,18 @@ func _close() -> void:
 	_current_npc = null
 	_clear_choices()
 	hide()
+	get_viewport().gui_release_focus()
 	get_tree().paused = false
 	EventBus.dialogue_closed.emit()
 
+## Esc / botão B do gamepad fecham o diálogo.
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		_close()
+		get_viewport().set_input_as_handled()
+
 func _clear_choices() -> void:
 	for child in choices_box.get_children():
+		# Remove já (não só no fim do frame) pra o foco ir pros botões novos.
+		choices_box.remove_child(child)
 		child.queue_free()

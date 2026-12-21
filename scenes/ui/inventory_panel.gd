@@ -2,7 +2,8 @@ extends CanvasLayer
 ## Painel de inventário toggleável com a tecla I. Constrói os 20 slots
 ## dinamicamente em _ready (não precisa criar 20 nós no .tscn). Click em
 ## slot chama Inventory.use_item — poções são usadas, equipáveis são
-## equipados, pergaminhos ensinam a magia; items não-usáveis não fazem nada.
+## equipados; items não-usáveis não fazem nada. Gamepad: Back abre com foco
+## no primeiro item (d-pad navega, A usa), B fecha.
 ##
 ## Acima da grade há a linha de Equipamento (4 botões, 1 por slot — click
 ## desequipa) e um resumo de ataque/defesa/poder mágico. Também montados
@@ -146,4 +147,15 @@ func _on_slot_pressed(index: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_inventory"):
 		visible = not visible
+		if visible:
+			# Gamepad (Back/Select): foco no primeiro item pra navegar com o
+			# d-pad e usar/equipar com A. Pelo teclado não rouba as setas.
+			if UIFocus.is_joypad(event):
+				UIFocus.focus_first($Root)
+		else:
+			get_viewport().gui_release_focus()
+		get_viewport().set_input_as_handled()
+	elif visible and event.is_action_pressed("ui_cancel"):
+		visible = false
+		get_viewport().gui_release_focus()
 		get_viewport().set_input_as_handled()

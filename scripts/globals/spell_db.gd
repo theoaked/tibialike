@@ -1,15 +1,20 @@
 extends Node
 ## Carrega data/spells.json no boot. Cada spell tem `name`, `type`
-## (`projectile` | `self_heal` | `area`), `resource` (`mana` | `stamina`),
+## (`projectile` | `self_heal` | `area` | `buff`), `resource` (`mana` | `stamina`),
 ## `cost`, `cooldown`, `skill_track`, e campos específicos do tipo:
 ##  - projectile: `damage`, `speed`, `range`, `color` ([r,g,b]); opcionais
 ##    `slow: {factor, duration}` (lentidão no alvo) e
 ##    `bonus_vs: {mob_id: multiplicador}` (dano extra contra certos mobs)
 ##  - self_heal:  `amount`
+##  - projectile (opcionais): `count` + `spread_deg` (leque), `fx` (id do
+##    sprite de projétil, padrão = id da magia)
 ##  - area:       `damage`, `radius` (acerta todos os inimigos no raio
-##    ao redor do conjurador), `color`
+##    ao redor do conjurador), `color`; opcionais `at_aim: true` + `range`
+##    (centro no ponto mirado) e `slow: {factor, duration}`
+##  - buff:       `buff: {duration, <chave de modificador do Stats>: valor}`
 ## Opcional em qualquer tipo: `classes: [class_id, ...]` — só essas classes
-## conseguem aprender (pergaminho/level-up). Sem o campo = todas.
+## conseguem usar. Sem o campo = todas. Magias novas são concedidas por
+## perks ativos (data/perks.json).
 
 const SPELLS_PATH := "res://data/spells.json"
 

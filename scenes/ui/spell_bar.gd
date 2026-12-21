@@ -4,6 +4,8 @@ extends HBoxContainer
 ## cooldown). Refresha a cada frame só pra pintar o overlay.
 
 const SLOT_SIZE := Vector2(96, 56)
+## Botão do gamepad de cada slot (ver ações cast_N no project.godot).
+const PAD_BUTTONS := ["X", "Y", "B", "LB", "RB"]
 
 var _caster: SpellCaster
 var _slot_panels: Array = []
@@ -16,7 +18,7 @@ func _ready() -> void:
 	# dois lados mantém ela centralizada.
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	EventBus.class_applied.connect(_on_class_applied)
-	# Magia aprendida (pergaminho/level-up) ou loadout restaurado do save.
+	# Magia ganha por perk, barra reorganizada (PerkTree) ou save carregado.
 	EventBus.loadout_changed.connect(_rebuild_slots)
 	_try_bind_caster()
 	if _caster != null:
@@ -53,7 +55,7 @@ func _build_slots() -> void:
 		var vbox := VBoxContainer.new()
 		vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 		var key_label := Label.new()
-		key_label.text = "[%d]" % (i + 1)
+		key_label.text = "[%d · %s]" % [i + 1, PAD_BUTTONS[i]] if i < PAD_BUTTONS.size() else "[%d]" % (i + 1)
 		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var name_label := Label.new()
 		name_label.text = "—" if is_empty else String(spell.get("name", spell_id))

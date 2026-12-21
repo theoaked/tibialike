@@ -50,7 +50,7 @@ signal inventory_changed()
 # Equipamento. `item_id` vazio = slot ficou vazio (desequipou).
 signal equipment_changed(slot: String, item_id: String)
 
-# Magias aprendidas (pergaminho ou level-up). SpellCaster emite
+# Magias aprendidas (perk ativo comprado). SpellCaster emite
 # `spell_learned` e `loadout_changed`; SpellBar reconstrói os slots no
 # segundo. `loadout_changed` também dispara no load do save.
 signal spell_learned(spell_id: String)
@@ -58,6 +58,18 @@ signal loadout_changed()
 
 # Player subiu de nível (relay do `Stats.leveled_up`).
 signal player_leveled_up(level: int)
+
+# Perks (árvore de talentos). PerkSystem emite perk_purchased ao comprar
+# um rank. perk_tree_requested abre a tela da árvore (tecla P / Start, ou o
+# modal de level-up); `place_spell_id` não vazio = abrir em modo "escolher
+# slot da barra" pra essa magia.
+signal perk_purchased(perk_id: String, rank: int)
+signal perk_tree_requested(place_spell_id: String)
+
+# Corpos lootáveis. Corpse.interact() emite loot_requested; LootPanel abre.
+# LootPanel emite loot_closed ao fechar.
+signal loot_requested(corpse: Node)
+signal loot_closed()
 
 # Mensagem curta pro jogador (toast no topo da HUD). Qualquer sistema pode
 # emitir — ex: "Sua classe não pode usar este item", "Nova magia!".

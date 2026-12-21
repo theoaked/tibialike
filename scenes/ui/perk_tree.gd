@@ -1,0 +1,478 @@
+extends CanvasLayer
+## Tela da árvore de talentos (PerkSystem). Abre com `toggle_perks` (P /
+## Start), com EventBus.perk_tree_requested ou sozinha quando um perk ativo
+## é comprado com a barra cheia (PerkSystem.spell_needs_slot). Pausa o jogo.
+##
+## Layout: colunas = ramos (`branches`), nós posicionados por col/row do
+## perks.json, linhas ligando `requires`. Cores: dourado = comprado (máx),
+## amarelo-claro = comprado parcialmente, verde = dá pra comprar agora,
+## branco = liberado mas sem pontos, cinza = bloqueado.
+## Painel à direita: detalhes do nó focado + "Comprar".
+## Rodapé: a barra de magias (5 slots) — clique num slot e depois em outro
+## pra trocar de lugar; magias conhecidas fora da barra aparecem como
+## botões "+ Nome" pra colocar num slot (substitui o que estiver lá).
+##
+## Gamepad: foco navega entre nós/botões (d-pad/analógico), A confirma,
+## B cancela o modo de escolha de slot / fecha.
+
+const NODE_SIZE := Vector2(176, 48)
+const COL_W := 212.0
+const ROW_H := 74.0
+const TREE_TOP := 30.0
+const TREE_SIZE := Vector2(3 * 212.0, 30.0 + 5 * 74.0)
+
+const COLOR_MAXED := Color(1.0, 0.82, 0.35)
+const COLOR_PARTIAL := Color(1.0, 0.95, 0.7)
+const COLOR_AVAILABLE := Color(0.55, 1.0, 0.55)
+const COLOR_UNLOCKED := Color(1, 1, 1)
+const COLOR_LOCKED := Color(0.45, 0.45, 0.5)
+
+var _class_id: String = ""
+var _selected: String = ""
+var _node_buttons: Dictionary = {}  # perk_id -> Button
+var _lines: Array = []  # Line2D
+# Modo "colocar magia na barra": spell_id esperando um slot.
+var _place_spell: String = ""
+# Modo "trocar slots": índice do primeiro slot escolhido (-1 = nenhum).
+var _swap_from: int = -1
+# Pedido de abrir em modo de colocação enquanto outro painel pausava o jogo.
+var _pending_place: String = ""
+var _pending_open: bool = false
+
+var _title: Label
+var _points_label: Label
+var _tree_area: Control
+var _detail_name: Label
+var _detail_body: RichTextLabel
+var _buy_button: Button
+var _hint_label: Label
+var _slots_row: HBoxContainer
+var _extra_row: HBoxContainer
+var _close_button: Button
+var _root: Control
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 8
+	_build()
+	hide()
+	EventBus.perk_tree_requested.connect(_on_tree_requested)
+	EventBus.loadout_changed.connect(_on_loadout_changed)
+	PerkSystem.spell_needs_slot.connect(_on_spell_needs_slot)
+	PerkSystem.perks_changed.connect(_on_perks_changed)
+	PerkSystem.points_changed.connect(func(_p): _on_perks_changed())
+
+func is_open() -> bool:
+	return visible
+
+# --- Abrir / fechar ----------------------------------------------------------
+
+func open(place_spell_id: String = "") -> void:
+	if GameState.player_class.is_empty():
+		return
+	if get_tree().paused and not visible:
+		# Outro painel modal aberto; abre quando ele fechar.
+		_pending_open = true
+		if not place_spell_id.is_empty():
+			_pending_place = place_spell_id
+		return
+	_pending_open = false
+	_pending_place = ""
+	_place_spell = place_spell_id
+	_swap_from = -1
+	if _class_id != GameState.player_class:
+		_class_id = GameState.player_class
+		_build_tree()
+	get_tree().paused = true
+	show()
+	_refresh()
+	if not _place_spell.is_empty():
+		UIFocus.focus_first(_slots_row)
+	elif not _selected.is_empty() and _node_buttons.has(_selected):
+		UIFocus.grab_deferred(_node_buttons[_selected] as Button)
+	else:
+		UIFocus.focus_first(_tree_area)
+
+func close() -> void:
+	if not visible:
+		return
+	_place_spell = ""
+	_swap_from = -1
+	hide()
+	get_viewport().gui_release_focus()
+	get_tree().paused = false
+
+func _process(_delta: float) -> void:
+	if _pending_open and not visible and not get_tree().paused:
+		open(_pending_place)
+
+func _on_tree_requested(place_spell_id: String) -> void:
+	if visible:
+		if not place_spell_id.is_empty():
+			_enter_place_mode(place_spell_id)
+		return
+	open(place_spell_id)
+
+func _on_spell_needs_slot(spell_id: String) -> void:
+	if visible:
+		_enter_place_mode(spell_id)
+	else:
+		open(spell_id)
+
+func _on_perks_changed() -> void:
+	if visible:
+		_refresh()
+
+func _on_loadout_changed() -> void:
+	if visible:
+		_refresh_loadout()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_perks"):
+		if visible:
+			close()
+			get_viewport().set_input_as_handled()
+		elif not get_tree().paused:
+			open()
+			get_viewport().set_input_as_handled()
+		return
+	if not visible:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		if not _place_spell.is_empty() or _swap_from >= 0:
+			_place_spell = ""
+			_swap_from = -1
+			_refresh_loadout()
+			UIFocus.focus_first(_tree_area)
+		else:
+			close()
+		get_viewport().set_input_as_handled()
+
+# --- Montagem ----------------------------------------------------------------
+
+func _build() -> void:
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	panel.add_theme_stylebox_override("panel", UIFocus.panel_style())
+	_root = panel
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 14)
+	panel.add_child(margin)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	margin.add_child(vbox)
+
+	var header := HBoxContainer.new()
+	vbox.add_child(header)
+	_title = Label.new()
+	_title.add_theme_font_size_override("font_size", 22)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_title)
+	_points_label = Label.new()
+	_points_label.add_theme_font_size_override("font_size", 18)
+	_points_label.modulate = COLOR_AVAILABLE
+	header.add_child(_points_label)
+
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 16)
+	vbox.add_child(body)
+	_tree_area = Control.new()
+	_tree_area.custom_minimum_size = TREE_SIZE
+	body.add_child(_tree_area)
+
+	var details := PanelContainer.new()
+	details.custom_minimum_size = Vector2(280, 0)
+	body.add_child(details)
+	var dm := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		dm.add_theme_constant_override("margin_" + side, 10)
+	details.add_child(dm)
+	var dv := VBoxContainer.new()
+	dv.add_theme_constant_override("separation", 8)
+	dm.add_child(dv)
+	_detail_name = Label.new()
+	_detail_name.add_theme_font_size_override("font_size", 18)
+	_detail_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dv.add_child(_detail_name)
+	_detail_body = RichTextLabel.new()
+	_detail_body.bbcode_enabled = true
+	_detail_body.fit_content = true
+	_detail_body.custom_minimum_size = Vector2(260, 220)
+	_detail_body.focus_mode = Control.FOCUS_NONE
+	dv.add_child(_detail_body)
+	_buy_button = Button.new()
+	_buy_button.text = "Comprar"
+	_buy_button.pressed.connect(_on_buy_pressed)
+	dv.add_child(_buy_button)
+
+	_hint_label = Label.new()
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_label.custom_minimum_size = Vector2(TREE_SIZE.x + 296, 0)
+	vbox.add_child(_hint_label)
+
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 6)
+	vbox.add_child(bar)
+	var bar_label := Label.new()
+	bar_label.text = "Barra:"
+	bar.add_child(bar_label)
+	_slots_row = HBoxContainer.new()
+	_slots_row.add_theme_constant_override("separation", 6)
+	bar.add_child(_slots_row)
+	for i in SpellCaster.MAX_SLOTS:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(128, 34)
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.pressed.connect(_on_slot_pressed.bind(i))
+		_slots_row.add_child(b)
+
+	var extra := HBoxContainer.new()
+	extra.add_theme_constant_override("separation", 6)
+	vbox.add_child(extra)
+	var extra_label := Label.new()
+	extra_label.text = "Fora da barra:"
+	extra.add_child(extra_label)
+	_extra_row = HBoxContainer.new()
+	_extra_row.add_theme_constant_override("separation", 6)
+	extra.add_child(_extra_row)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	extra.add_child(spacer)
+	_close_button = Button.new()
+	_close_button.text = "Fechar (P / Esc)"
+	_close_button.pressed.connect(close)
+	extra.add_child(_close_button)
+
+func _build_tree() -> void:
+	for child in _tree_area.get_children():
+		_tree_area.remove_child(child)
+		child.queue_free()
+	_node_buttons.clear()
+	_lines.clear()
+	_selected = ""
+	var def_class := PlayerClassDB.get_class_def(_class_id)
+	_title.text = "Talentos — %s" % String(def_class.get("name", _class_id))
+	var branches := PerkSystem.get_branches(_class_id)
+	for i in branches.size():
+		var bl := Label.new()
+		bl.text = String(branches[i])
+		bl.add_theme_font_size_override("font_size", 16)
+		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		bl.position = Vector2(i * COL_W, 0)
+		bl.size = Vector2(NODE_SIZE.x, 24)
+		_tree_area.add_child(bl)
+	var nodes := PerkSystem.get_nodes(_class_id)
+	# Linhas primeiro (ficam atrás dos botões).
+	for perk_id in nodes.keys():
+		var def: Dictionary = nodes[perk_id]
+		for req in def.get("requires", []):
+			if not nodes.has(req):
+				continue
+			var line := Line2D.new()
+			line.width = 3.0
+			# Da base do requisito ao topo do nó (não atravessa o texto).
+			line.add_point(_node_pos(nodes[req]) + Vector2(NODE_SIZE.x / 2.0, NODE_SIZE.y))
+			line.add_point(_node_pos(def) + Vector2(NODE_SIZE.x / 2.0, 0))
+			line.set_meta("from", String(req))
+			line.set_meta("to", String(perk_id))
+			_tree_area.add_child(line)
+			_lines.append(line)
+	for perk_id in nodes.keys():
+		var def: Dictionary = nodes[perk_id]
+		var b := Button.new()
+		b.custom_minimum_size = NODE_SIZE
+		b.size = NODE_SIZE
+		b.position = _node_pos(def)
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.pressed.connect(_on_node_pressed.bind(String(perk_id)))
+		b.focus_entered.connect(_select.bind(String(perk_id)))
+		b.mouse_entered.connect(_select.bind(String(perk_id)))
+		_tree_area.add_child(b)
+		_node_buttons[String(perk_id)] = b
+
+func _node_pos(def: Dictionary) -> Vector2:
+	return Vector2(int(def.get("col", 0)) * COL_W, TREE_TOP + int(def.get("row", 0)) * ROW_H)
+
+# --- Estado / redesenho ------------------------------------------------------
+
+func _refresh() -> void:
+	_points_label.text = "Pontos: %d" % PerkSystem.points
+	for perk_id: String in _node_buttons.keys():
+		var b: Button = _node_buttons[perk_id]
+		var def := PerkSystem.get_perk(perk_id)
+		var rank := PerkSystem.get_rank(perk_id)
+		var mx := PerkSystem.max_rank(perk_id)
+		var kind := "Ativa" if String(def.get("type", "")) == "active" else "Passiva"
+		b.text = "%s\n%s · %d/%d" % [def.get("name", perk_id), kind, rank, mx]
+		b.modulate = _state_color(perk_id)
+		b.tooltip_text = _describe(perk_id, false)
+	for line: Line2D in _lines:
+		var owned := PerkSystem.get_rank(String(line.get_meta("from"))) > 0
+		line.default_color = Color(0.95, 0.8, 0.4, 0.9) if owned else Color(0.4, 0.4, 0.45, 0.8)
+	_refresh_details()
+	_refresh_loadout()
+
+func _state_color(perk_id: String) -> Color:
+	var rank := PerkSystem.get_rank(perk_id)
+	if rank >= PerkSystem.max_rank(perk_id):
+		return COLOR_MAXED
+	if PerkSystem.can_buy(perk_id):
+		return COLOR_AVAILABLE
+	if rank > 0:
+		return COLOR_PARTIAL
+	if PerkSystem.is_unlocked(perk_id):
+		return COLOR_UNLOCKED
+	return COLOR_LOCKED
+
+func _select(perk_id: String) -> void:
+	_selected = perk_id
+	_refresh_details()
+
+func _refresh_details() -> void:
+	if _selected.is_empty():
+		_detail_name.text = "Selecione um talento"
+		_detail_body.text = "Cada level ganho dá 1 ponto.\n\n[color=#8cff8c]Verde[/color]: dá pra comprar agora.\n[color=#ffd15a]Dourado[/color]: comprado.\n[color=#777]Cinza[/color]: bloqueado."
+		_buy_button.disabled = true
+		_buy_button.text = "Comprar"
+		return
+	var def := PerkSystem.get_perk(_selected)
+	_detail_name.text = String(def.get("name", _selected))
+	_detail_body.text = _describe(_selected, true)
+	var reason := PerkSystem.buy_block_reason(_selected)
+	_buy_button.disabled = not reason.is_empty()
+	_buy_button.text = "Comprar (%d pt)" % PerkSystem.perk_cost(_selected) if reason.is_empty() else reason
+
+## Texto do nó (tooltip / painel de detalhes).
+func _describe(perk_id: String, bbcode: bool) -> String:
+	var def := PerkSystem.get_perk(perk_id)
+	var lines: Array[String] = []
+	var rank := PerkSystem.get_rank(perk_id)
+	var mx := PerkSystem.max_rank(perk_id)
+	var is_active := String(def.get("type", "")) == "active"
+	lines.append(("Ativa" if is_active else "Passiva") + " — rank %d/%d — custo %d pt" % [rank, mx, PerkSystem.perk_cost(perk_id)])
+	lines.append(String(def.get("description", "")))
+	if is_active:
+		var sid := String(def.get("spell", ""))
+		var sp := SpellDB.get_spell(sid) if SpellDB.has_spell(sid) else {}
+		lines.append("Magia: %s (%s %d, recarga %.1fs)" % [sp.get("name", sid), sp.get("resource", "?"), int(sp.get("cost", 0)), float(sp.get("cooldown", 0))])
+	else:
+		var effects: Dictionary = def.get("effects", {})
+		lines.append("Por rank: " + PerkSystem.describe_effects(effects))
+		if rank > 0:
+			lines.append("Atual: " + PerkSystem.describe_effects(effects, rank))
+	var reqs: Array[String] = []
+	for r in def.get("requires", []):
+		var ok := PerkSystem.get_rank(String(r)) > 0
+		var nm := String(PerkSystem.get_perk(String(r)).get("name", r))
+		reqs.append(nm if not bbcode else ("[color=%s]%s[/color]" % ["#8cff8c" if ok else "#ff8080", nm]))
+	if not reqs.is_empty():
+		lines.append("Requer: " + ", ".join(reqs))
+	var min_level := int(def.get("min_level", 0))
+	if min_level > 1:
+		lines.append("Level mínimo: %d" % min_level)
+	return "\n".join(lines)
+
+func _refresh_loadout() -> void:
+	var caster := _caster()
+	if caster == null:
+		return
+	for i in _slots_row.get_child_count():
+		var b: Button = _slots_row.get_child(i)
+		var sid := caster.get_spell_id(i)
+		var nm := "—" if sid.is_empty() else String(SpellDB.get_spell(sid).get("name", sid))
+		b.text = "%d: %s" % [i + 1, nm]
+		b.icon = SpriteLookup.for_spell(sid) if not sid.is_empty() else null
+		b.expand_icon = true
+		if not _place_spell.is_empty():
+			b.modulate = COLOR_AVAILABLE
+		elif i == _swap_from:
+			b.modulate = COLOR_MAXED
+		else:
+			b.modulate = Color.WHITE
+	for child in _extra_row.get_children():
+		_extra_row.remove_child(child)
+		child.queue_free()
+	var off_bar: Array[String] = []
+	for sid in PerkSystem.known_spells():
+		if not caster.knows_spell(sid):
+			off_bar.append(sid)
+	if off_bar.is_empty():
+		var l := Label.new()
+		l.text = "—"
+		l.modulate = Color(0.6, 0.6, 0.6)
+		_extra_row.add_child(l)
+	for sid in off_bar:
+		var b := Button.new()
+		b.text = "+ " + String(SpellDB.get_spell(sid).get("name", sid))
+		if sid == _place_spell:
+			b.modulate = COLOR_AVAILABLE
+		b.pressed.connect(_enter_place_mode.bind(sid))
+		_extra_row.add_child(b)
+	if not _place_spell.is_empty():
+		_hint_label.text = "Escolha o slot da barra para %s (substitui a magia que estiver lá). B/Esc cancela." % String(SpellDB.get_spell(_place_spell).get("name", _place_spell))
+		_hint_label.modulate = COLOR_AVAILABLE
+	elif _swap_from >= 0:
+		_hint_label.text = "Escolha outro slot para trocar com o slot %d." % (_swap_from + 1)
+		_hint_label.modulate = COLOR_MAXED
+	else:
+		_hint_label.text = "Clique num slot e depois em outro para reorganizar a barra."
+		_hint_label.modulate = Color(0.75, 0.75, 0.8)
+
+func _enter_place_mode(spell_id: String) -> void:
+	_place_spell = spell_id
+	_swap_from = -1
+	_refresh_loadout()
+	UIFocus.focus_first(_slots_row)
+
+# --- Ações -------------------------------------------------------------------
+
+func _on_node_pressed(perk_id: String) -> void:
+	_select(perk_id)
+	if not _buy_button.disabled:
+		_buy_button.grab_focus()
+
+func _on_buy_pressed() -> void:
+	if _selected.is_empty():
+		return
+	var focus_back := _selected
+	if PerkSystem.buy(_selected):
+		_refresh()
+		# Sem modo de colocação, volta o foco pro nó comprado.
+		if _place_spell.is_empty() and _node_buttons.has(focus_back):
+			(_node_buttons[focus_back] as Button).grab_focus()
+
+func _on_slot_pressed(slot: int) -> void:
+	var caster := _caster()
+	if caster == null:
+		return
+	if not _place_spell.is_empty():
+		caster.set_slot(slot, _place_spell)
+		var nm := String(SpellDB.get_spell(_place_spell).get("name", _place_spell))
+		EventBus.toast_requested.emit("%s no slot %d." % [nm, slot + 1])
+		_place_spell = ""
+		_refresh_loadout()
+		return
+	if _swap_from < 0:
+		_swap_from = slot
+	elif _swap_from == slot:
+		_swap_from = -1
+	else:
+		caster.swap_slots(_swap_from, slot)
+		_swap_from = -1
+	_refresh_loadout()
+
+func _caster() -> SpellCaster:
+	var player := get_tree().get_first_node_in_group("player")
+	return player.get_node_or_null("SpellCaster") as SpellCaster if player else null

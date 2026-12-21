@@ -22,6 +22,7 @@ var _label: Label
 
 func _ready() -> void:
 	add_to_group("map_exit")
+	add_to_group("interactable")
 	collision_layer = 8  # Interactable
 	collision_mask = 2   # Player
 	monitorable = false
@@ -78,10 +79,15 @@ func _on_body_exited(body: Node) -> void:
 		_player_inside = false
 		_label.visible = false
 
-func _unhandled_input(event: InputEvent) -> void:
-	if _player_inside and not auto_trigger and event.is_action_pressed("interact"):
-		get_viewport().set_input_as_handled()
-		activate()
+## Interface `interactable` (Player._try_interact): só vale com o player
+## dentro da área e sem auto_trigger.
+var interact_range: float = 64.0
+
+func can_interact(_player: Node = null) -> bool:
+	return _player_inside and not auto_trigger
+
+func interact(_player: Node = null) -> void:
+	activate()
 
 ## Dispara a troca de mapa (também usado pelos testes).
 func activate() -> void:

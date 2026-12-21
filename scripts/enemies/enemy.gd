@@ -1,14 +1,22 @@
 extends CharacterBody2D
 class_name Enemy
 ## AI básica de inimigo: parado fora do aggro range; persegue o player até
-## o attack range; ataca em cooldown enquanto encostado. Ao morrer, emite
-## `EventBus.enemy_killed` (player escuta para ganhar XP) e remove-se.
+## o attack range; ataca em cooldown enquanto encostado. Ao morrer: rola o
+## loot, emite `EventBus.enemy_killed` (XP / quests kill), toca a animação de
+## morte do `Visual` (CharacterVisual, se existir) e deixa um `Corpse`
+## lootável no lugar com o loot rolado. Não dropa mais pickups no chão.
 ##
 ## Mobs com bloco `ranged` em mobs.json (goblin_archer, necromancer) param
 ## no `attack_range` (maior) e disparam um Projectile hostil em vez de bater.
+##
+## Hooks visuais (opcionais, via nó filho "Visual"): set_motion(velocity),
+## play_attack(dir), play_shoot(dir), play_hurt(), play_death() →
+## signal death_finished.
 
-const PICKUP_SCENE := preload("res://scenes/world/item_pickup.tscn")
+const CORPSE_SCENE := preload("res://scenes/combat/corpse.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/combat/projectile.tscn")
+## Espera máxima pelo `death_finished` do Visual antes de trocar pelo corpo.
+const DEATH_ANIM_TIMEOUT := 2.0
 
 @export var enemy_id: String = "rat"
 @export var move_speed: float = 60.0
@@ -21,7 +29,7 @@ const PROJECTILE_SCENE := preload("res://scenes/combat/projectile.tscn")
 @onready var stats: Stats = $Stats
 @onready var hp_bar: ProgressBar = $HPBar
 @onready var melee_fx: Node2D = $MeleeFX
-@onready var body: ColorRect = $Body
+@onready var body: ColorRect = get_node_or_null("Body") as ColorRect
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 const HURT_FLASH_COLOR := Color(1, 1, 1, 1)
@@ -36,6 +44,9 @@ var _ranged: Dictionary = {}
 # Lentidão temporária (ice_lance). Multiplica move_speed enquanto ativa.
 var _slow_factor: float = 1.0
 var _slow_time: float = 0.0
+# Morte em andamento (animação tocando); evita processar IA/morrer 2x.
+var _dying: bool = false
+var _corpse_spawned: bool = false
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -45,7 +56,7 @@ func _ready() -> void:
 	# Aplicar config DEPOIS de conectar signals: _apply_mob_config chama
 	# stats.refresh() pra a HPBar receber os valores corretos.
 	_apply_mob_config()
-	_base_color = body.color
+	_base_color = body.color if body else Color.WHITE
 	hp_bar.max_value = stats.max_hp
 	hp_bar.value = stats.hp
 	hp_bar.visible = false
@@ -71,7 +82,7 @@ func _apply_mob_config() -> void:
 		stats.hp = max_hp_override
 		stats.refresh()
 	var visual: Dictionary = mob.get("visual", {})
-	if visual.has("body_color"):
+	if visual.has("body_color") and body:
 		var c: Array = visual["body_color"]
 		var alpha := float(c[3]) if c.size() > 3 else 1.0
 		body.color = Color(float(c[0]), float(c[1]), float(c[2]), alpha)
@@ -79,10 +90,11 @@ func _apply_mob_config() -> void:
 		var sz: Array = visual["body_size"]
 		var w := float(sz[0])
 		var h := float(sz[1])
-		body.offset_left = -w / 2.0
-		body.offset_top = -h / 2.0
-		body.offset_right = w / 2.0
-		body.offset_bottom = h / 2.0
+		if body:
+			body.offset_left = -w / 2.0
+			body.offset_top = -h / 2.0
+			body.offset_right = w / 2.0
+			body.offset_bottom = h / 2.0
 		# Duplicar a shape porque ela vem como sub_resource compartilhada
 		# entre todas as instâncias de enemy.tscn — modificar in-place
 		# bagunçaria os outros mobs.
@@ -98,6 +110,8 @@ func _apply_mob_config() -> void:
 		hp_bar.offset_bottom = bar_y
 
 func _physics_process(delta: float) -> void:
+	if _dying:
+		return
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	if _slow_time > 0.0:
 		_slow_time = maxf(0.0, _slow_time - delta)
@@ -120,13 +134,21 @@ func _physics_process(delta: float) -> void:
 		if _attack_cd <= 0.0:
 			_attack_cd = attack_cooldown
 			if not _ranged.is_empty():
+				_visual_call("play_shoot", [to_target])
 				_shoot(to_target)
 			else:
+				_visual_call("play_attack", [to_target])
 				melee_fx.play(to_target)
-				$Visual.play_attack(to_target)
 				if _target.has_node("Stats"):
 					(_target.get_node("Stats") as Stats).take_damage(attack_damage, self)
 	move_and_slide()
+	_visual_call("set_motion", [velocity])
+
+## Chama um método do CharacterVisual (nó filho "Visual") se existir.
+func _visual_call(method: String, args: Array = []) -> void:
+	var visual := get_node_or_null("Visual")
+	if visual and visual.has_method(method):
+		visual.callv(method, args)
 
 ## Dispara um projétil hostil na direção do alvo. Adicionado ao parent
 ## (mapa), não ao mob — o projétil não deve seguir o movimento do dono.
@@ -134,7 +156,6 @@ func _shoot(to_target: Vector2) -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
-	$Visual.play_shoot(to_target)
 	var color_arr: Array = _ranged.get("color", [1.0, 0.3, 0.3])
 	var proj := PROJECTILE_SCENE.instantiate() as Projectile
 	proj.hostile = true
@@ -158,6 +179,9 @@ func apply_slow(factor: float, duration: float) -> void:
 	_slow_time = maxf(_slow_time, duration)
 
 func _on_damaged(_amount: int, _source: Node) -> void:
+	_visual_call("play_hurt")
+	if body == null:
+		return
 	if _hurt_tween:
 		_hurt_tween.kill()
 	body.color = HURT_FLASH_COLOR
@@ -170,14 +194,46 @@ func _on_hp_changed(cur: int, mx: int) -> void:
 	hp_bar.visible = cur < mx
 
 func _on_died() -> void:
-	_spawn_loot()
+	if _dying:
+		return
+	_dying = true
+	# Rola o loot ANTES do enemy_killed: `only_during_quest` precisa ver a
+	# quest ainda ativa (o abate pode completá-la).
+	var loot := roll_loot()
 	EventBus.enemy_killed.emit(self, xp_reward)
+	# Sai da IA/colisão/alvos durante a animação de morte.
+	remove_from_group("enemy")
+	velocity = Vector2.ZERO
+	collision_shape.set_deferred("disabled", true)
+	if hp_bar:
+		hp_bar.visible = false
+	var visual := get_node_or_null("Visual")
+	if visual and visual.has_method("play_death") and visual.has_signal("death_finished"):
+		visual.connect("death_finished", _finish_death.bind(loot), CONNECT_ONE_SHOT)
+		visual.call("play_death")
+		# Garantia: se o sinal nunca vier, troca pelo corpo mesmo assim.
+		get_tree().create_timer(DEATH_ANIM_TIMEOUT, false).timeout.connect(_finish_death.bind(loot))
+	else:
+		_finish_death(loot)
+
+## Troca o mob por um Corpse com o loot rolado e se remove.
+func _finish_death(loot: Array) -> void:
+	if _corpse_spawned:
+		return
+	_corpse_spawned = true
+	var parent := get_parent()
+	if parent != null:
+		var corpse := CORPSE_SCENE.instantiate() as Corpse
+		corpse.mob_id = enemy_id
+		corpse.loot = loot
+		corpse.position = position
+		parent.add_child.call_deferred(corpse)
 	queue_free()
 
-func _spawn_loot() -> void:
-	var parent := get_parent()
-	if parent == null:
-		return
+## Loot do mob rolado agora: [{item_id, count}], respeitando `chance` e
+## `only_during_quest`. Entradas iguais são somadas.
+func roll_loot() -> Array:
+	var out: Array = []
 	for entry: Dictionary in MobDB.get_loot(enemy_id):
 		# `chance` opcional (0.0-1.0, default 1.0 = sempre dropa).
 		if randf() > float(entry.get("chance", 1.0)):
@@ -187,13 +243,16 @@ func _spawn_loot() -> void:
 		var quest_gate := String(entry.get("only_during_quest", ""))
 		if not quest_gate.is_empty() and QuestLog.get_status_string(quest_gate) != "active":
 			continue
-		var pickup := PICKUP_SCENE.instantiate()
-		pickup.item_id = entry.get("item_id", "")
-		pickup.count = int(entry.get("count", 1))
-		# Pequena dispersão pra evitar pickups exatamente sobrepostos quando
-		# há múltiplos drops do mesmo mob.
-		pickup.global_position = global_position + Vector2(
-			randf_range(-12.0, 12.0),
-			randf_range(-12.0, 12.0)
-		)
-		parent.add_child(pickup)
+		var item_id := String(entry.get("item_id", ""))
+		var count := int(entry.get("count", 1))
+		if item_id.is_empty() or count <= 0 or not ItemDB.has_item(item_id):
+			continue
+		var merged := false
+		for existing: Dictionary in out:
+			if existing["item_id"] == item_id:
+				existing["count"] = int(existing["count"]) + count
+				merged = true
+				break
+		if not merged:
+			out.append({"item_id": item_id, "count": count})
+	return out

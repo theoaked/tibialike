@@ -94,7 +94,8 @@ func _ready() -> void:
 			var cls := GameState.player_class if not GameState.player_class.is_empty() else "knight"
 			_apply_class_entry(cls)
 			EventBus.class_applied.connect(set_class)
-			EventBus.spell_cast.connect(_on_spell_cast)
+			# Animação de magia vem do SpellCaster (_play_visual), que conhece a
+			# direção da mira (mouse ou gamepad) — não escutamos spell_cast aqui.
 			var eq := p.get_node_or_null("Equipment")
 			if eq and eq.has_signal("changed"):
 				eq.changed.connect(_on_equipment_node_changed.bind(eq))
@@ -302,22 +303,6 @@ func _on_equipment_node_changed(eq: Node) -> void:
 	var slots: Variant = eq.get("slots")
 	if slots is Dictionary:
 		set_equipment(slots)
-
-func _on_spell_cast(spell_id: String, caster: Node) -> void:
-	if caster != get_parent():
-		return
-	var spell := SpellDB.get_spell(spell_id)
-	var dir := Vector2.ZERO
-	var p := get_parent() as Node2D
-	if p and String(spell.get("type", "")) == "projectile":
-		dir = p.get_global_mouse_position() - p.global_position
-	match String(spell.get("skill_track", "magic")):
-		"ranged":
-			play_shoot(dir)
-		"melee":
-			play_attack(dir)
-		_:
-			play_cast(dir)
 
 # ---------------------------------------------------------------------------
 # Animação

@@ -1,0 +1,332 @@
+{
+	"knight": {
+		"branches": ["Armas", "Defesa", "Vigor"],
+		"nodes": {
+			"k_weapon_training": {
+				"name": "Treino com Armas",
+				"description": "Golpes corpo a corpo mais fortes.",
+				"type": "passive",
+				"effects": { "melee_damage_pct": 0.05 },
+				"max_rank": 3, "cost": 1, "col": 0, "row": 0
+			},
+			"k_whirlwind": {
+				"name": "Redemoinho",
+				"description": "Gira a arma e atinge todos os inimigos ao redor.",
+				"type": "active",
+				"spell": "whirlwind",
+				"max_rank": 1, "cost": 1, "requires": ["k_weapon_training"], "col": 0, "row": 1
+			},
+			"k_critical": {
+				"name": "Golpe Certeiro",
+				"description": "Chance de acerto crítico (dano x1,5).",
+				"type": "passive",
+				"effects": { "crit_chance": 0.04 },
+				"max_rank": 3, "cost": 1, "requires": ["k_weapon_training"], "min_level": 4, "col": 0, "row": 2
+			},
+			"k_battle_cry": {
+				"name": "Grito de Guerra",
+				"description": "Por alguns segundos, seus golpes corpo a corpo causam muito mais dano.",
+				"type": "active",
+				"spell": "battle_cry",
+				"max_rank": 1, "cost": 1, "requires": ["k_critical"], "min_level": 6, "col": 0, "row": 3
+			},
+			"k_executioner": {
+				"name": "Carrasco",
+				"description": "Domínio total das armas: grande bônus de dano corpo a corpo.",
+				"type": "passive",
+				"effects": { "melee_damage_pct": 0.1 },
+				"max_rank": 2, "cost": 2, "requires": ["k_battle_cry"], "min_level": 10, "col": 0, "row": 4
+			},
+			"k_toughness": {
+				"name": "Couraça",
+				"description": "Aumenta a defesa.",
+				"type": "passive",
+				"effects": { "defense": 2 },
+				"max_rank": 3, "cost": 1, "col": 1, "row": 0
+			},
+			"k_iron_skin": {
+				"name": "Pele de Ferro",
+				"description": "Endurece o corpo: muita defesa por alguns segundos.",
+				"type": "active",
+				"spell": "iron_skin",
+				"max_rank": 1, "cost": 1, "requires": ["k_toughness"], "min_level": 3, "col": 1, "row": 1
+			},
+			"k_fortitude": {
+				"name": "Fortitude",
+				"description": "Aumenta o HP máximo.",
+				"type": "passive",
+				"effects": { "max_hp": 20 },
+				"max_rank": 3, "cost": 1, "requires": ["k_toughness"], "col": 1, "row": 2
+			},
+			"k_ground_slam": {
+				"name": "Pisão",
+				"description": "Golpeia o chão: dano em área e deixa os inimigos lentos.",
+				"type": "active",
+				"spell": "ground_slam",
+				"max_rank": 1, "cost": 1, "requires": ["k_iron_skin"], "min_level": 7, "col": 1, "row": 3
+			},
+			"k_bulwark": {
+				"name": "Baluarte",
+				"description": "Defesa elevada e regeneração de HP.",
+				"type": "passive",
+				"effects": { "defense": 4, "hp_regen": 1.0 },
+				"max_rank": 1, "cost": 2, "requires": ["k_ground_slam", "k_fortitude"], "min_level": 10, "col": 1, "row": 4
+			},
+			"k_endurance": {
+				"name": "Resistência",
+				"description": "Aumenta a stamina máxima.",
+				"type": "passive",
+				"effects": { "max_stamina": 15 },
+				"max_rank": 3, "cost": 1, "col": 2, "row": 0
+			},
+			"k_second_wind": {
+				"name": "Fôlego",
+				"description": "Recupera stamina mais rápido.",
+				"type": "passive",
+				"effects": { "stamina_regen": 3.0 },
+				"max_rank": 2, "cost": 1, "requires": ["k_endurance"], "col": 2, "row": 1
+			},
+			"k_fleet": {
+				"name": "Passo Firme",
+				"description": "Anda mais rápido.",
+				"type": "passive",
+				"effects": { "move_speed_pct": 0.05 },
+				"max_rank": 2, "cost": 1, "requires": ["k_endurance"], "min_level": 4, "col": 2, "row": 2
+			},
+			"k_regeneration": {
+				"name": "Regeneração",
+				"description": "Recupera HP com o tempo.",
+				"type": "passive",
+				"effects": { "hp_regen": 0.8 },
+				"max_rank": 3, "cost": 1, "requires": ["k_second_wind"], "min_level": 6, "col": 2, "row": 3
+			},
+			"k_efficiency": {
+				"name": "Economia de Força",
+				"description": "Golpes e técnicas custam menos stamina/mana.",
+				"type": "passive",
+				"effects": { "cost_reduction_pct": 0.1 },
+				"max_rank": 2, "cost": 1, "requires": ["k_regeneration"], "min_level": 9, "col": 2, "row": 4
+			}
+		}
+	},
+	"mage": {
+		"branches": ["Fogo", "Gelo", "Arcano"],
+		"nodes": {
+			"m_fire_affinity": {
+				"name": "Afinidade com Fogo",
+				"description": "Magias mais fortes.",
+				"type": "passive",
+				"effects": { "magic_damage_pct": 0.05 },
+				"max_rank": 3, "cost": 1, "col": 0, "row": 0
+			},
+			"m_fire_bolt": {
+				"name": "Seta de Fogo",
+				"description": "Projétil de fogo de alto dano.",
+				"type": "active",
+				"spell": "fire_bolt",
+				"max_rank": 1, "cost": 1, "requires": ["m_fire_affinity"], "col": 0, "row": 1
+			},
+			"m_combustion": {
+				"name": "Combustão",
+				"description": "Chance de acerto crítico (dano x1,5).",
+				"type": "passive",
+				"effects": { "crit_chance": 0.04 },
+				"max_rank": 3, "cost": 1, "requires": ["m_fire_bolt"], "min_level": 4, "col": 0, "row": 2
+			},
+			"m_meteor": {
+				"name": "Meteoro",
+				"description": "Faz cair um meteoro no ponto mirado: grande dano em área.",
+				"type": "active",
+				"spell": "meteor",
+				"max_rank": 1, "cost": 1, "requires": ["m_combustion"], "min_level": 8, "col": 0, "row": 3
+			},
+			"m_inferno": {
+				"name": "Inferno",
+				"description": "Grande bônus de dano mágico.",
+				"type": "passive",
+				"effects": { "magic_damage_pct": 0.1 },
+				"max_rank": 2, "cost": 2, "requires": ["m_meteor"], "min_level": 11, "col": 0, "row": 4
+			},
+			"m_frost_mind": {
+				"name": "Mente Gélida",
+				"description": "Aumenta a mana máxima.",
+				"type": "passive",
+				"effects": { "max_mana": 20 },
+				"max_rank": 3, "cost": 1, "col": 1, "row": 0
+			},
+			"m_ice_lance": {
+				"name": "Lança de Gelo",
+				"description": "Projétil que deixa o alvo lento.",
+				"type": "active",
+				"spell": "ice_lance",
+				"max_rank": 1, "cost": 1, "requires": ["m_frost_mind"], "min_level": 3, "col": 1, "row": 1
+			},
+			"m_frost_nova": {
+				"name": "Nova de Gelo",
+				"description": "Explosão de gelo ao redor: dano e lentidão em área.",
+				"type": "active",
+				"spell": "frost_nova",
+				"max_rank": 1, "cost": 1, "requires": ["m_ice_lance"], "min_level": 5, "col": 1, "row": 2
+			},
+			"m_arcane_shield": {
+				"name": "Escudo Arcano",
+				"description": "Barreira mágica: muita defesa por alguns segundos.",
+				"type": "active",
+				"spell": "arcane_shield",
+				"max_rank": 1, "cost": 1, "requires": ["m_frost_nova"], "min_level": 7, "col": 1, "row": 3
+			},
+			"m_glacial_armor": {
+				"name": "Armadura Glacial",
+				"description": "Aumenta a defesa.",
+				"type": "passive",
+				"effects": { "defense": 2 },
+				"max_rank": 2, "cost": 1, "requires": ["m_arcane_shield"], "min_level": 9, "col": 1, "row": 4
+			},
+			"m_meditation": {
+				"name": "Meditação",
+				"description": "Recupera mana mais rápido.",
+				"type": "passive",
+				"effects": { "mana_regen": 1.0 },
+				"max_rank": 3, "cost": 1, "col": 2, "row": 0
+			},
+			"m_focus": {
+				"name": "Foco",
+				"description": "Magias custam menos mana.",
+				"type": "passive",
+				"effects": { "cost_reduction_pct": 0.08 },
+				"max_rank": 3, "cost": 1, "requires": ["m_meditation"], "col": 2, "row": 1
+			},
+			"m_great_heal": {
+				"name": "Grande Cura",
+				"description": "Cura forte.",
+				"type": "active",
+				"spell": "great_heal",
+				"max_rank": 1, "cost": 1, "requires": ["m_focus"], "min_level": 6, "col": 2, "row": 2
+			},
+			"m_vitality": {
+				"name": "Vitalidade",
+				"description": "Aumenta o HP máximo.",
+				"type": "passive",
+				"effects": { "max_hp": 15 },
+				"max_rank": 3, "cost": 1, "requires": ["m_meditation"], "min_level": 4, "col": 2, "row": 3
+			},
+			"m_haste": {
+				"name": "Passos Leves",
+				"description": "Anda mais rápido.",
+				"type": "passive",
+				"effects": { "move_speed_pct": 0.05 },
+				"max_rank": 2, "cost": 1, "requires": ["m_vitality"], "min_level": 8, "col": 2, "row": 4
+			}
+		}
+	},
+	"paladin": {
+		"branches": ["Arco", "Luz", "Fé"],
+		"nodes": {
+			"p_marksman": {
+				"name": "Pontaria",
+				"description": "Ataques à distância mais fortes.",
+				"type": "passive",
+				"effects": { "ranged_damage_pct": 0.05 },
+				"max_rank": 3, "cost": 1, "col": 0, "row": 0
+			},
+			"p_triple_shot": {
+				"name": "Tiro Triplo",
+				"description": "Dispara três flechas em leque.",
+				"type": "active",
+				"spell": "triple_shot",
+				"max_rank": 1, "cost": 1, "requires": ["p_marksman"], "min_level": 3, "col": 0, "row": 1
+			},
+			"p_eagle_eye": {
+				"name": "Olho de Águia",
+				"description": "Chance de acerto crítico (dano x1,5).",
+				"type": "passive",
+				"effects": { "crit_chance": 0.04 },
+				"max_rank": 3, "cost": 1, "requires": ["p_marksman"], "min_level": 4, "col": 0, "row": 2
+			},
+			"p_arrow_rain": {
+				"name": "Chuva de Flechas",
+				"description": "Uma chuva de flechas no ponto mirado: dano em área.",
+				"type": "active",
+				"spell": "arrow_rain",
+				"max_rank": 1, "cost": 1, "requires": ["p_triple_shot"], "min_level": 7, "col": 0, "row": 3
+			},
+			"p_deadly_aim": {
+				"name": "Mira Mortal",
+				"description": "Grande bônus de dano à distância.",
+				"type": "passive",
+				"effects": { "ranged_damage_pct": 0.1 },
+				"max_rank": 2, "cost": 2, "requires": ["p_arrow_rain"], "min_level": 10, "col": 0, "row": 4
+			},
+			"p_holy_power": {
+				"name": "Poder Sagrado",
+				"description": "Magias mais fortes.",
+				"type": "passive",
+				"effects": { "magic_damage_pct": 0.05 },
+				"max_rank": 3, "cost": 1, "col": 1, "row": 0
+			},
+			"p_holy_arrow": {
+				"name": "Flecha Sagrada",
+				"description": "Flecha de luz: dano dobrado contra mortos-vivos.",
+				"type": "active",
+				"spell": "holy_arrow",
+				"max_rank": 1, "cost": 1, "requires": ["p_holy_power"], "min_level": 3, "col": 1, "row": 1
+			},
+			"p_blessing": {
+				"name": "Bênção",
+				"description": "Por alguns segundos, mais dano à distância e mágico.",
+				"type": "active",
+				"spell": "blessing",
+				"max_rank": 1, "cost": 1, "requires": ["p_holy_arrow"], "min_level": 5, "col": 1, "row": 2
+			},
+			"p_great_heal": {
+				"name": "Grande Cura",
+				"description": "Cura forte.",
+				"type": "active",
+				"spell": "great_heal",
+				"max_rank": 1, "cost": 1, "requires": ["p_blessing"], "min_level": 8, "col": 1, "row": 3
+			},
+			"p_sanctity": {
+				"name": "Santidade",
+				"description": "Mais mana máxima e regeneração de mana.",
+				"type": "passive",
+				"effects": { "max_mana": 15, "mana_regen": 0.5 },
+				"max_rank": 2, "cost": 1, "requires": ["p_great_heal"], "min_level": 10, "col": 1, "row": 4
+			},
+			"p_devotion": {
+				"name": "Devoção",
+				"description": "Aumenta o HP máximo.",
+				"type": "passive",
+				"effects": { "max_hp": 12 },
+				"max_rank": 3, "cost": 1, "col": 2, "row": 0
+			},
+			"p_guard": {
+				"name": "Guarda",
+				"description": "Aumenta a defesa.",
+				"type": "passive",
+				"effects": { "defense": 2 },
+				"max_rank": 2, "cost": 1, "requires": ["p_devotion"], "col": 2, "row": 1
+			},
+			"p_stamina": {
+				"name": "Fôlego de Caçador",
+				"description": "Mais stamina máxima e regeneração de stamina.",
+				"type": "passive",
+				"effects": { "max_stamina": 12, "stamina_regen": 1.5 },
+				"max_rank": 2, "cost": 1, "requires": ["p_devotion"], "min_level": 4, "col": 2, "row": 2
+			},
+			"p_regeneration": {
+				"name": "Graça",
+				"description": "Recupera HP com o tempo.",
+				"type": "passive",
+				"effects": { "hp_regen": 0.8 },
+				"max_rank": 2, "cost": 1, "requires": ["p_guard"], "min_level": 6, "col": 2, "row": 3
+			},
+			"p_swiftness": {
+				"name": "Agilidade",
+				"description": "Anda mais rápido e economiza recursos.",
+				"type": "passive",
+				"effects": { "move_speed_pct": 0.05, "cost_reduction_pct": 0.05 },
+				"max_rank": 2, "cost": 1, "requires": ["p_stamina"], "min_level": 8, "col": 2, "row": 4
+			}
+		}
+	}
+}

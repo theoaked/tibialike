@@ -45,6 +45,8 @@ func _build() -> void:
 		if not PlayerClassDB.has_class(class_id):
 			continue
 		cards.add_child(_build_card(class_id))
+	# Gamepad: d-pad/analógico troca de card, A escolhe.
+	UIFocus.focus_first(cards)
 
 func _build_card(class_id: String) -> Control:
 	var def := PlayerClassDB.get_class_def(class_id)
@@ -129,7 +131,7 @@ func _build_card(class_id: String) -> Control:
 			continue
 		var sp := SpellDB.get_spell(sid)
 		spell_names.append(String(sp.get("name", sid)))
-	loadout_l.text = "Magias: " + (", ".join(spell_names) if not spell_names.is_empty() else "—")
+	loadout_l.text = "Magias iniciais: " + (", ".join(spell_names) if not spell_names.is_empty() else "—") + "\nNovas magias: árvore de talentos (P)"
 	loadout_l.modulate = Color(0.7, 0.85, 1.0)
 	loadout_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	loadout_l.custom_minimum_size = Vector2(CARD_SIZE.x - 28, 0)

@@ -1,5 +1,5 @@
 extends Control
-## Crosshair customizado. Segue o mouse e desenha uma cruzinha + ponto
+## Crosshair customizado. Segue o mouse (ou a mira do gamepad) e desenha uma cruzinha + ponto
 ## central via _draw. Esconde o cursor do sistema enquanto o jogo está
 ## focado. Top-level pra ignorar transformações da árvore.
 
@@ -14,9 +14,23 @@ func _ready() -> void:
 	top_level = true
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
+## Distância (px de tela) da crosshair ao player quando a mira é o gamepad.
+@export var pad_distance: float = 90.0
+
 func _process(_delta: float) -> void:
-	global_position = get_viewport().get_mouse_position()
+	global_position = _target_position()
 	queue_redraw()
+
+## Mouse por padrão; se o player está mirando com o gamepad (analógico
+## direito / última direção de movimento), fica à frente dele na direção
+## da mira (`player.get_aim_direction()`).
+func _target_position() -> Vector2:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player and player.has_method("is_aiming_with_mouse") and not player.is_aiming_with_mouse():
+		var screen_pos := player.get_global_transform_with_canvas().origin
+		var dir: Vector2 = player.get_aim_direction()
+		return screen_pos + dir * pad_distance
+	return get_viewport().get_mouse_position()
 
 func _draw() -> void:
 	var s := size_px

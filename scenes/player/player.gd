@@ -1,11 +1,40 @@
 extends CharacterBody2D
-## Player top-down 4-way. Stats filho mantém HP/Mana/Stamina/XP. MeleeArea
-## detecta inimigos próximos para o swing. Segurar `attack` mantém
-## golpeando em cooldown enquanto houver stamina. Teclas 1..5 lançam as
-## magias do SpellCaster (loadout configurável). Equipment filho soma
-## ataque no melee e defesa no Stats.
+## Player top-down. Stats filho mantém HP/Mana/Stamina/XP. MeleeArea
+## detecta inimigos próximos para o swing. Segurar `attack` (botão esquerdo
+## / RT) mantém golpeando em cooldown enquanto houver stamina. `cast_1..5`
+## lançam as magias do SpellCaster. Equipment filho soma ataque no melee e
+## defesa no Stats. Modificadores de perks/buffs vêm do Stats (get_mod).
+##
+## Mira (`get_aim_direction`): mouse se foi usado por último; senão o
+## analógico direito (ações aim_*); senão a última direção de movimento.
+## SpellCaster, golpe melee e a Crosshair usam essa direção.
+##
+## Interação (`interact` / clique): o alvo mais próximo do grupo
+## "interactable" (NPCs, corpos, baús, saídas...) — ver `_try_interact`.
+##
+## Também instancia, em runtime, os painéis do Agente de Sistemas
+## (LootPanel, PerkTree, LevelUp) ao lado do player, pra não depender de
+## main.tscn.
 
 const INTERACT_RANGE := 56.0
+## Raio (px, mundo) em volta do ponto clicado pra achar um interactable.
+const CLICK_PICK_RADIUS := 22.0
+## Clique interage até esta distância do player (um pouco mais que a tecla).
+const CLICK_INTERACT_RANGE := 80.0
+## Por quanto tempo a última direção do analógico direito continua valendo
+## depois de soltar (s).
+const STICK_AIM_HOLD := 0.6
+const STICK_AIM_DEADZONE := 0.25
+## Distância padrão do ponto mirado quando a mira não é o mouse.
+const PAD_AIM_DISTANCE := 150.0
+
+const UI_SCENES := {
+	"LootPanel": "res://scenes/ui/loot_panel.tscn",
+	"PerkTreePanel": "res://scenes/ui/perk_tree.tscn",
+	"PerkLevelUpPanel": "res://scenes/ui/perk_level_up.tscn",
+}
+
+enum AimSource { MOUSE, PAD }
 
 @export var speed: float = 140.0
 @export var attack_stamina_cost: float = 15.0
@@ -18,20 +47,29 @@ const INTERACT_RANGE := 56.0
 @onready var spell_caster: SpellCaster = $SpellCaster
 @onready var equipment: Equipment = $Equipment
 @onready var melee_fx: Node2D = $MeleeFX
-@onready var sprite: Sprite2D = $Sprite2D
+# Sprite estático (pode ser trocado pelo CharacterVisual do Agente de arte).
+@onready var sprite: Sprite2D = get_node_or_null("Sprite2D") as Sprite2D
 
 const HURT_FLASH_COLOR := Color(1.5, 0.3, 0.3, 1)
 const HURT_FLASH_DURATION := 0.18
-var _base_modulate: Color
+var _base_modulate: Color = Color.WHITE
 var _hurt_tween: Tween
 
 var _attack_cd: float = 0.0
 var _spawn_position: Vector2
 
+var _aim_source: AimSource = AimSource.MOUSE
+var _last_move_dir: Vector2 = Vector2.RIGHT
+var _stick_dir: Vector2 = Vector2.ZERO
+var _stick_time: float = -1000.0
+# Clique que abriu um corpo/NPC não deve virar golpe até soltar o botão.
+var _suppress_attack: bool = false
+
 func _ready() -> void:
 	add_to_group("player")
 	_spawn_position = global_position
-	_base_modulate = sprite.modulate
+	if sprite:
+		_base_modulate = sprite.modulate
 	stats.damaged.connect(_on_damaged)
 	stats.died.connect(_on_died)
 	stats.leveled_up.connect(_on_leveled_up)
@@ -39,53 +77,147 @@ func _ready() -> void:
 	# Relay pro EventBus: QuestLog (quests collect) ouve sem conhecer o player.
 	inventory.changed.connect(EventBus.inventory_changed.emit)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
+	call_deferred("_spawn_ui")
 	# Stats base, loadout de magias e inventário inicial vêm da classe via
 	# apply_class() / grant_starting_inventory(), chamados pelo Main após
 	# escolha do jogador ou load do save.
 
+## Instancia os painéis de loot/perks/level-up no mesmo pai do player (a
+## cena Main) se ainda não existirem.
+func _spawn_ui() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	for node_name: String in UI_SCENES.keys():
+		if parent.has_node(node_name):
+			continue
+		var scene := load(UI_SCENES[node_name]) as PackedScene
+		if scene == null:
+			continue
+		var panel := scene.instantiate()
+		panel.name = node_name
+		parent.add_child(panel)
+
 func _physics_process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)
-	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = dir * speed
+	var dir := Vector2.ZERO
+	if not _pad_navigating_ui():
+		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if dir.length() > 0.1:
+		_last_move_dir = dir.normalized()
+	velocity = dir * speed * (1.0 + stats.get_mod("move_speed_pct"))
 	move_and_slide()
+	_visual_call("set_motion", [velocity])
+	if _suppress_attack:
+		if not Input.is_action_pressed("attack"):
+			_suppress_attack = false
+		return
 	# `attack` é lido por polling, então um clique na UI (slot do inventário,
 	# botão de equipamento...) também chegaria aqui — ignora se o mouse está
 	# sobre algum Control que captura clique.
-	if Input.is_action_pressed("attack") and _attack_cd <= 0.0 and get_viewport().gui_get_hovered_control() == null:
+	if Input.is_action_pressed("attack") and _attack_cd <= 0.0 and get_viewport().gui_get_hovered_control() == null and not _pad_navigating_ui():
 		_try_attack()
+
+## Gamepad navegando numa UI com foco (ex: inventário aberto, que não
+## pausa): o d-pad/analógico move o foco, não o personagem.
+func _pad_navigating_ui() -> bool:
+	return _aim_source == AimSource.PAD and get_viewport().gui_get_focus_owner() != null
+
+func _input(event: InputEvent) -> void:
+	# Detecta o último dispositivo usado (decide a fonte da mira).
+	if event is InputEventMouseMotion:
+		if (event as InputEventMouseMotion).relative.length() > 1.0:
+			_aim_source = AimSource.MOUSE
+	elif event is InputEventMouseButton:
+		_aim_source = AimSource.MOUSE
+	elif event is InputEventJoypadButton:
+		_aim_source = AimSource.PAD
+	elif event is InputEventJoypadMotion:
+		if absf((event as InputEventJoypadMotion).axis_value) > 0.4:
+			_aim_source = AimSource.PAD
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		_try_interact()
 		return
+	# Clique esquerdo em cima de um interactable próximo (corpo, NPC...).
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and _try_click_interact():
+			get_viewport().set_input_as_handled()
+			return
 	# Ações cast_1..cast_N no Input Map (N = SpellCaster.MAX_SLOTS).
 	for i in SpellCaster.MAX_SLOTS:
 		if event.is_action_pressed("cast_%d" % (i + 1)):
 			spell_caster.cast(i)
 			return
 
+# --- Mira --------------------------------------------------------------------
+
+## Direção da mira (normalizada). Ver cabeçalho.
+func get_aim_direction() -> Vector2:
+	var now := Time.get_ticks_msec() / 1000.0
+	var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", STICK_AIM_DEADZONE)
+	if stick.length() > STICK_AIM_DEADZONE:
+		_stick_dir = stick.normalized()
+		_stick_time = now
+		_aim_source = AimSource.PAD
+		return _stick_dir
+	if _aim_source == AimSource.MOUSE:
+		var to_mouse := get_global_mouse_position() - global_position
+		if to_mouse.length() > 1.0:
+			return to_mouse.normalized()
+		return _last_move_dir
+	if _stick_dir != Vector2.ZERO and now - _stick_time <= STICK_AIM_HOLD:
+		return _stick_dir
+	return _last_move_dir
+
+## true quando a mira segue o mouse (a Crosshair usa pra decidir onde ficar).
+func is_aiming_with_mouse() -> bool:
+	var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", STICK_AIM_DEADZONE)
+	return _aim_source == AimSource.MOUSE and stick.length() <= STICK_AIM_DEADZONE
+
+## Ponto mirado no mundo, até `max_range` do player (magias `at_aim`).
+func get_aim_point(max_range: float) -> Vector2:
+	if is_aiming_with_mouse():
+		var to_mouse := get_global_mouse_position() - global_position
+		return global_position + to_mouse.limit_length(max_range)
+	return global_position + get_aim_direction() * minf(max_range, PAD_AIM_DISTANCE)
+
+# --- Combate -----------------------------------------------------------------
+
 func _try_attack() -> void:
-	if not stats.spend_stamina(attack_stamina_cost):
+	if not stats.spend_stamina(attack_stamina_cost * stats.cost_multiplier()):
 		return
 	_attack_cd = attack_cooldown
-	# FX visual: arc na direção do mouse — feedback do swing mesmo se não
+	# FX visual: arco na direção da mira — feedback do swing mesmo se não
 	# acertar nada.
-	var dir := (get_global_mouse_position() - global_position)
-	if dir.length() < 0.001:
-		dir = Vector2.RIGHT
+	var dir := get_aim_direction()
 	melee_fx.play(dir)
-	$Visual.play_attack(dir)
-	var dmg := stats.compute_damage(melee_damage + equipment.get_attack("melee"), "melee")
+	_visual_call("play_attack", [dir])
 	var hit_any := false
 	for body in melee_area.get_overlapping_bodies():
 		if body.is_in_group("enemy") and body.has_node("Stats"):
+			# Crítico sorteado por alvo.
+			var dmg := stats.compute_damage(melee_damage + equipment.get_attack("melee"), "melee")
 			(body.get_node("Stats") as Stats).take_damage(dmg, self)
 			hit_any = true
 	if hit_any:
 		stats.register_skill_use("melee")
 
+## Chama um método do CharacterVisual (nó filho "Visual") se existir.
+func _visual_call(method: String, args: Array = []) -> bool:
+	var visual := get_node_or_null("Visual")
+	if visual and visual.has_method(method):
+		visual.callv(method, args)
+		return true
+	return false
+
+# --- Classe ------------------------------------------------------------------
+
 ## Aplica a definição da classe (PlayerClassDB) ao player. Reconfigura
-## stats base, dano melee, custo de stamina e o loadout do SpellCaster.
+## stats base, dano melee, custo de stamina e o loadout do SpellCaster, e
+## zera a árvore de perks (o load do save restaura depois).
 ## Idempotente — pode ser chamado em hot-swap (debug) sem quebrar estado.
 func apply_class(class_id: String) -> void:
 	var def := PlayerClassDB.get_class_def(class_id)
@@ -100,6 +232,7 @@ func apply_class(class_id: String) -> void:
 	for s in loadout_raw:
 		loadout.append(String(s))
 	spell_caster.set_loadout(loadout)
+	PerkSystem.reset_state()
 	EventBus.class_applied.emit(class_id)
 	EventBus.loadout_changed.emit()
 
@@ -121,26 +254,61 @@ func grant_starting_inventory(class_id: String) -> void:
 		if not item_id.is_empty() and count > 0:
 			inventory.add_item(item_id, count)
 
-func _try_interact() -> void:
-	# Busca o NPC mais próximo dentro do range. Não usamos Area2D porque o
-	# player precisa "olhar" pra interagir só com 1 NPC por vez, não com
-	# todos que estão sobrepostos.
-	var nearest: NPC = null
-	var nearest_dist := INTERACT_RANGE
-	for npc in get_tree().get_nodes_in_group("npc"):
-		if npc is NPC:
-			var d := global_position.distance_to(npc.global_position)
-			if d <= nearest_dist:
-				nearest = npc
-				nearest_dist = d
-	if nearest:
-		nearest.interact()
+# --- Interação ---------------------------------------------------------------
+
+## Interface `interactable` (NPCs, corpos, baús, saídas de mapa...):
+##  - nó (Node2D) no grupo "interactable";
+##  - `interact(player: Node)` — obrigatório;
+##  - `can_interact(player: Node) -> bool` — opcional (false = ignorado);
+##  - `interact_range: float` — opcional (padrão INTERACT_RANGE);
+##  - `get_interact_label() -> String` — opcional (texto de prompt).
+## Escolhe o mais próximo dentro do alcance. Sem física de propósito: só 1
+## alvo por vez, mesmo com vários sobrepostos.
+func _try_interact() -> bool:
+	var target := find_interactable_near(global_position, -1.0)
+	if target == null:
+		return false
+	target.interact(self)
+	return true
+
+## Interactable mais próximo de `point`. `radius < 0` = usa o alcance de
+## cada um em relação ao player.
+func find_interactable_near(point: Vector2, radius: float) -> Node2D:
+	var nearest: Node2D = null
+	var nearest_dist := INF
+	for node in get_tree().get_nodes_in_group("interactable"):
+		if not (node is Node2D) or not node.has_method("interact") or not node.is_inside_tree():
+			continue
+		if node.has_method("can_interact") and not node.can_interact(self):
+			continue
+		var n2d := node as Node2D
+		var max_d := radius
+		if max_d < 0.0:
+			max_d = float(n2d.get("interact_range")) if n2d.get("interact_range") != null else INTERACT_RANGE
+		var d := point.distance_to(n2d.global_position)
+		if d <= max_d and d < nearest_dist:
+			nearest = n2d
+			nearest_dist = d
+	return nearest
+
+func _try_click_interact() -> bool:
+	var target := find_interactable_near(get_global_mouse_position(), CLICK_PICK_RADIUS)
+	if target == null or global_position.distance_to(target.global_position) > CLICK_INTERACT_RANGE:
+		return false
+	_suppress_attack = true
+	target.interact(self)
+	return true
+
+# --- Eventos -----------------------------------------------------------------
 
 func _on_damaged(amount: int, source: Node) -> void:
 	EventBus.player_damaged.emit(amount, source)
+	_visual_call("play_hurt")
 	_play_hurt_flash()
 
 func _play_hurt_flash() -> void:
+	if sprite == null or not sprite.visible:
+		return
 	if _hurt_tween:
 		_hurt_tween.kill()
 	sprite.modulate = HURT_FLASH_COLOR
@@ -150,10 +318,11 @@ func _play_hurt_flash() -> void:
 func _on_enemy_killed(_enemy: Node, xp_reward: int) -> void:
 	stats.add_xp(xp_reward)
 
+## Cada level dá 1 ponto de perk (PerkSystem ouve player_leveled_up) e o
+## modal de level-up (PerkLevelUpPanel) abre.
 func _on_leveled_up(new_level: int) -> void:
 	EventBus.player_leveled_up.emit(new_level)
 	EventBus.toast_requested.emit("Você subiu para o level %d!" % new_level)
-	_grant_level_spells(new_level)
 
 const SKILL_NAMES := {"melee": "corpo a corpo", "magic": "magia", "ranged": "distância"}
 
@@ -161,17 +330,6 @@ const SKILL_NAMES := {"melee": "corpo a corpo", "magic": "magia", "ranged": "dis
 func _on_skill_changed(track: String, level: int) -> void:
 	EventBus.skill_changed.emit(track, level)
 	EventBus.toast_requested.emit("Skill de %s subiu para %d" % [SKILL_NAMES.get(track, track), level])
-
-## Aprende as magias de `spells_by_level` da classe com level <= `up_to`.
-## learn_spell ignora as já conhecidas, então dá pra chamar de novo no load
-## (cobre saves feitos antes de uma magia ser adicionada ao JSON).
-func _grant_level_spells(up_to: int) -> void:
-	var def := PlayerClassDB.get_class_def(GameState.player_class)
-	var by_level: Dictionary = def.get("spells_by_level", {})
-	for lv_key in by_level.keys():
-		var spell_id := String(by_level[lv_key])
-		if int(lv_key) <= up_to and not spell_caster.knows_spell(spell_id):
-			spell_caster.learn_spell(spell_id, true)
 
 func _on_died() -> void:
 	# MVP: morre, respawna no spawn original com HP cheio. Será substituído
@@ -181,6 +339,8 @@ func _on_died() -> void:
 	global_position = _spawn_position
 	stats.heal(stats.max_hp)
 
+# --- Save --------------------------------------------------------------------
+
 func serialize() -> Dictionary:
 	return {
 		"position": [global_position.x, global_position.y],
@@ -188,12 +348,18 @@ func serialize() -> Dictionary:
 		"inventory": inventory.serialize(),
 		"equipment": equipment.serialize(),
 		"spells": spell_caster.serialize(),
+		"perks": PerkSystem.serialize(),
 	}
 
 func deserialize(data: Dictionary) -> void:
 	var pos: Array = data.get("position", [0, 0])
 	if pos.size() >= 2:
 		global_position = Vector2(float(pos[0]), float(pos[1]))
+	# Perks ANTES dos stats: os modificadores (ex: +HP máximo) precisam
+	# estar no Stats quando o HP salvo é restaurado (senão seria cortado).
+	# Save antigo sem "perks" ganha level-1 pontos (PerkSystem.deserialize).
+	var saved_level := int(data.get("stats", {}).get("level", stats.level))
+	PerkSystem.deserialize(data.get("perks", {}), saved_level)
 	if data.has("stats"):
 		stats.deserialize(data["stats"])
 	if data.has("inventory"):
@@ -206,5 +372,6 @@ func deserialize(data: Dictionary) -> void:
 		equipment.clear()
 	if data.has("spells"):
 		spell_caster.deserialize(data["spells"])
-	if not GameState.player_class.is_empty():
-		_grant_level_spells(stats.level)
+	# Tira da barra magias que não vêm da classe nem de perk comprado (ex:
+	# aprendidas por pergaminho num save antigo).
+	PerkSystem.sanitize_loadout()
