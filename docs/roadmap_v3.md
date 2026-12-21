@@ -1,6 +1,7 @@
 # Roadmap v3 — mundo vivo, dungeons, perks e animação
 
 Contrato compartilhado entre os agentes da rodada v3 (iniciada 2026-12-21).
+**Status: ✅ entregue** — ver [Status da entrega](#status-da-entrega-2026-12-21) no fim.
 Cada agente é **dono** de um conjunto de arquivos e expõe interfaces fixas
 para os outros. Se precisar tocar em arquivo de outro dono, mantenha a
 mudança mínima e localizada (o coordenador resolve o merge).
@@ -70,3 +71,41 @@ alvo em outro mapa → `MapExit` que leva até ele. B pode adicionar
 
 ### Gamepad (C)
 Mapear todas as ações (mover = analógico esq./d-pad, mira = analógico dir., ataque = RT, magias 1–5 = A/B/X/Y/LB ou combinação, interagir, inventário, perks, save/load fora do pad). Mira: analógico direito; sem input, última direção de movimento. A crosshair segue a mira. UI navegável com foco (d-pad + A/B).
+
+## Status da entrega (2026-12-21)
+
+Rodada concluída e mesclada na `main` (merges `89b4e63` D, `6cba27b` B,
+`6efbc8e` A, `052acf8` C). QA pós-merge em andamento. Documentação:
+`README.md`, `docs/architecture.md`, `docs/adding_content.md`,
+`docs/devlog.md` (seção "Rodada v3").
+
+| Item do contrato | Status | Onde |
+|---|---|---|
+| Decisão 1 — animação por spritesheets LPC, créditos por camada | ✅ | `assets/lpc/**`, `tools/build_lpc.py`, `assets/lpc/CREDITS_LPC.md`, `assets/CREDITS.md` |
+| Decisão 2 — equipamento muda a aparência (paper doll) | ✅ | `data/appearance.json` → `items`; `CharacterVisual.set_equipment` |
+| Decisão 3 — perk tree substitui pergaminhos e `spells_by_level` | ✅ | `data/perks.json`, `PerkSystem`; `scroll_*`, `learn_spell` e `spells_by_level` removidos |
+| Decisão 4 — 2 dungeons (Cripta fácil, Caverna difícil com Necromante) | ✅ | `world_crypt.tscn`, `world_cave.tscn` |
+| `CharacterVisual` (API do contrato + fallback procedural) | ✅ | `scripts/visual/character_visual.gd` |
+| `SpriteLookup.for_corpse` | ✅ | `scripts/globals/sprite_lookup.gd` |
+| `level`/`rank` em todos os mobs | ✅ | `data/mobs.json` |
+| Enemy deixa `Corpse` (60 s / 10 s vazio) + `LootPanel` | ✅ | `scripts/combat/corpse.gd`, `scenes/ui/loot_panel.*` |
+| Spawners só fora dos muros / nas dungeons | ✅ | clareiras de `world_town.tscn`, `SafeZone`, `check_tile_collisions.gd` |
+| Respawn: normal 90–180 s, elite 300 s, chefe ao reentrar (~10 min) | ✅ | `EnemySpawner.get_respawn_delay` |
+| `WorldManager.change_map`, `MapExit`, spawn points, `map_changed`, `map_id` no save | ✅ | `scripts/world/**`, `SaveSystem` (`world`) |
+| `TileMapLayer` de chão no grupo `minimap_ground` em cada mapa | ✅ | `*_tiles.tscn` |
+| Marcador de quest sem campo novo + `marker_map` opcional | ✅ | `scenes/ui/quest_target.gd`; quests `crypt_warrior`, `necromancer_bane` |
+| Placas (nome, nível, vida, rank, cor) instanciadas em runtime | ✅ | `scenes/ui/nameplate.gd`, `nameplate_layer.gd` |
+| Minimapa (M / L3) e barra de chefe | ✅ | `scenes/ui/minimap.gd`, `hud.gd` |
+| Perks: ativos/passivos, `requires`, `max_rank`, `cost`, 1 ponto/level, modal com "Depois", árvore com P/Start | ✅ | `PerkSystem`, `scenes/ui/perk_*` |
+| Reset da árvore no Mestre Arcano por ouro | ✅ | ação `reset_perks`; custo `max(100, level × 40)` |
+| Pontos e perks no save | ✅ | `player.perks` |
+| Gamepad: todas as ações, mira no analógico direito, crosshair segue, UI por foco | ✅ | `project.godot` `[input]`, `player.gd`, `ui_focus.gd` |
+| Magias 1–5 no pad | ✅ X / Y / B / LB / RB | ações `cast_1..5` |
+| Save/load fora do pad | ✅ só F5/F9 | — |
+
+Extras além do contrato: interface `interactable` única (NPC, corpo, baú,
+escada), `BossBehavior` (fúria e invocação), baús com itens por classe
+(`data/chests.json`), magias `buff`, área `at_aim` e projéteis em leque,
+troca de slots da barra na árvore, ícones "!"/"?" nos NPCs.
+
+Pendências e ressalvas: `docs/devlog.md` → "Ressalvas conhecidas (v3)".
