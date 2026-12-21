@@ -69,6 +69,15 @@ func _build_card(class_id: String) -> Control:
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(name_l)
 
+	var portrait_tex := SpriteLookup.for_class(class_id)
+	if portrait_tex != null:
+		var portrait := TextureRect.new()
+		portrait.texture = portrait_tex
+		portrait.custom_minimum_size = Vector2(64, 64)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		v.add_child(portrait)
+
 	var desc := Label.new()
 	desc.text = String(def.get("description", ""))
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

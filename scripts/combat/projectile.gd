@@ -28,6 +28,10 @@ var slow_factor: float = 1.0
 var slow_duration: float = 0.0
 ## Multiplicador de dano por mob_id (holy_arrow: x2 em mortos-vivos).
 var bonus_vs: Dictionary = {}
+## Sprite do projétil (`assets/sprites/fx/<fx_id>.png`). Projéteis de magia
+## do player descobrem sozinhos via EventBus.spell_cast; projéteis de
+## inimigo devem setar antes do add_child (ex: "enemy_arrow", "dark_bolt").
+var fx_id: String = ""
 
 var _traveled: float = 0.0
 
@@ -39,6 +43,7 @@ func _ready() -> void:
 		collision_layer = PLAYER_PROJECTILE_LAYER
 		collision_mask = 4 | 1
 	body_entered.connect(_on_body_entered)
+	_setup_fx_sprite()
 
 func setup(p_direction: Vector2, p_damage: int, p_speed: float, p_range: float, p_source: Node, color: Color) -> void:
 	direction = p_direction.normalized()
@@ -72,6 +77,37 @@ func _on_body_entered(body: Node) -> void:
 			body.apply_slow(slow_factor, slow_duration)
 		queue_free()
 		return
-	# Bateu numa parede (layer 1) — só some.
-	if body is StaticBody2D:
+	# Bateu numa parede (layer 1) — só some. TileMapLayer = parede/água/
+	# árvore pintada no mapa de tiles.
+	if body is StaticBody2D or body is TileMapLayer:
 		queue_free()
+
+# --- Visual (sprite de FX) ---------------------------------------------------
+
+const FX_SCALE := 0.75
+
+func _setup_fx_sprite() -> void:
+	if not fx_id.is_empty():
+		_apply_fx_sprite(fx_id)
+		return
+	# O SpellCaster emite spell_cast logo DEPOIS de adicionar o projétil na
+	# árvore — pegamos o id da magia daí, sem acoplar SpellCaster ao visual.
+	EventBus.spell_cast.connect(_on_spell_cast, CONNECT_ONE_SHOT)
+
+func _on_spell_cast(spell_id: String, caster: Node) -> void:
+	if caster == source and fx_id.is_empty():
+		_apply_fx_sprite(spell_id)
+
+func _apply_fx_sprite(id: String) -> void:
+	fx_id = id
+	var tex := SpriteLookup.for_fx(id)
+	if tex == null:
+		return  # mantém o ColorRect colorido
+	var spr := Sprite2D.new()
+	spr.name = "FXSprite"
+	spr.texture = tex
+	spr.scale = Vector2(FX_SCALE, FX_SCALE)
+	add_child(spr)
+	var rect := get_node_or_null("Body") as CanvasItem
+	if rect:
+		rect.visible = false

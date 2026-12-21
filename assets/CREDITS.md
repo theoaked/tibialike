@@ -1,0 +1,144 @@
+# Créditos de arte
+
+Todo o visual do jogo vem de **um pack CC0** (domínio público) + alguns
+desenhos **procedurais** gerados por script. Nenhum asset de Tibia/CipSoft
+ou de outro jogo comercial é usado.
+
+## Pack usado
+
+| Pack | Autor(es) | Licença | URL |
+|---|---|---|---|
+| Dungeon Crawl Stone Soup — "Dungeon Crawl 32x32 tiles" (arquivo `Dungeon Crawl Stone Soup Full_0.zip`) | Artistas do Dungeon Crawl Stone Soup / RLTiles (lista no README do pack: Eino Keskitalo, David Lawrence Ramsey, Enne Walker, Denzi, Johanna Ploog, David Ploog, Porkchop, Adam Borowski, e outros) | **CC0 1.0** — atribuição não obrigatória, creditamos por cortesia | https://opengameart.org/content/dungeon-crawl-32x32-tiles (também em https://github.com/crawl/tiles) |
+
+A licença foi conferida na página do OpenGameArt (campo "License(s): CC0") e
+no `LICENSE.txt` dentro do zip (texto CC0 1.0 Universal).
+
+Só os PNGs efetivamente usados foram copiados/compostos para `assets/` — o
+pack inteiro NÃO está no repositório.
+
+## Gerados proceduralmente
+
+Desenhados por `tools/build_assets.py` (Pillow); liberados como CC0 junto
+com o projeto:
+
+- Ícones: `rat_tail`, `spider_silk`, `bat_wing`, `slime_gel`, `goblin_ear`,
+  `orc_tusk`, `healing_herb`, `sealed_letter`
+- Tiles: `wood_0` e `wood_1` (piso de madeira) dentro de `tiles/world_tiles.png`
+
+Vários outros arquivos são **derivados** do pack (recolor, rotação,
+composição de camadas da "paper doll" do DCSS) — marcados na tabela abaixo.
+
+## Como regenerar
+
+1. Baixe e extraia o zip do pack (link acima) numa pasta fora do repo.
+2. `pip install pillow`
+3. Na raiz do repo: `python tools/build_assets.py "<pasta>/Dungeon Crawl Stone Soup Full"`
+   (sobrescreve os PNGs em `assets/sprites/**` e `assets/tiles/world_tiles.png`;
+   é determinístico).
+4. `godot --headless --path . --import`
+5. Só se quiser recriar o TileSet/mapa do zero:
+   `godot --headless --path . --script res://tools/build_town_tiles.gd`
+   (**sobrescreve** `scenes/world/town_tiles.tscn` e `tiles/world_tileset.tres`
+   — perde edições feitas à mão no editor).
+6. Conferir se NPC/spawner/PlayerSpawn ficou colado em parede/água/árvore:
+   `godot --headless --path . --script res://tools/check_tile_collisions.gd`
+
+## Convenção de caminhos (lookup em `scripts/globals/sprite_lookup.gd`)
+
+| Entidade | Caminho | Função |
+|---|---|---|
+| Mob | `assets/sprites/mobs/<mob_id>.png` | `SpriteLookup.for_mob` |
+| Item (ícone) | `assets/sprites/items/<item_id>.png` | `SpriteLookup.for_item` |
+| Classe | `assets/sprites/player/<class_id>.png` | `SpriteLookup.for_class` |
+| NPC | `assets/sprites/npcs/<npc_id>.png` | `SpriteLookup.for_npc` |
+| Projétil | `assets/sprites/fx/<spell_id>.png` (aponta pra direita, +X) | `SpriteLookup.for_fx` |
+| Ícone de magia | `assets/sprites/spells/<spell_id>.png` | `SpriteLookup.for_spell` |
+
+Sprite ausente = placeholder colorido antigo (o jogo não quebra). Para
+adicionar arte nova basta salvar um PNG 32x32 com o nome do id e rodar o
+import (ou abrir o editor). Sprites de criatura do DCSS olham para a
+esquerda; o `mob_sprite.gd` espelha quando o mob anda para a direita.
+
+## Origem de cada arquivo
+
+Caminhos relativos a `assets/`. "DCSS x" = arquivo `x` dentro do pack.
+
+| Arquivo | Origem |
+|---|---|
+| `sprites/mobs/rat.png` | DCSS monster/animals/rat.png |
+| `sprites/mobs/spider.png` | DCSS monster/animals/spider.png |
+| `sprites/mobs/wolf.png` | DCSS monster/animals/wolf.png |
+| `sprites/mobs/skeleton.png` | DCSS monster/undead/skeletons/skeleton_humanoid_small_new.png |
+| `sprites/mobs/troll.png` | DCSS monster/troll.png |
+| `sprites/mobs/bat.png` | DCSS monster/animals/bat.png |
+| `sprites/mobs/goblin.png` | DCSS monster/goblin_new.png |
+| `sprites/mobs/orc.png` | DCSS monster/orc_warrior_new.png |
+| `sprites/mobs/necromancer.png` | DCSS monster/necromancer_new.png |
+| `sprites/mobs/slime.png` | DCSS monster/amorphous/azure_jelly_new.png (recolor) |
+| `sprites/mobs/goblin_archer.png` | DCSS paper doll: base/lorc_male_3, legs/pants_short_darkbrown, body/leather_armor, head/hood_green, hand_right/bow |
+| `sprites/player/knight.png` | DCSS paper doll: base/human_male, boots/middle_gray, legs/leg_armor_0, body/plate, gloves/gauntlet_blue, head/helm_plume, hand_left/shield_knight_blue, hand_right/long_sword |
+| `sprites/player/mage.png` | DCSS paper doll: base/human_male, boots/short_purple, body/robe_blue, beard/short_white, head/wizard_blue, hand_right/great_staff |
+| `sprites/player/paladin.png` | DCSS paper doll: cloak/white, base/human_male, boots/middle_brown, legs/pants_brown, body/chainmail, hair/short_yellow, head/iron_1, hand_right/bow_2 |
+| `sprites/npcs/merchant.png` | DCSS paper doll: base/human_male, boots/short_brown, legs/pants_brown, body/coat_red, beard/short_black, head/turban_brown |
+| `sprites/npcs/villager.png` | DCSS paper doll: base/human_female, boots/short_brown_2, body/dress_green, hair/pigtails_brown |
+| `sprites/npcs/blacksmith.png` | DCSS paper doll: base/human_male, boots/middle_brown_2, legs/pants_black, body/leather_heavy, hair/short_black, beard/long_black, hand_right/hammer_new |
+| `sprites/npcs/healer.png` | DCSS paper doll: base/human_female, boots/short_brown, body/robe_white_red, hair/fem_red, head/healer |
+| `sprites/npcs/guard.png` | DCSS paper doll: base/human_male, boots/middle_gray, legs/metal_gray, body/half_plate, head/iron_2, hand_left/shield_round_2, hand_right/halberd_new |
+| `sprites/npcs/mage_trainer.png` | DCSS paper doll: cloak/magenta, base/human_male, body/robe_purple, beard/long_white, head/wizard_purple, hand_right/quarterstaff |
+| `sprites/items/gold_coin.png` | DCSS item/gold/gold_pile_3.png |
+| `sprites/items/bone.png` | DCSS item/food/bone.png |
+| `sprites/items/wolf_pelt.png` | DCSS item/armor/torso/animal_skin_1_new.png |
+| `sprites/items/small_health_potion.png` | DCSS item/potion/pink.png |
+| `sprites/items/health_potion.png` | DCSS item/potion/ruby_new.png |
+| `sprites/items/small_mana_potion.png` | DCSS item/potion/sky_blue.png |
+| `sprites/items/mana_potion.png` | DCSS item/potion/brilliant_blue_new.png |
+| `sprites/items/stamina_potion.png` | DCSS item/potion/emerald.png |
+| `sprites/items/iron_sword.png` | DCSS item/weapon/long_sword_1_new.png |
+| `sprites/items/battle_axe.png` | DCSS item/weapon/battle_axe_1.png |
+| `sprites/items/oak_staff.png` | DCSS item/weapon/quarterstaff_new.png |
+| `sprites/items/arcane_staff.png` | DCSS item/staff/staff_5.png |
+| `sprites/items/short_bow.png` | DCSS item/weapon/ranged/bow_1.png |
+| `sprites/items/elven_bow.png` | DCSS item/weapon/ranged/longbow.png |
+| `sprites/items/leather_armor.png` | DCSS item/armor/torso/leather_armor_1.png |
+| `sprites/items/chain_mail.png` | DCSS item/armor/torso/chain_mail_1.png |
+| `sprites/items/plate_armor.png` | DCSS item/armor/torso/plate_mail_1.png |
+| `sprites/items/mage_robe.png` | DCSS item/armor/torso/robe_2_new.png |
+| `sprites/items/leather_cap.png` | DCSS item/armor/headgear/cap_1.png |
+| `sprites/items/iron_helmet.png` | DCSS item/armor/headgear/helmet_1.png |
+| `sprites/items/wizard_hat.png` | DCSS item/armor/headgear/wizard_hat_1.png |
+| `sprites/items/wooden_shield.png` | DCSS item/armor/shields/buckler_1_new.png |
+| `sprites/items/iron_shield.png` | DCSS item/armor/shields/shield_1.png |
+| `sprites/items/lost_amulet.png` | DCSS item/amulet/face_1_gold.png |
+| `sprites/items/scroll_fire_bolt.png` | DCSS item/scroll/scroll-red.png |
+| `sprites/items/scroll_ice_lance.png` | DCSS item/scroll/scroll-blue.png |
+| `sprites/items/scroll_whirlwind.png` | DCSS item/scroll/scroll-grey.png |
+| `sprites/items/scroll_holy_arrow.png` | DCSS item/scroll/scroll-yellow.png |
+| `sprites/items/scroll_great_heal.png` | DCSS item/scroll/scroll-green.png |
+| `sprites/items/rusty_sword.png` | DCSS item/weapon/long_sword_1_new.png (recolor ferrugem) |
+| `sprites/items/troll_hide.png` | DCSS item/armor/torso/animal_skin_2_new.png (recolor) |
+| `sprites/items/dark_essence.png` | DCSS item/misc/misc_orb.png (recolor) |
+| `sprites/items/rat_tail.png` | procedural (tools/build_assets.py) |
+| `sprites/items/spider_silk.png` | procedural (tools/build_assets.py) |
+| `sprites/items/bat_wing.png` | procedural (tools/build_assets.py) |
+| `sprites/items/slime_gel.png` | procedural (tools/build_assets.py) |
+| `sprites/items/goblin_ear.png` | procedural (tools/build_assets.py) |
+| `sprites/items/orc_tusk.png` | procedural (tools/build_assets.py) |
+| `sprites/items/healing_herb.png` | procedural (tools/build_assets.py) |
+| `sprites/items/sealed_letter.png` | procedural (tools/build_assets.py) |
+| `sprites/fx/magic_bolt.png` | DCSS effect/magic_bolt_1.png |
+| `sprites/fx/arrow_shot.png` | DCSS effect/arrow_2.png |
+| `sprites/fx/fire_bolt.png` | DCSS effect/magic_bolt_4.png |
+| `sprites/fx/ice_lance.png` | DCSS effect/icicle_0.png (rotacionado) |
+| `sprites/fx/holy_arrow.png` | DCSS effect/arrow_2.png (recolor + brilho) |
+| `sprites/fx/enemy_arrow.png` | DCSS effect/stone_arrow_2.png |
+| `sprites/fx/dark_bolt.png` | DCSS effect/magic_bolt_8.png (recolor) |
+| `sprites/spells/magic_bolt.png` | DCSS gui/spells/conjuration/magic_dart.png |
+| `sprites/spells/arrow_shot.png` | DCSS gui/spells/earth/stone_arrow_new.png |
+| `sprites/spells/heal_self.png` | DCSS gui/spells/poison/cure_poison_new.png |
+| `sprites/spells/fire_bolt.png` | DCSS gui/spells/fire/bolt_of_fire_new.png |
+| `sprites/spells/ice_lance.png` | DCSS gui/spells/ice/throw_icicle_new.png |
+| `sprites/spells/whirlwind.png` | DCSS gui/spells/air/tornado.png |
+| `sprites/spells/great_heal.png` | DCSS gui/spells/necromancy/regeneration_new.png |
+| `sprites/spells/holy_arrow.png` | DCSS gui/spells/earth/stone_arrow_new.png (recolor) |
+| `tiles/world_tiles.png` | Atlas 8 colunas x 6 linhas de 32x32. DCSS dungeon/floor/grass/*, dungeon/floor/{rect_gray (clareado), limestone, grey_dirt, tomb}, dungeon/water/{shallow_water, deep_water, deep_water_2}, dungeon/wall/{stone_brick, brick_brown, stone_gray, brick_gray, stone_dark, catacombs}, dungeon/doors/*, dungeon/trees/tree_*_yellow (recolor verde), dungeon/trees/mangrove_1, monster/fungi_plants/bush_2/3, dungeon/{sparkling_fountain, large_box, chest}, dungeon/statues/{statue_ancient_hero, granite_stump_new}, dungeon/wall/torches/torch_0; `wood_0`/`wood_1` procedurais |
+| `tiles/world_tileset.tres` | Gerado por tools/build_town_tiles.gd a partir do atlas |

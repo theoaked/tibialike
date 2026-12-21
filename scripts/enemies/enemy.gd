@@ -136,6 +136,8 @@ func _shoot(to_target: Vector2) -> void:
 	var color_arr: Array = _ranged.get("color", [1.0, 0.3, 0.3])
 	var proj := PROJECTILE_SCENE.instantiate() as Projectile
 	proj.hostile = true
+	# Sprite do projétil (assets/sprites/fx/<fx>.png); sem PNG, fica a cor.
+	proj.fx_id = String(_ranged.get("fx", "enemy_arrow"))
 	proj.global_position = global_position
 	proj.setup(
 		to_target,

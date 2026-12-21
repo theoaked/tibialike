@@ -66,6 +66,7 @@ func _rebuild_buy_list() -> void:
 		if ItemDB.is_equipable(item_id) and not ItemDB.class_can_equip(item_id, GameState.player_class):
 			label.text += "  (outra classe)"
 			label.modulate = Color(0.6, 0.6, 0.6)
+		_add_item_icon(row, item_id)
 		var btn := Button.new()
 		btn.text = "Comprar"
 		btn.disabled = _player_inventory.gold < price
@@ -97,12 +98,27 @@ func _rebuild_sell_list() -> void:
 		var label := Label.new()
 		label.text = "%s x%d — %d g/un" % [item.get("name", item_id), count, unit_price]
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_add_item_icon(row, item_id)
 		var btn := Button.new()
 		btn.text = "Vender 1"
 		btn.pressed.connect(_on_sell_pressed.bind(item_id, unit_price))
 		row.add_child(label)
 		row.add_child(btn)
 		sell_list.add_child(row)
+
+## Ícone do item (assets/sprites/items/<id>.png) no início da linha. Sem
+## ícone, não adiciona nada — a linha fica só com o texto.
+func _add_item_icon(row: HBoxContainer, item_id: String) -> void:
+	var tex := SpriteLookup.for_item(item_id)
+	if tex == null:
+		return
+	var icon := TextureRect.new()
+	icon.texture = tex
+	icon.custom_minimum_size = Vector2(32, 32)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon)
+	row.move_child(icon, 0)
 
 func _on_buy_pressed(item_id: String, price: int) -> void:
 	if not _player_inventory.spend_gold(price):
