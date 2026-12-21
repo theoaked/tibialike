@@ -60,6 +60,8 @@ PALETTES = {
 # verdes: ("body", "green", "dark_green")).
 # ---------------------------------------------------------------------------
 HUMAN = ["male", "female"]
+# Paleta custom (6 tons, do escuro pro claro) para o metal de obsidiana.
+OBSIDIAN = ["#08070c", "#141221", "#231d36", "#352a4e", "#4f4470", "#7a6fa3"]
 PARTS: dict[str, dict] = {
     # Corpos
     "body_human": {"def": "body/body.json", "bodies": ["male", "female", "muscular"]},
@@ -112,7 +114,7 @@ PARTS: dict[str, dict] = {
                      "recolor": [("cloth", "white", "purple")]},
     "shirt_black": {"def": "torso/shirts/longsleeve/torso_clothes_longsleeve.json", "bodies": HUMAN,
                     "recolor": [("cloth", "white", "black")]},
-    "shirt_brown": {"def": "torso/shirts/longsleeve/torso_clothes_longsleeve.json", "bodies": ["teen"],
+    "shirt_brown": {"def": "torso/shirts/longsleeve/torso_clothes_longsleeve.json", "bodies": ["teen", "male"],
                     "recolor": [("cloth", "white", "brown")]},
     "pants_brown": {"def": "legs/pants/legs_pants.json", "bodies": HUMAN + ["teen", "muscular"],
                     "recolor": [("cloth", "white", "brown")]},
@@ -122,8 +124,6 @@ PARTS: dict[str, dict] = {
                    "recolor": [("cloth", "white", "slate")]},
     "pants_tan": {"def": "legs/pants/legs_pants.json", "bodies": HUMAN,
                   "recolor": [("cloth", "white", "tan")]},
-    "skirt_green": {"def": "legs/skirts/legs_skirts_plain.json", "bodies": ["female"],
-                    "recolor": [("cloth", "white", "forest")]},
     "shoes_brown": {"def": "feet/shoes/feet_shoes_basic.json", "bodies": HUMAN + ["teen"],
                     "recolor": [("cloth", "white", "brown")]},
     "boots_brown": {"def": "feet/boots/feet_boots_basic.json", "bodies": HUMAN,
@@ -158,6 +158,24 @@ PARTS: dict[str, dict] = {
     "bow_short": {"def": "weapons/ranged/bow/weapon_ranged_bow_normal.json", "bodies": ["male"]},
     "bow_elven": {"def": "weapons/ranged/bow/weapon_ranged_bow_recurve.json", "bodies": ["male"], "variant": "recurve"},
     "shield_wood": {"def": "weapons/shields/heater/shield_heater_wood.json", "bodies": ["male"]},
+    # Equipamento v3 (dungeons)
+    "sword_crypt": {"def": "weapons/sword/weapon_sword_arming.json", "bodies": ["male"], "variant": "silver"},
+    "sword_great": {"def": "weapons/sword/weapon_sword_longsword.json", "bodies": ["male"], "variant": "longsword",
+                    "recolor": [("metal", "steel", OBSIDIAN)]},
+    "staff_bone": {"def": "weapons/magic/weapon_magic_gnarled.json", "bodies": ["male"], "variant": "ceramic"},
+    "staff_necro": {"def": "weapons/magic/weapon_magic_gnarled.json", "bodies": ["male"], "variant": "dark"},
+    "bow_bone": {"def": "weapons/ranged/bow/weapon_ranged_bow_normal.json", "bodies": ["male"], "variant": "ceramic"},
+    "bow_long": {"def": "weapons/ranged/bow/weapon_ranged_bow_great.json", "bodies": ["male"], "variant": "great"},
+    "armor_obsidian": {"def": "torso/armour/torso_armour_plate.json", "bodies": HUMAN,
+                       "recolor": [("metal", "steel", OBSIDIAN)]},
+    "legs_obsidian": {"def": "legs/legs_armour.json", "bodies": HUMAN,
+                      "recolor": [("metal", "steel", OBSIDIAN)]},
+    "robe_black": {"def": "torso/shirts/torso_clothes_robe.json", "bodies": ["female"], "variant": "black"},
+    "tabard_green": {"def": "torso/jacket/torso_jacket_tabard.json", "bodies": HUMAN, "variant": "forest"},
+    "body_cave_troll": {"def": "body/body.json", "bodies": ["muscular"],
+                        "recolor": [("body", "light", "blue")]},
+    "head_cave_troll": {"def": "head/heads/fantasy/heads_troll.json", "bodies": ["muscular"],
+                        "recolor": [("body", "green", "blue")]},
     "shield_iron": {"def": "weapons/shields/shield_kite.json", "bodies": HUMAN, "variant": "kite_gray"},
 }
 
@@ -235,7 +253,11 @@ def _palette(gen: str, material: str, key: str) -> list[tuple]:
     fname, _ = PALETTES[material]
     with open(os.path.join(gen, "palette_definitions", fname), encoding="utf-8") as f:
         pal = json.load(f)
-    return [tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) for h in pal[key]]
+    return _hex(pal[key])
+
+
+def _hex(colors: list[str]) -> list[tuple]:
+    return [tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) for h in colors]
 
 
 def _recolor(img, gen: str, recolors):
@@ -243,7 +265,8 @@ def _recolor(img, gen: str, recolors):
         return img
     mapping = {}
     for material, src, dst in recolors:
-        for a, b in zip(_palette(gen, material, src), _palette(gen, material, dst)):
+        dst_pal = _hex(dst) if isinstance(dst, list) else _palette(gen, material, dst)
+        for a, b in zip(_palette(gen, material, src), dst_pal):
             mapping[a] = b
     px = img.load()
     w, h = img.size

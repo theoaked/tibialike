@@ -259,6 +259,110 @@
    }
   ]
  },
+ "armor_obsidian_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/armor_obsidian_female.png",
+    "z": 60
+   }
+  ]
+ },
+ "armor_obsidian_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/armor_obsidian_male.png",
+    "z": 60
+   }
+  ]
+ },
  "armor_plate_female": {
   "layers": [
    {
@@ -567,6 +671,51 @@
     },
     "texture": "res://assets/lpc/parts/blouse_green.png",
     "z": 35
+   }
+  ]
+ },
+ "body_cave_troll": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_cave_troll.png",
+    "z": 10
    }
   ]
  },
@@ -1232,6 +1381,64 @@
    }
   ]
  },
+ "bow_bone": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      512,
+      64,
+      13,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      13,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_bone_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      512,
+      64,
+      13,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      13,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_bone.png",
+    "z": 141
+   }
+  ]
+ },
  "bow_elven": {
   "layers": [
    {
@@ -1286,6 +1493,57 @@
      ]
     },
     "texture": "res://assets/lpc/parts/bow_elven.png",
+    "z": 141
+   }
+  ]
+ },
+ "bow_long": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      512,
+      64,
+      6,
+      1
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      8,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_long_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      512,
+      64,
+      13,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      8,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_long.png",
     "z": 141
    }
   ]
@@ -2008,6 +2266,58 @@
    }
   ]
  },
+ "head_cave_troll": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_cave_troll.png",
+    "z": 100
+   }
+  ]
+ },
  "head_elderly": {
   "layers": [
    {
@@ -2684,6 +2994,110 @@
    }
   ]
  },
+ "legs_obsidian_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/legs_obsidian_female.png",
+    "z": 20
+   }
+  ]
+ },
+ "legs_obsidian_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/legs_obsidian_male.png",
+    "z": 20
+   }
+  ]
+ },
  "legs_plate_female": {
   "layers": [
    {
@@ -3308,6 +3722,44 @@
    }
   ]
  },
+ "robe_black": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      512,
+      64,
+      7,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/robe_black.png",
+    "z": 35
+   }
+  ]
+ },
  "robe_purple": {
   "layers": [
    {
@@ -3706,7 +4158,7 @@
    }
   ]
  },
- "shirt_brown": {
+ "shirt_brown_male": {
   "layers": [
    {
     "anims": {
@@ -3753,7 +4205,59 @@
       4
      ]
     },
-    "texture": "res://assets/lpc/parts/shirt_brown.png",
+    "texture": "res://assets/lpc/parts/shirt_brown_male.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_brown_teen": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_brown_teen.png",
     "z": 35
    }
   ]
@@ -4278,58 +4782,6 @@
    }
   ]
  },
- "skirt_green": {
-  "layers": [
-   {
-    "anims": {
-     "hurt": [
-      0,
-      1280,
-      64,
-      6,
-      1
-     ],
-     "shoot": [
-      0,
-      1024,
-      64,
-      13,
-      4
-     ],
-     "slash": [
-      0,
-      256,
-      64,
-      6,
-      4
-     ],
-     "spellcast": [
-      0,
-      768,
-      64,
-      7,
-      4
-     ],
-     "thrust": [
-      0,
-      512,
-      64,
-      8,
-      4
-     ],
-     "walk": [
-      0,
-      0,
-      64,
-      9,
-      4
-     ]
-    },
-    "texture": "res://assets/lpc/parts/skirt_green.png",
-    "z": 20
-   }
-  ]
- },
  "staff_arcane": {
   "layers": [
    {
@@ -4384,6 +4836,122 @@
      ]
     },
     "texture": "res://assets/lpc/parts/staff_arcane.png",
+    "z": 150
+   }
+  ]
+ },
+ "staff_bone": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "thrust": [
+      0,
+      256,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_bone_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "thrust": [
+      0,
+      256,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_bone.png",
+    "z": 150
+   }
+  ]
+ },
+ "staff_necro": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "thrust": [
+      0,
+      256,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_necro_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "thrust": [
+      0,
+      256,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_necro.png",
     "z": 150
    }
   ]
@@ -4457,6 +5025,136 @@
     },
     "texture": "res://assets/lpc/parts/staff_oak.png",
     "z": 140
+   }
+  ]
+ },
+ "sword_crypt": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      128,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_crypt_bg.png",
+    "z": 8
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      128,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_crypt.png",
+    "z": 150
+   }
+  ]
+ },
+ "sword_great": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1792,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      192,
+      6,
+      4
+     ],
+     "thrust": [
+      0,
+      1024,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_great_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1792,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      192,
+      6,
+      4
+     ],
+     "thrust": [
+      0,
+      1024,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_great.png",
+    "z": 150
    }
   ]
  },
@@ -4573,6 +5271,110 @@
     },
     "texture": "res://assets/lpc/parts/sword_rusty.png",
     "z": 150
+   }
+  ]
+ },
+ "tabard_green_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/tabard_green_female.png",
+    "z": 55
+   }
+  ]
+ },
+ "tabard_green_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/tabard_green_male.png",
+    "z": 55
    }
   ]
  },

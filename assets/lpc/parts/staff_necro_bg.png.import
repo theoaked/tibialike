@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brwnkphy11v8j"
-path="res://.godot/imported/skirt_green.png-c4f5f4785a204c1644f8888856c6aa89.ctex"
+uid="uid://d3q2qxdvrs073"
+path="res://.godot/imported/staff_necro_bg.png-7ef6c8c12e719146659f28526cce372d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/lpc/parts/skirt_green.png"
-dest_files=["res://.godot/imported/skirt_green.png-c4f5f4785a204c1644f8888856c6aa89.ctex"]
+source_file="res://assets/lpc/parts/staff_necro_bg.png"
+dest_files=["res://.godot/imported/staff_necro_bg.png-7ef6c8c12e719146659f28526cce372d.ctex"]
 
 [params]
 

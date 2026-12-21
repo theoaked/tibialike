@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbncelfw8fglb"
-path="res://.godot/imported/shirt_brown.png-84b1f38c4d23effecea30f6dc129e9b4.ctex"
+uid="uid://b4ve43e327cug"
+path="res://.godot/imported/bow_long.png-a8131c224f848de54d4fb79b07887938.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/lpc/parts/shirt_brown.png"
-dest_files=["res://.godot/imported/shirt_brown.png-84b1f38c4d23effecea30f6dc129e9b4.ctex"]
+source_file="res://assets/lpc/parts/bow_long.png"
+dest_files=["res://.godot/imported/bow_long.png-a8131c224f848de54d4fb79b07887938.ctex"]
 
 [params]
 
