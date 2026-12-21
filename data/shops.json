@@ -3,8 +3,53 @@
 		"name": "Loja Geral",
 		"sell_price_ratio": 0.5,
 		"stock": [
-			{ "item_id": "small_health_potion", "price": 10 },
-			{ "item_id": "small_mana_potion", "price": 10 }
+			{ "item_id": "small_health_potion", "price": 20 },
+			{ "item_id": "small_mana_potion", "price": 20 },
+			{ "item_id": "leather_cap", "price": 30 },
+			{ "item_id": "leather_armor", "price": 80 }
+		]
+	},
+	"blacksmith_shop": {
+		"name": "Forja do Ferreiro",
+		"sell_price_ratio": 0.5,
+		"stock": [
+			{ "item_id": "rusty_sword", "price": 40 },
+			{ "item_id": "iron_sword", "price": 300 },
+			{ "item_id": "battle_axe", "price": 800 },
+			{ "item_id": "short_bow", "price": 80 },
+			{ "item_id": "elven_bow", "price": 900 },
+			{ "item_id": "leather_armor", "price": 80 },
+			{ "item_id": "chain_mail", "price": 400 },
+			{ "item_id": "plate_armor", "price": 1200 },
+			{ "item_id": "iron_helmet", "price": 250 },
+			{ "item_id": "wooden_shield", "price": 50 },
+			{ "item_id": "iron_shield", "price": 380 }
+		]
+	},
+	"healer_shop": {
+		"name": "Ervas e Poções",
+		"sell_price_ratio": 0.5,
+		"stock": [
+			{ "item_id": "small_health_potion", "price": 20 },
+			{ "item_id": "small_mana_potion", "price": 20 },
+			{ "item_id": "health_potion", "price": 50 },
+			{ "item_id": "mana_potion", "price": 50 },
+			{ "item_id": "stamina_potion", "price": 35 }
+		]
+	},
+	"mage_shop": {
+		"name": "Torre Arcana",
+		"sell_price_ratio": 0.5,
+		"stock": [
+			{ "item_id": "scroll_fire_bolt", "price": 300 },
+			{ "item_id": "scroll_ice_lance", "price": 400 },
+			{ "item_id": "scroll_whirlwind", "price": 350 },
+			{ "item_id": "scroll_holy_arrow", "price": 350 },
+			{ "item_id": "scroll_great_heal", "price": 500 },
+			{ "item_id": "oak_staff", "price": 60 },
+			{ "item_id": "arcane_staff", "price": 900 },
+			{ "item_id": "mage_robe", "price": 400 },
+			{ "item_id": "wizard_hat", "price": 300 }
 		]
 	}
 }

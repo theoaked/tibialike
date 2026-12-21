@@ -1,8 +1,9 @@
 extends CharacterBody2D
 ## Player top-down 4-way. Stats filho mantém HP/Mana/Stamina/XP. MeleeArea
 ## detecta inimigos próximos para o swing. Segurar `attack` mantém
-## golpeando em cooldown enquanto houver stamina. Teclas 1/2/3 lançam as
-## magias do SpellCaster (loadout configurável).
+## golpeando em cooldown enquanto houver stamina. Teclas 1..5 lançam as
+## magias do SpellCaster (loadout configurável). Equipment filho soma
+## ataque no melee e defesa no Stats.
 
 const INTERACT_RANGE := 56.0
 
@@ -15,6 +16,7 @@ const INTERACT_RANGE := 56.0
 @onready var inventory: Inventory = $Inventory
 @onready var melee_area: Area2D = $MeleeArea
 @onready var spell_caster: SpellCaster = $SpellCaster
+@onready var equipment: Equipment = $Equipment
 @onready var melee_fx: Node2D = $MeleeFX
 @onready var sprite: Sprite2D = $Sprite2D
 
@@ -32,6 +34,9 @@ func _ready() -> void:
 	_base_modulate = sprite.modulate
 	stats.damaged.connect(_on_damaged)
 	stats.died.connect(_on_died)
+	stats.leveled_up.connect(_on_leveled_up)
+	# Relay pro EventBus: QuestLog (quests collect) ouve sem conhecer o player.
+	inventory.changed.connect(EventBus.inventory_changed.emit)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	# Stats base, loadout de magias e inventário inicial vêm da classe via
 	# apply_class() / grant_starting_inventory(), chamados pelo Main após
@@ -48,12 +53,12 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		_try_interact()
-	elif event.is_action_pressed("cast_1"):
-		spell_caster.cast(0)
-	elif event.is_action_pressed("cast_2"):
-		spell_caster.cast(1)
-	elif event.is_action_pressed("cast_3"):
-		spell_caster.cast(2)
+		return
+	# Ações cast_1..cast_N no Input Map (N = SpellCaster.MAX_SLOTS).
+	for i in SpellCaster.MAX_SLOTS:
+		if event.is_action_pressed("cast_%d" % (i + 1)):
+			spell_caster.cast(i)
+			return
 
 func _try_attack() -> void:
 	if not stats.spend_stamina(attack_stamina_cost):
@@ -65,7 +70,7 @@ func _try_attack() -> void:
 	if dir.length() < 0.001:
 		dir = Vector2.RIGHT
 	melee_fx.play(dir)
-	var dmg := stats.compute_damage(melee_damage, "melee")
+	var dmg := stats.compute_damage(melee_damage + equipment.get_attack("melee"), "melee")
 	var hit_any := false
 	for body in melee_area.get_overlapping_bodies():
 		if body.is_in_group("enemy") and body.has_node("Stats"):
@@ -82,7 +87,7 @@ func apply_class(class_id: String) -> void:
 	if def.is_empty():
 		return
 	var stats_dict: Dictionary = def.get("stats", {})
-	stats.apply_class_stats(stats_dict)
+	stats.apply_class_stats(stats_dict, def.get("stats_per_level", {}))
 	melee_damage = int(def.get("melee_damage", melee_damage))
 	attack_stamina_cost = float(def.get("attack_stamina_cost", attack_stamina_cost))
 	var loadout_raw: Array = def.get("loadout", [])
@@ -91,14 +96,19 @@ func apply_class(class_id: String) -> void:
 		loadout.append(String(s))
 	spell_caster.set_loadout(loadout)
 	EventBus.class_applied.emit(class_id)
+	EventBus.loadout_changed.emit()
 
-## Concede o inventário inicial da classe. Separado de apply_class porque
-## no load do save o inventário vem do JSON salvo, não da classe — só
-## chamar em partida nova.
+## Concede o inventário e o equipamento inicial da classe. Separado de
+## apply_class porque no load do save ambos vêm do JSON salvo, não da
+## classe — só chamar em partida nova.
 func grant_starting_inventory(class_id: String) -> void:
 	var def := PlayerClassDB.get_class_def(class_id)
 	if def.is_empty():
 		return
+	equipment.clear()
+	var start_eq: Dictionary = def.get("starting_equipment", {})
+	for slot in start_eq.keys():
+		equipment.equip_direct(String(start_eq[slot]))
 	var inv: Array = def.get("starting_inventory", [])
 	for entry in inv:
 		var item_id := String(entry.get("item_id", ""))
@@ -135,6 +145,22 @@ func _play_hurt_flash() -> void:
 func _on_enemy_killed(_enemy: Node, xp_reward: int) -> void:
 	stats.add_xp(xp_reward)
 
+func _on_leveled_up(new_level: int) -> void:
+	EventBus.player_leveled_up.emit(new_level)
+	EventBus.toast_requested.emit("Você subiu para o level %d!" % new_level)
+	_grant_level_spells(new_level)
+
+## Aprende as magias de `spells_by_level` da classe com level <= `up_to`.
+## learn_spell ignora as já conhecidas, então dá pra chamar de novo no load
+## (cobre saves feitos antes de uma magia ser adicionada ao JSON).
+func _grant_level_spells(up_to: int) -> void:
+	var def := PlayerClassDB.get_class_def(GameState.player_class)
+	var by_level: Dictionary = def.get("spells_by_level", {})
+	for lv_key in by_level.keys():
+		var spell_id := String(by_level[lv_key])
+		if int(lv_key) <= up_to and not spell_caster.knows_spell(spell_id):
+			spell_caster.learn_spell(spell_id, true)
+
 func _on_died() -> void:
 	# MVP: morre, respawna no spawn original com HP cheio. Será substituído
 	# por tela de game-over / load do save mais pra frente.
@@ -148,6 +174,8 @@ func serialize() -> Dictionary:
 		"position": [global_position.x, global_position.y],
 		"stats": stats.serialize(),
 		"inventory": inventory.serialize(),
+		"equipment": equipment.serialize(),
+		"spells": spell_caster.serialize(),
 	}
 
 func deserialize(data: Dictionary) -> void:
@@ -158,3 +186,13 @@ func deserialize(data: Dictionary) -> void:
 		stats.deserialize(data["stats"])
 	if data.has("inventory"):
 		inventory.deserialize(data["inventory"])
+	# Saves antigos (sem estes campos) ficam com o equipamento vazio e o
+	# loadout padrão da classe aplicado em apply_class.
+	if data.has("equipment"):
+		equipment.deserialize(data["equipment"])
+	else:
+		equipment.clear()
+	if data.has("spells"):
+		spell_caster.deserialize(data["spells"])
+	if not GameState.player_class.is_empty():
+		_grant_level_spells(stats.level)

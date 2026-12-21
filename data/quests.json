@@ -5,5 +5,51 @@
 		"giver_npc_id": "villager",
 		"objective": { "type": "kill", "target": "rat", "count": 3 },
 		"reward": { "gold": 50, "xp": 100 }
+	},
+	"herbal_remedy": {
+		"name": "Remédio de ervas",
+		"description": "Traga 5 ervas curativas para a Curandeira. Slimes costumam carregá-las.",
+		"giver_npc_id": "healer",
+		"objective": { "type": "collect", "target": "healing_herb", "count": 5 },
+		"reward": {
+			"gold": 60,
+			"xp": 150,
+			"items": [{ "item_id": "health_potion", "count": 2 }]
+		}
+	},
+	"urgent_letter": {
+		"name": "Carta urgente",
+		"description": "Entregue a carta lacrada do Guarda ao Ferreiro e volte para avisar.",
+		"giver_npc_id": "guard",
+		"requires": "rat_problem",
+		"on_start": {
+			"give_items": [{ "item_id": "sealed_letter", "count": 1 }]
+		},
+		"objective": { "type": "talk", "target": "blacksmith", "target_name": "Ferreiro", "item": "sealed_letter", "count": 1 },
+		"reward": { "gold": 80, "xp": 120 }
+	},
+	"wolf_hunt": {
+		"name": "Caçada de lobos",
+		"description": "Os lobos estão atacando as patrulhas. Mate 4 lobos.",
+		"giver_npc_id": "guard",
+		"requires": "urgent_letter",
+		"objective": { "type": "kill", "target": "wolf", "count": 4 },
+		"reward": {
+			"gold": 150,
+			"xp": 300,
+			"items": [{ "item_id": "stamina_potion", "count": 3 }]
+		}
+	},
+	"troll_amulet": {
+		"name": "O amuleto roubado",
+		"description": "Mate o troll a leste da cidade e recupere o amuleto da Curandeira.",
+		"giver_npc_id": "healer",
+		"requires": ["herbal_remedy", "wolf_hunt"],
+		"objective": { "type": "collect", "target": "lost_amulet", "count": 1 },
+		"reward": {
+			"gold": 300,
+			"xp": 600,
+			"items": [{ "item_id": "health_potion", "count": 3 }, { "item_id": "mana_potion", "count": 3 }]
+		}
 	}
 }

@@ -1,9 +1,15 @@
 extends Node
 ## Carrega data/spells.json no boot. Cada spell tem `name`, `type`
-## (`projectile` | `self_heal`), `resource` (`mana` | `stamina`), `cost`,
-## `cooldown`, `skill_track`, e campos específicos do tipo:
-##  - projectile: `damage`, `speed`, `range`, `color` ([r,g,b])
+## (`projectile` | `self_heal` | `area`), `resource` (`mana` | `stamina`),
+## `cost`, `cooldown`, `skill_track`, e campos específicos do tipo:
+##  - projectile: `damage`, `speed`, `range`, `color` ([r,g,b]); opcionais
+##    `slow: {factor, duration}` (lentidão no alvo) e
+##    `bonus_vs: {mob_id: multiplicador}` (dano extra contra certos mobs)
 ##  - self_heal:  `amount`
+##  - area:       `damage`, `radius` (acerta todos os inimigos no raio
+##    ao redor do conjurador), `color`
+## Opcional em qualquer tipo: `classes: [class_id, ...]` — só essas classes
+## conseguem aprender (pergaminho/level-up). Sem o campo = todas.
 
 const SPELLS_PATH := "res://data/spells.json"
 
@@ -31,3 +37,7 @@ func has_spell(spell_id: String) -> bool:
 
 func all_ids() -> Array:
 	return _spells.keys()
+
+func class_can_learn(spell_id: String, class_id: String) -> bool:
+	var classes: Array = _spells.get(spell_id, {}).get("classes", [])
+	return classes.is_empty() or classes.has(class_id)

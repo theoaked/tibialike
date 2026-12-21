@@ -94,5 +94,290 @@
 		"choices": [
 			{ "label": "Obrigado.", "action": "close" }
 		]
+	},
+	"blacksmith_greet": {
+		"lines": ["Forjar lâminas é minha vida.", "Procura algo específico? Aço bom não é barato, mas salva vidas."],
+		"choices": [
+			{ "label": "Mostre suas armas e armaduras.", "action": "open_shop", "shop_id": "blacksmith_shop" },
+			{
+				"label": "Trago uma carta do Guarda.",
+				"action": "talk_quest_target",
+				"quest_id": "urgent_letter",
+				"next": "blacksmith_letter",
+				"condition": "quest_status:urgent_letter:active"
+			},
+			{ "label": "Talvez depois.", "action": "close" }
+		]
+	},
+	"blacksmith_letter": {
+		"lines": [
+			"Uma carta do Guarda? Deixe-me ver...",
+			"Hm. Ele quer mais lanças para a patrulha. Diga a ele que estarão prontas em dois dias."
+		],
+		"choices": [
+			{ "label": "Vou avisá-lo.", "action": "close" }
+		]
+	},
+	"healer_greet": {
+		"lines": ["Que a luz te proteja, viajante.", "Precisa de poções? Ou talvez de um pouco de cuidado?"],
+		"choices": [
+			{ "label": "Quero ver suas poções.", "action": "open_shop", "shop_id": "healer_shop" },
+			{
+				"label": "Precisa de ajuda com algo?",
+				"action": "goto",
+				"next": "healer_herb_offer",
+				"condition": "quest_available:herbal_remedy"
+			},
+			{
+				"label": "Sobre as ervas...",
+				"action": "goto",
+				"next": "healer_herb_progress",
+				"condition": "quest_status:herbal_remedy:active"
+			},
+			{
+				"label": "Trouxe as ervas curativas.",
+				"action": "goto",
+				"next": "healer_herb_turn_in",
+				"condition": "quest_status:herbal_remedy:completable"
+			},
+			{
+				"label": "Posso ajudar em mais alguma coisa?",
+				"action": "goto",
+				"next": "healer_amulet_offer",
+				"condition": "quest_available:troll_amulet"
+			},
+			{
+				"label": "Posso ajudar em mais alguma coisa?",
+				"action": "goto",
+				"next": "healer_amulet_locked",
+				"condition": ["quest_status:herbal_remedy:completed", "quest_locked:troll_amulet"]
+			},
+			{
+				"label": "Sobre o amuleto...",
+				"action": "goto",
+				"next": "healer_amulet_progress",
+				"condition": "quest_status:troll_amulet:active"
+			},
+			{
+				"label": "Recuperei o seu amuleto!",
+				"action": "goto",
+				"next": "healer_amulet_turn_in",
+				"condition": "quest_status:troll_amulet:completable"
+			},
+			{ "label": "Até logo.", "action": "close" }
+		]
+	},
+	"healer_herb_offer": {
+		"lines": [
+			"Meus estoques de ervas curativas acabaram.",
+			"Os slimes ao redor da cidade vivem engolindo essas folhas... e às vezes elas brotam pelo campo.",
+			"Traga 5 ervas e eu recompenso você com ouro e poções."
+		],
+		"choices": [
+			{ "label": "Aceito.", "action": "start_quest", "quest_id": "herbal_remedy", "next": "healer_herb_accepted" },
+			{ "label": "Agora não.", "action": "close" }
+		]
+	},
+	"healer_herb_accepted": {
+		"lines": ["Obrigada! Cuidado com a gosma dos slimes, ela gruda em tudo."],
+		"choices": [
+			{ "label": "Até já.", "action": "close" }
+		]
+	},
+	"healer_herb_progress": {
+		"lines": ["Ainda preciso de 5 ervas curativas. Procure perto dos slimes."],
+		"choices": [
+			{ "label": "Voltarei logo.", "action": "close" }
+		]
+	},
+	"healer_herb_turn_in": {
+		"lines": ["Que folhas lindas! Exatamente o que eu precisava.", "Aqui está o combinado. Use as poções com sabedoria."],
+		"choices": [
+			{ "label": "Receber recompensa.", "action": "turn_in_quest", "quest_id": "herbal_remedy", "next": "healer_after" }
+		]
+	},
+	"healer_amulet_locked": {
+		"lines": [
+			"Há algo, sim... mas é perigoso demais para quem ainda não provou seu valor.",
+			"Ajude o Guarda com os lobos e então conversaremos."
+		],
+		"choices": [
+			{ "label": "Entendido.", "action": "close" }
+		]
+	},
+	"healer_amulet_offer": {
+		"lines": [
+			"O Guarda me contou como você lidou com os lobos. Talvez você possa me ajudar.",
+			"Um troll invadiu minha casa e levou o amuleto da minha mãe. Ele vive a leste da cidade.",
+			"Derrote-o e traga meu amuleto de volta, por favor."
+		],
+		"choices": [
+			{
+				"label": "Vou recuperá-lo.",
+				"action": "start_quest",
+				"quest_id": "troll_amulet",
+				"next": "healer_amulet_accepted"
+			},
+			{ "label": "É perigoso demais para mim.", "action": "close" }
+		]
+	},
+	"healer_amulet_accepted": {
+		"lines": ["Que os deuses te acompanhem. Leve poções, o troll bate forte."],
+		"choices": [
+			{ "label": "Até já.", "action": "close" }
+		]
+	},
+	"healer_amulet_progress": {
+		"lines": ["O troll fica a leste da cidade. Por favor, recupere meu amuleto."],
+		"choices": [
+			{ "label": "Estou cuidando disso.", "action": "close" }
+		]
+	},
+	"healer_amulet_turn_in": {
+		"lines": ["Meu amuleto! Nem acredito...", "Você é um verdadeiro herói. Aceite isto, é o mínimo que posso fazer."],
+		"choices": [
+			{ "label": "Receber recompensa.", "action": "turn_in_quest", "quest_id": "troll_amulet", "next": "healer_after" }
+		]
+	},
+	"healer_after": {
+		"lines": ["Volte sempre que precisar de cuidados."],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"guard_greet": {
+		"lines": ["Alto lá! Ah, é só um aventureiro.", "A cidade anda agitada. Mantenha os olhos abertos."],
+		"choices": [
+			{
+				"label": "Alguma tarefa para mim?",
+				"action": "goto",
+				"next": "guard_locked",
+				"condition": "quest_locked:urgent_letter"
+			},
+			{
+				"label": "Alguma tarefa para mim?",
+				"action": "goto",
+				"next": "guard_letter_offer",
+				"condition": "quest_available:urgent_letter"
+			},
+			{
+				"label": "Sobre a carta...",
+				"action": "goto",
+				"next": "guard_letter_progress",
+				"condition": "quest_status:urgent_letter:active"
+			},
+			{
+				"label": "Entreguei a carta ao Ferreiro.",
+				"action": "goto",
+				"next": "guard_letter_turn_in",
+				"condition": "quest_status:urgent_letter:completable"
+			},
+			{
+				"label": "Mais alguma tarefa?",
+				"action": "goto",
+				"next": "guard_wolf_offer",
+				"condition": "quest_available:wolf_hunt"
+			},
+			{
+				"label": "Sobre os lobos...",
+				"action": "goto",
+				"next": "guard_wolf_progress",
+				"condition": "quest_status:wolf_hunt:active"
+			},
+			{
+				"label": "Os lobos foram abatidos.",
+				"action": "goto",
+				"next": "guard_wolf_turn_in",
+				"condition": "quest_status:wolf_hunt:completable"
+			},
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"guard_locked": {
+		"lines": ["Não confio tarefas da guarda a qualquer um.", "A Aldeã está com problemas de ratos. Ajude-a primeiro e volte aqui."],
+		"choices": [
+			{ "label": "Certo.", "action": "close" }
+		]
+	},
+	"guard_letter_offer": {
+		"lines": [
+			"Soube que você deu conta dos ratos. Bom trabalho.",
+			"Preciso que alguém leve esta carta lacrada ao Ferreiro. Não posso sair do posto."
+		],
+		"choices": [
+			{ "label": "Deixe comigo.", "action": "start_quest", "quest_id": "urgent_letter", "next": "guard_letter_accepted" },
+			{ "label": "Agora não.", "action": "close" }
+		]
+	},
+	"guard_letter_accepted": {
+		"lines": ["Aqui está. Não quebre o lacre! Depois volte para me contar a resposta."],
+		"choices": [
+			{ "label": "Pode deixar.", "action": "close" }
+		]
+	},
+	"guard_letter_progress": {
+		"lines": ["O Ferreiro fica a oeste da praça. Entregue a carta a ele."],
+		"choices": [
+			{ "label": "Estou indo.", "action": "close" }
+		]
+	},
+	"guard_letter_turn_in": {
+		"lines": ["Dois dias para as lanças? Ótimo, era o que eu precisava saber.", "Tome, pelo incômodo."],
+		"choices": [
+			{ "label": "Receber recompensa.", "action": "turn_in_quest", "quest_id": "urgent_letter", "next": "guard_after" }
+		]
+	},
+	"guard_wolf_offer": {
+		"lines": ["Os lobos ao norte estão atacando nossas patrulhas.", "Mate 4 deles e a cidade ficará em dívida com você."],
+		"choices": [
+			{ "label": "Aceito a caçada.", "action": "start_quest", "quest_id": "wolf_hunt", "next": "guard_wolf_accepted" },
+			{ "label": "Agora não.", "action": "close" }
+		]
+	},
+	"guard_wolf_accepted": {
+		"lines": ["Eles andam em matilha. Não se deixe cercar."],
+		"choices": [
+			{ "label": "Entendido.", "action": "close" }
+		]
+	},
+	"guard_wolf_progress": {
+		"lines": ["Ainda há lobos rondando. Continue a caçada."],
+		"choices": [
+			{ "label": "Voltarei logo.", "action": "close" }
+		]
+	},
+	"guard_wolf_turn_in": {
+		"lines": [
+			"As patrulhas voltaram sem um arranhão. Excelente trabalho!",
+			"A Curandeira andou perguntando por alguém de confiança. Fale com ela."
+		],
+		"choices": [
+			{ "label": "Receber recompensa.", "action": "turn_in_quest", "quest_id": "wolf_hunt", "next": "guard_after" }
+		]
+	},
+	"guard_after": {
+		"lines": ["A cidade agradece. Volte se precisar de algo."],
+		"choices": [
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"mage_trainer_greet": {
+		"lines": ["Saudações. Busca conhecimento arcano?", "Meus pergaminhos ensinam técnicas que levariam anos para dominar sozinho."],
+		"choices": [
+			{ "label": "Quero ver os pergaminhos.", "action": "open_shop", "shop_id": "mage_shop" },
+			{ "label": "Como funcionam os pergaminhos?", "action": "goto", "next": "mage_trainer_info" },
+			{ "label": "Até logo.", "action": "close" }
+		]
+	},
+	"mage_trainer_info": {
+		"lines": [
+			"Leia o pergaminho no seu inventário e a magia ocupa o primeiro espaço livre da sua barra (teclas 1 a 5).",
+			"Mas atenção: cada técnica pertence a uma vocação. Um mago não domina o Redemoinho, e um cavaleiro não conjura fogo.",
+			"Com experiência, algumas magias também surgem naturalmente ao subir de nível."
+		],
+		"choices": [
+			{ "label": "Quero ver os pergaminhos.", "action": "open_shop", "shop_id": "mage_shop" },
+			{ "label": "Obrigado.", "action": "close" }
+		]
 	}
 }

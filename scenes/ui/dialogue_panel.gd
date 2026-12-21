@@ -6,11 +6,18 @@ extends CanvasLayer
 ## Choice fields:
 ##  - label  (str)  texto do botão
 ##  - action (str)  "close" | "goto" | "open_shop" | "start_quest" | "turn_in_quest"
-##  - next   (str)  id da próxima entrada (para `goto`/após `start_quest`/após `turn_in_quest`)
+##                  | "talk_quest_target"
+##  - next   (str)  id da próxima entrada (para `goto`/após `start_quest`/
+##                  após `turn_in_quest`/após `talk_quest_target`)
 ##  - shop_id (str) usado por `open_shop`
-##  - quest_id (str) usado por `start_quest` / `turn_in_quest`
-##  - condition (str) "quest_status:<id>:<status>" — choice só aparece se bater.
-##                    status: not_started | active | completable | completed
+##  - quest_id (str) usado por `start_quest` / `turn_in_quest` /
+##                  `talk_quest_target` (este avisa o QuestLog que o player
+##                  falou com ESTE NPC — objetivo `talk`)
+##  - condition (str ou array de str — array = todas precisam bater):
+##      "quest_status:<id>:<status>"  status: not_started | active | completable | completed
+##      "quest_available:<id>"        not_started E requisitos (`requires`) cumpridos
+##      "quest_locked:<id>"           not_started mas requisitos NÃO cumpridos
+##      "has_item:<item_id>[:<n>]"    player tem pelo menos n (default 1)
 
 @onready var name_label: Label = $Root/Margin/VBox/Name
 @onready var lines_label: RichTextLabel = $Root/Margin/VBox/Lines
@@ -55,14 +62,40 @@ func _show_dialogue(dialogue_id: String) -> void:
 	get_tree().paused = true
 	show()
 
-func _check_condition(cond: String) -> bool:
-	if cond.is_empty():
+func _check_condition(cond: Variant) -> bool:
+	# Array = AND de várias condições.
+	if cond is Array:
+		for c in cond:
+			if not _check_condition(c):
+				return false
 		return true
-	var parts := cond.split(":")
-	if parts.size() == 3 and parts[0] == "quest_status":
-		return QuestLog.get_status_string(parts[1]) == parts[2]
-	push_warning("DialoguePanel: condition desconhecida: %s" % cond)
+	var text := String(cond)
+	if text.is_empty():
+		return true
+	var parts := text.split(":")
+	match parts[0]:
+		"quest_status":
+			if parts.size() == 3:
+				return QuestLog.get_status_string(parts[1]) == parts[2]
+		"quest_available":
+			if parts.size() == 2:
+				return QuestLog.is_available(parts[1])
+		"quest_locked":
+			if parts.size() == 2:
+				return QuestLog.get_status(parts[1]) == QuestLog.Status.NOT_STARTED and not QuestLog.requirements_met(parts[1])
+		"has_item":
+			if parts.size() >= 2:
+				var inv := _player_inventory()
+				var n := int(parts[2]) if parts.size() >= 3 else 1
+				return inv != null and inv.has_item(parts[1], n)
+	push_warning("DialoguePanel: condition desconhecida: %s" % text)
 	return true
+
+func _player_inventory() -> Inventory:
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null:
+		return null
+	return player.get_node_or_null("Inventory") as Inventory
 
 func _on_choice_pressed(choice: Dictionary) -> void:
 	var action := String(choice.get("action", "close"))
@@ -89,8 +122,17 @@ func _on_choice_pressed(choice: Dictionary) -> void:
 			_advance_or_close(choice)
 		"turn_in_quest":
 			var quest_id := String(choice.get("quest_id", ""))
-			if not quest_id.is_empty():
-				QuestLog.complete_quest(quest_id)
+			if not quest_id.is_empty() and not QuestLog.complete_quest(quest_id):
+				# Ex: vendeu os itens de uma quest collect no meio do caminho.
+				_close()
+				return
+			_advance_or_close(choice)
+		"talk_quest_target":
+			var quest_id := String(choice.get("quest_id", ""))
+			var npc_id := _current_npc.npc_id if _current_npc else ""
+			if not QuestLog.talk_to(npc_id, quest_id):
+				_close()
+				return
 			_advance_or_close(choice)
 		_:
 			push_warning("DialoguePanel: action desconhecida: %s" % action)

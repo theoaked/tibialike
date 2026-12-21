@@ -86,6 +86,32 @@ func _build_card(class_id: String) -> Control:
 	]
 	v.add_child(stats_l)
 
+	var growth: Dictionary = def.get("stats_per_level", {})
+	if not growth.is_empty():
+		var growth_l := Label.new()
+		growth_l.text = "Por level: +%d HP  +%d Mana  +%d Stamina" % [
+			int(growth.get("max_hp", 0)),
+			int(growth.get("max_mana", 0)),
+			int(growth.get("max_stamina", 0)),
+		]
+		growth_l.modulate = Color(0.75, 1.0, 0.75)
+		growth_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		growth_l.custom_minimum_size = Vector2(CARD_SIZE.x - 28, 0)
+		v.add_child(growth_l)
+
+	var gear: Dictionary = def.get("starting_equipment", {})
+	if not gear.is_empty():
+		var gear_names: Array[String] = []
+		for slot in gear.keys():
+			var item_id := String(gear[slot])
+			gear_names.append(String(ItemDB.get_item(item_id).get("name", item_id)))
+		var gear_l := Label.new()
+		gear_l.text = "Equipamento: " + ", ".join(gear_names)
+		gear_l.modulate = Color(1.0, 0.9, 0.7)
+		gear_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		gear_l.custom_minimum_size = Vector2(CARD_SIZE.x - 28, 0)
+		v.add_child(gear_l)
+
 	var loadout_l := Label.new()
 	var spell_names: Array[String] = []
 	for sid_v in def.get("loadout", []) as Array:

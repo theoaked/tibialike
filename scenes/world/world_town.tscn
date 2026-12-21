@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
 [ext_resource type="PackedScene" uid="uid://b1npc000001" path="res://scenes/npcs/npc.tscn" id="2_npc"]
 [ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="3_spawner"]
+[ext_resource type="PackedScene" uid="uid://b1pickup0001" path="res://scenes/world/item_pickup.tscn" id="4_pickup"]
 
 [sub_resource type="RectangleShape2D" id="WallShape"]
 size = Vector2(1280, 32)
@@ -104,3 +105,87 @@ position = Vector2(180, 60)
 npc_id = "villager"
 npc_name = "Aldeã"
 dialogue_id = "villager_greet"
+
+[node name="Blacksmith" parent="." instance=ExtResource("2_npc")]
+position = Vector2(-320, 20)
+npc_id = "blacksmith"
+npc_name = "Ferreiro"
+dialogue_id = "blacksmith_greet"
+shop_id = "blacksmith_shop"
+
+[node name="Healer" parent="." instance=ExtResource("2_npc")]
+position = Vector2(80, -170)
+npc_id = "healer"
+npc_name = "Curandeira"
+dialogue_id = "healer_greet"
+shop_id = "healer_shop"
+
+[node name="Guard" parent="." instance=ExtResource("2_npc")]
+position = Vector2(-40, 170)
+npc_id = "guard"
+npc_name = "Guarda"
+dialogue_id = "guard_greet"
+
+[node name="MageTrainer" parent="." instance=ExtResource("2_npc")]
+position = Vector2(300, 90)
+npc_id = "mage_trainer"
+npc_name = "Mestre Arcano"
+dialogue_id = "mage_trainer_greet"
+shop_id = "mage_shop"
+
+[node name="WolfSpawn2" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(330, -310)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "wolf"
+respawn_delay = 35.0
+
+[node name="SlimeSpawn1" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(160, 300)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "slime"
+respawn_delay = 20.0
+
+[node name="SlimeSpawn2" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(-160, -290)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "slime"
+respawn_delay = 20.0
+
+[node name="BatSpawn" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(-540, 60)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bat"
+respawn_delay = 20.0
+
+[node name="GoblinSpawn" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(520, 300)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+respawn_delay = 30.0
+
+[node name="GoblinArcherSpawn" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(-560, -300)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin_archer"
+respawn_delay = 35.0
+
+[node name="OrcSpawn" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(580, -170)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+respawn_delay = 60.0
+
+[node name="HerbPickup1" parent="." instance=ExtResource("4_pickup")]
+position = Vector2(-90, -240)
+item_id = "healing_herb"
+count = 1
+
+[node name="HerbPickup2" parent="." instance=ExtResource("4_pickup")]
+position = Vector2(250, 250)
+item_id = "healing_herb"
+count = 1
+
+[node name="HerbPickup3" parent="." instance=ExtResource("4_pickup")]
+position = Vector2(-420, -80)
+item_id = "healing_herb"
+count = 1

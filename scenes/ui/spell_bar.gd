@@ -12,7 +12,12 @@ var _cost_labels: Array = []
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
+	# Com 5 slots a barra fica mais larga que o rect do .tscn — crescer pros
+	# dois lados mantém ela centralizada.
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	EventBus.class_applied.connect(_on_class_applied)
+	# Magia aprendida (pergaminho/level-up) ou loadout restaurado do save.
+	EventBus.loadout_changed.connect(_rebuild_slots)
 	_try_bind_caster()
 	if _caster != null:
 		_build_slots()

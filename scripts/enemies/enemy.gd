@@ -3,8 +3,12 @@ class_name Enemy
 ## AI básica de inimigo: parado fora do aggro range; persegue o player até
 ## o attack range; ataca em cooldown enquanto encostado. Ao morrer, emite
 ## `EventBus.enemy_killed` (player escuta para ganhar XP) e remove-se.
+##
+## Mobs com bloco `ranged` em mobs.json (goblin_archer, necromancer) param
+## no `attack_range` (maior) e disparam um Projectile hostil em vez de bater.
 
 const PICKUP_SCENE := preload("res://scenes/world/item_pickup.tscn")
+const PROJECTILE_SCENE := preload("res://scenes/combat/projectile.tscn")
 
 @export var enemy_id: String = "rat"
 @export var move_speed: float = 60.0
@@ -27,6 +31,11 @@ var _target: Node2D
 var _attack_cd: float = 0.0
 var _base_color: Color
 var _hurt_tween: Tween
+# Config de ataque à distância (`ranged` do mobs.json). Vazio = melee.
+var _ranged: Dictionary = {}
+# Lentidão temporária (ice_lance). Multiplica move_speed enquanto ativa.
+var _slow_factor: float = 1.0
+var _slow_time: float = 0.0
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -54,6 +63,8 @@ func _apply_mob_config() -> void:
 	attack_damage = int(mob.get("attack_damage", attack_damage))
 	attack_cooldown = float(mob.get("attack_cooldown", attack_cooldown))
 	xp_reward = int(mob.get("xp_reward", xp_reward))
+	_ranged = mob.get("ranged", {})
+	stats.defense = int(mob.get("defense", 0))
 	var max_hp_override := int(mob.get("max_hp", 0))
 	if max_hp_override > 0:
 		stats.max_hp = max_hp_override
@@ -88,6 +99,10 @@ func _apply_mob_config() -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	if _slow_time > 0.0:
+		_slow_time = maxf(0.0, _slow_time - delta)
+		if _slow_time == 0.0:
+			_slow_factor = 1.0
 	if not is_instance_valid(_target):
 		_target = get_tree().get_first_node_in_group("player")
 	if _target == null:
@@ -99,15 +114,44 @@ func _physics_process(delta: float) -> void:
 	if distance > aggro_range:
 		velocity = Vector2.ZERO
 	elif distance > attack_range:
-		velocity = to_target.normalized() * move_speed
+		velocity = to_target.normalized() * move_speed * _slow_factor
 	else:
 		velocity = Vector2.ZERO
 		if _attack_cd <= 0.0:
 			_attack_cd = attack_cooldown
-			melee_fx.play(to_target)
-			if _target.has_node("Stats"):
-				(_target.get_node("Stats") as Stats).take_damage(attack_damage, self)
+			if not _ranged.is_empty():
+				_shoot(to_target)
+			else:
+				melee_fx.play(to_target)
+				if _target.has_node("Stats"):
+					(_target.get_node("Stats") as Stats).take_damage(attack_damage, self)
 	move_and_slide()
+
+## Dispara um projétil hostil na direção do alvo. Adicionado ao parent
+## (mapa), não ao mob — o projétil não deve seguir o movimento do dono.
+func _shoot(to_target: Vector2) -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var color_arr: Array = _ranged.get("color", [1.0, 0.3, 0.3])
+	var proj := PROJECTILE_SCENE.instantiate() as Projectile
+	proj.hostile = true
+	proj.global_position = global_position
+	proj.setup(
+		to_target,
+		attack_damage,
+		float(_ranged.get("projectile_speed", 240.0)),
+		float(_ranged.get("projectile_range", attack_range + 80.0)),
+		self,
+		Color(float(color_arr[0]), float(color_arr[1]), float(color_arr[2]))
+	)
+	parent.add_child(proj)
+
+## Lentidão temporária (chamada pelo Projectile de ice_lance). Se já está
+## lento, mantém o efeito mais forte e renova a duração.
+func apply_slow(factor: float, duration: float) -> void:
+	_slow_factor = minf(_slow_factor, clampf(factor, 0.05, 1.0))
+	_slow_time = maxf(_slow_time, duration)
 
 func _on_damaged(_amount: int, _source: Node) -> void:
 	if _hurt_tween:
@@ -131,6 +175,14 @@ func _spawn_loot() -> void:
 	if parent == null:
 		return
 	for entry: Dictionary in MobDB.get_loot(enemy_id):
+		# `chance` opcional (0.0-1.0, default 1.0 = sempre dropa).
+		if randf() > float(entry.get("chance", 1.0)):
+			continue
+		# `only_during_quest` opcional: item de quest que só cai enquanto a
+		# quest está ativa (ex: amuleto do troll).
+		var quest_gate := String(entry.get("only_during_quest", ""))
+		if not quest_gate.is_empty() and QuestLog.get_status_string(quest_gate) != "active":
+			continue
 		var pickup := PICKUP_SCENE.instantiate()
 		pickup.item_id = entry.get("item_id", "")
 		pickup.count = int(entry.get("count", 1))

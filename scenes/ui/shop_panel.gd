@@ -55,9 +55,22 @@ func _rebuild_buy_list() -> void:
 		var label := Label.new()
 		label.text = "%s — %d g" % [item.get("name", item_id), price]
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.mouse_filter = Control.MOUSE_FILTER_PASS
+		var summary := ItemDB.equip_summary(item_id)
+		label.tooltip_text = String(item.get("description", ""))
+		if not summary.is_empty():
+			label.tooltip_text += "\n" + summary
+		# Equipável que a classe atual não usa: ainda dá pra comprar (pode
+		# revender), mas avisa em cinza.
+		if ItemDB.is_equipable(item_id) and not ItemDB.class_can_equip(item_id, GameState.player_class):
+			label.text += "  (outra classe)"
+			label.modulate = Color(0.6, 0.6, 0.6)
 		var btn := Button.new()
 		btn.text = "Comprar"
 		btn.disabled = _player_inventory.gold < price
+		if btn.disabled:
+			btn.tooltip_text = "Faltam %d g" % (price - _player_inventory.gold)
 		btn.pressed.connect(_on_buy_pressed.bind(item_id, price))
 		row.add_child(label)
 		row.add_child(btn)
@@ -75,7 +88,8 @@ func _rebuild_sell_list() -> void:
 			totals[id] = int(totals.get(id, 0)) + int(slot["count"])
 	for item_id in totals.keys():
 		var item := ItemDB.get_item(item_id)
-		if item.get("type") == "currency":
+		# Ouro e itens de quest não são vendáveis.
+		if item.get("type") == "currency" or item.get("type") == "quest":
 			continue
 		var unit_price: int = maxi(1, int(round(float(item.get("value", 1)) * ratio)))
 		var count: int = totals[item_id]

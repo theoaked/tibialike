@@ -14,9 +14,15 @@ signal healed(amount: int)
 signal died
 ## skill_changed: track in {"melee","magic","ranged"}, level é o novo nível.
 signal skill_changed(track: String, level: int)
+## Emitido uma vez por level ganho (se subir 2 de uma vez, emite 2x).
+signal leveled_up(new_level: int)
 
 const HITS_PER_SKILL_UP := 10
 const SKILL_DAMAGE_PER_LEVEL := 0.02
+## Cada ponto de defesa reduz o dano recebido nesta fração (2 de defesa =
+## -1 de dano). Dano mínimo é sempre 1 — assim armadura forte deixa ratos
+## inofensivos, mas nunca deixa o player imortal.
+const DEFENSE_REDUCTION_PER_POINT := 0.5
 
 @export var max_hp: int = 100
 @export var max_mana: float = 50.0
@@ -32,6 +38,20 @@ var level: int = 1
 # Guard contra múltiplos take_damage no mesmo frame (ex: dois mobs batendo
 # no player simultaneamente) emitirem `died` mais de uma vez.
 var is_dead: bool = false
+## Defesa total (soma do equipamento no player, `defense` do mob em
+## mobs.json no inimigo). Mitiga dano em take_damage.
+var defense: int = 0
+
+# Crescimento por level (só player; vem de `stats_per_level` da classe).
+# `_base_*` guarda os máximos do level 1 pra recalcular os máximos a partir
+# do level atual — assim o save não precisa guardar max_*: basta o level.
+var _has_growth: bool = false
+var _base_max_hp: int = 0
+var _base_max_mana: float = 0.0
+var _base_max_stamina: float = 0.0
+var _hp_per_level: int = 0
+var _mana_per_level: float = 0.0
+var _stamina_per_level: float = 0.0
 
 # Skill-up por uso. Trilhas: melee, magic, ranged. Cada `HITS_PER_SKILL_UP`
 # usos sobe 1 nível. Dano sai com bônus `(1 + skill * SKILL_DAMAGE_PER_LEVEL)`.
@@ -66,6 +86,7 @@ func refresh() -> void:
 func take_damage(amount: int, source: Node = null) -> void:
 	if is_dead or amount <= 0:
 		return
+	amount = mitigate(amount)
 	var actual := mini(hp, amount)
 	hp -= actual
 	damaged.emit(actual, source)
@@ -97,6 +118,19 @@ func gain_mana(amount: float) -> void:
 	mana = minf(max_mana, mana + amount)
 	mana_changed.emit(mana, max_mana)
 
+func gain_stamina(amount: float) -> void:
+	if amount <= 0.0 or stamina >= max_stamina:
+		return
+	stamina = minf(max_stamina, stamina + amount)
+	stamina_changed.emit(stamina, max_stamina)
+
+## Aplica a defesa ao dano bruto. Público pra UI/testes poderem prever o
+## dano final sem aplicar.
+func mitigate(amount: int) -> int:
+	if defense <= 0:
+		return amount
+	return maxi(1, amount - int(floor(defense * DEFENSE_REDUCTION_PER_POINT)))
+
 func spend_stamina(amount: float) -> bool:
 	if stamina < amount:
 		return false
@@ -108,10 +142,22 @@ func add_xp(amount: int) -> void:
 	if amount <= 0:
 		return
 	xp += amount
+	var gained_levels: Array[int] = []
 	while xp >= xp_to_next_level():
 		xp -= xp_to_next_level()
 		level += 1
+		gained_levels.append(level)
+	if not gained_levels.is_empty() and _has_growth:
+		# Subir de nível aumenta os máximos e enche as barras (recompensa
+		# imediata pra quem está no meio da caçada).
+		_recompute_max_stats()
+		hp = max_hp
+		mana = max_mana
+		stamina = max_stamina
+		refresh()
 	xp_changed.emit(xp, level)
+	for lv in gained_levels:
+		leveled_up.emit(lv)
 
 func xp_to_next_level() -> int:
 	return level * 100
@@ -152,20 +198,38 @@ func _skill_for(track: String) -> int:
 ## regens — e enche todas as barras. Não toca em xp/level/skills, só no
 ## estado base. No load do save, a deserialize() sobrescreve hp/mana/stamina
 ## com os valores salvos (ordem: apply_class -> deserialize).
-func apply_class_stats(stats_dict: Dictionary) -> void:
-	max_hp = int(stats_dict.get("max_hp", max_hp))
-	max_mana = float(stats_dict.get("max_mana", max_mana))
-	max_stamina = float(stats_dict.get("max_stamina", max_stamina))
+##
+## `per_level` (opcional, `stats_per_level` da classe) liga o crescimento por
+## level: max = base + (level - 1) * per_level.
+func apply_class_stats(stats_dict: Dictionary, per_level: Dictionary = {}) -> void:
+	_base_max_hp = int(stats_dict.get("max_hp", max_hp))
+	_base_max_mana = float(stats_dict.get("max_mana", max_mana))
+	_base_max_stamina = float(stats_dict.get("max_stamina", max_stamina))
 	mana_regen_per_sec = float(stats_dict.get("mana_regen_per_sec", mana_regen_per_sec))
 	stamina_regen_per_sec = float(stats_dict.get("stamina_regen_per_sec", stamina_regen_per_sec))
+	_hp_per_level = int(per_level.get("max_hp", 0))
+	_mana_per_level = float(per_level.get("max_mana", 0.0))
+	_stamina_per_level = float(per_level.get("max_stamina", 0.0))
+	_has_growth = true
+	_recompute_max_stats()
 	hp = max_hp
 	mana = max_mana
 	stamina = max_stamina
 	is_dead = false
 	refresh()
 
+## Recalcula max_* a partir da base da classe + crescimento pelo level.
+## Não mexe nos valores correntes (hp/mana/stamina) — quem chama decide.
+func _recompute_max_stats() -> void:
+	if not _has_growth:
+		return
+	var lv := maxi(0, level - 1)
+	max_hp = _base_max_hp + _hp_per_level * lv
+	max_mana = _base_max_mana + _mana_per_level * lv
+	max_stamina = _base_max_stamina + _stamina_per_level * lv
+
 ## Serialização para save/load. Não inclui max_* nem regen — esses vêm
-## do .tscn/classe e não devem variar com o save.
+## da classe + level (ver _recompute_max_stats) e não precisam ir no save.
 func serialize() -> Dictionary:
 	return {
 		"hp": hp,
@@ -182,11 +246,14 @@ func serialize() -> Dictionary:
 	}
 
 func deserialize(data: Dictionary) -> void:
-	hp = int(data.get("hp", max_hp))
-	mana = float(data.get("mana", max_mana))
-	stamina = float(data.get("stamina", max_stamina))
+	# Level primeiro: os máximos dependem dele, e hp/mana salvos podem ser
+	# maiores que o máximo do level 1.
 	xp = int(data.get("xp", 0))
 	level = int(data.get("level", 1))
+	_recompute_max_stats()
+	hp = mini(int(data.get("hp", max_hp)), max_hp)
+	mana = minf(float(data.get("mana", max_mana)), max_mana)
+	stamina = minf(float(data.get("stamina", max_stamina)), max_stamina)
 	melee_skill = int(data.get("melee_skill", 0))
 	magic_skill = int(data.get("magic_skill", 0))
 	ranged_skill = int(data.get("ranged_skill", 0))

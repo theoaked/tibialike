@@ -6,7 +6,8 @@ class_name Inventory
 ##
 ## Quem precisa do efeito de uso (ex: poção que cura) lê o `Stats` do
 ## get_parent — então este componente espera ser filho de uma entidade
-## que também tenha um nó `Stats` irmão.
+## que também tenha um nó `Stats` irmão. Itens equipáveis são repassados
+## ao `Equipment` irmão e pergaminhos (`learn_spell`) ao `SpellCaster`.
 
 const SLOTS_COUNT := 20
 const MAX_STACK := 99
@@ -76,6 +77,28 @@ func remove_item(item_id: String, count: int) -> bool:
 	changed.emit()
 	return true
 
+## Tira `count` unidades de um slot específico (ex: equipar o item clicado,
+## não o primeiro do mesmo tipo). Retorna false se não havia o suficiente.
+func take_from_slot(index: int, count: int = 1) -> bool:
+	if index < 0 or index >= SLOTS_COUNT:
+		return false
+	var slot: Dictionary = slots[index]
+	if slot.is_empty() or int(slot["count"]) < count:
+		return false
+	slot["count"] -= count
+	if slot["count"] <= 0:
+		slots[index] = {}
+	changed.emit()
+	return true
+
+## Quantidade total do item somando todos os slots.
+func count_item(item_id: String) -> int:
+	var total := 0
+	for slot: Dictionary in slots:
+		if slot.has("item_id") and slot["item_id"] == item_id:
+			total += int(slot["count"])
+	return total
+
 func has_item(item_id: String, count: int = 1) -> bool:
 	var total := 0
 	for slot: Dictionary in slots:
@@ -126,15 +149,30 @@ func use_item(index: int) -> void:
 	if slot.is_empty():
 		return
 	var item_data := ItemDB.get_item(slot["item_id"])
+	# Equipável: "usar" = equipar. Equipment cuida de tirar do slot e
+	# devolver o item que estava equipado.
+	if item_data.has("equip"):
+		var equipment := get_parent().get_node_or_null("Equipment") as Equipment
+		if equipment:
+			equipment.equip_from_inventory(index)
+		return
 	var effect: Dictionary = item_data.get("use_effect", {})
 	if effect.is_empty():
 		return
+	# Pergaminho: só é consumido se a magia foi de fato aprendida (classe
+	# certa, ainda não conhecida, barra com espaço).
+	if effect.has("learn_spell"):
+		var caster := get_parent().get_node_or_null("SpellCaster") as SpellCaster
+		if caster == null or not caster.learn_spell(String(effect["learn_spell"])):
+			return
 	var owner_stats: Stats = get_parent().get_node_or_null("Stats") as Stats
 	if owner_stats:
 		if effect.has("heal"):
 			owner_stats.heal(int(effect["heal"]))
 		if effect.has("mana"):
 			owner_stats.gain_mana(float(effect["mana"]))
+		if effect.has("stamina"):
+			owner_stats.gain_stamina(float(effect["stamina"]))
 	slot["count"] -= 1
 	if slot["count"] <= 0:
 		slots[index] = {}
