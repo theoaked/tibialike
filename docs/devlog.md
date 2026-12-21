@@ -292,9 +292,10 @@ a base mais estável possível: **D → B → A → C**.
   agente pode começar sem o `roadmap_v3.md` ou sem o código dos outros. Correção adotada: **primeiro
   comando de todo agente = `git merge --ff-only main`** e conferir o topo
   do `git log`.
-- **O Godot reescreve arquivos de texto ao rodar.** O `--import` headless
-  pode converter espaços em tabs no `README.md` e marcou `*.png.import` como
-  modificados (CRLF/LF). Sempre olhar o `git diff` antes de commitar e
+- **O Godot reescreve arquivos de texto.** O `README.md` estava aberto na
+  aba Script do editor e, com *Convert Indent on Save*, os espaços viravam
+  tabs (a QA achou a causa; o `--import` não faz isso). O `--import`
+  marca `*.png.import` como modificados (CRLF/LF). Sempre olhar o `git diff` antes de commitar e
   descartar o que não foi mudança intencional.
 - **Interfaces por duck typing aguentam o paralelo**: as chamadas
   "se existir, chama" (`has_method`, `get_node_or_null("Visual")`)
@@ -314,8 +315,8 @@ a base mais estável possível: **D → B → A → C**.
   animado por código — não têm animação de verdade.
 - **`bosses_defeated` só conta vitórias**: não bloqueia o respawn do chefe
   (de propósito: ele volta ao reentrar).
-- **`B` é magia 3 e "cancelar"**: com painel aberto ele só fecha o painel
-  (os painéis consomem o evento); funciona, mas pode confundir.
+- **Gamepad**: na QA, a magia 3 saiu do `B` (que acumulava "cancelar")
+  e foi para o `LT`.
 - **`SAVE_VERSION` continua 1**: os campos novos (`perks`, `world`) são
   opcionais e saves antigos carregam, então a versão não foi incrementada.
 - QA pós-merge em andamento enquanto este devlog era escrito.

@@ -408,7 +408,7 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 | `toggle_inventory` | `I` | Back (4) |
 | `toggle_perks` | `P` | Start (6) |
 | `toggle_minimap` | `M` | L3 (7) |
-| `cast_1` … `cast_5` | `1` … `5` | X (2), Y (3), B (1), LB (9), RB (10) |
+| `cast_1` … `cast_5` | `1` … `5` | X (2), Y (3), LT (eixo 4), LB (9), RB (10) |
 | `save_game` / `load_game` | `F5` / `F9` | — |
 | `ui_accept` | Enter, Espaço | A |
 | `ui_cancel` | `Esc` | B |
@@ -420,9 +420,9 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
   alcance); gamepad = 150 px na direção da mira. A `Crosshair` segue.
 - Com gamepad e foco numa UI que não pausa (inventário), o d-pad move o
   foco e não o personagem (`_pad_navigating_ui`).
-- `B` é ao mesmo tempo `cast_3` e `ui_cancel`: os painéis consomem o evento
-  (`set_input_as_handled`) antes do player, então com painel aberto ele só
-  fecha o painel.
+- `B` é só `ui_cancel` (fechar/cancelar). A magia 3 (`cast_3`) fica no `LT`
+  (gatilho = eixo 4; conta só quando é apertado). Antes da QA da v3, o `B`
+  acumulava as duas funções.
 
 ## Fórmulas de combate
 

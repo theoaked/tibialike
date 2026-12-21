@@ -74,7 +74,7 @@ Back = Share/Create, Start = Options).
 | Analógico esquerdo ou d-pad | Mover |
 | Analógico direito | Mirar (a crosshair segue). Solto, a mira continua na última direção por ~0,6 s e depois segue a direção do movimento |
 | `RT` (gatilho direito, segurar) | Ataque corpo a corpo |
-| `X` / `Y` / `B` / `LB` / `RB` | Magias dos slots 1 / 2 / 3 / 4 / 5 |
+| `X` / `Y` / `LT` / `LB` / `RB` | Magias dos slots 1 / 2 / 3 / 4 / 5 (`B` fica só para fechar/cancelar) |
 | `A` | Interagir (NPC, corpo, baú, escada) |
 | `Back` (Select/View) | Inventário |
 | `Start` (Menu) | Árvore de talentos |

@@ -853,7 +853,7 @@ Passo a passo:
    `event.is_action_pressed("dodge")` em `_unhandled_input`.
 5. Se a ação abrir um painel, trate `ui_cancel` para fechar e chame
    `get_viewport().set_input_as_handled()` — senão o mesmo botão também
-   chega no player (ex.: `B` também é a magia 3).
+   chega no player.
 6. Painéis novos: dê foco ao primeiro botão com
    `UIFocus.focus_first(painel)` para o controle conseguir navegar.
 7. Atualize as tabelas de controles do README e do `docs/architecture.md`.
@@ -920,9 +920,12 @@ Observações:
 - O passo 1 pode marcar vários `*.png.import` como modificados no
   `git status` só por fim de linha (CRLF/LF). Se `git diff` não mostrar
   mudança real, descarte com `git checkout -- assets`.
-- **Rodar o Godot pode reformatar arquivos de texto** (já trocou espaços
-  por tabs no `README.md`). Antes de commitar, rode `git diff` e descarte o
-  que você não mudou de propósito (`git checkout -- README.md`).
+- **Não abra `.md` na aba Script do Godot.** O editor troca os espaços por
+  tabs ao salvar (opção *Editor de Texto > Comportamento > Arquivos >
+  Convert Indent on Save*) e quebra a indentação do `README.md`. Feche o
+  arquivo na aba Script ou desligue essa opção. O `--import` headless não
+  causa isso. Antes de commitar, rode `git diff` e descarte o que você não
+  mudou de propósito (`git checkout -- README.md`).
 - Regenerar mapas do zero (perde edições manuais):
   `& $godot --headless --path . --script res://tools/build_town_tiles.gd`
   (cidade) e `... --script res://tools/build_dungeons.gd` (dungeons; passe
