@@ -2,23 +2,34 @@ extends CanvasLayer
 ## Painel de saque de corpos. Escuta `EventBus.loot_requested(corpse)`.
 ## Lista os itens do corpo (ícone, nome, quantidade) com "Pegar" por item,
 ## "Pegar tudo" e "Fechar". Ouro vai direto pra carteira; o que não couber
-## na mochila fica no corpo (toast avisa). Pausa o jogo enquanto aberto.
+## na mochila fica no corpo (toast avisa). Pausa o jogo (UIPause).
 ##
-## Navegável por foco (d-pad/analógico + A); B/Esc/E fecham.
+## À direita, o painel de detalhes (ItemDetails) mostra o item em
+## foco/hover com a comparação com o equipado.
+##
+## Navegável por foco (d-pad/analógico + A); B/Esc/E fecham. Depois de
+## pegar um item a lista é reconstruída e o foco vai pro vizinho.
 
 const ROW_ICON_SIZE := Vector2(32, 32)
 
 @onready var title_label: Label = $Root/Margin/VBox/Title
-@onready var list: VBoxContainer = $Root/Margin/VBox/Scroll/List
+@onready var list: VBoxContainer = $Root/Margin/VBox/Body/Frame/Scroll/List
 @onready var take_all_button: Button = $Root/Margin/VBox/Buttons/TakeAll
 @onready var close_button: Button = $Root/Margin/VBox/Buttons/Close
+@onready var _body: HBoxContainer = $Root/Margin/VBox/Body
 
 var _corpse: Corpse = null
+var _rebuild_queued := false
+var details: ItemDetails
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
-	($Root as PanelContainer).add_theme_stylebox_override("panel", UIFocus.panel_style())
+	list.set_meta("focus_list", true)
+	details = ItemDetails.new()
+	details.custom_minimum_size = Vector2(340, 0)
+	details.set_hint("Navegue pelos itens para ver os detalhes.")
+	_body.add_child(details)
 	EventBus.loot_requested.connect(open)
 	take_all_button.pressed.connect(_on_take_all)
 	close_button.pressed.connect(close)
@@ -29,40 +40,54 @@ func is_open() -> bool:
 func open(corpse: Node) -> void:
 	if not (corpse is Corpse) or not is_instance_valid(corpse):
 		return
-	if get_tree().paused and not visible:
+	if UIPause.is_blocked(self) and not visible:
 		# Outro painel modal aberto (diálogo, loja...) — ignora.
 		return
 	_corpse = corpse as Corpse
-	if not _corpse.changed.is_connected(_rebuild):
-		_corpse.changed.connect(_rebuild)
+	if not _corpse.changed.is_connected(_queue_rebuild):
+		_corpse.changed.connect(_queue_rebuild)
 	if not _corpse.tree_exiting.is_connected(close):
 		_corpse.tree_exiting.connect(close)
 	title_label.text = "Corpo de %s" % _corpse.get_mob_name()
-	get_tree().paused = true
 	show()
+	UIPause.acquire(self)
 	_rebuild()
+	details.clear()
 	UIFocus.focus_first($Root)
 
 func close() -> void:
 	if not visible:
 		return
 	if is_instance_valid(_corpse):
-		if _corpse.changed.is_connected(_rebuild):
-			_corpse.changed.disconnect(_rebuild)
+		if _corpse.changed.is_connected(_queue_rebuild):
+			_corpse.changed.disconnect(_queue_rebuild)
 		if _corpse.tree_exiting.is_connected(close):
 			_corpse.tree_exiting.disconnect(close)
 	_corpse = null
 	hide()
 	get_viewport().gui_release_focus()
-	get_tree().paused = false
+	UIPause.release(self)
 	EventBus.loot_closed.emit()
 
 func _player_inventory() -> Inventory:
 	var player := get_tree().get_first_node_in_group("player")
 	return player.get_node_or_null("Inventory") as Inventory if player else null
 
+## Corpo mudou: reconstrói uma vez só, no fim do frame (vários `changed`
+## seguidos destruiriam o botão que ia receber o foco de volta).
+func _queue_rebuild() -> void:
+	if _rebuild_queued:
+		return
+	_rebuild_queued = true
+	_deferred_rebuild.call_deferred()
+
+func _deferred_rebuild() -> void:
+	_rebuild_queued = false
+	if visible:
+		_rebuild()
+
 func _rebuild() -> void:
-	var keep_focus := UIFocus.focused_index($Root)
+	var memo := UIFocus.remember($Root)
 	for child in list.get_children():
 		list.remove_child(child)
 		child.queue_free()
@@ -71,13 +96,12 @@ func _rebuild() -> void:
 	if _corpse.loot.is_empty():
 		var empty := Label.new()
 		empty.text = "(vazio)"
-		empty.modulate = Color(0.7, 0.7, 0.7)
+		empty.theme_type_variation = &"MutedLabel"
 		list.add_child(empty)
 	for i in _corpse.loot.size():
 		list.add_child(_build_row(i, _corpse.loot[i]))
 	take_all_button.disabled = _corpse.loot.is_empty()
-	if keep_focus >= 0:
-		UIFocus.focus_index($Root, keep_focus)
+	UIFocus.restore($Root, memo)
 
 func _build_row(index: int, entry: Dictionary) -> Control:
 	var item_id := String(entry.get("item_id", ""))
@@ -89,20 +113,26 @@ func _build_row(index: int, entry: Dictionary) -> Control:
 	icon.custom_minimum_size = ROW_ICON_SIZE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.texture = SpriteLookup.for_item(item_id)
 	row.add_child(icon)
-	var label := Label.new()
+	var label := ItemLabel.new()
+	label.item_id = item_id
 	label.text = "%s  x%d" % [item.get("name", item_id), count] if count > 1 else String(item.get("name", item_id))
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.tooltip_text = String(item.get("description", ""))
-	label.mouse_filter = Control.MOUSE_FILTER_PASS
-	if item.get("type") == "currency":
-		label.modulate = Color(1.0, 0.9, 0.4)
-	elif item.get("type") == "quest":
-		label.modulate = Color(0.75, 0.9, 1.0)
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.add_theme_color_override("font_color", Color(ItemDB.tier_color(item_id)))
+	label.item_hovered.connect(details.show_item)
 	row.add_child(label)
-	var btn := Button.new()
+	var btn := ItemButton.new()
 	btn.text = "Pegar"
+	btn.item_id = item_id
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	btn.item_hovered.connect(details.show_item)
+	# Chave por posição + item: pegar um item remove a linha e o foco cai
+	# no vizinho (mesma posição da lista).
+	UIFocus.set_key(btn, "take:%d:%s:%d" % [index, item_id, count])
 	btn.pressed.connect(_on_take.bind(index))
 	row.add_child(btn)
 	return row

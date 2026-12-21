@@ -8,6 +8,8 @@ O visual do jogo vem de:
   completa por arquivo em [`lpc/CREDITS_LPC.md`](lpc/CREDITS_LPC.md).
 - **Mapa, ícones de item, magias, projéteis e mobs sem LPC**: **um pack CC0**
   (Dungeon Crawl Stone Soup) + alguns desenhos **procedurais**.
+- **Interface (tema medieval)**: fontes **SIL OFL 1.1** (Jersey 10 e
+  Jacquard 24) + texturas **procedurais** (CC0). Ver a seção "Interface".
 
 Nenhum asset de Tibia/CipSoft ou de outro jogo comercial é usado, e nada
 com cláusula NC (não comercial) ou ND.
@@ -126,6 +128,39 @@ as demais magias novas são área/buff e não têm sprite de projétil.
 | `sprites/spells/triple_shot.png` | DCSS gui/spells/poison/poison_arrow_new.png (recolor dourado) |
 | `sprites/spells/arrow_rain.png` | DCSS gui/spells/earth/sandblast_new.png (recolor dourado) |
 | `sprites/spells/blessing.png` | DCSS gui/spells/summoning/mass_abjuration.png (recolor dourado) |
+
+## Interface — tema medieval (rodada v4)
+
+### Fontes (`assets/ui/fonts/`)
+
+| Arquivo | Fonte | Autor(es) | Licença | URL |
+|---|---|---|---|---|
+| `Jersey10-Regular.ttf` | Jersey 10 (texto da UI: pixel, grade de 10 px — usada em 20 px) | Sarah Cadigan-Fried / The Soft Type Project Authors | **SIL OFL 1.1** (`Jersey10-OFL.txt`) | https://fonts.google.com/specimen/Jersey+10 (fonte: https://github.com/google/fonts/tree/main/ofl/jersey10) |
+| `Jacquard24-Regular.ttf` | Jacquard 24 (títulos, gótica pixelada) | Sarah Cadigan-Fried / The Soft Type Project Authors | **SIL OFL 1.1** (`Jacquard24-OFL.txt`) | https://fonts.google.com/specimen/Jacquard+24 (fonte: https://github.com/google/fonts/tree/main/ofl/jacquard24) |
+
+A OFL permite usar, embutir e redistribuir a fonte (inclusive em jogo
+comercial), desde que o texto da licença vá junto (os `*-OFL.txt` ao lado
+das fontes) e a fonte não seja vendida sozinha. Os arquivos não foram
+modificados. Setas ▲/▼ da comparação de itens não existem na Jersey 10 —
+o Godot desenha com a fonte do sistema (fallback).
+
+### Texturas (`assets/ui/textures/`) — geradas por script, CC0
+
+Todas desenhadas por `tools/build_ui_textures.py` (Pillow, determinístico):
+pergaminho com moldura de madeira, madeira escura do HUD, área rebaixada,
+botões de madeira (normal/hover/pressed/disabled), moldura dourada de foco,
+tooltip, barra de rolagem, barras de progresso e a moldura do minimapa.
+Liberadas como CC0 junto com o projeto.
+
+### Temas (`assets/ui/*.tres`)
+
+`medieval_theme.tres` (global, `project.godot` → `gui/theme/custom`) e
+`medieval_hud_theme.tres` (aplicado no `HUD/Root`) são gerados por
+`tools/build_ui_theme.gd`. Para regenerar:
+
+1. `python tools/build_ui_textures.py`
+2. `godot --headless --path . --import`
+3. `godot --headless --path . --script res://tools/build_ui_theme.gd`
 
 ## Origem de cada arquivo (pack DCSS)
 

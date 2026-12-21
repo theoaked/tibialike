@@ -1,84 +1,84 @@
 {
 	"gold_coin": {
 		"name": "Moeda de Ouro",
-		"description": "Brilha discretamente.",
+		"description": "Moeda corrente do reino. Vai direto para a carteira, sem ocupar espaço na mochila.",
 		"type": "currency",
 		"value": 1,
 		"stack": true
 	},
 	"rat_tail": {
 		"name": "Cauda de Rato",
-		"description": "Material rústico de baixo valor.",
+		"description": "Troféu de rato dos esgotos. Qualquer loja paga uns trocados por ela.",
 		"type": "misc",
 		"value": 2,
 		"stack": true
 	},
 	"spider_silk": {
 		"name": "Seda de Aranha",
-		"description": "Fibra resistente, útil para artesãos.",
+		"description": "Fibra resistente tirada das aranhas. Artesãos pagam bem mais que por caudas de rato.",
 		"type": "misc",
 		"value": 6,
 		"stack": true
 	},
 	"wolf_pelt": {
 		"name": "Pele de Lobo",
-		"description": "Couro denso, valorizado por curtidores.",
+		"description": "Couro denso de lobo, valorizado por curtidores. Boa fonte de ouro no começo da jornada.",
 		"type": "misc",
 		"value": 12,
 		"stack": true
 	},
 	"bone": {
 		"name": "Osso",
-		"description": "Restos de mortos-vivos. Alquimistas pagam por ele.",
+		"description": "Restos de mortos-vivos da cripta. Alquimistas compram para seus preparados.",
 		"type": "misc",
 		"value": 5,
 		"stack": true
 	},
 	"troll_hide": {
 		"name": "Couro de Troll",
-		"description": "Pele grossa e cara. Sinal de uma caçada bem-sucedida.",
+		"description": "Pele grossa de troll. Uma das peles mais caras que se pode vender — sinal de caçada bem-sucedida.",
 		"type": "misc",
 		"value": 30,
 		"stack": true
 	},
 	"bat_wing": {
 		"name": "Asa de Morcego",
-		"description": "Membrana fina e coriácea. Usada em poções baratas.",
+		"description": "Membrana fina de morcego das cavernas. Material barato de poções.",
 		"type": "misc",
 		"value": 4,
 		"stack": true
 	},
 	"slime_gel": {
 		"name": "Gel de Slime",
-		"description": "Gosma pegajosa que nunca seca por completo.",
+		"description": "Gosma pegajosa que nunca seca por completo. Vale pouco, mas empilha bem.",
 		"type": "misc",
 		"value": 5,
 		"stack": true
 	},
 	"goblin_ear": {
 		"name": "Orelha de Goblin",
-		"description": "Prova de que um goblin não incomoda mais ninguém.",
+		"description": "Prova de que um goblin não incomoda mais ninguém. Os mercadores aceitam como troféu.",
 		"type": "misc",
 		"value": 8,
 		"stack": true
 	},
 	"orc_tusk": {
 		"name": "Presa de Orc",
-		"description": "Marfim grosseiro. Ferreiros usam como cabo de faca.",
+		"description": "Marfim grosseiro de orc. Ferreiros usam como cabo de faca e pagam razoavelmente.",
 		"type": "misc",
 		"value": 20,
 		"stack": true
 	},
 	"dark_essence": {
 		"name": "Essência Sombria",
-		"description": "Fumaça escura presa num frasco. Gela os dedos.",
+		"description": "Fumaça escura presa num frasco; gela os dedos. Material raro e valioso dos necromantes.",
 		"type": "misc",
 		"value": 60,
 		"stack": true
 	},
 	"small_health_potion": {
 		"name": "Poção de Cura Pequena",
-		"description": "Restaura 25 HP ao usar.",
+		"description": "Gole rápido para emergências. Barata — leve várias para as primeiras caçadas.",
 		"type": "potion",
 		"value": 30,
 		"stack": true,
@@ -86,7 +86,7 @@
 	},
 	"small_mana_potion": {
 		"name": "Poção de Mana Pequena",
-		"description": "Restaura 20 de mana ao usar.",
+		"description": "Recupera um pouco de mana no meio da luta. Essencial para magos iniciantes.",
 		"type": "potion",
 		"value": 30,
 		"stack": true,
@@ -94,7 +94,7 @@
 	},
 	"health_potion": {
 		"name": "Poção de Cura",
-		"description": "Restaura 60 HP ao usar.",
+		"description": "Frasco maior de cura. Vale o preço quando os inimigos começam a bater forte.",
 		"type": "potion",
 		"value": 60,
 		"stack": true,
@@ -102,7 +102,7 @@
 	},
 	"mana_potion": {
 		"name": "Poção de Mana",
-		"description": "Restaura 50 de mana ao usar.",
+		"description": "Recupera boa parte da mana. Permite lançar mais magias em lutas longas.",
 		"type": "potion",
 		"value": 60,
 		"stack": true,
@@ -110,7 +110,7 @@
 	},
 	"stamina_potion": {
 		"name": "Poção de Vigor",
-		"description": "Restaura 60 de stamina ao usar.",
+		"description": "Devolve o fôlego para atacar e correr de novo. Útil para cavaleiros e paladinos.",
 		"type": "potion",
 		"value": 40,
 		"stack": true,
@@ -118,7 +118,7 @@
 	},
 	"rusty_sword": {
 		"name": "Espada Enferrujada",
-		"description": "Já viu dias melhores, mas ainda corta.",
+		"description": "Arma inicial do cavaleiro. Já viu dias melhores, mas ainda corta — troque assim que puder.",
 		"type": "weapon",
 		"value": 20,
 		"stack": false,
@@ -126,7 +126,7 @@
 	},
 	"iron_sword": {
 		"name": "Espada de Ferro",
-		"description": "Lâmina simples mas funcional.",
+		"description": "Lâmina simples e confiável. Bom primeiro upgrade para cavaleiros e paladinos.",
 		"type": "weapon",
 		"value": 150,
 		"stack": false,
@@ -134,7 +134,7 @@
 	},
 	"battle_axe": {
 		"name": "Machado de Batalha",
-		"description": "Pesado demais para quem não vive de combate.",
+		"description": "Machado pesado que só um cavaleiro sabe manejar. Muito ataque por um preço alto.",
 		"type": "weapon",
 		"value": 400,
 		"stack": false,
@@ -142,7 +142,7 @@
 	},
 	"oak_staff": {
 		"name": "Cajado de Carvalho",
-		"description": "Madeira antiga que conduz um pouco de magia.",
+		"description": "Cajado inicial do mago. Madeira antiga que conduz um pouco de magia.",
 		"type": "weapon",
 		"value": 30,
 		"stack": false,
@@ -150,7 +150,7 @@
 	},
 	"arcane_staff": {
 		"name": "Cajado Arcano",
-		"description": "Runas pulsam ao longo do cabo.",
+		"description": "Runas pulsam ao longo do cabo. Um grande salto de poder mágico em relação ao cajado de carvalho.",
 		"type": "weapon",
 		"value": 450,
 		"stack": false,
@@ -158,7 +158,7 @@
 	},
 	"short_bow": {
 		"name": "Arco Curto",
-		"description": "Leve e rápido de armar.",
+		"description": "Arco inicial do paladino. Leve e rápido de armar; o dano vale para ataques à distância.",
 		"type": "weapon",
 		"value": 40,
 		"stack": false,
@@ -166,7 +166,7 @@
 	},
 	"elven_bow": {
 		"name": "Arco Élfico",
-		"description": "Curvatura perfeita, feito por mãos que não envelhecem.",
+		"description": "Curvatura perfeita, feito por mãos que não envelhecem. Mais dano à distância e um toque de magia.",
 		"type": "weapon",
 		"value": 450,
 		"stack": false,
@@ -174,7 +174,7 @@
 	},
 	"leather_armor": {
 		"name": "Armadura de Couro",
-		"description": "Proteção básica para qualquer aventureiro.",
+		"description": "Proteção básica que qualquer classe pode vestir.",
 		"type": "armor",
 		"value": 40,
 		"stack": false,
@@ -182,7 +182,7 @@
 	},
 	"chain_mail": {
 		"name": "Cota de Malha",
-		"description": "Anéis de ferro entrelaçados. Barulhenta, mas segura.",
+		"description": "Anéis de ferro entrelaçados: barulhenta, mas segura. Bom upgrade para cavaleiros e paladinos.",
 		"type": "armor",
 		"value": 200,
 		"stack": false,
@@ -190,7 +190,7 @@
 	},
 	"plate_armor": {
 		"name": "Armadura de Placas",
-		"description": "Aço da cabeça aos pés. Só um cavaleiro aguenta o peso.",
+		"description": "Aço da cabeça aos pés. Só um cavaleiro aguenta o peso — e a defesa compensa.",
 		"type": "armor",
 		"value": 600,
 		"stack": false,
@@ -198,7 +198,7 @@
 	},
 	"mage_robe": {
 		"name": "Manto de Mago",
-		"description": "Tecido bordado com fios encantados.",
+		"description": "Tecido bordado com fios encantados. Protege pouco, mas aumenta o poder mágico.",
 		"type": "armor",
 		"value": 200,
 		"stack": false,
@@ -206,7 +206,7 @@
 	},
 	"leather_cap": {
 		"name": "Gorro de Couro",
-		"description": "Melhor que nada.",
+		"description": "Melhor que nada. Qualquer classe pode usar.",
 		"type": "helmet",
 		"value": 15,
 		"stack": false,
@@ -214,7 +214,7 @@
 	},
 	"iron_helmet": {
 		"name": "Elmo de Ferro",
-		"description": "Protege a cabeça de golpes diretos.",
+		"description": "Protege a cabeça de golpes diretos. Para quem luta na linha de frente.",
 		"type": "helmet",
 		"value": 120,
 		"stack": false,
@@ -222,7 +222,7 @@
 	},
 	"wizard_hat": {
 		"name": "Chapéu de Mago",
-		"description": "Pontudo e cheio de estrelas bordadas.",
+		"description": "Pontudo e cheio de estrelas bordadas. Troca um pouco de defesa por poder mágico.",
 		"type": "helmet",
 		"value": 150,
 		"stack": false,
@@ -230,7 +230,7 @@
 	},
 	"wooden_shield": {
 		"name": "Escudo de Madeira",
-		"description": "Tábuas reforçadas com uma faixa de ferro.",
+		"description": "Tábuas reforçadas com uma faixa de ferro. Defesa extra para quem luta com uma mão.",
 		"type": "shield",
 		"value": 25,
 		"stack": false,
@@ -238,7 +238,7 @@
 	},
 	"iron_shield": {
 		"name": "Escudo de Ferro",
-		"description": "Pesado e confiável.",
+		"description": "Pesado e confiável. Bem mais defesa que o escudo de madeira.",
 		"type": "shield",
 		"value": 180,
 		"stack": false,
@@ -246,7 +246,7 @@
 	},
 	"crypt_blade": {
 		"name": "Lâmina da Cripta",
-		"description": "Aço antigo, frio ao toque. Tirada do baú do Guerreiro Esqueleto.",
+		"description": "Aço antigo, frio ao toque. Tirada do baú do Guerreiro Esqueleto, na cripta.",
 		"type": "weapon",
 		"value": 350,
 		"stack": false,
@@ -254,7 +254,7 @@
 	},
 	"bone_staff": {
 		"name": "Cajado de Osso",
-		"description": "Ossos entalhados com runas da cripta.",
+		"description": "Ossos entalhados com runas da cripta. Mais forte que o cajado de carvalho, mais fraco que o arcano.",
 		"type": "weapon",
 		"value": 350,
 		"stack": false,
@@ -262,7 +262,7 @@
 	},
 	"bone_bow": {
 		"name": "Arco de Osso",
-		"description": "Leve e tenso. A corda nunca afrouxa.",
+		"description": "Leve e tenso; a corda nunca afrouxa. Achado na cripta: alternativa de graça ao arco élfico.",
 		"type": "weapon",
 		"value": 350,
 		"stack": false,
@@ -270,7 +270,7 @@
 	},
 	"obsidian_greatsword": {
 		"name": "Montante de Obsidiana",
-		"description": "Lâmina negra forjada nas profundezas da caverna.",
+		"description": "Lâmina negra forjada nas profundezas da caverna. A arma mais forte do cavaleiro.",
 		"type": "weapon",
 		"value": 900,
 		"stack": false,
@@ -278,7 +278,7 @@
 	},
 	"necro_staff": {
 		"name": "Cajado do Necromante",
-		"description": "Pulsa com a magia que ergueu os mortos.",
+		"description": "Pulsa com a magia que ergueu os mortos. O cajado mais poderoso do mago.",
 		"type": "weapon",
 		"value": 900,
 		"stack": false,
@@ -286,7 +286,7 @@
 	},
 	"hunter_longbow": {
 		"name": "Arco Longo do Caçador",
-		"description": "Alcance e força para derrubar trolls de longe.",
+		"description": "Alcance e força para derrubar trolls de longe. O melhor arco do paladino.",
 		"type": "weapon",
 		"value": 900,
 		"stack": false,
@@ -294,7 +294,7 @@
 	},
 	"obsidian_plate": {
 		"name": "Couraça de Obsidiana",
-		"description": "Placas negras que absorvem golpes como pedra.",
+		"description": "Placas negras que absorvem golpes como pedra. A melhor armadura do cavaleiro.",
 		"type": "armor",
 		"value": 1000,
 		"stack": false,
@@ -302,7 +302,7 @@
 	},
 	"shadow_robe": {
 		"name": "Manto Sombrio",
-		"description": "Tecido escuro que sussurra feitiços esquecidos.",
+		"description": "Tecido escuro que sussurra feitiços esquecidos. Defesa e poder mágico para o mago.",
 		"type": "armor",
 		"value": 1000,
 		"stack": false,
@@ -310,7 +310,7 @@
 	},
 	"ranger_mail": {
 		"name": "Cota do Patrulheiro",
-		"description": "Malha leve reforçada com couro de troll.",
+		"description": "Malha leve reforçada com couro de troll. A melhor armadura do paladino.",
 		"type": "armor",
 		"value": 1000,
 		"stack": false,
@@ -318,21 +318,21 @@
 	},
 	"healing_herb": {
 		"name": "Erva Curativa",
-		"description": "Folhas perfumadas que a Curandeira usa nos seus remédios.",
+		"description": "Folhas perfumadas que a Curandeira usa nos seus remédios. Leve-as até ela.",
 		"type": "quest",
 		"value": 0,
 		"stack": true
 	},
 	"sealed_letter": {
 		"name": "Carta Lacrada",
-		"description": "Uma carta do Guarda com o selo da cidade. Destino: o Ferreiro.",
+		"description": "Uma carta do Guarda com o selo da cidade. Entregue ao Ferreiro.",
 		"type": "quest",
 		"value": 0,
 		"stack": false
 	},
 	"lost_amulet": {
 		"name": "Amuleto Perdido",
-		"description": "Um amuleto de prata, arrancado das garras do troll.",
+		"description": "Um amuleto de prata, arrancado das garras do troll. Alguém na cidade procura por ele.",
 		"type": "quest",
 		"value": 0,
 		"stack": false
