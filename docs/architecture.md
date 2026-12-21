@@ -1,8 +1,10 @@
 # Arquitetura
 
 Visão geral de como o código está organizado e por quê. Atualizado na
-rodada v3 (mapas/dungeons, talentos, corpos lootáveis, animação LPC, HUD
-nova, gamepad).
+rodada v4 (grade de tiles, escala ~1 tile, pausa compartilhada da UI, tema
+medieval, descrição/comparação de itens, efeitos visuais). A v3 trouxe
+mapas/dungeons, talentos, corpos lootáveis, animação LPC, HUD nova e
+gamepad.
 
 ## Princípios
 
@@ -43,7 +45,27 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
 - **`ItemDB`** (`scripts/globals/item_db.gd`) — carrega `data/items.json`.
   `get_item(id)`, `has_item`, `all_ids`, e helpers de equipamento:
   `get_equip(id)`, `is_equipable`, `class_can_equip(item_id, class_id)` e
-  `equip_summary(id)` (texto usado em tooltips e na loja).
+  `equip_summary(id)` (resumo curto de uma linha).
+  **Novo na v4** — texto rico para a UI (BBCode de `RichTextLabel`, cores
+  pensadas para o fundo de pergaminho):
+  - `describe(item_id, class_id = "", sell_ratio = 0.5) -> String`: nome na
+    cor da raridade, tipo · raridade, stats, classes (vermelho "(não é a
+    sua)" se `class_id` — padrão = classe do player — não pode usar), efeito
+    de uso, preço de venda, `description` e `lore` (opcional).
+  - `tier(item_id)` / `tier_color(item_id)`: campo opcional `tier`
+    (`common`/`uncommon`/`rare`/`epic`/`quest`); sem ele, `quest` para itens
+    de missão e o resto pelo `value` (≤ 50, ≤ 200, ≤ 500, acima). Tabela
+    `TIERS` = nome + cor.
+  - `equip_stats(item_id)` → `{Ataque, Distância, Defesa, Poder mágico}`
+    (arma `ranged` conta em Distância, igual ao `Equipment.get_attack`).
+  - `compare_with_equipped(item_id, equipment) -> Array` →
+    `[{label, delta, current, value}]`, uma linha por stat que o novo **ou**
+    o equipado no mesmo slot tenham; `delta = novo − atual`; slot vazio
+    compara com 0; vazio se não for equipável ou `equipment` for `null`.
+  - `compare_bbcode(item_id, equipment)`: o bloco "Comparado com: X" +
+    `▲ +N` verde / `▼ -N` vermelho / `= (igual)`; "Equipado." se for o
+    próprio item.
+  - `sell_price(item_id, ratio)`, `describe_use_effect(effect)`.
 
 - **`MobDB`** (`scripts/globals/mob_db.gd`) — carrega `data/mobs.json`.
   `get_mob(id)` devolve **tudo** do mob (stats, `level`, `rank`, `ranged`,
@@ -102,12 +124,25 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
     `boss_kills(mob_id)`.
   - Morte do player num mapa com `is_dungeon = true` → volta para `town`.
   - `serialize()` / `deserialize()` / `reset()`.
+  - Na troca de mapa também limpa o grupo `vfx` (efeitos soltos no Main).
+
+- **`Grid`** (`scripts/world/grid.gd`) — **novo na v4**. A grade de tiles
+  estilo Tibia (detalhes em [Grade de tiles](#grade-de-tiles-v4)):
+  conversão célula ↔ mundo, walkability por mapa, ocupação (1 criatura
+  por tile), A* e linha de visão.
+
+- **`VFX`** (`scripts/vfx/vfx.gd`) — **novo na v4**. Efeitos visuais
+  data-driven (`data/vfx.json`), números de dano e tremor de tela
+  (detalhes em [Efeitos visuais](#efeitos-visuais-v4)). É o último
+  autoload: depende do `EventBus`, `SpellDB` e `MobDB`.
 
 `SpriteLookup` (`scripts/globals/sprite_lookup.gd`), `LpcAppearance`
 (`scripts/visual/lpc_appearance.gd`), `QuestTarget`
-(`scenes/ui/quest_target.gd`) e `UIFocus` (`scenes/ui/ui_focus.gd`) **não**
-são autoloads: são classes estáticas (`extends RefCounted` + `class_name`)
-chamadas como `SpriteLookup.for_mob("rat")`.
+(`scenes/ui/quest_target.gd`), `UIFocus` (`scenes/ui/ui_focus.gd`),
+`UIPause` (`scenes/ui/ui_pause.gd`), `ItemInfo` (`scenes/ui/item_info.gd`)
+e `GridMover` (`scripts/world/grid_mover.gd`, este instanciável) **não**
+são autoloads: são classes (`extends RefCounted` + `class_name`) chamadas
+como `SpriteLookup.for_mob("rat")` ou `GridMover.new(self)`.
 
 ## Signals do EventBus
 
@@ -123,7 +158,7 @@ chamadas como `SpriteLookup.for_mob("rat")`.
 | `shop_requested(shop_id)` | DialoguePanel (`open_shop`) | ShopPanel |
 | `shop_closed()` | ShopPanel | — |
 | `quest_started` / `quest_progress` / `quest_completable` / `quest_completed` | QuestLog | HUD (tracker) |
-| `spell_cast(spell_id, caster)` | SpellCaster | Projectile (sprite do FX) |
+| `spell_cast(spell_id, caster)` | SpellCaster | Projectile (sprite do FX e, na v4, o `vfx` da magia → rastro) |
 | `skill_changed(track, level)` | Player (relay de `Stats.skill_changed`) | — (o Player também mostra toast) |
 | `game_saved()` / `game_loaded()` | main.gd | HUD (toast, tracker) |
 | `class_applied(class_id)` | `Player.apply_class` | SpellBar, CharacterVisual (aparência da classe) |
@@ -137,11 +172,14 @@ chamadas como `SpriteLookup.for_mob("rat")`.
 | **`perk_tree_requested(place_spell_id)`** | PerkLevelUp ("Ver árvore") | PerkTree (abre; com id = modo "escolher slot") |
 | **`loot_requested(corpse)`** | `Corpse.interact()` | LootPanel |
 | **`loot_closed()`** | LootPanel | — |
-| **`map_changed(map_id)`** | WorldManager (depois de posicionar o player) | Minimapa (troca o fundo) |
+| **`map_changed(map_id)`** | WorldManager (depois de posicionar o player) | Minimapa (troca o fundo); v4: `Grid` (recalcula walkability/ocupação), Player (`grid_sync`: centraliza e reserva o tile), `VFX` (descarta efeitos atrasados, solta a câmera) |
 | **`chest_opened(chest_id, items)`** | `Chest.open()` | — (gancho) |
 | **`boss_defeated(mob_id, map_id)`** | `WorldManager.register_boss_kill` | — (gancho) |
 
-Em negrito: signals novos da v3. **Regra**: quando uma mecânica nova
+Em negrito: signals novos da v3. A v4 **não criou signals globais**: os
+números de dano escutam os signals **locais** de cada `Stats`
+(`damaged`/`healed`/`died`) e Player/Enemy têm o signal local
+`stepped(cell)` (fim de cada passo na grade). **Regra**: quando uma mecânica nova
 precisar avisar outras, declare o signal no `event_bus.gd` com um comentário
 de quem emite e quem escuta, e acrescente aqui.
 
@@ -156,15 +194,18 @@ de quem emite e quem escuta, e acrescente aqui.
   `WorldManager.attach_initial_map()` e trata F5/F9.
 - **`scenes/player/player.tscn`** — `CharacterBody2D` (layer 2, mask 1) com
   `Sprite2D` (legado, escondido pelo Visual), `Visual` (CharacterVisual),
-  colisão, `Camera2D` (limites ajustados ao mapa pelo WorldManager), `Stats`,
-  `Inventory`, `MeleeArea` (raio 38, mask Enemy), `SpellCaster`, `MeleeFX`,
-  `Equipment`. Lógica em `player.gd`.
+  colisão (20×22, cabe no tile), `Camera2D` (zoom 2; limites ajustados ao
+  mapa pelo WorldManager), `Stats`, `Inventory`, `MeleeArea` (raio 48 —
+  **sobra da v3**: desde a v4 o golpe usa `melee_cells`, não a área),
+  `SpellCaster`, `MeleeFX`, `Equipment`. Lógica em `player.gd`.
 - **`scenes/enemies/enemy.tscn`** — `CharacterBody2D` genérico (layer 3,
   mask 1): `Body` (ColorRect placeholder), `Visual`, colisão, `Stats`,
   `HPBar` (invisível — a Nameplate substitui), `MeleeFX`. Vira qualquer mob
-  via `enemy_id`.
+  via `enemy_id`. Na v4 a colisão é limitada a 26 px (cabe no tile) e só
+  serve para projéteis/áreas — quem decide por onde o mob anda é o `Grid`.
 - **`scenes/npcs/npc.tscn`** — `StaticBody2D` (layer 1): `Body`, `Visual`,
-  colisão, `NameLabel`.
+  colisão, `NameLabel`. No `_ready` o NPC se centraliza no tile
+  (`Grid.snap`) e, por ser corpo estático, bloqueia aquele tile.
 - **`scenes/combat/corpse.tscn`** — `Node2D` com `Sprite` (script `corpse.gd`).
 - **`scenes/combat/projectile.tscn`** — `Area2D` (script `projectile.gd`).
 - **Mapas** (`scenes/world/world_<map_id>.tscn`, raiz com `game_map.gd`):
@@ -183,7 +224,10 @@ de quem emite e quem escuta, e acrescente aqui.
   `QuestTracker`, `BossBar`, `SpellBar`, `Crosshair`, `Toast`),
   `inventory_panel`, `dialogue_panel`, `shop_panel`, `loot_panel`,
   `perk_tree`, `perk_level_up`, `class_select`. Painéis que pausam o jogo
-  (`get_tree().paused = true`) usam `process_mode = ALWAYS`.
+  usam `process_mode = ALWAYS` e, desde a v4, pausam pelo `UIPause`
+  (ver [UI da v4](#ui-v4-pausa-foco-tema-e-descrições)). O tema global
+  vem do `project.godot` (`gui/theme/custom`); o HUD usa um tema próprio
+  no nó `HUD/Root`.
 
 ## Componentes reusáveis
 
@@ -224,11 +268,27 @@ de quem emite e quem escuta, e acrescente aqui.
   `use_item`: tem `equip` → Equipment; `heal`/`mana`/`stamina` → Stats.
   (`learn_spell` foi removido junto com os pergaminhos.)
 
-- **`Enemy`** (`scripts/enemies/enemy.gd`) — IA: parado fora do
-  `aggro_range`; persegue; ataca em cooldown (melee ou `Projectile` hostil
-  se tiver bloco `ranged`). `apply_slow(factor, duration)`. Morte: ver
-  [Fluxo de morte → corpo → loot](#fluxo-de-morte--corpo--loot). `roll_loot()`
-  é público (testes).
+- **`Enemy`** (`scripts/enemies/enemy.gd`) — IA na grade (v4): parado
+  fora do `aggro_range` (px); senão `_think()` decide, **só quando está
+  parado no centro de um tile**:
+  - **melee**: alvo num dos 8 tiles vizinhos (`Grid.cell_distance ≤ 1`) →
+    ataca em cooldown; senão dá um passo do caminho A*
+    (`_advance_toward`). O `attack_range` não é usado pelos mobs melee.
+  - **ranged** (bloco `ranged`): a ≤ `attack_range` px **e** com
+    `Grid.has_line_of_sight` → atira; se o alvo estiver a menos de
+    `RANGED_MIN_TILES` (4) e o ataque em recarga, recua um tile
+    (`_step_away`, preferindo tiles com linha de visão); sem visão, anda.
+  - Caminho: `Grid.find_path` recalculado quando o alvo muda de tile, a
+    cada `PATH_REFRESH_STEPS` (4) passos ou quando o próximo passo é
+    bloqueado; sem caminho, espera `REPATH_FAIL_WAIT` (0,35 s) antes de
+    tentar de novo (não roda A* todo frame). Sem mapa: passo guloso.
+  - Velocidade = `move_speed × slow` px/s (÷ 32 = tiles/s);
+    `apply_slow(factor, duration)`.
+  - `get_cell()`, `current_cell`, `is_moving()`, `signal stepped(cell)`,
+    `return_tick(delta, home, speed_mult)` (leash) e `grid_teleport(pos)`.
+  - Morte: libera o tile na hora (`Grid.release_all`); ver
+    [Fluxo de morte → corpo → loot](#fluxo-de-morte--corpo--loot).
+    `roll_loot()` é público (testes).
 
 - **`Corpse`** (`scripts/combat/corpse.gd`, **novo**) — `mob_id` + `loot`
   (`[{item_id, count}]`). Grupos `interactable` e `corpse`. `interact()` →
@@ -237,11 +297,20 @@ de quem emite e quem escuta, e acrescente aqui.
   Rato"). Some após `LIFETIME` (60 s) ou `EMPTY_LINGER` (10 s) depois de
   vazio. Textura: `SpriteLookup.for_corpse(mob_id)`.
 
-- **`Projectile`** — inalterado na essência: equipe do player (layer 5,
-  acerta `enemy`) ou hostil (`hostile = true`, layer 6, acerta `player`);
-  `slow_*`, `bonus_vs`, `fx_id`; some em parede/`TileMapLayer`/alcance.
+- **`Projectile`** — equipe do player (layer 5, acerta `enemy`) ou hostil
+  (`hostile = true`, layer 6, acerta `player`); `slow_*`, `bonus_vs`,
+  `fx_id`; some em parede/`TileMapLayer`/alcance. **Continua livre** (não
+  anda pela grade). v4: `vfx` (o bloco `vfx` da magia; vazio = padrão
+  `projectiles.<fx_id>` do `vfx.json`) e `crit` (o crítico foi sorteado no
+  lançamento — repassado ao número de dano por `VFX.mark_hit_crit`). Ao
+  sumir chama `_finish(impact)`: efeito de impacto + solta o rastro.
 
-- **`AreaFX`** / **`MeleeFX`** — anel de área/buff e arco do golpe.
+- **`AreaFX`** — anel simples de área/buff. Desde a v4 só aparece como
+  **fallback**, quando a magia não tem `vfx.area`/`vfx.aura` (ou o id não
+  existe no `vfx.json`).
+- **`MeleeFX`** — arco do golpe que varre de um lado ao outro. No player o
+  ângulo é arredondado para múltiplos de 45° (cobre exatamente os 3 tiles
+  de `melee_cells`).
 
 - **`NPC`** (`scripts/npcs/npc.gd`) — `npc_id`, `npc_name`, `dialogue_id`,
   `shop_id`. Grupos `npc` e `interactable`. `interact()` →
@@ -270,7 +339,17 @@ de quem emite e quem escuta, e acrescente aqui.
     de equipamento: ordem `armor`, `helmet`, `shield`, `weapon`). A animação
     de ataque depende da arma (`attack_anim` em appearance.json; ex.: cajado
     = `thrust`).
-  - Por padrão lê `velocity` do pai todo frame (`auto_motion`).
+  - Por padrão lê `velocity` do pai todo frame (`auto_motion`). Na grade
+    o pai copia `GridMover.velocity()` para o `velocity`, então o walk
+    continua tocando durante o passo.
+  - **Escala (v4)**: todo personagem cabe ~1 tile. LPC usa
+    `base_scale()` = `appearance.json → defaults.scale.lpc` (0,7) × o
+    `scale` da entrada (troll 1,3, Troll das Cavernas e Guerreiro
+    Esqueleto 1,4, Necromante 1,35 → ≤ ~1,5 tile). Sprite DCSS de mob usa
+    `static_scale_for_mob(mob_id)` = maior lado do `visual.body_size` ÷
+    `defaults.scale.static_div` (28), entre 0,7 e 1,4. O pé fica em
+    `FOOT_Y` = 12 px abaixo do centro do tile (o tile vai até +16). O
+    `Corpse` usa as mesmas funções (corpo do mesmo tamanho do mob vivo).
 
 - **`LpcAppearance`** (`scripts/visual/lpc_appearance.gd`, **novo**) —
   cache estático de `assets/lpc/parts.json` (manifesto gerado por
@@ -334,13 +413,21 @@ de quem emite e quem escuta, e acrescente aqui.
   vivo. `respawn_delay < 0` = automático pelo rank/level (normal 90 s +
   9 s/level acima do 1, máx. 180 s; elite 300 s; boss 600 s). **Leash**: se
   o mob passar de `leash_range` (360 px) do spawner ou entrar numa
-  `SafeZone`, o spawner desliga a física dele, leva-o de volta andando
-  (teleporta se travar 4 s) e cura. Pendura `BossBehavior` se o mob tiver
-  bloco `boss`. Chefe morto → `WorldManager.register_boss_kill`.
+  `SafeZone`, o spawner desliga a física dele e chama `Enemy.return_tick`
+  todo frame, que anda **pela grade** até o tile do spawner (para ao lado
+  se o tile de casa estiver ocupado) e cura. Se não chegar a tempo
+  (`max(4 s, distância ÷ velocidade de volta × 1,8)`), teleporta para o
+  tile livre mais perto de casa. v4: o spawner se centraliza no tile
+  (`Grid.snap`) e o mob nasce já no centro (ou no tile livre mais
+  próximo). Pendura `BossBehavior` se o mob tiver bloco `boss`. Chefe
+  morto → `WorldManager.register_boss_kill`.
 - **`BossBehavior`** (`scripts/world/boss_behavior.gd`) — nó filho do chefe.
   Fúria (`enrage_below`, `enrage_speed_mult`, `enrage_cooldown_mult`) e
   invocação (`summon`: `mob_id`, `count`, `interval`, `max_alive`, `range`).
-  Só mexe em propriedades públicas do Enemy; não altera a IA.
+  Só mexe em propriedades públicas do Enemy; não altera a IA. v4: cada
+  lacaio nasce num **tile livre** em volta do chefe (anéis de raio 1 e 2) e
+  o tile já é reservado antes do `add_child` (senão dois lacaios
+  disputariam o mesmo); efeitos `boss_enrage` e `boss_summon`.
 - **`Chest`** (`scripts/world/chest.gd`) — `chest_id`, grupos `chest` e
   `interactable`. `open()` dá os itens de `WorldManager.get_chest_items`
   (o que não cabe cai no chão), marca como aberto e emite `chest_opened`.
@@ -349,14 +436,311 @@ de quem emite e quem escuta, e acrescente aqui.
 ### UI de sistemas (agente C)
 
 - **`LootPanel`** (`scenes/ui/loot_panel.*`) — abre em `loot_requested`,
-  pausa; "Pegar" por item, "Pegar tudo", "Fechar" (B/Esc/E).
+  pausa; "Pegar" por item, "Pegar tudo", "Fechar" (B/Esc/E). v4: painel de
+  detalhes ao lado e foco preservado ao pegar (`UIFocus.remember/restore`).
 - **`PerkLevelUp`** (`scenes/ui/perk_level_up.*`) — modal no level-up
   (espera outro painel que esteja pausando fechar antes de abrir).
 - **`PerkTree`** (`scenes/ui/perk_tree.*`) — tela da árvore (P/Start),
   nós por `col`/`row`, linhas de `requires`, painel de detalhes, barra de
   magias no rodapé (trocar slots / colocar magia conhecida).
 - **`UIFocus`** (`scenes/ui/ui_focus.gd`) — helpers de foco para gamepad
-  (`focus_first`, `is_joypad`, estilo de painel opaco).
+  (`focus_first`, `find_first`, `focus_index`, `grab_deferred`,
+  `is_joypad`; na v4, `remember`/`restore` — ver abaixo). O estilo de
+  painel saiu daqui: agora vem do tema global.
+
+## Grade de tiles (v4)
+
+Pedido do usuário: "mapa em tiles e movimentação sempre dentro dos tiles,
+inclusive mobs", como no Tibia. Três peças:
+
+### `Grid` (autoload, `scripts/world/grid.gd`)
+
+- **Tamanho**: `TILE = 32`, alinhado ao TileMap. A célula `c` vai de
+  `c × 32` a `c × 32 + 32`; o **centro** é `c × 32 + 16`.
+  `world_to_cell(pos)`, `cell_to_world(cell)` (centro), `snap(pos)`
+  (centro do tile que contém `pos`), `is_centered(pos)`,
+  `cell_distance(a, b)` (Chebyshev: diagonal conta 1), `dir8(v)` (vetor →
+  uma das 8 direções), `DIRS8` e `DIRS8_RING` (os 8 vizinhos; no `RING`,
+  vizinhos consecutivos no array são vizinhos no anel — usado no arco do
+  golpe).
+- **Walkability (estática, cacheada por mapa)**: uma célula é andável se
+  1) tem chão na camada `minimap_ground`; 2) **nenhuma** `TileMapLayer` do
+  mapa tem polígono de colisão naquela célula (parede, árvore, água funda,
+  fonte…); 3) não está coberta por um `StaticBody2D` da layer World (bit
+  1) — paredes invisíveis, **NPCs e baús**. Um corpo estático só bloqueia
+  se invadir mais de `STATIC_INSET` (4 px) o tile (bordas encostadas não
+  contam). O cálculo roda uma vez por cena de mapa e fica em `_cache`
+  (chave = caminho da cena). É refeito quando `EventBus.map_changed` chega
+  ou o nó do mapa sai da árvore; `invalidate(true)` força (ex.: depois de
+  mexer em paredes em runtime).
+- **Ocupação (dinâmica)**: no máximo **1 criatura por célula**.
+  `reserve(cell, who)` (falha se outro ocupa; libera a célula anterior de
+  `who`), `release(cell, who)`, `release_all(who)`, `is_occupied(cell,
+  except)`, `occupant(cell)`, `can_enter(cell, who)` (andável + livre),
+  `can_step(from, dir, who)` (diagonal só com os dois ortogonais
+  andáveis — não corta quina), `nearest_free(cell, who)` (anéis até 8).
+  Nó liberado/na fila de deleção não ocupa nada; a ocupação é zerada ao
+  trocar de mapa.
+- **Pathfinding**: um `AStarGrid2D` por mapa (sólidos = não andáveis,
+  `DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES`, heurística octile).
+  `find_path(from, to, who)` marca as células ocupadas por **outras**
+  criaturas como sólidas só durante a busca e desfaz depois; se o destino
+  é sólido/ocupado (o próprio player), o caminho termina ao lado.
+  `has_line_of_sight(a, b)` = Bresenham sem tile não andável no meio
+  (criaturas não bloqueiam a visão).
+- **Sem mapa** (cena de teste solta): tudo é andável e não há A* (o
+  Enemy cai no passo guloso).
+
+### `GridMover` (`scripts/world/grid_mover.gd`)
+
+Um `RefCounted` que Player e Enemy criam (`GridMover.new(self)`) e chamam
+no `_physics_process`:
+
+```gdscript
+if mover.needs_sync(): mover.sync()      # spawn, load, teleporte, troca de mapa
+var left := mover.tick(delta)            # >= 0: terminou um passo agora
+if not mover.moving: mover.try_step(dir, px_por_segundo)
+velocity = mover.velocity()              # só pro Visual animar o walk
+```
+
+- `try_step` reserva o tile de destino **no início do passo** (por isso
+  duas criaturas nunca entram no mesmo tile) e interpola a posição de
+  centro a centro. Duração = `32 ÷ velocidade` (× `DIAGONAL_COST` 1,4 na
+  diagonal).
+- O tempo que sobrou do passo (`left`) é usado no passo seguinte —
+  segurar a direção anda sem "soluço".
+- `needs_sync()` detecta posição mudada por fora (load, `change_map`,
+  respawn, leash, testes) ou reserva perdida; `sync()` centraliza no tile
+  livre mais próximo e reserva. Teleporte no meio do passo abandona o
+  passo.
+- O `CharacterBody2D` **não usa mais `move_and_slide`**: a posição é
+  escrita direto. A colisão continua existindo só para projéteis e áreas.
+
+### Player e Enemy na grade
+
+- **Player** (`player.gd`): `get_input_dir()` lê teclado/d-pad/analógico
+  (deadzone 0,3; analógico vira 8 direções com `Grid.dir8(v, 0.5)`, um
+  pouco a favor do ortogonal). Bloqueado = só vira (`Visual.face`).
+  Diagonal bloqueada tenta o ortogonal do eixo mais inclinado.
+  Velocidade `get_move_speed()` = `speed × (1 + move_speed_pct)`.
+  `current_cell`/`get_cell()` = tile lógico (o **destino** durante o
+  passo), `signal stepped(cell)`, `grid_sync()` (chamado em
+  `map_changed`, morte e load). O save grava o centro do tile lógico.
+- **Golpe**: `melee_cells(aim)` = tile vizinho na direção da mira (8
+  direções; mira nula = última direção andada) + os 2 vizinhos dele no
+  anel. Acerta todo `enemy` cuja `Grid.cell_of` está nessa lista.
+- **Interação**: `INTERACT_RANGE` = 48 px (1,5 tile: alcança os 8
+  vizinhos, inclusive diagonal ≈ 45 px, mas não 2 tiles adiante).
+- **Enemy**: ver [Enemy](#combate-e-personagem) acima.
+- **Por quê "destino durante o passo"?** A IA, o golpe e o save precisam
+  de um tile só. Usar o destino (já reservado) evita que o player
+  "escape" de um golpe no meio do passo ou que um mob ataque o tile que
+  ele acabou de deixar.
+
+### Escala e posições no mapa
+
+- Personagens ~1 tile (ver CharacterVisual → Escala). Colisões: player
+  20×22, mobs ≤ 26 px, NPC círculo de raio 14 (cabem no tile).
+- **Pontos fixos no centro do tile**: NPC e `EnemySpawner` se
+  centralizam sozinhos (`Grid.snap` no `_ready`); Player/Enemy via
+  `GridMover.sync`. Baú, `MapExit`, `ItemPickup` e spawn points **não**
+  se ajustam em runtime — por isso o `tools/check_tile_collisions.gd`
+  exige que **todos** esses pontos estejam em `célula × 32 + 16` e que
+  dois deles não dividam o mesmo tile (ver [TileMaps](#tilemaps)).
+
+## UI (v4): pausa, foco, tema e descrições
+
+### `UIPause` (`scenes/ui/ui_pause.gd`)
+
+Pausa **compartilhada** entre os painéis modais (inventário, loja,
+diálogo, saque, level-up, árvore). Cada painel chama
+`UIPause.acquire(self)` ao abrir e `UIPause.release(self)` ao fechar; o
+jogo só despausa quando **nenhum** painel visível segura a pausa.
+`is_blocked(self)` = "o jogo está pausado por outra coisa" → o painel não
+abre por cima (ex.: `I` com a loja aberta não faz nada). Quem segura é
+guardado por `WeakRef` e só conta enquanto está visível — um painel
+escondido por outro caminho não trava a pausa para sempre. A seleção de
+classe (`main.gd`) ainda pausa direto com `get_tree().paused`, e o
+`is_blocked` respeita isso.
+
+**Por quê**: antes cada painel fazia `paused = true/false`; fechar um
+painel despausava o jogo mesmo com outro aberto. E o inventário passou a
+pausar (pedido do usuário).
+
+### `UIFocus.remember` / `restore`
+
+Bug que motivou: na loja, com controle, depois de vender um item o foco
+sumia — vender emite **dois** `changed` (tira o item e soma o ouro), a
+lista era reconstruída duas vezes e o botão que ia receber o foco já
+tinha sido destruído.
+
+Correção (`shop_panel.gd`, `loot_panel.gd`):
+
+1. A reconstrução é **adiada e agrupada** (`call_deferred`; na loja,
+   flag `_refresh_queued`): vários `changed` no mesmo frame = uma reconstrução.
+2. Antes de reconstruir, `UIFocus.remember(root)` fotografa o foco:
+   `{key, list, index, root_index}`. `key` = meta `focus_key` do botão
+   (`UIFocus.set_key(btn, "sell:bone")`), `list` = ancestral marcado com
+   a meta `focus_list` (as VBox de comprar/vender/saque).
+3. Depois, `UIFocus.restore(root, memo)` devolve o foco, nesta ordem: o
+   botão com a mesma chave (mesmo item; aceita botão desabilitado, ex.
+   "Comprar" sem ouro) → o vizinho na mesma posição da mesma lista (o
+   item acabou) → a mesma posição geral → o primeiro focável. Tudo via
+   `grab_deferred` (ignora Control que saiu da árvore).
+
+### Tema global
+
+- **Dois temas**, gerados por `tools/build_ui_theme.gd` a partir das
+  texturas de `assets/ui/textures/` (desenhadas por
+  `tools/build_ui_textures.py`) e das fontes de `assets/ui/fonts/`:
+  - `assets/ui/medieval_theme.tres` — **global** (`project.godot` →
+    `[gui] theme/custom`): pergaminho com moldura de madeira
+    (`StyleBoxTexture` 9-slice), botões de madeira, moldura dourada de
+    foco, tooltip de pergaminho, scrollbars, texto cor de tinta. Fonte
+    Jersey 10 em 20 px (é pixel, grade de 10 px: use múltiplos de 10) e
+    Jacquard 24 (gótica) em 36 px nos títulos.
+  - `assets/ui/medieval_hud_theme.tres` — aplicado só no `HUD/Root`
+    (`hud.tscn`): madeira escura semitransparente e texto claro com
+    sombra. O que ele não define cai no tema global.
+- **Variações de tipo** (Inspector → *Theme → Theme Type Variation*, ou
+  `theme_type_variation = &"..."` no código), em vez de
+  `add_theme_*_override` espalhado pelos painéis:
+
+  | Variação | Base | Uso |
+  |---|---|---|
+  | `TitleLabel` | Label | título gótico do painel |
+  | `HeaderLabel` | Label | título de seção |
+  | `MutedLabel` | Label | texto secundário |
+  | `LightLabel` | Label | texto claro sobre fundo escuro |
+  | `InsetPanel` | PanelContainer | área rebaixada (listas, detalhes) |
+  | `WoodPanel` | PanelContainer | madeira escura |
+  | `BannerPanel` | PanelContainer | faixa de título |
+  | `SlotButton` | Button | slot de item (texto à esquerda) |
+
+- **Os `.tres` são gerados**: editar à mão funciona, mas rodar o
+  `build_ui_theme.gd` de novo sobrescreve. Receita em
+  `docs/adding_content.md` → "Mudar o tema da UI".
+- A loja ficou sem scroll horizontal: `horizontal_scroll_mode = 0`
+  (desligado) e linhas `ícone | nome (cortado com "…") + preço | botão`.
+
+### Descrição e comparação de itens
+
+- **`ItemInfo`** (`scenes/ui/item_info.gd`, estático): `bbcode(item_id,
+  sell_ratio)` = `ItemDB.describe` + separador + `ItemDB.compare_bbcode`
+  contra o `Equipment` do player; `tooltip(...)` monta o `RichTextLabel`
+  do tooltip e **mede a altura antes** (o Godot posiciona o tooltip pelo
+  tamanho mínimo na hora de abrir; sem isso ele vazava da tela).
+- **`ItemButton`** (`Button`) e **`ItemLabel`** (`Label`): têm `item_id` e
+  `sell_ratio`, sobrescrevem `_make_custom_tooltip` (tooltip rico) e
+  emitem `item_hovered(item_id)` no foco (gamepad) ou no mouse.
+- **`ItemDetails`** (`PanelContainer`, variação `InsetPanel`): painel
+  lateral do inventário, da loja e do saque. Os painéis ligam
+  `item_hovered → details.show_item(id)`; `refresh()` quando o equipamento
+  muda (a comparação muda). É o que torna a comparação usável no controle,
+  onde não há tooltip.
+
+## Efeitos visuais (v4)
+
+Tudo em `scripts/vfx/` + `data/vfx.json` + `assets/vfx/`. **Só visual**:
+nada aqui muda dano, custo, recarga ou posição física de ninguém, e
+efeito inexistente **não faz nada** (nunca quebra).
+
+### API do autoload `VFX`
+
+| Função | O que faz |
+|---|---|
+| `spawn(effect_id, pos, params = {})` | cria o efeito `effects.<id>` do `vfx.json` em `pos`. `params`: `radius` (área), `dir` (mira), `target` (nó seguido: aura/status/cura), `duration`, `mods` (o Dictionary do buff). Id vazio/desconhecido → `null` |
+| `spell_vfx(spell, fase)` | id do efeito da fase de uma magia (campo `vfx` do `spells.json`) |
+| `projectile_vfx(fx_id)` | trail/impact padrão de projéteis de **mob** (`projectiles.<fx_id>`) |
+| `attach_trail(id, node)` / `detach_trail(node)` | rastro de partículas que segue o projétil; ao sumir, as partículas terminam o voo no lugar |
+| `damage_number(pos, amount, kind)` | número flutuante: `normal` (branco), `crit` (amarelo, maior, "N!"), `heal` (verde "+N"), `player_hit` (vermelho) |
+| `screen_shake(strength, duration)` | tremor da câmera (soma tremores até um teto de 8 px) |
+| `mark_hit_crit(target, crit)` | o próximo número desse alvo usa este crítico |
+
+### Tipos de efeito (`data/vfx.json`)
+
+- **Efeito comum** (`effects.<id>` com `parts`) → `vfx_effect.gd`: um
+  `Node2D` que monta as partes e se libera quando a última termina. Cada
+  parte tem `kind` e `delay` opcional. Kinds desenhados no `_draw`:
+  `ring`, `sigil` (círculo mágico), `cracks`, `swirl`, `crystals`,
+  `pillar`, `shadow`, `faller` (objeto que cai — meteoro, flechas); com
+  nó filho: `flash` (sprite aditivo), `particles` (`CPUParticles2D`); de
+  ação: `shake` (tremor) e `spawn` (outro efeito — ex.: a parte "no chão"
+  de um efeito "por cima"). O formato de cada kind está no `_doc` do topo
+  do `vfx.json` e as chaves de partículas em `VFX.make_particles`.
+- **`type: "trail"`**: bloco de partículas contínuo + `glow` opcional,
+  preso ao projétil.
+- **`type: "aura"` / `"status"`** → `vfx_aura.gd`: filho do alvo; anel
+  no chão atrás do personagem e um filho `Front` (z +1) com partículas,
+  `bubble`, `halo`, `orbit`; `tint` muda o `modulate` do `Visual` do alvo
+  enquanto dura (azulado na lentidão, metálico na Pele de Ferro). Some
+  quando `duration` acaba, quando o `Stats` do alvo não tem mais aquele
+  modificador temporizado (`mods`: buff expirou ou foi limpo na morte)
+  ou, com `persistent` (fúria do chefe), quando o alvo sai do grupo
+  `enemy`. Lançar de novo **renova** em vez de empilhar.
+
+### Camadas, limites e limpeza
+
+- **`layer: "top"`** (padrão): filho do Main, por cima dos personagens
+  (`z_index` 5; números 20). **`layer: "ground"`**: dentro do `World`
+  (mapa atual), logo depois das camadas de tile — por baixo dos
+  personagens (círculos mágicos, rachaduras, sombra do meteoro).
+- **Limites**: `MAX_ACTIVE` = 140 efeitos ao mesmo tempo (acima disso,
+  novos são ignorados — melhor perder uma faísca que travar) e
+  `MAX_NUMBERS` = 40 números (o mais antigo sai). Partículas por bloco
+  limitadas a 64.
+- **Grupo `vfx`**: todo efeito, número e rastro solto entra nele; o
+  `WorldManager` libera o grupo na troca de mapa. Efeitos com atraso
+  conferem `map_serial()` e não nascem no mapa novo.
+- Texturas de partícula: nome curto (`soft`, `glow`, `ring`, `spark`,
+  `star`, `plus`, `shard`, `smoke`, `rock` → `assets/vfx/<nome>.png`) ou
+  caminho `res://`. São brancas com alfa; a cor vem do efeito.
+
+### Onde cada fase da magia é disparada
+
+| Fase (`vfx.<fase>`) | Quem chama | Onde |
+|---|---|---|
+| `cast` | `SpellCaster.cast` | no conjurador (todas as magias) |
+| `trail` / `impact` | `Projectile` | rastro no voo; impacto ao acertar ou bater em parede (some no fim do alcance sem impacto) |
+| `status` | `Projectile` (acerto com `slow`) e `SpellCaster._cast_area` (alvos com `slow`) | no alvo, pela duração da lentidão |
+| `self` | `SpellCaster._cast_self_heal` | no conjurador |
+| `area` | `SpellCaster._cast_area` | no centro da área, com `radius`; sem ele → `AreaFX` |
+| `aura` | `SpellCaster._cast_buff` | no conjurador, com `duration` e `mods`; sem ele → `AreaFX` |
+
+Outros: `BossBehavior` (`boss_enrage`, `boss_summon`), mortes
+(`death_puff`, `boss_death`), acertos (`hit_spark`, `hit_crit`,
+`hit_player`).
+
+### Fluxo dano → número
+
+1. `VFX._ready` liga `SceneTree.node_added`: todo `Stats` que entra na
+   árvore tem `damaged`, `healed` e `died` conectados. **O `stats.gd` não
+   sabe que o VFX existe** (contrato da rodada: V não editou `stats.gd`).
+2. `damaged(amount, source)`:
+   - alvo no grupo `player` → número `player_hit` + `hit_player`;
+   - senão, crítico? Primeiro a meta `_vfx_crit` do alvo (projéteis: o
+     dano foi sorteado **no lançamento**, então o `Projectile` chama
+     `mark_hit_crit` antes do `take_damage`); senão `last_hit_crit` do
+     `Stats` de quem bateu (golpe melee e magias de área sorteiam na
+     hora). → número `crit`/`normal`, `hit_crit`/`hit_spark`, e no crítico
+     `screen_shake(1.5, 0.12)`.
+   - "Tranco": o nó `Visual` do alvo é empurrado 3 px para longe da
+     origem e volta (o corpo e o tile não mudam).
+3. `healed(amount)` → número `heal` (só se curou de fato: HP cheio não
+   emite).
+4. `died` → `death_puff` ou, se o mob tem bloco `boss`, `boss_death`.
+5. Posição: 20 px acima da origem; números seguidos no mesmo alvo
+   (< 0,35 s) sobem em degraus de 7 px e alternam de lado.
+6. `damage_number.gd`: fonte padrão do Godot (não a do tema, para os
+   números ficarem limpos), rasterizada no dobro e com escala 0,5 — com
+   o zoom 2 da câmera o texto sai 1:1 e nítido.
+
+### Tremor de tela
+
+`screen_shake` mexe no `offset` da `Camera2D` atual e restaura no fim
+(também na troca de mapa). Desligar: `VFX.screen_shake_enabled = false`
+em código, ou a configuração de projeto `game/vfx/screen_shake = false`
+(não existe no `project.godot` por padrão; sem ela vale `true`).
 
 ## Interface `interactable`
 
@@ -368,7 +752,7 @@ contrato, verificado por duck typing em `Player._try_interact()`:
 | nó `Node2D` no grupo `"interactable"` | sim | o player procura nesse grupo |
 | `interact(player: Node)` | sim | o que acontece ao interagir |
 | `can_interact(player: Node) -> bool` | não | `false` = ignorado (ex.: MapExit só com o player dentro da área) |
-| `interact_range: float` | não | alcance (padrão 56 px; baú 52, MapExit 64) |
+| `interact_range: float` | não | alcance (padrão 48 px = 1,5 tile, os 8 vizinhos; baú 52, MapExit 64) |
 | `get_interact_label() -> String` | não | texto de prompt ("Falar com Ferreiro", "Saquear Rato") |
 
 - `E` / botão `A` → `_try_interact()` escolhe **o mais próximo** dentro do
@@ -418,8 +802,11 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
   última direção do analógico (por 0,6 s) e depois a última direção de
   movimento. `get_aim_point(range)`: mouse = ponto do cursor (limitado ao
   alcance); gamepad = 150 px na direção da mira. A `Crosshair` segue.
-- Com gamepad e foco numa UI que não pausa (inventário), o d-pad move o
-  foco e não o personagem (`_pad_navigating_ui`).
+- Com gamepad e algum Control com foco, o d-pad move o foco e não o
+  personagem (`_pad_navigating_ui`). Desde a v4 o inventário também pausa,
+  então isso virou só uma proteção extra.
+- Movimento (v4): `move_*` vira uma das 8 direções da grade (deadzone 0,3
+  no analógico) — ver [Grade de tiles](#grade-de-tiles-v4).
 - `B` é só `ui_cancel` (fechar/cancelar). A magia 3 (`cast_3`) fica no `LT`
   (gatilho = eixo 4; conta só quando é apertado). Antes da QA da v3, o `B`
   acumulava as duas funções.
@@ -435,7 +822,9 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 | Custo (magia e golpe) | `cost × (1 − min(cost_reduction_pct, 0,6))` | `Stats.cost_multiplier` |
 | `bonus_vs` | dano do projétil × multiplicador do `enemy_id` atingido | `Projectile` |
 | Defesa | `defense` (equipamento/mob) + `mod[defense]` (perks/buffs); dano = `max(1, dano − floor(defesa × 0,5))` | `Stats.mitigate` |
-| Velocidade do player | `speed × (1 + mod[move_speed_pct])` | `player.gd` |
+| Velocidade do player | `speed × (1 + mod[move_speed_pct])` px/s (mín. 10%); ÷ 32 = tiles/s | `Player.get_move_speed` |
+| Duração de um passo | `32 ÷ velocidade` (× 1,4 na diagonal) | `GridMover.try_step` |
+| Alcance melee | tile mirado + 2 vizinhos (mobs: 8 vizinhos) | `Player.melee_cells`, `Enemy._think` |
 | Skill-up | +1 nível a cada 10 usos da trilha | `Stats.register_skill_use` |
 | XP para subir | `level × 100` | `Stats.xp_to_next_level` |
 | Máximos | base da classe + crescimento por level + `mod[max_*]` | `Stats._recompute_max_stats` |
@@ -470,7 +859,8 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 
 1. `attack` (segurado) → `_try_attack()` respeitando o cooldown (ignora se o
    mouse está sobre UI). Gasta stamina × `cost_multiplier`, toca `MeleeFX` e
-   `Visual.play_attack(mira)`, `take_damage` em cada `enemy` na `MeleeArea`.
+   `Visual.play_attack(mira)`, `take_damage` em cada `enemy` cujo tile está
+   em `melee_cells(mira)` (v4; antes era a `MeleeArea`).
 2. `cast_N` → `SpellCaster.cast(N−1)`: valida slot/cooldown/recurso, registra
    skill, despacha por `type`:
    - `projectile`: `count` projéteis espalhados em `spread_deg`, sprite `fx`
@@ -479,7 +869,11 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
    - `area`: centro no player ou, com `at_aim`, no ponto mirado (até
      `range`); dano em todos os `enemy` a ≤ `radius` + `slow` opcional + `AreaFX`;
    - `buff`: `Stats.add_timed_modifier(buff sem duration, duration)` + toast.
-3. Anima o `Visual` com a direção da mira e emite `spell_cast`.
+3. Anima o `Visual` com a direção da mira, `VFX.spawn(vfx.cast)` no
+   conjurador e emite `spell_cast`. Os outros efeitos (rastro, impacto,
+   área, aura, status) estão em [Efeitos visuais](#efeitos-visuais-v4).
+4. Todo `take_damage`/`heal` vira número flutuante sozinho (VFX observa os
+   `Stats`).
 
 ## Fluxo de morte → corpo → loot
 
@@ -487,10 +881,12 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 2. **Rola o loot primeiro** (`roll_loot`: `chance`, `only_during_quest`) —
    precisa ver a quest ainda `active`, porque o próprio abate pode completá-la.
 3. Emite `enemy_killed` (XP, quests `kill`, chefe no spawner).
-4. Sai do grupo `enemy`, desliga colisão, `Visual.play_death()`; espera
-   `death_finished` (ou 2 s de garantia).
-5. `_finish_death`: instancia `Corpse` (`mob_id`, `loot`) na mesma posição,
-   **no mapa** (pai do mob) → `queue_free` do mob → o spawner arma o respawn.
+4. Sai do grupo `enemy`, **libera o tile** (corpo no chão não bloqueia),
+   desliga colisão, `Visual.play_death()` (o VFX solta `death_puff`); termina
+   o passo em andamento e espera `death_finished` (ou 2 s de garantia).
+5. `_finish_death`: instancia `Corpse` (`mob_id`, `loot`) **no centro do
+   tile lógico** do mob, **no mapa** (pai do mob) → `queue_free` do mob →
+   o spawner arma o respawn.
 6. Player interage (E/A/clique) → `Corpse.interact()` →
    `EventBus.loot_requested(corpse)` → `LootPanel` (pausa) → `take`/`take_all`
    → ouro na carteira, resto na mochila; o que não cabe fica no corpo.
@@ -512,7 +908,9 @@ sumindo debaixo de outros mobs.
    árvore, posiciona o player no `Marker2D` do grupo `spawn_point` com o nome
    pedido (fallback `PlayerSpawn`), zera a velocidade, ajusta os limites da
    câmera (`GameMap.get_world_rect()`), toast com `display_name` e
-   `EventBus.map_changed(map_id)`.
+   `EventBus.map_changed(map_id)` — que faz o `Grid` recalcular o mapa
+   (walkability/A*; ocupação zerada) e o Player chamar `grid_sync()`
+   (centraliza no tile livre mais próximo do spawn point e reserva).
 4. Fade-in. Como o mapa é recriado, **mobs e chefe renascem** ao entrar de
    novo — é assim que o chefe "respawna ao reentrar".
 5. Player morre numa dungeon → `WorldManager` chama `change_map("town")`.
@@ -555,7 +953,7 @@ versão não mudou):
   "version": 1,
   "class": "knight",
   "player": {
-    "position": [x, y],
+    "position": [x, y],   // v4: sempre o centro do tile lógico
     "stats": { "hp", "mana", "stamina", "xp", "level",
                "melee_skill", "magic_skill", "ranged_skill",
                "melee_uses", "magic_uses", "ranged_uses" },
@@ -590,6 +988,13 @@ removidos do JSON devolvem o custo como ponto; sempre garante
 `pontos + gastos ≥ level − 1`. Save sem `world` cai na cidade. Item/magia
 removidos viram slot vazio.
 
+**Onde fica**: `user://` = `%APPDATA%\Godot\app_userdata\TibiaLikeRPG\`
+no Windows. Essa pasta é **a mesma para toda cópia do projeto** (editor,
+jogo, worktrees, testes headless) — o Godot a escolhe pelo nome do
+projeto, não pela pasta. Por isso testes automatizados devem rodar com a
+variável `APPDATA` apontando para uma pasta descartável (ver
+`docs/adding_content.md` → Validações e o devlog da v4).
+
 **Não é salvo**: mobs vivos, corpos, buffs, cooldowns, itens no chão,
 estado de UI. Max HP/mana/stamina também não (vêm de classe + level + perks).
 
@@ -602,6 +1007,10 @@ estado de UI. Max HP/mana/stamina também não (vêm de classe + level + perks).
   Universal LPC Spritesheet Character Generator, com créditos por arquivo
   em `assets/lpc/CREDITS_LPC.md`. Detalhes e receita em
   `docs/adding_content.md`.
+- **Escala global (v4)**: `appearance.json → defaults.scale` = `{lpc: 0.7,
+  static_div: 28.0}` (ver CharacterVisual → Escala). Mudar `lpc` aumenta ou
+  diminui **todos** os personagens LPC de uma vez; o `scale` de cada
+  entrada multiplica por cima.
 - **Sprites estáticos** (convenção de caminho, `SpriteLookup`):
 
 | Entidade | Caminho | Função |
@@ -632,8 +1041,13 @@ Arquivo ausente → `null` → quem chama mantém o placeholder. Filtro Nearest
   parede; Cripta com salas retangulares, Caverna com salas elípticas).
 - `Ground` de cada TileMap está no grupo `minimap_ground`.
 - `tools/check_tile_collisions.gd` confere **todos os mapas**: NPC/spawner/
-  item/baú/escada/spawn point em cima de tile sólido, e spawner dentro de
-  `SafeZone`. Sai com código 1 se achar problema.
+  item/baú/escada/spawn point em cima de tile sólido, spawner dentro de
+  `SafeZone` e, desde a v4, ponto **fora do centro do tile** (`célula × 32
+  + 16`; sugere o centro andável mais próximo) ou **dois pontos no mesmo
+  tile**. Sai com código 1 se achar problema.
+- A walkability do `Grid` é calculada a partir **destes mesmos tiles**
+  (camada com colisão = não andável). Pintar/apagar uma parede no editor
+  muda por onde player e mobs andam, sem outro passo.
 
 Comandos e passo a passo: `docs/adding_content.md`.
 
@@ -643,5 +1057,10 @@ Comandos e passo a passo: `docs/adding_content.md`.
 - **Penalidade de morte** (hoje só volta à cidade).
 - **Persistência fina do mundo**: itens no chão (ervas).
 - **Feedback**: ícone de buff/lentidão na HUD, painel de skills, sons.
-- **Tema de UI** e fontes próprias.
-- **Validação de IDs** entre JSONs (script que confere referências).
+  (Auras/status no personagem já existem desde a v4.)
+- **Opções no jogo** (tremor de tela, volume) — hoje o tremor só desliga
+  por configuração de projeto.
+- **Caminho de save alternativo** (argumento/variável) para testes não
+  tocarem o save real — em andamento no QA da v4.
+- **Validação de IDs** entre JSONs (script que confere referências,
+  incluindo os ids de `vfx` das magias).
