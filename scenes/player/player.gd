@@ -11,12 +11,27 @@ extends CharacterBody2D
 ##
 ## Interação (`interact` / clique): o alvo mais próximo do grupo
 ## "interactable" (NPCs, corpos, baús, saídas...) — ver `_try_interact`.
+## Alcance padrão = 1,5 tile (pega os 8 tiles vizinhos, não 2 tiles longe).
+##
+## Movimento em grade (v4, estilo Tibia — ver `Grid` e `GridMover`): anda
+## tile a tile com interpolação; segurar a direção encadeia os passos sem
+## parar; diagonal custa ×1,4 e não corta quina; 1 criatura por tile.
+## Input: teclado, d-pad e analógico (deadzone `MOVE_DEADZONE`; o
+## analógico vira a direção dominante ou diagonal — `Grid.dir8`). Virar
+## sem andar é instantâneo (bloqueado = só vira). Teleporte (load, troca
+## de mapa, respawn) centraliza no tile livre mais próximo e reserva.
+##
+## Golpe melee (v4): acerta os inimigos no tile mirado + os 2 vizinhos dele
+## (arco frontal de 3 tiles, como o arco do MeleeFX) — ver `melee_cells`.
 ##
 ## Também instancia, em runtime, os painéis do Agente de Sistemas
 ## (LootPanel, PerkTree, LevelUp) ao lado do player, pra não depender de
 ## main.tscn.
 
-const INTERACT_RANGE := 56.0
+## 1,5 tile: alcança os 8 tiles vizinhos (diagonal ≈ 45 px).
+const INTERACT_RANGE := 48.0
+## Inclinação mínima do analógico pra andar.
+const MOVE_DEADZONE := 0.3
 ## Raio (px, mundo) em volta do ponto clicado pra achar um interactable.
 const CLICK_PICK_RADIUS := 22.0
 ## Clique interage até esta distância do player (um pouco mais que a tecla).
@@ -35,6 +50,9 @@ const UI_SCENES := {
 }
 
 enum AimSource { MOUSE, PAD }
+
+## Emitido ao terminar cada passo (célula nova). Contrato v4.
+signal stepped(cell: Vector2i)
 
 @export var speed: float = 140.0
 @export var attack_stamina_cost: float = 15.0
@@ -57,9 +75,18 @@ var _stick_time: float = -1000.0
 # Clique que abriu um corpo/NPC não deve virar golpe até soltar o botão.
 var _suppress_attack: bool = false
 
+## Tile lógico atual (durante o passo = tile de destino). Contrato v4.
+var current_cell: Vector2i:
+	get:
+		return _mover.cell if _mover else Grid.world_to_cell(global_position)
+var _mover: GridMover
+var _facing := Vector2i(0, 1)
+
 func _ready() -> void:
 	add_to_group("player")
-	_spawn_position = global_position
+	_mover = GridMover.new(self)
+	_spawn_position = Grid.snap(global_position)
+	EventBus.map_changed.connect(func(_id): grid_sync())
 	stats.damaged.connect(_on_damaged)
 	stats.died.connect(_on_died)
 	stats.leveled_up.connect(_on_leveled_up)
@@ -90,13 +117,7 @@ func _spawn_ui() -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)
-	var dir := Vector2.ZERO
-	if not _pad_navigating_ui():
-		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if dir.length() > 0.1:
-		_last_move_dir = dir.normalized()
-	velocity = dir * speed * (1.0 + stats.get_mod("move_speed_pct"))
-	move_and_slide()
+	_grid_move(delta)
 	_visual_call("set_motion", [velocity])
 	if _suppress_attack:
 		if not Input.is_action_pressed("attack"):
@@ -107,6 +128,70 @@ func _physics_process(delta: float) -> void:
 	# sobre algum Control que captura clique.
 	if Input.is_action_pressed("attack") and _attack_cd <= 0.0 and get_viewport().gui_get_hovered_control() == null and not _pad_navigating_ui():
 		_try_attack()
+
+# --- Movimento em grade --------------------------------------------------------
+
+## Velocidade atual em px/s (buffs/perks de `move_speed_pct`). Em tiles/s =
+## `/ Grid.TILE`.
+func get_move_speed() -> float:
+	return speed * maxf(0.1, 1.0 + stats.get_mod("move_speed_pct"))
+
+## Direção de movimento pedida (8 vizinhos) ou ZERO.
+func get_input_dir() -> Vector2i:
+	if _pad_navigating_ui():
+		return Vector2i.ZERO
+	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if v.length() < MOVE_DEADZONE:
+		return Vector2i.ZERO
+	# Analógico: setores de 45°, levemente a favor do ortogonal.
+	return Grid.dir8(v, 0.5)
+
+func _grid_move(delta: float) -> void:
+	if _mover.needs_sync():
+		_mover.sync()
+	var left := _mover.tick(delta)
+	if left >= 0.0:
+		stepped.emit(_mover.cell)
+	if not _mover.moving:
+		var d := get_input_dir()
+		if d != Vector2i.ZERO:
+			_facing = d
+			_last_move_dir = Vector2(d).normalized()
+			if not _try_step(d):
+				# Bloqueado: só vira (instantâneo).
+				_visual_call("face", [Vector2(d)])
+			elif left > 0.0:
+				# Encadeia: o tempo que sobrou do passo anterior já conta.
+				_mover.tick(left)
+	velocity = _mover.velocity()
+
+## Passo na direção `d`. Diagonal bloqueada tenta os ortogonais (o eixo
+## mais inclinado primeiro) pra não "grudar" em quina com o analógico.
+func _try_step(d: Vector2i) -> bool:
+	var sp := get_move_speed()
+	if _mover.try_step(d, sp):
+		return true
+	if d.x != 0 and d.y != 0:
+		var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		var first := Vector2i(d.x, 0) if absf(v.x) >= absf(v.y) else Vector2i(0, d.y)
+		var second := Vector2i(0, d.y) if first.x != 0 else Vector2i(d.x, 0)
+		return _mover.try_step(first, sp) or _mover.try_step(second, sp)
+	return false
+
+## Tile lógico (destino durante o passo). Usado pelo Grid/IA dos mobs.
+func get_cell() -> Vector2i:
+	if _mover == null or _mover.needs_sync():
+		return Grid.world_to_cell(global_position)
+	return _mover.cell
+
+func is_moving() -> bool:
+	return _mover != null and _mover.moving
+
+## Centraliza no tile livre mais próximo e reserva (teleportes).
+func grid_sync() -> void:
+	if _mover:
+		_mover.sync()
+		velocity = Vector2.ZERO
 
 ## Gamepad navegando numa UI com foco (ex: inventário aberto, que não
 ## pausa): o d-pad/analógico move o foco, não o personagem.
@@ -191,14 +276,32 @@ func _try_attack() -> void:
 	melee_fx.play(dir)
 	_visual_call("play_attack", [dir])
 	var hit_any := false
-	for body in melee_area.get_overlapping_bodies():
-		if body.is_in_group("enemy") and body.has_node("Stats"):
+	var cells := melee_cells(dir)
+	for body in get_tree().get_nodes_in_group("enemy"):
+		if not (body is Node2D) or not body.has_node("Stats"):
+			continue
+		if Grid.cell_of(body) in cells:
 			# Crítico sorteado por alvo.
 			var dmg := stats.compute_damage(melee_damage + equipment.get_attack("melee"), "melee")
 			(body.get_node("Stats") as Stats).take_damage(dmg, self)
 			hit_any = true
 	if hit_any:
 		stats.register_skill_use("melee")
+
+## Tiles que o golpe melee acerta: o tile vizinho na direção `aim` (8
+## direções) e os 2 vizinhos dele em volta do player (arco de 3 tiles —
+## ex.: mirando à direita acerta direita, direita-cima e direita-baixo).
+func melee_cells(aim: Vector2) -> Array[Vector2i]:
+	var d := Grid.dir8(aim)
+	if d == Vector2i.ZERO:
+		d = _facing
+	var i := Grid.DIRS8_RING.find(d)
+	var c := get_cell()
+	var out: Array[Vector2i] = [c + d]
+	if i >= 0:
+		out.append(c + Grid.DIRS8_RING[(i + 1) % 8])
+		out.append(c + Grid.DIRS8_RING[(i + 7) % 8])
+	return out
 
 ## Chama um método do CharacterVisual (nó filho "Visual") se existir.
 func _visual_call(method: String, args: Array = []) -> bool:
@@ -323,13 +426,15 @@ func _on_died() -> void:
 	push_warning("Player morreu — respawnando no spawn inicial.")
 	EventBus.player_died.emit()
 	global_position = _spawn_position
+	grid_sync()
 	stats.heal(stats.max_hp)
 
 # --- Save --------------------------------------------------------------------
 
 func serialize() -> Dictionary:
 	return {
-		"position": [global_position.x, global_position.y],
+		# Sempre o centro do tile lógico (mesmo no meio de um passo).
+		"position": [Grid.cell_to_world(get_cell()).x, Grid.cell_to_world(get_cell()).y],
 		"stats": stats.serialize(),
 		"inventory": inventory.serialize(),
 		"equipment": equipment.serialize(),
@@ -341,6 +446,7 @@ func deserialize(data: Dictionary) -> void:
 	var pos: Array = data.get("position", [0, 0])
 	if pos.size() >= 2:
 		global_position = Vector2(float(pos[0]), float(pos[1]))
+		grid_sync()
 	# Perks ANTES dos stats: os modificadores (ex: +HP máximo) precisam
 	# estar no Stats quando o HP salvo é restaurado (senão seria cortado).
 	# Save antigo sem "perks" ganha level-1 pontos (PerkSystem.deserialize).
