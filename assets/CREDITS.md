@@ -1,8 +1,16 @@
 # Créditos de arte
 
-Todo o visual do jogo vem de **um pack CC0** (domínio público) + alguns
-desenhos **procedurais** gerados por script. Nenhum asset de Tibia/CipSoft
-ou de outro jogo comercial é usado.
+O visual do jogo vem de:
+
+- **Personagens animados**: camadas **LPC (Liberated Pixel Cup)** —
+  CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 (licença aprovada pelo usuário na
+  rodada v3). **Atribuição obrigatória**: ver a seção "LPC" abaixo e a lista
+  completa por arquivo em [`lpc/CREDITS_LPC.md`](lpc/CREDITS_LPC.md).
+- **Mapa, ícones de item, magias, projéteis e mobs sem LPC**: **um pack CC0**
+  (Dungeon Crawl Stone Soup) + alguns desenhos **procedurais**.
+
+Nenhum asset de Tibia/CipSoft ou de outro jogo comercial é usado, e nada
+com cláusula NC (não comercial) ou ND.
 
 ## Pack usado
 
@@ -57,9 +65,46 @@ composição de camadas da "paper doll" do DCSS) — marcados na tabela abaixo.
 Sprite ausente = placeholder colorido antigo (o jogo não quebra). Para
 adicionar arte nova basta salvar um PNG 32x32 com o nome do id e rodar o
 import (ou abrir o editor). Sprites de criatura do DCSS olham para a
-esquerda; o `mob_sprite.gd` espelha quando o mob anda para a direita.
+esquerda; o `CharacterVisual` espelha quando o mob anda para a direita.
 
-## Origem de cada arquivo
+## LPC — personagens animados (paper doll)
+
+| Fonte | Autores | Licenças | URL |
+|---|---|---|---|
+| Universal LPC Spritesheet Character Generator (camadas em `spritesheets/`, créditos por arquivo em `sheet_definitions/*.json` e `CREDITS.csv`) | Vários artistas LPC — lista **por arquivo** em `lpc/CREDITS_LPC.md` (todos: AntumDeluge, Benjamin K. Smith (BenCreating), bluecarrot16, Carlo Enrico Victoria (Nemisys), dalonedrau, Daniel Eddeland (daneeklu), DarkwallLKE, Dr. Jamgo, Durrani, Eliza Wyatt (ElizaWy), Evert, gr3yh47, JaidynReiman, Joe White, Johannes Sjölund (wulax), laetissima, Lanea Zimmerman (Sharm), Luke Mehl, Manuel Riecke (MrBeast), Matthew Krohn (makrohn), Michael Whitlock (bigbeargames), MuffinElZangano, Napsio (Vitruvian Studio), Nila122, Pierre Vigier (pvigier), Sander Frenken (castelonia), Stephen Challener (Redshrike), Thane Brimhall (pennomi), TheraHedwig, Tuomo Untinen (reemax), William.Thomsponj, Zi Ye) | CC-BY-SA 3.0, GPL 3.0, OGA-BY 3.0 (por camada; algumas também CC-BY 3.0/4.0 ou CC0) | https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator |
+
+- Arquivos: `lpc/parts/<parte>.png` (+ `_bg.png` = pedaço desenhado atrás do
+  corpo) e o manifesto `lpc/parts.json`. São **derivados**: subcamadas
+  combinadas em atlas e recoloridas por paleta (pele, tecido, cabelo, metal).
+  Obras derivadas de CC-BY-SA seguem CC-BY-SA 3.0.
+- `tools/build_lpc.py` aborta se uma camada não tiver crédito ou tiver
+  licença fora da lista aprovada (NC/ND sempre recusadas).
+- Regenerar: clone esparso do gerador (`git clone --depth 1 --filter=blob:none
+  --sparse <url>`), `python tools/build_lpc.py <clone> --plan` lista os PNGs
+  necessários (`git sparse-checkout set --no-cone --stdin`), depois
+  `python tools/build_lpc.py <clone>`.
+- Quais partes cada classe/item/NPC/mob usa: `data/appearance.json`.
+
+## Ícones da rodada v3 (dungeons)
+
+Gerados por `tools/build_item_icons_v3.py` a partir de
+https://github.com/crawl/tiles (`releases/Nov-2015`, mesmos artistas/licença
+CC0 do pack acima; nenhum dos arquivos usados está em
+`TILES_UNDER_UNKNOWN_LICENSE.md`).
+
+| Arquivo | Origem |
+|---|---|
+| `sprites/items/crypt_blade.png` | DCSS item/weapon/falchion2.png |
+| `sprites/items/obsidian_greatsword.png` | DCSS item/weapon/greatsword3.png |
+| `sprites/items/bone_staff.png` | DCSS item/weapon/staff_mummy.png (recolor osso) |
+| `sprites/items/necro_staff.png` | DCSS item/weapon/artefact/spwpn_staff_of_dispater.png (recolor roxo) |
+| `sprites/items/bone_bow.png` | DCSS item/weapon/ranged/shortbow3.png (recolor osso) |
+| `sprites/items/hunter_longbow.png` | DCSS item/weapon/ranged/longbow3.png |
+| `sprites/items/obsidian_plate.png` | DCSS item/armour/shadow_dragon_scale_mail.png |
+| `sprites/items/shadow_robe.png` | DCSS item/armour/robe_art2.png (escurecido) |
+| `sprites/items/ranger_mail.png` | DCSS item/armour/scale_mail2.png (recolor verde) |
+
+## Origem de cada arquivo (pack DCSS)
 
 Caminhos relativos a `assets/`. "DCSS x" = arquivo `x` dentro do pack.
 

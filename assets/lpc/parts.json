@@ -1,0 +1,5485 @@
+{
+ "apron_leather": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/apron_leather.png",
+    "z": 40
+   }
+  ]
+ },
+ "armor_chain_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/armor_chain_female.png",
+    "z": 50
+   }
+  ]
+ },
+ "armor_chain_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/armor_chain_male.png",
+    "z": 50
+   }
+  ]
+ },
+ "armor_leather_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/armor_leather_female.png",
+    "z": 60
+   }
+  ]
+ },
+ "armor_leather_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/armor_leather_male.png",
+    "z": 60
+   }
+  ]
+ },
+ "armor_obsidian_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/armor_obsidian_female.png",
+    "z": 60
+   }
+  ]
+ },
+ "armor_obsidian_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/armor_obsidian_male.png",
+    "z": 60
+   }
+  ]
+ },
+ "armor_plate_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/armor_plate_female.png",
+    "z": 60
+   }
+  ]
+ },
+ "armor_plate_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/armor_plate_male.png",
+    "z": 60
+   }
+  ]
+ },
+ "axe_war": {
+  "layers": [
+   {
+    "anims": {
+     "slash": [
+      0,
+      256,
+      192,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/axe_war_bg.png",
+    "z": 8
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      192,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/axe_war.png",
+    "z": 150
+   }
+  ]
+ },
+ "beard_black": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/beard_black.png",
+    "z": 110
+   }
+  ]
+ },
+ "beard_white": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/beard_white.png",
+    "z": 110
+   }
+  ]
+ },
+ "blouse_green": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/blouse_green.png",
+    "z": 35
+   }
+  ]
+ },
+ "body_cave_troll": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_cave_troll.png",
+    "z": 10
+   }
+  ]
+ },
+ "body_green_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_green_male.png",
+    "z": 10
+   }
+  ]
+ },
+ "body_green_teen": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_green_teen.png",
+    "z": 10
+   }
+  ]
+ },
+ "body_human_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_human_female.png",
+    "z": 10
+   }
+  ]
+ },
+ "body_human_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_human_male.png",
+    "z": 10
+   }
+  ]
+ },
+ "body_human_muscular": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_human_muscular.png",
+    "z": 10
+   }
+  ]
+ },
+ "body_pale": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_pale.png",
+    "z": 10
+   }
+  ]
+ },
+ "body_skeleton": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_skeleton.png",
+    "z": 10
+   }
+  ]
+ },
+ "body_troll": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_troll.png",
+    "z": 10
+   }
+  ]
+ },
+ "body_zombie": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/body_zombie.png",
+    "z": 10
+   }
+  ]
+ },
+ "boots_black_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/boots_black_female.png",
+    "z": 25
+   }
+  ]
+ },
+ "boots_black_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/boots_black_male.png",
+    "z": 25
+   }
+  ]
+ },
+ "boots_brown_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/boots_brown_female.png",
+    "z": 25
+   }
+  ]
+ },
+ "boots_brown_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/boots_brown_male.png",
+    "z": 25
+   }
+  ]
+ },
+ "bow_bone": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      512,
+      64,
+      13,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      13,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_bone_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      512,
+      64,
+      13,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      13,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_bone.png",
+    "z": 141
+   }
+  ]
+ },
+ "bow_elven": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      512,
+      64,
+      13,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      8,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_elven_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      512,
+      64,
+      13,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      8,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_elven.png",
+    "z": 141
+   }
+  ]
+ },
+ "bow_long": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      512,
+      64,
+      6,
+      1
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      8,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_long_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      512,
+      64,
+      13,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      8,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_long.png",
+    "z": 141
+   }
+  ]
+ },
+ "bow_short": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      512,
+      64,
+      13,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      13,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_short_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      512,
+      64,
+      13,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      128,
+      13,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/bow_short.png",
+    "z": 141
+   }
+  ]
+ },
+ "club": {
+  "layers": [
+   {
+    "anims": {
+     "slash": [
+      0,
+      0,
+      192,
+      6,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/club_bg.png",
+    "z": 9
+   },
+   {
+    "anims": {
+     "slash": [
+      0,
+      0,
+      192,
+      6,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/club.png",
+    "z": 140
+   }
+  ]
+ },
+ "dagger": {
+  "layers": [
+   {
+    "anims": {
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/dagger_bg.png",
+    "z": 9
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/dagger.png",
+    "z": 140
+   }
+  ]
+ },
+ "hair_buzzcut_black": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hair_buzzcut_black.png",
+    "z": 120
+   }
+  ]
+ },
+ "hair_long_blonde": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hair_long_blonde.png",
+    "z": 120
+   }
+  ]
+ },
+ "hair_long_brown": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hair_long_brown.png",
+    "z": 120
+   }
+  ]
+ },
+ "hair_long_red": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hair_long_red.png",
+    "z": 120
+   }
+  ]
+ },
+ "hair_long_white": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hair_long_white.png",
+    "z": 120
+   }
+  ]
+ },
+ "hair_plain_blonde": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hair_plain_blonde.png",
+    "z": 120
+   }
+  ]
+ },
+ "hair_plain_brown": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hair_plain_brown.png",
+    "z": 120
+   }
+  ]
+ },
+ "hat_leather_cap_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hat_leather_cap_female.png",
+    "z": 130
+   }
+  ]
+ },
+ "hat_leather_cap_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hat_leather_cap_male.png",
+    "z": 130
+   }
+  ]
+ },
+ "hat_wizard_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hat_wizard_female.png",
+    "z": 130
+   }
+  ]
+ },
+ "hat_wizard_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hat_wizard_male.png",
+    "z": 130
+   }
+  ]
+ },
+ "head_cave_troll": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_cave_troll.png",
+    "z": 100
+   }
+  ]
+ },
+ "head_elderly": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_elderly.png",
+    "z": 100
+   }
+  ]
+ },
+ "head_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_female.png",
+    "z": 100
+   }
+  ]
+ },
+ "head_goblin": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_goblin.png",
+    "z": 100
+   }
+  ]
+ },
+ "head_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_male.png",
+    "z": 100
+   }
+  ]
+ },
+ "head_orc": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_orc.png",
+    "z": 100
+   }
+  ]
+ },
+ "head_pale": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_pale.png",
+    "z": 100
+   }
+  ]
+ },
+ "head_skeleton": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_skeleton.png",
+    "z": 100
+   }
+  ]
+ },
+ "head_troll": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_troll.png",
+    "z": 100
+   }
+  ]
+ },
+ "head_zombie": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/head_zombie.png",
+    "z": 100
+   }
+  ]
+ },
+ "helmet_barbuta": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/helmet_barbuta.png",
+    "z": 130
+   }
+  ]
+ },
+ "helmet_nasal_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/helmet_nasal_female.png",
+    "z": 130
+   }
+  ]
+ },
+ "helmet_nasal_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/helmet_nasal_male.png",
+    "z": 130
+   }
+  ]
+ },
+ "hood_black": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/hood_black.png",
+    "z": 130
+   }
+  ]
+ },
+ "legs_obsidian_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/legs_obsidian_female.png",
+    "z": 20
+   }
+  ]
+ },
+ "legs_obsidian_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/legs_obsidian_male.png",
+    "z": 20
+   }
+  ]
+ },
+ "legs_plate_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/legs_plate_female.png",
+    "z": 20
+   }
+  ]
+ },
+ "legs_plate_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/legs_plate_male.png",
+    "z": 20
+   }
+  ]
+ },
+ "pants_black_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/pants_black_female.png",
+    "z": 20
+   }
+  ]
+ },
+ "pants_black_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/pants_black_male.png",
+    "z": 20
+   }
+  ]
+ },
+ "pants_brown_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/pants_brown_female.png",
+    "z": 20
+   }
+  ]
+ },
+ "pants_brown_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/pants_brown_male.png",
+    "z": 20
+   }
+  ]
+ },
+ "pants_brown_muscular": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/pants_brown_muscular.png",
+    "z": 20
+   }
+  ]
+ },
+ "pants_brown_teen": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/pants_brown_teen.png",
+    "z": 20
+   }
+  ]
+ },
+ "pants_gray_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/pants_gray_female.png",
+    "z": 20
+   }
+  ]
+ },
+ "pants_gray_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/pants_gray_male.png",
+    "z": 20
+   }
+  ]
+ },
+ "pants_tan_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/pants_tan_female.png",
+    "z": 20
+   }
+  ]
+ },
+ "pants_tan_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/pants_tan_male.png",
+    "z": 20
+   }
+  ]
+ },
+ "robe_black": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      512,
+      64,
+      7,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/robe_black.png",
+    "z": 35
+   }
+  ]
+ },
+ "robe_purple": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      512,
+      64,
+      7,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/robe_purple.png",
+    "z": 35
+   }
+  ]
+ },
+ "robe_white": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      512,
+      64,
+      7,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/robe_white.png",
+    "z": 35
+   }
+  ]
+ },
+ "shield_iron_female": {
+  "layers": [
+   {
+    "anims": {
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shield_iron_female.png",
+    "z": 110
+   }
+  ]
+ },
+ "shield_iron_male": {
+  "layers": [
+   {
+    "anims": {
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shield_iron_male.png",
+    "z": 110
+   }
+  ]
+ },
+ "shield_wood": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shield_wood.png",
+    "z": 110
+   }
+  ]
+ },
+ "shirt_black_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_black_female.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_black_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_black_male.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_blue_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_blue_female.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_blue_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_blue_male.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_brown_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_brown_male.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_brown_teen": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_brown_teen.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_navy_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_navy_female.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_navy_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_navy_male.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_purple_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_purple_female.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_purple_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_purple_male.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_white_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_white_female.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_white_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_white_male.png",
+    "z": 35
+   }
+  ]
+ },
+ "shirt_white_teen": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shirt_white_teen.png",
+    "z": 35
+   }
+  ]
+ },
+ "shoes_brown_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shoes_brown_female.png",
+    "z": 15
+   }
+  ]
+ },
+ "shoes_brown_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shoes_brown_male.png",
+    "z": 15
+   }
+  ]
+ },
+ "shoes_brown_teen": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/shoes_brown_teen.png",
+    "z": 15
+   }
+  ]
+ },
+ "staff_arcane": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "thrust": [
+      0,
+      256,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_arcane_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "thrust": [
+      0,
+      256,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_arcane.png",
+    "z": 150
+   }
+  ]
+ },
+ "staff_bone": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "thrust": [
+      0,
+      256,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_bone_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "thrust": [
+      0,
+      256,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_bone.png",
+    "z": 150
+   }
+  ]
+ },
+ "staff_necro": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "thrust": [
+      0,
+      256,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_necro_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1024,
+      64,
+      6,
+      1
+     ],
+     "thrust": [
+      0,
+      256,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_necro.png",
+    "z": 150
+   }
+  ]
+ },
+ "staff_oak": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "spellcast": [
+      0,
+      512,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      256,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_oak_bg.png",
+    "z": 9
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "spellcast": [
+      0,
+      512,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      256,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/staff_oak.png",
+    "z": 140
+   }
+  ]
+ },
+ "sword_crypt": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      128,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_crypt_bg.png",
+    "z": 8
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      128,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_crypt.png",
+    "z": 150
+   }
+  ]
+ },
+ "sword_great": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1792,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      192,
+      6,
+      4
+     ],
+     "thrust": [
+      0,
+      1024,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_great_bg.png",
+    "z": -1
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1792,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      192,
+      6,
+      4
+     ],
+     "thrust": [
+      0,
+      1024,
+      192,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_great.png",
+    "z": 150
+   }
+  ]
+ },
+ "sword_iron": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      128,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_iron_bg.png",
+    "z": 8
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      128,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_iron.png",
+    "z": 150
+   }
+  ]
+ },
+ "sword_rusty": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      128,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_rusty_bg.png",
+    "z": 8
+   },
+   {
+    "anims": {
+     "hurt": [
+      0,
+      768,
+      64,
+      6,
+      1
+     ],
+     "slash": [
+      0,
+      256,
+      128,
+      6,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/sword_rusty.png",
+    "z": 150
+   }
+  ]
+ },
+ "tabard_green_female": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/tabard_green_female.png",
+    "z": 55
+   }
+  ]
+ },
+ "tabard_green_male": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/tabard_green_male.png",
+    "z": 55
+   }
+  ]
+ },
+ "tabard_red": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/tabard_red.png",
+    "z": 55
+   }
+  ]
+ },
+ "vest_brown": {
+  "layers": [
+   {
+    "anims": {
+     "hurt": [
+      0,
+      1280,
+      64,
+      6,
+      1
+     ],
+     "shoot": [
+      0,
+      1024,
+      64,
+      13,
+      4
+     ],
+     "slash": [
+      0,
+      256,
+      64,
+      6,
+      4
+     ],
+     "spellcast": [
+      0,
+      768,
+      64,
+      7,
+      4
+     ],
+     "thrust": [
+      0,
+      512,
+      64,
+      8,
+      4
+     ],
+     "walk": [
+      0,
+      0,
+      64,
+      9,
+      4
+     ]
+    },
+    "texture": "res://assets/lpc/parts/vest_brown.png",
+    "z": 45
+   }
+  ]
+ }
+}

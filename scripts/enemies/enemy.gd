@@ -123,6 +123,7 @@ func _physics_process(delta: float) -> void:
 				_shoot(to_target)
 			else:
 				melee_fx.play(to_target)
+				$Visual.play_attack(to_target)
 				if _target.has_node("Stats"):
 					(_target.get_node("Stats") as Stats).take_damage(attack_damage, self)
 	move_and_slide()
@@ -133,6 +134,7 @@ func _shoot(to_target: Vector2) -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
+	$Visual.play_shoot(to_target)
 	var color_arr: Array = _ranged.get("color", [1.0, 0.3, 0.3])
 	var proj := PROJECTILE_SCENE.instantiate() as Projectile
 	proj.hostile = true

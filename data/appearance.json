@@ -1,0 +1,55 @@
+{
+	"_doc": "Aparência LPC (paper doll). Camadas = ids de assets/lpc/parts.json (gerados por tools/build_lpc.py). O nome '<camada>' é resolvido como '<camada>_<body>' e, se não existir, '<camada>'. Camada inexistente é ignorada. Ver docs/adding_content.md.",
+	"classes": {
+		"knight": {"body": "male", "layers": ["body_human", "head_male", "hair_plain_brown", "shirt_white", "pants_brown", "boots_brown"]},
+		"paladin": {"body": "male", "layers": ["body_human", "head_male", "hair_plain_blonde", "shirt_navy", "pants_gray", "boots_brown"]},
+		"mage": {"body": "female", "layers": ["body_human", "head_female", "hair_long_red", "shirt_blue", "pants_brown", "shoes_brown"]}
+	},
+	"items": {
+		"rusty_sword": {"layers": ["sword_rusty"]},
+		"iron_sword": {"layers": ["sword_iron"]},
+		"battle_axe": {"layers": ["axe_war"]},
+		"oak_staff": {"layers": ["staff_oak"], "attack_anim": "thrust"},
+		"arcane_staff": {"layers": ["staff_arcane"], "attack_anim": "thrust"},
+		"short_bow": {"layers": ["bow_short"]},
+		"elven_bow": {"layers": ["bow_elven"]},
+		"leather_armor": {"layers": ["armor_leather"]},
+		"chain_mail": {"layers": ["armor_chain"]},
+		"plate_armor": {"layers": ["armor_plate", "legs_plate"]},
+		"mage_robe": {"layers": ["robe_purple"], "layers_male": ["shirt_purple"]},
+		"leather_cap": {"layers": ["hat_leather_cap"]},
+		"iron_helmet": {"layers": ["helmet_nasal"]},
+		"wizard_hat": {"layers": ["hat_wizard"]},
+		"wooden_shield": {"layers": ["shield_wood"]},
+		"iron_shield": {"layers": ["shield_iron"]},
+		"crypt_blade": {"layers": ["sword_crypt"]},
+		"obsidian_greatsword": {"layers": ["sword_great"]},
+		"bone_staff": {"layers": ["staff_bone"], "attack_anim": "thrust"},
+		"necro_staff": {"layers": ["staff_necro"], "attack_anim": "thrust"},
+		"bone_bow": {"layers": ["bow_bone"]},
+		"hunter_longbow": {"layers": ["bow_long"]},
+		"obsidian_plate": {"layers": ["armor_obsidian", "legs_obsidian"]},
+		"shadow_robe": {"layers": ["robe_black"], "layers_male": ["shirt_black"]},
+		"ranger_mail": {"layers": ["armor_chain", "tabard_green"]}
+	},
+	"npcs": {
+		"merchant": {"body": "male", "layers": ["body_human", "head_male", "hair_plain_brown", "beard_black", "shirt_white", "vest_brown", "pants_tan", "shoes_brown"]},
+		"villager": {"body": "female", "layers": ["body_human", "head_female", "hair_long_brown", "blouse_green", "pants_tan", "shoes_brown"]},
+		"blacksmith": {"body": "male", "layers": ["body_human", "head_male", "hair_buzzcut_black", "beard_black", "pants_black", "boots_black", "apron_leather"]},
+		"healer": {"body": "female", "layers": ["body_human", "head_female", "hair_long_blonde", "robe_white", "shoes_brown"]},
+		"guard": {"body": "male", "layers": ["body_human", "head_male", "hair_plain_brown", "shirt_white", "pants_gray", "boots_black", "armor_chain", "tabard_red", "helmet_nasal", "sword_iron", "shield_iron"]},
+		"mage_trainer": {"body": "male", "layers": ["body_human", "head_elderly", "hair_long_white", "beard_white", "shirt_purple", "pants_black", "shoes_brown", "hat_wizard", "staff_arcane"]}
+	},
+	"mobs": {
+		"skeleton": {"body": "male", "layers": ["body_skeleton", "head_skeleton", "sword_rusty"]},
+		"skeleton_warrior": {"body": "male", "scale": 1.25, "layers": ["body_skeleton", "head_skeleton", "armor_plate", "helmet_barbuta", "sword_iron", "shield_iron"]},
+		"zombie": {"body": "male", "layers": ["body_zombie", "head_zombie", "pants_brown"]},
+		"orc": {"body": "male", "scale": 1.1, "layers": ["body_green", "head_orc", "pants_brown", "armor_leather", "axe_war"]},
+		"goblin": {"body": "teen", "scale": 0.85, "layers": ["body_green", "head_goblin", "shirt_brown", "pants_brown", "shoes_brown", "dagger"]},
+		"goblin_archer": {"body": "teen", "scale": 0.85, "layers": ["body_green", "head_goblin", "shirt_white", "pants_brown", "shoes_brown", "bow_short"]},
+		"troll": {"body": "muscular", "scale": 1.3, "layers": ["body_troll", "head_troll", "pants_brown", "club"]},
+		"cave_troll": {"body": "muscular", "scale": 1.4, "layers": ["body_cave_troll", "head_cave_troll", "pants_brown", "club"]},
+		"orc_shaman": {"body": "male", "layers": ["body_green", "head_orc", "shirt_brown", "pants_brown", "boots_brown", "hood_black", "staff_bone"]},
+		"necromancer": {"body": "male", "scale": 1.15, "layers": ["body_pale", "head_pale", "shirt_black", "pants_black", "boots_black", "hood_black", "staff_necro"]}
+	}
+}
