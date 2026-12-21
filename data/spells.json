@@ -32,5 +32,69 @@
 		"cooldown": 1.2,
 		"skill_track": "magic",
 		"color": [0.5, 1.0, 0.5]
+	},
+	"fire_bolt": {
+		"name": "Seta de Fogo",
+		"type": "projectile",
+		"resource": "mana",
+		"cost": 25,
+		"damage": 32,
+		"speed": 300,
+		"range": 340,
+		"cooldown": 1.0,
+		"skill_track": "magic",
+		"color": [1.0, 0.45, 0.2],
+		"classes": ["mage"]
+	},
+	"ice_lance": {
+		"name": "Lança de Gelo",
+		"type": "projectile",
+		"resource": "mana",
+		"cost": 22,
+		"damage": 22,
+		"speed": 360,
+		"range": 360,
+		"cooldown": 1.2,
+		"skill_track": "magic",
+		"color": [0.6, 0.9, 1.0],
+		"slow": { "factor": 0.5, "duration": 2.5 },
+		"classes": ["mage"]
+	},
+	"whirlwind": {
+		"name": "Redemoinho",
+		"type": "area",
+		"resource": "stamina",
+		"cost": 35,
+		"damage": 22,
+		"radius": 72,
+		"cooldown": 2.5,
+		"skill_track": "melee",
+		"color": [0.9, 0.9, 0.95],
+		"classes": ["knight"]
+	},
+	"holy_arrow": {
+		"name": "Flecha Sagrada",
+		"type": "projectile",
+		"resource": "mana",
+		"cost": 20,
+		"damage": 24,
+		"speed": 400,
+		"range": 400,
+		"cooldown": 0.9,
+		"skill_track": "ranged",
+		"color": [1.0, 0.95, 0.55],
+		"bonus_vs": { "skeleton": 2.0, "necromancer": 2.0 },
+		"classes": ["paladin"]
+	},
+	"great_heal": {
+		"name": "Grande Cura",
+		"type": "self_heal",
+		"resource": "mana",
+		"cost": 45,
+		"amount": 80,
+		"cooldown": 2.5,
+		"skill_track": "magic",
+		"color": [0.3, 1.0, 0.6],
+		"classes": ["mage", "paladin"]
 	}
 }

@@ -68,7 +68,8 @@
 		},
 		"loot": [
 			{ "item_id": "bone", "count": 1 },
-			{ "item_id": "gold_coin", "count": 15 }
+			{ "item_id": "gold_coin", "count": 15 },
+			{ "item_id": "iron_shield", "count": 1, "chance": 0.04 }
 		]
 	},
 	"troll": {
@@ -86,7 +87,135 @@
 		},
 		"loot": [
 			{ "item_id": "troll_hide", "count": 1 },
-			{ "item_id": "gold_coin", "count": 50 }
+			{ "item_id": "gold_coin", "count": 50 },
+			{ "item_id": "lost_amulet", "count": 1, "only_during_quest": "troll_amulet" }
+		]
+	},
+	"bat": {
+		"name": "Morcego",
+		"max_hp": 22,
+		"move_speed": 110.0,
+		"aggro_range": 260.0,
+		"attack_range": 24.0,
+		"attack_damage": 3,
+		"attack_cooldown": 0.9,
+		"xp_reward": 18,
+		"visual": {
+			"body_color": [0.3, 0.22, 0.35, 1.0],
+			"body_size": [18, 10]
+		},
+		"loot": [
+			{ "item_id": "bat_wing", "count": 1, "chance": 0.6 },
+			{ "item_id": "gold_coin", "count": 3 }
+		]
+	},
+	"slime": {
+		"name": "Slime",
+		"max_hp": 45,
+		"move_speed": 35.0,
+		"aggro_range": 180.0,
+		"attack_range": 24.0,
+		"attack_damage": 5,
+		"attack_cooldown": 1.5,
+		"xp_reward": 30,
+		"visual": {
+			"body_color": [0.4, 0.85, 0.45, 0.85],
+			"body_size": [20, 16]
+		},
+		"loot": [
+			{ "item_id": "slime_gel", "count": 1, "chance": 0.7 },
+			{ "item_id": "healing_herb", "count": 1, "chance": 0.5 },
+			{ "item_id": "gold_coin", "count": 4 }
+		]
+	},
+	"goblin": {
+		"name": "Goblin",
+		"max_hp": 60,
+		"move_speed": 85.0,
+		"aggro_range": 240.0,
+		"attack_range": 26.0,
+		"attack_damage": 7,
+		"attack_cooldown": 1.1,
+		"xp_reward": 50,
+		"visual": {
+			"body_color": [0.55, 0.6, 0.25, 1.0],
+			"body_size": [18, 22]
+		},
+		"loot": [
+			{ "item_id": "goblin_ear", "count": 1 },
+			{ "item_id": "gold_coin", "count": 10 },
+			{ "item_id": "leather_cap", "count": 1, "chance": 0.05 }
+		]
+	},
+	"goblin_archer": {
+		"name": "Goblin Arqueiro",
+		"max_hp": 45,
+		"move_speed": 70.0,
+		"aggro_range": 300.0,
+		"attack_range": 200.0,
+		"attack_damage": 6,
+		"attack_cooldown": 1.8,
+		"xp_reward": 60,
+		"ranged": {
+			"projectile_speed": 260.0,
+			"projectile_range": 300.0,
+			"color": [0.75, 0.6, 0.35]
+		},
+		"visual": {
+			"body_color": [0.45, 0.55, 0.2, 1.0],
+			"body_size": [18, 22]
+		},
+		"loot": [
+			{ "item_id": "goblin_ear", "count": 1 },
+			{ "item_id": "gold_coin", "count": 12 },
+			{ "item_id": "short_bow", "count": 1, "chance": 0.05 }
+		]
+	},
+	"orc": {
+		"name": "Orc",
+		"max_hp": 160,
+		"move_speed": 65.0,
+		"aggro_range": 250.0,
+		"attack_range": 30.0,
+		"attack_damage": 13,
+		"attack_cooldown": 1.4,
+		"xp_reward": 150,
+		"defense": 4,
+		"visual": {
+			"body_color": [0.4, 0.52, 0.3, 1.0],
+			"body_size": [30, 34]
+		},
+		"loot": [
+			{ "item_id": "orc_tusk", "count": 1 },
+			{ "item_id": "gold_coin", "count": 30 },
+			{ "item_id": "iron_helmet", "count": 1, "chance": 0.05 },
+			{ "item_id": "battle_axe", "count": 1, "chance": 0.02 }
+		]
+	},
+	"necromancer": {
+		"name": "Necromante",
+		"max_hp": 400,
+		"move_speed": 45.0,
+		"aggro_range": 320.0,
+		"attack_range": 230.0,
+		"attack_damage": 16,
+		"attack_cooldown": 1.6,
+		"xp_reward": 600,
+		"defense": 3,
+		"ranged": {
+			"projectile_speed": 240.0,
+			"projectile_range": 320.0,
+			"color": [0.55, 0.2, 0.7]
+		},
+		"visual": {
+			"body_color": [0.25, 0.1, 0.3, 1.0],
+			"body_size": [26, 34]
+		},
+		"loot": [
+			{ "item_id": "dark_essence", "count": 2 },
+			{ "item_id": "gold_coin", "count": 120 },
+			{ "item_id": "arcane_staff", "count": 1, "chance": 0.1 },
+			{ "item_id": "scroll_great_heal", "count": 1, "chance": 0.25 }
 		]
 	}
 }

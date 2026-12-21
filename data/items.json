@@ -41,6 +41,41 @@
 		"value": 30,
 		"stack": true
 	},
+	"bat_wing": {
+		"name": "Asa de Morcego",
+		"description": "Membrana fina e coriácea. Usada em poções baratas.",
+		"type": "misc",
+		"value": 4,
+		"stack": true
+	},
+	"slime_gel": {
+		"name": "Gel de Slime",
+		"description": "Gosma pegajosa que nunca seca por completo.",
+		"type": "misc",
+		"value": 5,
+		"stack": true
+	},
+	"goblin_ear": {
+		"name": "Orelha de Goblin",
+		"description": "Prova de que um goblin não incomoda mais ninguém.",
+		"type": "misc",
+		"value": 8,
+		"stack": true
+	},
+	"orc_tusk": {
+		"name": "Presa de Orc",
+		"description": "Marfim grosseiro. Ferreiros usam como cabo de faca.",
+		"type": "misc",
+		"value": 20,
+		"stack": true
+	},
+	"dark_essence": {
+		"name": "Essência Sombria",
+		"description": "Fumaça escura presa num frasco. Gela os dedos.",
+		"type": "misc",
+		"value": 60,
+		"stack": true
+	},
 	"small_health_potion": {
 		"name": "Poção de Cura Pequena",
 		"description": "Restaura 25 HP ao usar.",
@@ -56,5 +91,218 @@
 		"value": 30,
 		"stack": true,
 		"use_effect": { "mana": 20 }
+	},
+	"health_potion": {
+		"name": "Poção de Cura",
+		"description": "Restaura 60 HP ao usar.",
+		"type": "potion",
+		"value": 60,
+		"stack": true,
+		"use_effect": { "heal": 60 }
+	},
+	"mana_potion": {
+		"name": "Poção de Mana",
+		"description": "Restaura 50 de mana ao usar.",
+		"type": "potion",
+		"value": 60,
+		"stack": true,
+		"use_effect": { "mana": 50 }
+	},
+	"stamina_potion": {
+		"name": "Poção de Vigor",
+		"description": "Restaura 60 de stamina ao usar.",
+		"type": "potion",
+		"value": 40,
+		"stack": true,
+		"use_effect": { "stamina": 60 }
+	},
+	"rusty_sword": {
+		"name": "Espada Enferrujada",
+		"description": "Já viu dias melhores, mas ainda corta.",
+		"type": "weapon",
+		"value": 20,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 3, "classes": ["knight", "paladin"] }
+	},
+	"iron_sword": {
+		"name": "Espada de Ferro",
+		"description": "Lâmina simples mas funcional.",
+		"type": "weapon",
+		"value": 150,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 7, "classes": ["knight", "paladin"] }
+	},
+	"battle_axe": {
+		"name": "Machado de Batalha",
+		"description": "Pesado demais para quem não vive de combate.",
+		"type": "weapon",
+		"value": 400,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 12, "classes": ["knight"] }
+	},
+	"oak_staff": {
+		"name": "Cajado de Carvalho",
+		"description": "Madeira antiga que conduz um pouco de magia.",
+		"type": "weapon",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 1, "magic_power": 4, "classes": ["mage"] }
+	},
+	"arcane_staff": {
+		"name": "Cajado Arcano",
+		"description": "Runas pulsam ao longo do cabo.",
+		"type": "weapon",
+		"value": 450,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 2, "magic_power": 10, "classes": ["mage"] }
+	},
+	"short_bow": {
+		"name": "Arco Curto",
+		"description": "Leve e rápido de armar.",
+		"type": "weapon",
+		"value": 40,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 4, "ranged": true, "classes": ["paladin"] }
+	},
+	"elven_bow": {
+		"name": "Arco Élfico",
+		"description": "Curvatura perfeita, feito por mãos que não envelhecem.",
+		"type": "weapon",
+		"value": 450,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 9, "magic_power": 2, "ranged": true, "classes": ["paladin"] }
+	},
+	"leather_armor": {
+		"name": "Armadura de Couro",
+		"description": "Proteção básica para qualquer aventureiro.",
+		"type": "armor",
+		"value": 40,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 3 }
+	},
+	"chain_mail": {
+		"name": "Cota de Malha",
+		"description": "Anéis de ferro entrelaçados. Barulhenta, mas segura.",
+		"type": "armor",
+		"value": 200,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 6, "classes": ["knight", "paladin"] }
+	},
+	"plate_armor": {
+		"name": "Armadura de Placas",
+		"description": "Aço da cabeça aos pés. Só um cavaleiro aguenta o peso.",
+		"type": "armor",
+		"value": 600,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 10, "classes": ["knight"] }
+	},
+	"mage_robe": {
+		"name": "Manto de Mago",
+		"description": "Tecido bordado com fios encantados.",
+		"type": "armor",
+		"value": 200,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 2, "magic_power": 4, "classes": ["mage"] }
+	},
+	"leather_cap": {
+		"name": "Gorro de Couro",
+		"description": "Melhor que nada.",
+		"type": "helmet",
+		"value": 15,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1 }
+	},
+	"iron_helmet": {
+		"name": "Elmo de Ferro",
+		"description": "Protege a cabeça de golpes diretos.",
+		"type": "helmet",
+		"value": 120,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 3, "classes": ["knight", "paladin"] }
+	},
+	"wizard_hat": {
+		"name": "Chapéu de Mago",
+		"description": "Pontudo e cheio de estrelas bordadas.",
+		"type": "helmet",
+		"value": 150,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 3, "classes": ["mage"] }
+	},
+	"wooden_shield": {
+		"name": "Escudo de Madeira",
+		"description": "Tábuas reforçadas com uma faixa de ferro.",
+		"type": "shield",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "shield", "defense": 2, "classes": ["knight", "paladin"] }
+	},
+	"iron_shield": {
+		"name": "Escudo de Ferro",
+		"description": "Pesado e confiável.",
+		"type": "shield",
+		"value": 180,
+		"stack": false,
+		"equip": { "slot": "shield", "defense": 5, "classes": ["knight", "paladin"] }
+	},
+	"healing_herb": {
+		"name": "Erva Curativa",
+		"description": "Folhas perfumadas que a Curandeira usa nos seus remédios.",
+		"type": "quest",
+		"value": 0,
+		"stack": true
+	},
+	"sealed_letter": {
+		"name": "Carta Lacrada",
+		"description": "Uma carta do Guarda com o selo da cidade. Destino: o Ferreiro.",
+		"type": "quest",
+		"value": 0,
+		"stack": false
+	},
+	"lost_amulet": {
+		"name": "Amuleto Perdido",
+		"description": "Um amuleto de prata, arrancado das garras do troll.",
+		"type": "quest",
+		"value": 0,
+		"stack": false
+	},
+	"scroll_fire_bolt": {
+		"name": "Pergaminho: Seta de Fogo",
+		"description": "Ensina a magia Seta de Fogo. Somente magos.",
+		"type": "scroll",
+		"value": 150,
+		"stack": true,
+		"use_effect": { "learn_spell": "fire_bolt" }
+	},
+	"scroll_ice_lance": {
+		"name": "Pergaminho: Lança de Gelo",
+		"description": "Ensina a magia Lança de Gelo. Somente magos.",
+		"type": "scroll",
+		"value": 200,
+		"stack": true,
+		"use_effect": { "learn_spell": "ice_lance" }
+	},
+	"scroll_whirlwind": {
+		"name": "Pergaminho: Redemoinho",
+		"description": "Ensina a técnica Redemoinho. Somente cavaleiros.",
+		"type": "scroll",
+		"value": 175,
+		"stack": true,
+		"use_effect": { "learn_spell": "whirlwind" }
+	},
+	"scroll_holy_arrow": {
+		"name": "Pergaminho: Flecha Sagrada",
+		"description": "Ensina a magia Flecha Sagrada. Somente paladinos.",
+		"type": "scroll",
+		"value": 175,
+		"stack": true,
+		"use_effect": { "learn_spell": "holy_arrow" }
+	},
+	"scroll_great_heal": {
+		"name": "Pergaminho: Grande Cura",
+		"description": "Ensina a magia Grande Cura. Magos e paladinos.",
+		"type": "scroll",
+		"value": 250,
+		"stack": true,
+		"use_effect": { "learn_spell": "great_heal" }
 	}
 }
