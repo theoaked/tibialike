@@ -17,6 +17,9 @@ func _ready() -> void:
 	# Com 5 slots a barra fica mais larga que o rect do .tscn — crescer pros
 	# dois lados mantém ela centralizada.
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	# Com a fonte do tema os slots ficam mais altos que o rect: cresce pra
+	# cima (a barra fica colada no rodapé, sem sair da tela).
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	EventBus.class_applied.connect(_on_class_applied)
 	# Magia ganha por perk, barra reorganizada (PerkTree) ou save carregado.
 	EventBus.loadout_changed.connect(_rebuild_slots)

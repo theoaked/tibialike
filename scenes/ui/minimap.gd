@@ -285,7 +285,12 @@ func _draw() -> void:
 	for m in markers:
 		if m["focused"]:
 			_draw_marker(m)
-	draw_rect(r, C_BORDER, false, 2.0)
+	# Moldura de madeira do tema do HUD (assets/ui/medieval_hud_theme.tres);
+	# sem tema, a borda simples de antes.
+	if has_theme_stylebox("frame", "Minimap"):
+		draw_style_box(get_theme_stylebox("frame", "Minimap"), r.grow(4))
+	else:
+		draw_rect(r, C_BORDER, false, 2.0)
 
 func _draw_player() -> void:
 	if _player == null:
