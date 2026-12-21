@@ -3,19 +3,28 @@ extends CanvasLayer
 ## signals do componente Stats dele. Bind manual via `bind()` também é OK
 ## se for instanciar de forma diferente no futuro.
 
-@onready var hp_bar: ProgressBar = $Root/VBox/HPBar
-@onready var hp_label: Label = $Root/VBox/HPLabel
-@onready var mana_bar: ProgressBar = $Root/VBox/ManaBar
-@onready var mana_label: Label = $Root/VBox/ManaLabel
-@onready var stamina_bar: ProgressBar = $Root/VBox/StaminaBar
-@onready var stamina_label: Label = $Root/VBox/StaminaLabel
-@onready var xp_bar: ProgressBar = $Root/VBox/XPBar
-@onready var level_label: Label = $Root/VBox/LevelLabel
-@onready var gold_label: Label = $Root/VBox/GoldLabel
+@onready var hp_bar: ProgressBar = $Root/StatsPanel/Margin/VBox/HPBar
+@onready var hp_label: Label = $Root/StatsPanel/Margin/VBox/HPLabel
+@onready var mana_bar: ProgressBar = $Root/StatsPanel/Margin/VBox/ManaBar
+@onready var mana_label: Label = $Root/StatsPanel/Margin/VBox/ManaLabel
+@onready var stamina_bar: ProgressBar = $Root/StatsPanel/Margin/VBox/StaminaBar
+@onready var stamina_label: Label = $Root/StatsPanel/Margin/VBox/StaminaLabel
+@onready var xp_bar: ProgressBar = $Root/StatsPanel/Margin/VBox/XPBar
+@onready var level_label: Label = $Root/StatsPanel/Margin/VBox/LevelLabel
+@onready var gold_label: Label = $Root/StatsPanel/Margin/VBox/GoldLabel
 @onready var quest_tracker: PanelContainer = $Root/QuestTracker
 @onready var quest_name_label: Label = $Root/QuestTracker/Margin/VBox/QuestName
 @onready var quest_progress_label: Label = $Root/QuestTracker/Margin/VBox/QuestProgress
 @onready var toast: Label = $Root/Toast
+@onready var nameplates: NameplateLayer = $Root/Nameplates
+@onready var minimap: Minimap = $Root/Minimap
+@onready var boss_bar: PanelContainer = $Root/BossBar
+@onready var boss_name_label: Label = $Root/BossBar/Margin/VBox/BossName
+@onready var boss_hp_bar: ProgressBar = $Root/BossBar/Margin/VBox/BossHP
+
+## Ação que alterna o minimapa (MINI → mapa grande → oculto). Se não existir
+## no project.godot, é registrada em runtime com a tecla M (ver _ensure_input).
+const TOGGLE_MINIMAP_ACTION := "toggle_minimap"
 
 var _toast_tween: Tween
 
@@ -23,6 +32,7 @@ var stats: Stats
 var inventory: Inventory
 
 func _ready() -> void:
+	_ensure_input()
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null:
 		push_warning("HUD: nenhum nó no grupo 'player' encontrado")
@@ -41,6 +51,36 @@ func _ready() -> void:
 	# O tracker é montado dinamicamente (1 bloco por quest ativa); os 2
 	# labels do .tscn viram o primeiro bloco e os extras são criados aqui.
 	quest_progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+## Registra `toggle_minimap` (tecla M) em runtime se o project.godot não
+## tiver a ação — assim não disputamos a seção [input] (dono: Agente C).
+## Para mapear no gamepad, basta criar a ação no project.godot.
+func _ensure_input() -> void:
+	if InputMap.has_action(TOGGLE_MINIMAP_ACTION):
+		return
+	InputMap.add_action(TOGGLE_MINIMAP_ACTION)
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_M
+	InputMap.action_add_event(TOGGLE_MINIMAP_ACTION, ev)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(TOGGLE_MINIMAP_ACTION):
+		minimap.cycle_mode()
+		get_viewport().set_input_as_handled()
+
+func _process(_delta: float) -> void:
+	_update_boss_bar()
+
+## Barra grande no topo enquanto um chefe (rank "boss") está em combate.
+func _update_boss_bar() -> void:
+	var boss := nameplates.get_engaged_boss()
+	if boss == null:
+		boss_bar.visible = false
+		return
+	boss_bar.visible = true
+	boss_name_label.text = "%s  —  Nv %d" % [boss.mob_name, boss.level]
+	boss_hp_bar.max_value = boss.max_hp
+	boss_hp_bar.value = boss.hp
 
 func bind(player_stats: Stats) -> void:
 	stats = player_stats
@@ -107,12 +147,16 @@ func _refresh_tracker() -> void:
 		var quest_id: String = ids[i]
 		var quest_name := String(QuestDB.get_quest(quest_id).get("name", quest_id))
 		var progress := QuestLog.describe_progress(quest_id)
+		# Cor da quest = cor do marcador dela no minimapa (1ª = focada).
+		var qcolor := QuestTarget.color_for_index(i)
 		if i == 0:
 			quest_name_label.text = quest_name
+			quest_name_label.add_theme_color_override("font_color", qcolor)
 			quest_progress_label.text = progress
 			continue
 		var name_l := Label.new()
 		name_l.text = quest_name
+		name_l.add_theme_color_override("font_color", qcolor)
 		var prog_l := Label.new()
 		prog_l.text = progress
 		prog_l.modulate = quest_progress_label.modulate
