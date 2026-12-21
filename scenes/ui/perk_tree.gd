@@ -14,6 +14,10 @@ extends CanvasLayer
 ##
 ## Gamepad: foco navega entre nós/botões (d-pad/analógico), A confirma,
 ## B cancela o modo de escolha de slot / fecha.
+##
+## Visual: tema medieval global (assets/ui/medieval_theme.tres); aqui só as
+## cores de estado (modulate nos botões de madeira) e tintas escuras que
+## contrastam com o pergaminho.
 
 const NODE_SIZE := Vector2(176, 48)
 const COL_W := 212.0
@@ -32,6 +36,10 @@ const COLOR_PARTIAL := Color(1.0, 0.95, 0.7)
 const COLOR_AVAILABLE := Color(0.55, 1.0, 0.55)
 const COLOR_UNLOCKED := Color(1, 1, 1)
 const COLOR_LOCKED := Color(0.45, 0.45, 0.5)
+## Tintas (texto sobre pergaminho).
+const INK_GREEN := Color("2e7d1f")
+const INK_GOLD := Color("8a5a00")
+const INK_MUTED := Color("6e5638")
 
 var _class_id: String = ""
 var _selected: String = ""
@@ -76,7 +84,7 @@ func is_open() -> bool:
 func open(place_spell_id: String = "") -> void:
 	if GameState.player_class.is_empty():
 		return
-	if get_tree().paused and not visible:
+	if UIPause.is_blocked(self) and not visible:
 		# Outro painel modal aberto; abre quando ele fechar.
 		_pending_open = true
 		if not place_spell_id.is_empty():
@@ -89,8 +97,8 @@ func open(place_spell_id: String = "") -> void:
 	if _class_id != GameState.player_class:
 		_class_id = GameState.player_class
 		_build_tree()
-	get_tree().paused = true
 	show()
+	UIPause.acquire(self)
 	_refresh()
 	if not _place_spell.is_empty():
 		UIFocus.focus_first(_slots_row)
@@ -106,10 +114,10 @@ func close() -> void:
 	_swap_from = -1
 	hide()
 	get_viewport().gui_release_focus()
-	get_tree().paused = false
+	UIPause.release(self)
 
 func _process(_delta: float) -> void:
-	if _pending_open and not visible and not get_tree().paused:
+	if _pending_open and not visible and not UIPause.is_blocked(self):
 		open(_pending_place)
 
 func _on_tree_requested(place_spell_id: String) -> void:
@@ -138,7 +146,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if visible:
 			close()
 			get_viewport().set_input_as_handled()
-		elif not get_tree().paused:
+		elif not UIPause.is_blocked(self):
 			open()
 			get_viewport().set_input_as_handled()
 		return
@@ -168,11 +176,8 @@ func _build() -> void:
 
 	var panel := PanelContainer.new()
 	center.add_child(panel)
-	panel.add_theme_stylebox_override("panel", UIFocus.panel_style())
 	_root = panel
 	var margin := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 14)
 	panel.add_child(margin)
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
@@ -181,12 +186,13 @@ func _build() -> void:
 	var header := HBoxContainer.new()
 	vbox.add_child(header)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 22)
+	_title.theme_type_variation = &"TitleLabel"
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
 	_points_label = Label.new()
-	_points_label.add_theme_font_size_override("font_size", 18)
-	_points_label.modulate = COLOR_AVAILABLE
+	_points_label.theme_type_variation = &"HeaderLabel"
+	_points_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_points_label.add_theme_color_override("font_color", INK_GREEN)
 	header.add_child(_points_label)
 
 	var body := HBoxContainer.new()
@@ -197,17 +203,16 @@ func _build() -> void:
 	body.add_child(_tree_area)
 
 	var details := PanelContainer.new()
+	details.theme_type_variation = &"InsetPanel"
 	details.custom_minimum_size = Vector2(280, 0)
 	body.add_child(details)
 	var dm := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		dm.add_theme_constant_override("margin_" + side, 10)
 	details.add_child(dm)
 	var dv := VBoxContainer.new()
 	dv.add_theme_constant_override("separation", 8)
 	dm.add_child(dv)
 	_detail_name = Label.new()
-	_detail_name.add_theme_font_size_override("font_size", 18)
+	_detail_name.theme_type_variation = &"HeaderLabel"
 	_detail_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dv.add_child(_detail_name)
 	_detail_body = RichTextLabel.new()
@@ -273,7 +278,7 @@ func _build_tree() -> void:
 	for i in branches.size():
 		var bl := Label.new()
 		bl.text = String(branches[i])
-		bl.add_theme_font_size_override("font_size", 16)
+		bl.theme_type_variation = &"HeaderLabel"
 		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		bl.position = Vector2(TREE_LEFT + i * COL_W, 0)
 		bl.size = Vector2(NODE_SIZE.x, 24)
@@ -387,7 +392,7 @@ func _refresh() -> void:
 		b.tooltip_text = _describe(perk_id, false)
 	for line: Line2D in _lines:
 		var owned := PerkSystem.get_rank(String(line.get_meta("from"))) > 0
-		line.default_color = Color(0.95, 0.8, 0.4, 0.9) if owned else Color(0.4, 0.4, 0.45, 0.8)
+		line.default_color = Color(INK_GOLD, 0.95) if owned else Color(0.42, 0.34, 0.24, 0.55)
 	_refresh_details()
 	_refresh_loadout()
 
@@ -410,7 +415,7 @@ func _select(perk_id: String) -> void:
 func _refresh_details() -> void:
 	if _selected.is_empty():
 		_detail_name.text = "Selecione um talento"
-		_detail_body.text = "Cada level ganho dá 1 ponto.\n\n[color=#8cff8c]Verde[/color]: dá pra comprar agora.\n[color=#ffd15a]Dourado[/color]: comprado.\n[color=#777]Cinza[/color]: bloqueado."
+		_detail_body.text = "Cada level ganho dá 1 ponto.\n\n[color=#2e7d1f]Verde[/color]: dá pra comprar agora.\n[color=#8a5a00]Dourado[/color]: comprado.\n[color=#7a7068]Cinza[/color]: bloqueado."
 		_buy_button.disabled = true
 		_buy_button.text = "Comprar"
 		return
@@ -443,7 +448,7 @@ func _describe(perk_id: String, bbcode: bool) -> String:
 	for r in def.get("requires", []):
 		var ok := PerkSystem.get_rank(String(r)) > 0
 		var nm := String(PerkSystem.get_perk(String(r)).get("name", r))
-		reqs.append(nm if not bbcode else ("[color=%s]%s[/color]" % ["#8cff8c" if ok else "#ff8080", nm]))
+		reqs.append(nm if not bbcode else ("[color=%s]%s[/color]" % ["#2e7d1f" if ok else "#b0281a", nm]))
 	if not reqs.is_empty():
 		lines.append("Requer: " + ", ".join(reqs))
 	var min_level := int(def.get("min_level", 0))
@@ -478,7 +483,7 @@ func _refresh_loadout() -> void:
 	if off_bar.is_empty():
 		var l := Label.new()
 		l.text = "—"
-		l.modulate = Color(0.6, 0.6, 0.6)
+		l.theme_type_variation = &"MutedLabel"
 		_extra_row.add_child(l)
 	for sid in off_bar:
 		var b := Button.new()
@@ -489,13 +494,13 @@ func _refresh_loadout() -> void:
 		_extra_row.add_child(b)
 	if not _place_spell.is_empty():
 		_hint_label.text = "Escolha o slot da barra para %s (substitui a magia que estiver lá). B/Esc cancela." % String(SpellDB.get_spell(_place_spell).get("name", _place_spell))
-		_hint_label.modulate = COLOR_AVAILABLE
+		_hint_label.add_theme_color_override("font_color", INK_GREEN)
 	elif _swap_from >= 0:
 		_hint_label.text = "Escolha outro slot para trocar com o slot %d." % (_swap_from + 1)
-		_hint_label.modulate = COLOR_MAXED
+		_hint_label.add_theme_color_override("font_color", INK_GOLD)
 	else:
 		_hint_label.text = "Clique num slot e depois em outro para reorganizar a barra."
-		_hint_label.modulate = Color(0.75, 0.75, 0.8)
+		_hint_label.add_theme_color_override("font_color", INK_MUTED)
 
 func _enter_place_mode(spell_id: String) -> void:
 	_place_spell = spell_id

@@ -34,6 +34,7 @@ PlayerClassDB="*res://scripts/globals/player_class_db.gd"
 SaveSystem="*res://scripts/globals/save_system.gd"
 PerkSystem="*res://scripts/globals/perk_system.gd"
 WorldManager="*res://scripts/world/world_manager.gd"
+Grid="*res://scripts/world/grid.gd"
 VFX="*res://scripts/vfx/vfx.gd"
 
 [display]
@@ -41,6 +42,10 @@ VFX="*res://scripts/vfx/vfx.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+
+[gui]
+
+theme/custom="res://assets/ui/medieval_theme.tres"
 
 [input]
 

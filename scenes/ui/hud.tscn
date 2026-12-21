@@ -1,34 +1,11 @@
-[gd_scene load_steps=9 format=3 uid="uid://b1hud00001"]
+[gd_scene load_steps=8 format=3 uid="uid://b1hud00001"]
 
 [ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scenes/ui/spell_bar.gd" id="2_spellbar"]
 [ext_resource type="Script" path="res://scenes/ui/crosshair.gd" id="3_crosshair"]
 [ext_resource type="Script" path="res://scenes/ui/nameplate_layer.gd" id="4_nameplates"]
 [ext_resource type="Script" path="res://scenes/ui/minimap.gd" id="5_minimap"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_hudpanel"]
-bg_color = Color(0.06, 0.07, 0.1, 0.72)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.85, 0.78, 0.55, 0.45)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_bossbar"]
-bg_color = Color(0.08, 0.04, 0.1, 0.8)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.8, 0.25, 0.95)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+[ext_resource type="Theme" path="res://assets/ui/medieval_hud_theme.tres" id="6_hudtheme"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_bossfill"]
 bg_color = Color(0.75, 0.12, 0.15, 1)
@@ -41,6 +18,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+theme = ExtResource("6_hudtheme")
 
 [node name="Nameplates" type="Control" parent="Root"]
 anchors_preset = 15
@@ -53,16 +31,15 @@ script = ExtResource("4_nameplates")
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 316.0
-offset_bottom = 264.0
+offset_bottom = 200.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBox_hudpanel")
 
 [node name="Margin" type="MarginContainer" parent="Root/StatsPanel"]
 mouse_filter = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 0
 
 [node name="VBox" type="VBoxContainer" parent="Root/StatsPanel/Margin"]
 mouse_filter = 2
@@ -135,13 +112,12 @@ offset_right = -12.0
 offset_bottom = 288.0
 visible = false
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBox_hudpanel")
 
 [node name="Margin" type="MarginContainer" parent="Root/QuestTracker"]
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 0
 
 [node name="VBox" type="VBoxContainer" parent="Root/QuestTracker/Margin"]
 
@@ -161,14 +137,13 @@ offset_top = 40.0
 offset_right = 220.0
 offset_bottom = 90.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBox_bossbar")
 
 [node name="Margin" type="MarginContainer" parent="Root/BossBar"]
 mouse_filter = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 0
 
 [node name="VBox" type="VBoxContainer" parent="Root/BossBar/Margin"]
 mouse_filter = 2
@@ -178,7 +153,7 @@ theme_override_constants/separation = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 text = "Chefe"
 horizontal_alignment = 1
 

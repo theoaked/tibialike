@@ -64,13 +64,36 @@ func _physics_process(delta: float) -> void:
 	if n <= 0:
 		return
 	var map := _boss.get_parent()
-	for i in n:
+	var free_cells := _free_cells_around(Grid.cell_of(_boss), n)
+	for i in free_cells.size():
 		var m := ENEMY_SCENE.instantiate()
 		m.set("enemy_id", String(summon.get("mob_id", "skeleton")))
-		var ang := TAU * float(i) / float(n) + randf() * 0.6
-		m.position = _boss.position + Vector2.from_angle(ang) * 36.0
-		VFX.spawn("boss_summon", map.to_global(m.position) if map is Node2D else _boss.global_position)
+		# Grade (v4): cada lacaio nasce num tile livre em volta do chefe e já
+		# reserva o tile (senão dois lacaios disputariam o mesmo).
+		var center := Grid.cell_to_world(free_cells[i])
+		m.position = (map as Node2D).to_local(center) if map is Node2D else center
+		Grid.reserve(free_cells[i], m)
+		VFX.spawn("boss_summon", center)
 		map.add_child.call_deferred(m)
 		_minions.append(m)
+	if free_cells.is_empty():
+		return
 	var mob_name := String(MobDB.get_mob(String(_boss.get("enemy_id"))).get("name", "O chefe"))
 	EventBus.toast_requested.emit("%s invoca lacaios!" % mob_name)
+
+## Até `n` tiles livres (andáveis e desocupados) em anéis em volta de `c`
+## (raio 1 e depois 2), em ordem aleatória dentro de cada anel.
+func _free_cells_around(c: Vector2i, n: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for r in [1, 2]:
+		var ring: Array[Vector2i] = []
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) == r and Grid.can_enter(c + Vector2i(dx, dy)):
+					ring.append(c + Vector2i(dx, dy))
+		ring.shuffle()
+		for cell in ring:
+			if out.size() >= n:
+				return out
+			out.append(cell)
+	return out

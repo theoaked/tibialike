@@ -24,6 +24,9 @@ func _ready() -> void:
 	# então não precisamos do layer Interactable aqui.
 	collision_layer = 1
 	collision_mask = 0
+	# Grade (v4): NPC fica no centro do tile (bloqueia o tile inteiro na
+	# walkability do Grid, calculada a partir dos corpos estáticos do mapa).
+	position = Grid.snap(position)
 	if name_label:
 		name_label.text = npc_name
 

@@ -24,6 +24,12 @@ class_name CharacterVisual
 ## morte são chamados pelo dono (`play_attack`, `play_death`); a animação
 ## de magia (cast/shoot/attack) vem só do `SpellCaster._play_visual`, que
 ## conhece a direção da mira — o Visual não escuta `spell_cast`.
+##
+## Escala (v4, grade de tiles): todo personagem cabe ~1 tile. LPC usa
+## `base_scale()` (appearance.json → `defaults.scale.lpc`, 0,7) × o `scale`
+## da entrada (troll/chefes maiores, ≤ ~1,5 tile). Sprite DCSS usa
+## `static_scale_for_mob` (pelo `body_size` do mobs.json). O pé fica em
+## `FOOT_Y` (perto da borda de baixo do tile; o nó pai está no centro).
 
 signal death_finished
 
@@ -36,6 +42,12 @@ const ROW_RIGHT := 3
 const FPS := {"walk": 10.0, "slash": 15.0, "thrust": 16.0, "spellcast": 12.0, "shoot": 22.0, "hurt": 9.0}
 ## Distância (px) entre o centro do quadro LPC (64x64) e a sola do pé.
 const LPC_FOOT := 30.0
+## Altura do pé (px abaixo do centro do tile) — o tile vai até +16.
+const FOOT_Y := 12.0
+## Padrões se appearance.json não tiver `defaults.scale`.
+const DEFAULT_LPC_SCALE := 0.7
+## Sprite DCSS (32 px): escala = maior lado do body_size / isto.
+const DEFAULT_STATIC_DIV := 28.0
 const MOVE_EPS := 5.0
 const DEATH_HOLD := 0.35
 
@@ -69,7 +81,8 @@ var _frame_time := 0.0
 var _action := ""                 # animação de ação em curso ("" = nenhuma)
 var _dead := false
 var _time := 0.0
-var _foot_y := 14.0
+var _foot_y := FOOT_Y
+var _static_base_y := 0.0
 var _flash_color := MOB_FLASH
 var _flash_tween: Tween
 var _fx_tween: Tween
@@ -92,7 +105,6 @@ func _ready() -> void:
 	_flash_color = PLAYER_FLASH if kind == "player" else MOB_FLASH
 	match kind:
 		"player":
-			_foot_y = 14.0
 			var cls := GameState.player_class if not GameState.player_class.is_empty() else "knight"
 			_apply_class_entry(cls)
 			EventBus.class_applied.connect(set_class)
@@ -102,11 +114,10 @@ func _ready() -> void:
 			if eq and eq.has_signal("changed"):
 				eq.changed.connect(_on_equipment_node_changed.bind(eq))
 		"npc":
-			_foot_y = 14.0
 			var npc_id := String(p.get("npc_id"))
 			var e := LpcAppearance.entry("npcs", npc_id)
 			if e.is_empty():
-				_setup_static(SpriteLookup.for_npc(npc_id), false, 1.0)
+				_setup_static(SpriteLookup.for_npc(npc_id), false, 0.9)
 			else:
 				_set_base(e)
 		"enemy":
@@ -221,13 +232,13 @@ func _apply_class_entry(class_id: String) -> void:
 	if e.is_empty():
 		e = LpcAppearance.entry("classes", "knight")
 	if e.is_empty():
-		_setup_static(SpriteLookup.for_class(class_id), false, 1.0)
+		_setup_static(SpriteLookup.for_class(class_id), false, 0.9)
 		return
 	_set_base(e)
 
 func _set_base(e: Dictionary) -> void:
 	body_type = String(e.get("body", "male"))
-	lpc_scale = float(e.get("scale", 1.0))
+	lpc_scale = base_scale() * float(e.get("scale", 1.0))
 	_base_layers = e.get("layers", [])
 	_rebuild()
 
@@ -277,29 +288,38 @@ func _setup_static(tex: Texture2D, faces_left: bool, s: float) -> void:
 	_static_faces_left = faces_left
 	_rig.add_child(_static)
 	_rig.scale = Vector2(s, s)
-	_rig.position = Vector2.ZERO
+	# Base do sprite (32 px) perto do pé; sprites maiores crescem pra cima.
+	_static_base_y = minf(0.0, _foot_y + 2.0 - 16.0 * s)
+	_rig.position = Vector2(0, _static_base_y)
 	if _fallback_body:
 		_fallback_body.visible = false
 
-## Enemy: pé na base da colisão; LPC se houver aparência (ou "parente"
-## por convenção de id), senão sprite DCSS com escala proporcional ao
-## tamanho da colisão (troll > rato).
+## Enemy: pé em FOOT_Y; LPC se houver aparência (ou "parente" por
+## convenção de id), senão sprite DCSS com escala pelo body_size do
+## mobs.json (lobo > rato), limitada a ~1-1,4 tile.
 func _setup_enemy() -> void:
 	var p := get_parent()
 	if p == null:
 		return
-	var sz := Vector2(16, 14)
-	var cs := p.get_node_or_null("CollisionShape2D") as CollisionShape2D
-	if cs and cs.shape is RectangleShape2D:
-		sz = (cs.shape as RectangleShape2D).size
-	_foot_y = sz.y / 2.0
 	var mob_id := String(p.get("enemy_id"))
 	var e := LpcAppearance.mob_entry(mob_id)
 	if e.is_empty():
-		var s := clampf(maxf(sz.x, sz.y) / 24.0, 0.8, 2.2)
-		_setup_static(SpriteLookup.for_mob_fallback(mob_id), true, s)
+		_setup_static(SpriteLookup.for_mob_fallback(mob_id), true, static_scale_for_mob(mob_id))
 	else:
 		_set_base(e)
+
+## Escala base dos personagens LPC (appearance.json → defaults.scale.lpc).
+static func base_scale() -> float:
+	return float(LpcAppearance.entry("defaults", "scale").get("lpc", DEFAULT_LPC_SCALE))
+
+## Escala do sprite DCSS (32 px) de um mob sem LPC — também usada pelo
+## corpo (corpse.gd). Proporcional ao `visual.body_size` do mobs.json.
+static func static_scale_for_mob(mob_id: String) -> float:
+	var div := float(LpcAppearance.entry("defaults", "scale").get("static_div", DEFAULT_STATIC_DIV))
+	var sz: Array = MobDB.get_mob(mob_id).get("visual", {}).get("body_size", [])
+	if sz.size() < 2:
+		return 0.85
+	return clampf(maxf(float(sz[0]), float(sz[1])) / div, 0.7, 1.4)
 
 func _on_equipment_node_changed(eq: Node) -> void:
 	var slots: Variant = eq.get("slots")
@@ -438,10 +458,10 @@ func _tick_static() -> void:
 	if _fx_tween and _fx_tween.is_running():
 		return
 	if _moving:
-		_rig.position.y = -absf(sin(_time * 11.0)) * 2.5
+		_rig.position.y = _static_base_y - absf(sin(_time * 11.0)) * 2.5
 		_rig.rotation = sin(_time * 11.0) * 0.06
 	else:
-		_rig.position.y = sin(_time * 2.5) * 0.6
+		_rig.position.y = _static_base_y + sin(_time * 2.5) * 0.6
 		_rig.rotation = 0.0
 
 func _lunge(dir: Vector2, dist: float, dur: float) -> void:
@@ -452,8 +472,9 @@ func _lunge(dir: Vector2, dist: float, dur: float) -> void:
 	var d := dir.normalized() * dist if dir.length() > 0.001 else Vector2.ZERO
 	_rig.rotation = 0.0
 	_fx_tween = create_tween()
-	_fx_tween.tween_property(_rig, "position", d, dur * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_fx_tween.tween_property(_rig, "position", Vector2.ZERO, dur * 0.6)
+	var base := Vector2(0, _static_base_y)
+	_fx_tween.tween_property(_rig, "position", base + d, dur * 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_fx_tween.tween_property(_rig, "position", base, dur * 0.6)
 
 func _pulse() -> void:
 	if _static == null or _dead:
@@ -476,7 +497,7 @@ func _npc_look(delta: float) -> void:
 	if player == null or me == null:
 		return
 	var to := player.global_position - me.global_position
-	if to.length() < 80.0:
+	if to.length() < 72.0:
 		if _has_lpc:
 			face(to)
 		elif _static:

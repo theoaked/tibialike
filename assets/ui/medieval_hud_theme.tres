@@ -1,0 +1,68 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/ui/fonts/Jersey10-Regular.ttf" id="1_x8odp"]
+[ext_resource type="Texture2D" path="res://assets/ui/textures/frame_wood.png" id="2_0jjc0"]
+[ext_resource type="Texture2D" path="res://assets/ui/textures/panel_wood.png" id="3_bu40f"]
+[ext_resource type="Texture2D" path="res://assets/ui/textures/progress_bg.png" id="4_k45ly"]
+[ext_resource type="Texture2D" path="res://assets/ui/textures/progress_fill.png" id="5_ix2q7"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nxotj"]
+texture = ExtResource("2_0jjc0")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+draw_center = false
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6ocr4"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+texture = ExtResource("3_bu40f")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_h3opt"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("4_k45ly")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_46iaq"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("5_ix2q7")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+
+[resource]
+default_font = ExtResource("1_x8odp")
+default_font_size = 20
+HeaderLabel/base_type = &"Label"
+HeaderLabel/colors/font_color = Color(1, 0.84313726, 0.3529412, 1)
+HeaderLabel/fonts/font = ExtResource("1_x8odp")
+Label/colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
+Label/colors/font_outline_color = Color(0.08, 0.05, 0.02, 0.9)
+Label/colors/font_shadow_color = Color(0.08, 0.05, 0.02, 0.9)
+Label/constants/shadow_offset_x = 2
+Label/constants/shadow_offset_y = 2
+Minimap/styles/frame = SubResource("StyleBoxTexture_nxotj")
+PanelContainer/styles/panel = SubResource("StyleBoxTexture_6ocr4")
+ProgressBar/styles/background = SubResource("StyleBoxTexture_h3opt")
+ProgressBar/styles/fill = SubResource("StyleBoxTexture_46iaq")
