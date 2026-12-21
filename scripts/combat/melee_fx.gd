@@ -7,7 +7,8 @@ extends Node2D
 
 @export var duration: float = 0.15
 @export var arc_radius: float = 38.0
-@export var arc_half_angle_deg: float = 60.0
+## 67,5° ≈ três tiles (mirado ± 45°) no player.
+@export var arc_half_angle_deg: float = 67.5
 @export var arc_thickness: float = 4.0
 @export var arc_color: Color = Color(1, 1, 1, 0.85)
 
@@ -29,6 +30,11 @@ func _ready() -> void:
 func play(direction: Vector2) -> void:
 	if direction.length() < 0.001:
 		return
+	# Player na grade (v4): o golpe acerta o tile mirado + os 2 vizinhos
+	# (`melee_cells`, 8 direções) — o arco gira em passos de 45° pra
+	# cobrir exatamente esses 3 tiles.
+	if get_parent() and get_parent().has_method("melee_cells"):
+		direction = Vector2.from_angle(snappedf(direction.angle(), PI / 4.0))
 	rotation = direction.angle()
 	_flip = not _flip
 	visible = true
@@ -72,7 +78,7 @@ func _draw() -> void:
 		var f := float(i) / float(SEGMENTS)
 		var u := lerpf(tail, lead, f)  # 0 = cauda, 1 = ponta
 		var ang := sgn * lerpf(-half, half, u)
-		var thick := arc_thickness * 1.8 * pow(f, 0.8)
+		var thick := arc_thickness * 2.6 * pow(f, 0.8)
 		var dir := Vector2.from_angle(ang)
 		outer.append(dir * (arc_radius + thick * 0.35))
 		inner.append(dir * (arc_radius - thick))
@@ -83,10 +89,10 @@ func _draw() -> void:
 		var f1 := float(i) / float(SEGMENTS)
 		var a0 := arc_color.a * _alpha * f0
 		var a1 := arc_color.a * _alpha * f1
-		var co0 := Color(arc_color.r, arc_color.g, arc_color.b, a0 * 0.6)
-		var co1 := Color(arc_color.r, arc_color.g, arc_color.b, a1 * 0.6)
-		var ci0 := Color(arc_color.r, arc_color.g, arc_color.b, a0 * 0.1)
-		var ci1 := Color(arc_color.r, arc_color.g, arc_color.b, a1 * 0.1)
+		var co0 := Color(arc_color.r, arc_color.g, arc_color.b, a0 * 0.75)
+		var co1 := Color(arc_color.r, arc_color.g, arc_color.b, a1 * 0.75)
+		var ci0 := Color(arc_color.r, arc_color.g, arc_color.b, a0 * 0.2)
+		var ci1 := Color(arc_color.r, arc_color.g, arc_color.b, a1 * 0.2)
 		draw_primitive(PackedVector2Array([outer[i - 1], outer[i], inner[i], inner[i - 1]]),
 			PackedColorArray([co0, co1, ci1, ci0]), PackedVector2Array())
 	# Fio brilhante na borda externa, mais forte perto da ponta.

@@ -43,6 +43,7 @@ const Z_TOP := 5
 const Z_NUMBERS := 20
 ## Altura (px) acima da origem do personagem onde nascem os números.
 const NUMBER_HEIGHT := 20.0
+const NUMBER_STACK_TIME := 0.35
 ## "Tranco" visual do alvo atingido (px / s). Só mexe no nó `Visual`.
 const KNOCK_DIST := 3.0
 const KNOCK_TIME := 0.12
@@ -155,7 +156,7 @@ func damage_number(pos: Vector2, amount: int, kind: String = "normal") -> Node:
 	n.z_index = Z_NUMBERS
 	n.add_to_group("vfx")
 	parent.add_child(n)
-	n.global_position = pos + Vector2(randf_range(-6.0, 6.0), 0.0)
+	n.global_position = pos + Vector2(randf_range(-2.0, 2.0), 0.0)
 	_numbers.append(n)
 	return n
 
@@ -448,7 +449,7 @@ func _on_stats_damaged(amount: int, source: Node, st: Stats) -> void:
 	if is_instance_valid(source) and source is Node2D:
 		away = (pos - (source as Node2D).global_position).normalized()
 	if who.is_in_group("player"):
-		damage_number(pos + Vector2(0, -NUMBER_HEIGHT), amount, "player_hit")
+		damage_number(_number_pos(who), amount, "player_hit")
 		spawn("hit_player", pos, {"dir": away})
 		_knock(who, away)
 		return
@@ -459,7 +460,7 @@ func _on_stats_damaged(amount: int, source: Node, st: Stats) -> void:
 	elif is_instance_valid(source):
 		var sst := source.get_node_or_null("Stats") as Stats
 		crit = sst != null and sst.last_hit_crit
-	damage_number(pos + Vector2(0, -NUMBER_HEIGHT), amount, "crit" if crit else "normal")
+	damage_number(_number_pos(who), amount, "crit" if crit else "normal")
 	spawn("hit_crit" if crit else "hit_spark", pos, {"dir": away})
 	_knock(who, away)
 	if crit:
@@ -471,7 +472,7 @@ func _on_stats_healed(amount: int, st: Stats) -> void:
 	var who := st.get_parent() as Node2D
 	if who == null or not who.is_inside_tree():
 		return
-	damage_number(who.global_position + Vector2(0, -NUMBER_HEIGHT), amount, "heal")
+	damage_number(_number_pos(who), amount, "heal")
 
 func _on_stats_died(st: Stats) -> void:
 	if not is_instance_valid(st):
@@ -486,6 +487,19 @@ func _on_stats_died(st: Stats) -> void:
 		spawn("boss_death", who.global_position)
 	else:
 		spawn("death_puff", who.global_position)
+
+## Posição do número acima do personagem. Vários números seguidos no mesmo
+## alvo (< NUMBER_STACK_TIME) sobem em degraus e alternam de lado pra não
+## ficarem um em cima do outro.
+func _number_pos(who: Node2D) -> Vector2:
+	var now := Time.get_ticks_msec() / 1000.0
+	var last := float(who.get_meta("_vfx_num_t", -10.0))
+	var n := int(who.get_meta("_vfx_num_n", 0))
+	n = n + 1 if now - last < NUMBER_STACK_TIME else 0
+	who.set_meta("_vfx_num_t", now)
+	who.set_meta("_vfx_num_n", n)
+	var side := 0.0 if n == 0 else (7.0 if n % 2 == 1 else -7.0)
+	return who.global_position + Vector2(side, -NUMBER_HEIGHT - 7.0 * mini(n, 4))
 
 ## Tranco visual: empurra só o nó `Visual` alguns px pra longe da origem do
 ## golpe e volta. O corpo físico (e a grade) não se mexe.

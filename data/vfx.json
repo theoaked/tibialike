@@ -14,25 +14,25 @@
 		"arcane_sigil": {
 			"layer": "ground",
 			"parts": [
-				{"kind": "sigil", "radius": 15, "color": [0.55, 0.62, 1.0, 0.95], "time": 0.55, "points": 6, "spin": 1.6, "ellipse": 0.55}
+				{"kind": "sigil", "radius": 13, "color": [0.55, 0.62, 1.0, 0.95], "time": 0.55, "points": 6, "spin": 1.6, "ellipse": 0.55}
 			]
 		},
 		"fire_sigil": {
 			"layer": "ground",
 			"parts": [
-				{"kind": "sigil", "radius": 15, "color": [1.0, 0.5, 0.15, 0.95], "time": 0.55, "points": 5, "spin": 1.6, "ellipse": 0.55}
+				{"kind": "sigil", "radius": 13, "color": [1.0, 0.5, 0.15, 0.95], "time": 0.55, "points": 5, "spin": 1.6, "ellipse": 0.55}
 			]
 		},
 		"ice_sigil": {
 			"layer": "ground",
 			"parts": [
-				{"kind": "sigil", "radius": 15, "color": [0.62, 0.9, 1.0, 0.95], "time": 0.55, "points": 6, "spin": -1.2, "ellipse": 0.55}
+				{"kind": "sigil", "radius": 13, "color": [0.62, 0.9, 1.0, 0.95], "time": 0.55, "points": 6, "spin": -1.2, "ellipse": 0.55}
 			]
 		},
 		"holy_sigil": {
 			"layer": "ground",
 			"parts": [
-				{"kind": "sigil", "radius": 15, "color": [1.0, 0.9, 0.45, 0.95], "time": 0.55, "points": 8, "spin": 1.0, "ellipse": 0.55}
+				{"kind": "sigil", "radius": 13, "color": [1.0, 0.9, 0.45, 0.95], "time": 0.55, "points": 8, "spin": 1.0, "ellipse": 0.55}
 			]
 		},
 		"heal_sigil": {
@@ -273,7 +273,7 @@
 		"heal_glow": {
 			"follow": true,
 			"parts": [
-				{"kind": "flash", "size": 40, "color": [0.4, 1.0, 0.5, 0.5], "time": 0.45},
+				{"kind": "flash", "size": 36, "color": [0.4, 1.0, 0.5, 0.3], "time": 0.4},
 				{"kind": "particles", "texture": "plus", "amount": 12, "life": 0.85, "emission": "rect", "rect": [20, 18], "offset": [0, 2], "direction": "up", "spread": 10, "speed": [18, 35], "scale": [0.6, 1.0], "scale_end": 0.6, "color": [0.55, 1, 0.55, 1.0], "local": true, "explosiveness": 0.5},
 				{"kind": "particles", "texture": "soft", "amount": 10, "life": 0.7, "emission": "rect", "rect": [22, 16], "direction": "up", "spread": 15, "speed": [10, 25], "scale": [0.15, 0.3], "color": [0.4, 1.0, 0.5, 1.0], "additive": true, "local": true, "explosiveness": 0.4},
 				{"kind": "ring", "radius": 16, "from": 0.4, "color": [0.4, 1.0, 0.5, 0.9], "width": 2, "time": 0.5, "ellipse": 0.45}
@@ -282,8 +282,8 @@
 		"great_heal_glow": {
 			"follow": true,
 			"parts": [
-				{"kind": "pillar", "height": 70, "width": 26, "bottom": 12, "color": [0.6, 1, 0.7, 0.55], "time": 0.8},
-				{"kind": "flash", "size": 56, "color": [0.4, 1.0, 0.5, 0.6], "time": 0.55},
+				{"kind": "pillar", "height": 70, "width": 26, "bottom": 12, "color": [0.6, 1, 0.7, 0.35], "time": 0.8},
+				{"kind": "flash", "size": 50, "color": [0.4, 1.0, 0.5, 0.3], "time": 0.5},
 				{"kind": "particles", "texture": "plus", "amount": 20, "life": 1.0, "emission": "rect", "rect": [26, 20], "direction": "up", "spread": 10, "speed": [20, 45], "scale": [0.7, 1.2], "scale_end": 0.6, "color": [0.6, 1, 0.6, 1.0], "local": true, "explosiveness": 0.4},
 				{"kind": "particles", "texture": "star", "amount": 12, "life": 0.8, "emission": "ring", "emission_radius": 18, "radial_accel": -40, "gravity": [0, -30], "speed": [5, 10], "scale": [0.5, 0.9], "color": [0.85, 1, 0.8, 1.0], "additive": true, "local": true},
 				{"kind": "ring", "radius": 24, "from": 0.3, "color": [0.4, 1.0, 0.5, 0.9], "width": 2.5, "time": 0.6, "ellipse": 0.45},
@@ -320,7 +320,7 @@
 			"parts": [
 				{"kind": "spawn", "id": "slam_ground"},
 				{"kind": "ring", "radius_mult": 1.0, "from": 0.1, "color": [0.9, 0.75, 0.5, 1.0], "width": 5, "time": 0.35},
-				{"kind": "particles", "texture": "smoke", "amount": 26, "life": 0.7, "emission": "circle", "emission_radius": 10, "speed": [90, 150], "damping": 200, "scale": [0.45, 0.8], "color": [0.72, 0.6, 0.45, 0.7], "color_end": [0.72, 0.6, 0.45, 0.0]},
+				{"kind": "particles", "texture": "smoke", "amount": 26, "life": 0.7, "emission": "ring", "emission_radius": 16, "speed": [90, 150], "damping": 200, "scale": [0.45, 0.8], "color": [0.72, 0.6, 0.45, 0.7], "color_end": [0.72, 0.6, 0.45, 0.0]},
 				{"kind": "particles", "texture": "rock", "amount": 14, "life": 0.6, "direction": "up", "spread": 70, "speed": [60, 130], "gravity": [0, 320], "spin": 500, "scale": [0.6, 1.0], "scale_end": 1.0, "color": [0.55, 0.45, 0.35, 1.0]},
 				{"kind": "shake", "strength": 4.0, "time": 0.3}
 			]
@@ -366,7 +366,7 @@
 		"arrow_rain": {
 			"parts": [
 				{"kind": "spawn", "id": "arrow_rain_marker"},
-				{"kind": "faller", "sprite": "res://assets/sprites/fx/arrow_shot.png", "size": 16, "count": 12, "radius_mult": 1.0, "window": 0.45, "time": 0.2, "height": 140, "drift": -24, "color": [1, 1, 1, 1.0], "impact": "arrow_land", "shadow_size": 3}
+				{"kind": "faller", "sprite": "res://assets/sprites/fx/arrow_shot.png", "size": 26, "count": 12, "radius_mult": 1.0, "window": 0.45, "time": 0.2, "height": 140, "drift": -24, "color": [1, 1, 1, 1.0], "impact": "arrow_land", "shadow_size": 3}
 			]
 		},
 		"arrow_rain_marker": {
@@ -385,7 +385,7 @@
 			"type": "aura",
 			"color": [1.0, 0.35, 0.2, 0.9],
 			"ring": {
-				"radius": 15,
+				"radius": 12,
 				"y": 12,
 				"dashes": 6,
 				"width": 2,
@@ -413,13 +413,13 @@
 			"color": [0.8, 0.86, 0.96, 0.95],
 			"tint": [0.85, 0.92, 1.15],
 			"ring": {
-				"radius": 15,
+				"radius": 12,
 				"y": 12,
 				"width": 2
 			},
 			"orbit": {
 				"count": 3,
-				"radius": 13,
+				"radius": 11,
 				"y": -2,
 				"texture": "star",
 				"size": 7,
@@ -441,15 +441,15 @@
 			"type": "aura",
 			"color": [0.65, 0.55, 1.0, 0.95],
 			"ring": {
-				"radius": 16,
+				"radius": 13,
 				"y": 12,
 				"dashes": 8,
 				"width": 1.5,
 				"spin": -1.5
 			},
 			"bubble": {
-				"radius": 18,
-				"y": -2
+				"radius": 17,
+				"y": -3
 			},
 			"particles": {
 				"texture": "star",
@@ -468,21 +468,21 @@
 			"type": "aura",
 			"color": [1.0, 0.9, 0.45, 0.95],
 			"ring": {
-				"radius": 15,
+				"radius": 12,
 				"y": 12,
 				"width": 1.5
 			},
 			"halo": {
-				"radius": 7,
-				"y": -25
+				"radius": 6,
+				"y": -21
 			},
 			"particles": {
 				"texture": "star",
 				"amount": 8,
 				"life": 1.0,
 				"emission": "rect",
-				"rect": [24, 4],
-				"offset": [0, -24],
+				"rect": [20, 4],
+				"offset": [0, -20],
 				"direction": "down",
 				"spread": 10,
 				"speed": [12, 22],
@@ -520,8 +520,8 @@
 			"color": [1, 0.9, 0.35, 1.0],
 			"orbit": {
 				"count": 3,
-				"radius": 8,
-				"y": -20,
+				"radius": 7,
+				"y": -18,
 				"texture": "star",
 				"size": 6,
 				"speed": 6.0
@@ -587,7 +587,7 @@
 				{"kind": "ring", "radius": 70, "from": 0.1, "color": [1, 0.8, 0.4, 1.0], "width": 5, "fill": 0.15, "time": 0.45},
 				{"kind": "ring", "radius": 100, "from": 0.1, "color": [0.62, 0.3, 0.95, 0.8], "width": 3, "time": 0.6, "delay": 0.12},
 				{"kind": "particles", "texture": "spark", "amount": 32, "life": 0.6, "speed": [120, 220], "damping": 200, "align": true, "scale": [0.5, 0.8], "color": [1, 0.85, 0.4, 1.0], "additive": true},
-				{"kind": "particles", "texture": "smoke", "amount": 24, "life": 1.1, "emission": "circle", "emission_radius": 12, "speed": [30, 70], "damping": 30, "gravity": [0, -20], "scale": [0.6, 1.0], "color": [0.35, 0.25, 0.4, 0.75], "delay": 0.1},
+				{"kind": "particles", "texture": "smoke", "amount": 24, "life": 1.1, "emission": "circle", "emission_radius": 12, "speed": [30, 70], "damping": 30, "gravity": [0, -20], "scale": [0.5, 0.85], "color": [0.55, 0.45, 0.6, 0.45], "delay": 0.1},
 				{"kind": "particles", "texture": "star", "amount": 16, "life": 0.9, "speed": [40, 90], "damping": 60, "scale": [0.6, 1.1], "color": [1, 0.95, 0.6, 1.0], "additive": true, "delay": 0.2},
 				{"kind": "shake", "strength": 6.0, "time": 0.5}
 			]

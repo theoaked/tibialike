@@ -27,6 +27,8 @@ func _ready() -> void:
 	var st: Dictionary = STYLES[kind]
 	_label = Label.new()
 	var settings := LabelSettings.new()
+	# Fonte padrão do engine (não a do tema medieval da UI): números limpos.
+	settings.font = ThemeDB.fallback_font
 	settings.font_size = int(st["size"])
 	settings.font_color = st["color"]
 	settings.outline_size = 5
@@ -42,6 +44,7 @@ func _ready() -> void:
 			_label.text = str(amount)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label.theme_type_variation = &""
 	add_child(_label)
 	_label.reset_size()
 	_label.position = -_label.size / 2.0

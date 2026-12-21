@@ -91,6 +91,16 @@ esquerda; o `CharacterVisual` espelha quando o mob anda para a direita.
   `python tools/build_lpc.py <clone>`.
 - Quais partes cada classe/item/NPC/mob usa: `data/appearance.json`.
 
+## Efeitos visuais (rodada v4)
+
+Texturas de partícula em `vfx/` (`soft`, `glow`, `ring`, `spark`, `star`,
+`plus`, `shard`, `smoke`, `rock`): **geradas por código** em
+`tools/build_vfx_textures.py` (Pillow, semente fixa) — liberadas como
+**CC0** junto com o projeto. São brancas/cinza com alfa; a cor vem do
+efeito (`data/vfx.json`). O meteoro e a chuva de flechas reaproveitam
+`sprites/fx/fire_bolt.png` e `sprites/fx/arrow_shot.png` (DCSS, CC0, abaixo).
+Regenerar: `python tools/build_vfx_textures.py` e depois o import do Godot.
+
 ## Ícones da rodada v3 (dungeons)
 
 Gerados por `tools/build_item_icons_v3.py` a partir de
