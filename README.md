@@ -10,6 +10,12 @@ magias, talentos, quests, diálogos, lojas, classes, baús, aparência) fica em
 arquivos JSON em `data/` — dá pra adicionar coisa nova sem mexer em código
 (ver [`docs/adding_content.md`](docs/adding_content.md)).
 
+Como no Tibia, tudo anda **tile a tile** numa grade de 32 px (player e
+mobs), uma criatura por tile. Os menus têm **tema medieval** (pergaminho e
+madeira), os itens mostram **descrição e comparação** com o que você tem
+equipado, e as magias têm **efeitos visuais** próprios, números de dano
+flutuantes e tremor de tela.
+
 Funciona com **teclado + mouse** ou **controle (gamepad)**.
 
 ## Pré-requisitos
@@ -49,12 +55,12 @@ Funciona com **teclado + mouse** ou **controle (gamepad)**.
 
 | Tecla | Ação |
 |---|---|
-| `W A S D` ou setas | Mover |
-| `Mouse esquerdo` (segurar) | Ataque corpo a corpo na direção da mira (gasta stamina) |
+| `W A S D` ou setas | Andar tile a tile (segurar = anda sem parar; duas teclas juntas = diagonal) |
+| `Mouse esquerdo` (segurar) | Ataque corpo a corpo na direção da mira (gasta stamina) — acerta 3 tiles à frente |
 | `Mouse esquerdo` em cima de um corpo/NPC/baú próximo | Interage com ele (em vez de atacar) |
 | `1` `2` `3` `4` `5` | Lançar a magia do slot correspondente da barra inferior |
-| `E` | Interagir com o que estiver mais perto: NPC, corpo, baú ou escada |
-| `I` | Abrir/fechar inventário + equipamento |
+| `E` | Interagir com o que estiver mais perto, num dos 8 tiles em volta: NPC, corpo, baú ou escada |
+| `I` | Abrir/fechar inventário + equipamento (o jogo **pausa** enquanto está aberto) |
 | `P` | Abrir/fechar a árvore de talentos |
 | `M` | Minimapa: pequeno → mapa grande → oculto → pequeno… |
 | `Esc` | Fechar o painel aberto (loja, diálogo, loot, árvore, inventário) |
@@ -71,7 +77,7 @@ Back = Share/Create, Start = Options).
 
 | Botão | Ação |
 |---|---|
-| Analógico esquerdo ou d-pad | Mover |
+| Analógico esquerdo ou d-pad | Andar tile a tile (o analógico vira uma das 8 direções) |
 | Analógico direito | Mirar (a crosshair segue). Solto, a mira continua na última direção por ~0,6 s e depois segue a direção do movimento |
 | `RT` (gatilho direito, segurar) | Ataque corpo a corpo |
 | `X` / `Y` / `LT` / `LB` / `RB` | Magias dos slots 1 / 2 / 3 / 4 / 5 (`B` fica só para fechar/cancelar) |
@@ -81,11 +87,44 @@ Back = Share/Create, Start = Options).
 | `L3` (apertar o analógico esquerdo) | Minimapa (alterna os modos) |
 
 Dentro dos painéis (inventário, loja, diálogo, loot, árvore, level-up):
-**d-pad/analógico** move o foco entre os botões, **A** confirma e **B**
-fecha/cancela. Save/load (F5/F9) só pelo teclado.
+**d-pad/analógico** move o foco entre os botões (o botão em foco ganha uma
+moldura dourada), **A** confirma e **B** fecha/cancela. Todos esses painéis
+pausam o jogo. Na loja e no saque, depois de comprar/vender/pegar o foco
+continua no mesmo item (ou passa pro vizinho, se o item acabou). Save/load
+(F5/F9) só pelo teclado.
 
 Você pode alternar entre mouse e controle a qualquer momento: o jogo usa
 como mira o último dispositivo que você mexeu.
+
+## Movimento em grade (tiles)
+
+O mapa é uma grade de **tiles de 32 px** (a mesma do TileMap). Player e
+mobs ficam sempre **no centro de um tile** quando parados.
+
+- **Andar**: cada toque anda 1 tile, com movimento suave entre os centros.
+  Segurando a direção, os passos se encadeiam sem pausa.
+- **Velocidade**: o player anda ~4,4 tiles/s (`speed` 140 px/s ÷ 32;
+  talentos/buffs de velocidade somam). Cada mob tem a sua (`move_speed`).
+- **Diagonal**: permitida (duas teclas, ou o analógico inclinado). Leva
+  **×1,4** o tempo de um passo reto e **não corta quina**: só anda na
+  diagonal se os dois tiles ao lado (horizontal e vertical) estiverem
+  livres de parede. Se a diagonal estiver bloqueada, o player tenta o passo
+  reto no eixo mais inclinado.
+- **Uma criatura por tile**: ninguém atravessa ninguém. O tile de destino é
+  reservado no começo do passo, então dois mobs nunca entram no mesmo tile.
+  Bloqueado, o player só **vira** para a direção (sem andar).
+- **Golpe corpo a corpo**: acerta o tile mirado (8 direções) **e os 2
+  vizinhos dele** — um arco de 3 tiles na frente. Mirando à direita, acerta
+  direita, direita-cima e direita-baixo.
+- **Interagir** (`E`/`A`): alcança os **8 tiles em volta** (1,5 tile).
+- **Mobs** perseguem pela grade desviando de paredes e de outras criaturas
+  (pathfinding A*). Os de corpo a corpo atacam quando estão num dos 8 tiles
+  vizinhos. Os de distância atiram com linha de visão e **recuam um tile**
+  se você chegar a menos de 4 tiles.
+- **Continuam livres** (não presos à grade): projéteis, a mira e o raio das
+  magias de área (medido em px).
+- **Escala**: os personagens cabem em ~1 tile; troll e chefes são maiores
+  (até ~1,5 tile).
 
 ## Classes
 
@@ -197,11 +236,46 @@ Todas em `data/spells.json`. Dano/cura mostrados são os valores base.
   as magias. Talentos de "custo" deixam magias e golpes mais baratos.
 - Com o controle, magias "no ponto mirado" caem a ~150 px na direção da mira.
 
+### Efeito visual de cada magia
+
+Vem do campo `vfx` de cada magia em `data/spells.json`, que aponta para
+efeitos de `data/vfx.json` (ver [Efeitos visuais](#efeitos-visuais)).
+Fases: **conjuração** (no personagem), **rastro** e **impacto** (projétil),
+**área**, **aura** (enquanto o buff dura) e **status** (no alvo).
+
+| Magia | Efeito visual |
+|---|---|
+| Magic Bolt | círculo arcano azul no chão + brilho; rastro de faíscas azuis; estouro arcano no acerto |
+| Disparo | faíscas e fumaça do arco; rastro leve de flecha; faíscas e pedrinhas no acerto |
+| Cura | círculo verde no chão; brilho e cruzinhas (+) verdes subindo no personagem |
+| Seta de Fogo | círculo de fogo; rastro de fogo; **explosão** com fagulhas e fumaça |
+| Lança de Gelo | círculo de gelo; rastro gelado; estilhaços no acerto; alvo fica **azulado com flocos caindo** enquanto está lento |
+| Nova de Gelo | círculo de gelo; anel de gelo com cristais no chão, estilhaços e leve tremor; alvos ficam azulados (lentos) |
+| Meteoro | círculo de fogo; **sombra no chão** avisa o ponto, o meteoro cai e **explode** (anel, fogo, fumaça, chão queimado, tremor forte) |
+| Escudo Arcano | brilho arcano; **bolha** roxa em volta do personagem enquanto dura |
+| Redemoinho | redemoinho de cortes girando em volta do personagem, fumaça e faíscas |
+| Pisão | **rachaduras** no chão, poeira e pedras, tremor forte; alvos ficam **tontos** (estrelinhas girando) |
+| Grito de Guerra | anéis vermelhos, faíscas e leve tremor; aura de brasas subindo enquanto dura |
+| Pele de Ferro | anel e brilho prateado; personagem fica **metálico** com estrelas orbitando enquanto dura |
+| Tiro Triplo | igual ao Disparo, nas 3 flechas |
+| Flecha Sagrada | círculo dourado; rastro dourado; impacto sagrado |
+| Chuva de Flechas | marcador no chão; **12 flechas caem** na área, cada uma levantando poeira |
+| Bênção | círculo dourado; **auréola** sobre a cabeça enquanto dura |
+| Grande Cura | círculo verde grande; **coluna de luz**, cruzinhas e estrelas verdes |
+
+Os projéteis dos mobs também ganharam rastro e impacto (flecha do Goblin
+Arqueiro, bola de fogo do Xamã Orc, raio sombrio do Necromante). Os
+chefes têm efeito de **fúria** (aura vermelha pulsando), de **invocação**
+(portal sombrio no chão onde o lacaio nasce) e de **morte** (explosão
+grande com tremor).
+
 ## Combate
 
 - **Corpo a corpo**: segure o botão esquerdo (ou `RT`). Cada golpe (a cada
-  0,6 s) gasta stamina e acerta todos os inimigos num raio de ~38 px em volta
-  do player. Um arco branco mostra o golpe, mesmo quando erra.
+  0,6 s) gasta stamina e acerta os inimigos nos **3 tiles à frente** (o
+  tile mirado e os 2 vizinhos dele — ver [Movimento em
+  grade](#movimento-em-grade-tiles)). Um arco branco varrendo esses 3 tiles
+  mostra o golpe, mesmo quando erra.
 - **Dano do golpe** = (dano base da classe + ataque corpo a corpo do
   equipamento) × (1 + skill melee × 2% + bônus de talentos/buffs). Com
   **crítico** (talentos), o golpe causa ×1,5.
@@ -210,13 +284,44 @@ Todas em `data/spells.json`. Dano/cura mostrados são os valores base.
 - **Skill-up por uso**: cada 10 golpes que acertam, 10 magias da trilha
   `magic` ou 10 da trilha `ranged` sobem 1 nível naquela trilha (+2% de dano
   por nível). Aparece um aviso no topo ("Skill de magia subiu para 3").
-- **Mobs à distância** (Goblin Arqueiro, Xamã Orc, Necromante) param longe e
-  atiram projéteis. Os projéteis somem ao bater em paredes/árvores/água funda.
+- **Mobs à distância** (Goblin Arqueiro, Xamã Orc, Necromante) param longe,
+  atiram só quando têm **linha de visão** (nada de parede/árvore no meio) e
+  recuam um tile se você encostar (menos de 4 tiles). Os projéteis somem ao
+  bater em paredes/árvores/água funda.
 - **Mobs não entram na cidade**: se um mob perseguir você até dentro dos
   muros (ou se afastar demais do lugar onde nasceu), ele desiste, volta
   andando e recupera a vida.
 - **Morte**: o player volta ao ponto inicial da cidade com HP cheio (sem
   perda de itens/XP por enquanto). Se morrer numa dungeon, volta para a cidade.
+
+## Efeitos visuais
+
+Tudo aqui é **só visual** (não muda dano, alcance nem tempo de nada).
+
+- **Números de dano** flutuam sobre quem levou o golpe/cura:
+
+  | Cor | Quando |
+  |---|---|
+  | branco | dano normal num inimigo |
+  | **amarelo, maior, com "!"** (ex.: `27!`) | **crítico** — também dá um tremor curto na tela e uma faísca maior |
+  | verde `+N` | cura (magia ou poção) |
+  | vermelho | dano que **você** recebeu |
+
+  Vários números seguidos no mesmo alvo sobem em degraus, alternando de
+  lado, para não ficarem um em cima do outro.
+- **Acerto**: faísca no alvo e um "tranco" de poucos pixels para trás (só
+  o desenho se mexe; o personagem continua no tile).
+- **Morte**: nuvem de fumaça no mob; chefe explode com tremor forte.
+- **Magias**: cada uma tem o seu efeito (tabela em [Efeito visual de cada
+  magia](#efeito-visual-de-cada-magia)). Buffs mostram uma **aura** no
+  personagem enquanto duram; mobs lentos ficam **azulados** e mobs
+  atingidos pelo Pisão ficam **tontos** (estrelinhas).
+- **Tremor de tela**: em críticos, Pisão, Meteoro, Nova de Gelo, Grito de
+  Guerra, fúria e morte de chefe. **Para desligar**: em *Project → Project
+  Settings*, ligue **Advanced Settings**, digite `game/vfx/screen_shake` no
+  campo de nova propriedade, tipo **bool**, clique **Add** e deixe
+  **desmarcado** (ou acrescente no `project.godot` a seção `[game]` com a
+  linha `vfx/screen_shake=false`). Ainda não há opção dentro do jogo.
 
 ## Corpos e loot
 
@@ -241,7 +346,8 @@ mágico".
 - **Equipar**: clique no item na mochila. O item que estava no slot volta para
   a mochila.
 - **Desequipar**: clique no slot de equipamento (precisa de espaço na mochila).
-- Passe o mouse (ou o foco do controle) sobre um item para ver descrição e bônus.
+- Passe o mouse (ou o foco do controle) sobre um item para ver a descrição
+  e a **comparação** com o que está equipado (ver abaixo).
 - Itens de outra classe podem ser comprados/vendidos, mas não equipados (na
   loja aparecem em cinza com "(outra classe)").
 - **O equipamento aparece no personagem**: o player é desenhado em camadas
@@ -277,8 +383,38 @@ mágico".
 | Escudo de Madeira | Escudo | Defesa 2 | Cav., Pal. | Ferreiro (50 g) |
 | Escudo de Ferro | Escudo | Defesa 5 | Cav., Pal. | Ferreiro (380 g); Esqueleto (4%); Guerreiro Esqueleto (25%) |
 
+### Descrição e comparação de itens
+
+No **inventário**, na **loja** e no **saque**, o item sob o mouse (ou sob o
+foco do controle) aparece em dois lugares com o mesmo texto:
+
+- **Tooltip** de pergaminho ao lado do cursor (mouse);
+- **Painel de detalhes** à direita do painel — é o que vale no controle,
+  onde não existe tooltip: ele acompanha o foco do d-pad.
+
+O texto mostra, nesta ordem:
+
+1. **Nome na cor da raridade**: Comum (marrom-escuro), Incomum (verde),
+   Raro (azul), Épico (roxo), Missão (dourado). A raridade vem do campo
+   opcional `tier` do `items.json`; sem ele, sai do valor (`value` ≤ 50
+   comum, ≤ 200 incomum, ≤ 500 raro, acima disso épico; itens de quest =
+   Missão).
+2. Tipo (Arma corpo a corpo, Cajado, Arma à distância, Armadura, Poção…)
+   e raridade.
+3. Stats (Ataque, Distância, Defesa, Poder mágico) e **classes** que podem
+   usar — em vermelho com "(não é a sua)" se a sua classe não pode.
+4. Efeito de uso (poções), preço de **venda** na loja e a descrição.
+5. **Comparação com o item equipado no mesmo slot** ("Comparado com:
+   Cajado de Carvalho"): **▲ +4 Poder mágico** em verde (melhora),
+   **▼ -2 Defesa** em vermelho (piora), "= Ataque (igual)" em marrom-claro. Slot
+   vazio compara com zero; se for o próprio item equipado, aparece
+   "Equipado.".
+
 ## Inventário e poções
 
+- **Inventário aberto pausa o jogo** (mobs, projéteis e recargas param),
+  como a loja, o diálogo e o saque. Use com calma para trocar equipamento
+  ou tomar poção no meio da luta.
 - 20 slots; itens empilháveis vão até 99 por slot. O ouro fica numa carteira
   separada (não ocupa slot).
 - Itens no chão (as Ervas Curativas da floresta) são pegos ao passar por
@@ -415,7 +551,7 @@ Dicas:
 
 | Onde | O quê |
 |---|---|
-| Superior esquerdo | HP, Mana, Stamina, Level/XP e Ouro (sobre um painel escuro) |
+| Superior esquerdo | HP, Mana, Stamina, Level/XP e Ouro (sobre um painel de madeira escura) |
 | Superior direito | **Minimapa** e, abaixo dele, o **tracker de quests** |
 | Topo central | **Barra do chefe** (nome, nível e vida) quando você está lutando com um chefe; avisos curtos ("toasts") logo abaixo |
 | Parte inferior | Barra de magias com 5 slots: tecla e botão do controle, ícone, nome, custo e recarga. Slot vazio = "—" |
@@ -476,7 +612,7 @@ Definidos em `data/mobs.json`; os spawners ficam nas cenas
 - Arquivo: `user://save_slot_1.json` — no Windows,
   `%APPDATA%\Godot\app_userdata\TibiaLikeRPG\save_slot_1.json`. É JSON
   legível.
-- O save guarda: classe, **mapa atual** e posição, HP/mana/stamina, XP/level,
+- O save guarda: classe, **mapa atual** e posição (sempre o centro do tile), HP/mana/stamina, XP/level,
   skills, inventário + ouro, equipamento, barra de magias, **talentos e
   pontos livres**, estado de todas as quests, flags, **baús abertos** e
   **chefes derrotados**.
@@ -486,6 +622,21 @@ Definidos em `data/mobs.json`; os spawners ficam nas cenas
   os pontos de talento retroativos (level − 1) e começa na cidade; magias
   que vinham de pergaminho saem da barra.
 - Para recomeçar do zero, apague o `save_slot_1.json`.
+
+## Interface (tema medieval)
+
+- **Painéis** (inventário, loja, diálogo, saque, árvore, level-up,
+  seleção de classe): fundo de **pergaminho** com moldura de **madeira**,
+  botões de madeira, texto cor de tinta, títulos em letra gótica.
+- **HUD** (barras, minimapa, tracker, barra de magias): madeira escura
+  semitransparente e texto claro, para ler por cima do mapa.
+- **Foco do controle**: moldura **dourada** no botão em foco.
+- **Fontes**: Jersey 10 (texto, pixel) e Jacquard 24 (títulos), ambas
+  SIL OFL 1.1. As setas ▲/▼ da comparação vêm da fonte do sistema.
+- **Loja**: cada linha é ícone | nome (cortado com "…" se for longo) +
+  preço | botão. Só existe **scroll vertical** (a barra horizontal sumiu).
+- Tudo é gerado por script (texturas e tema) — para mudar cores, bordas ou
+  fonte, ver [`docs/adding_content.md`](docs/adding_content.md#mudar-o-tema-da-ui-cores-bordas-fonte).
 
 ## Visual e créditos
 
@@ -499,6 +650,10 @@ Definidos em `data/mobs.json`; os spawners ficam nas cenas
   slime, aranha, lobo): pack **Dungeon Crawl Stone Soup (CC0, domínio
   público)** + alguns desenhos procedurais. Mobs sem LPC são animados por
   código (balanço ao andar, investida, flash, tombar na morte).
+- **Efeitos visuais** (`assets/vfx/`) e **texturas da UI**
+  (`assets/ui/textures/`): desenhados por script (`tools/build_vfx_textures.py`,
+  `tools/build_ui_textures.py`), CC0. **Fontes da UI**: SIL OFL 1.1 (licença
+  ao lado de cada fonte em `assets/ui/fonts/`).
 - Lista completa de origem de cada arquivo, licenças e como regenerar:
   [`assets/CREDITS.md`](assets/CREDITS.md).
 - **Nenhum asset do Tibia** (ou de outro jogo comercial) é usado, nem nada
@@ -516,19 +671,24 @@ scenes/          Cenas .tscn (+ scripts de cena: player.gd, main.gd, UI)
   combat/        projectile.tscn, corpse.tscn
   world/         mapas world_town/crypt/cave, TileMaps (*_tiles.tscn), spawner, baú, item no chão
   ui/            HUD, minimapa, placas, barra de magias, inventário, diálogo, loja,
-                 loot, árvore de talentos, level-up, seleção de classe
+                 loot, árvore de talentos, level-up, seleção de classe; helpers
+                 UIPause, UIFocus, ItemInfo/ItemDetails/ItemButton/ItemLabel
 scripts/
   globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem) + SpriteLookup
   combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse
   inventory/     Inventory, Equipment, ItemPickup
   enemies/       Enemy (IA)
   npcs/          NPC
-  world/         WorldManager (autoload), GameMap, MapExit, SafeZone, EnemySpawner, BossBehavior, Chest
+  world/         WorldManager e Grid (autoloads), GridMover, GameMap, MapExit, SafeZone,
+                 EnemySpawner, BossBehavior, Chest
   visual/        CharacterVisual (animação LPC + fallback) e LpcAppearance
+  vfx/           VFX (autoload): efeitos, auras, números de dano, tremor
 data/            JSON de conteúdo (items, mobs, spells, perks, quests, dialogues,
-                 shops, classes, chests, appearance)
-assets/          sprites/, tiles/, lpc/ (camadas animadas) e CREDITS.md
-tools/           Scripts de geração/validação (assets, LPC, TileMaps, dungeons, colisões)
+                 shops, classes, chests, appearance, vfx)
+assets/          sprites/, tiles/, lpc/ (camadas animadas), ui/ (tema, texturas,
+                 fontes), vfx/ (texturas de partícula) e CREDITS.md
+tools/           Scripts de geração/validação (assets, LPC, TileMaps, dungeons,
+                 colisões/alinhamento, tema da UI, texturas de VFX)
 docs/            Documentação
 ```
 
@@ -538,8 +698,9 @@ Documentação:
   (itens, mobs, magias, talentos, aparência, mapas/dungeons, baús, quests,
   input, validações).
 - [`docs/devlog.md`](docs/devlog.md) — histórico do desenvolvimento e decisões.
-- [`docs/roadmap_v3.md`](docs/roadmap_v3.md) — contrato e status da rodada v3
-  ([`roadmap_v2.md`](docs/roadmap_v2.md): rodada anterior).
+- [`docs/roadmap_v4.md`](docs/roadmap_v4.md) — contrato e status da rodada v4
+  (rodadas anteriores: [`roadmap_v3.md`](docs/roadmap_v3.md),
+  [`roadmap_v2.md`](docs/roadmap_v2.md)).
 
 ## Roadmap
 
@@ -560,6 +721,10 @@ Documentação:
     - ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
       arredores da cidade, árvore de talentos, corpos lootáveis, animação
       LPC com paper doll, minimapa/placas/barra de chefe, gamepad
+    - ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
+      personagens ~1 tile, inventário pausa, foco/scroll da loja no
+      controle, tema medieval, descrição e comparação de itens, efeitos
+      visuais nas magias, números de dano e tremor de tela
 
 ## Solução de problemas
 
@@ -569,7 +734,16 @@ Documentação:
 - **Erro de autoload**: confirme em *Project Settings → Globals → Autoload*
   que `GameState`, `EventBus`, `ItemDB`, `MobDB`, `DialogueDB`, `ShopDB`,
   `QuestDB`, `QuestLog`, `SpellDB`, `PlayerClassDB`, `SaveSystem`,
-  `PerkSystem` e `WorldManager` estão registrados.
+  `PerkSystem`, `WorldManager`, `Grid` e `VFX` estão registrados.
+- **Erros do tema na primeira importação** (`medieval_theme.tres` sem
+  textura/fonte) logo depois de clonar: o tema foi lido antes de as
+  texturas serem importadas. Rode o import (ou abra o editor) **de novo** —
+  na segunda vez some.
+- **Menus com cara do tema padrão (cinza)**: confira em *Project Settings →
+  GUI → Theme → Custom* se aponta para `res://assets/ui/medieval_theme.tres`.
+- **Personagem "preso" sem andar**: o tile da frente está ocupado (parede,
+  NPC, baú ou outra criatura) — ele só vira. Diagonal entre duas paredes
+  também não passa (não corta quina).
 - **Sprites aparecem como retângulos coloridos / personagem sem animação**:
   o Godot ainda não importou os PNGs. Abra o projeto no editor e espere a
   importação terminar (ou rode o import headless — ver `docs/adding_content.md`).
@@ -580,3 +754,7 @@ Documentação:
   `.godot/` (é só cache) e abra de novo.
 - **Save antigo com comportamento estranho**: apague o `save_slot_1.json` e
   comece uma partida nova.
+- **Save sumiu depois de rodar testes**: os testes/validações headless usam
+  a mesma pasta `user://` do jogo. Rode-os sempre com `APPDATA` isolado
+  (ver [`docs/adding_content.md`](docs/adding_content.md#rodar-as-validações-headless))
+  e faça cópia do `save_slot_1.json` se ele for importante.
