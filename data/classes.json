@@ -17,9 +17,6 @@
 		"melee_damage": 16,
 		"attack_stamina_cost": 12.0,
 		"loadout": ["heal_self", "", "", "", ""],
-		"spells_by_level": {
-			"3": "whirlwind"
-		},
 		"starting_equipment": {
 			"weapon": "rusty_sword",
 			"armor": "leather_armor",
@@ -48,11 +45,6 @@
 		"melee_damage": 6,
 		"attack_stamina_cost": 18.0,
 		"loadout": ["magic_bolt", "heal_self", "", "", ""],
-		"spells_by_level": {
-			"3": "fire_bolt",
-			"5": "ice_lance",
-			"8": "great_heal"
-		},
 		"starting_equipment": {
 			"weapon": "oak_staff",
 			"helmet": "leather_cap"
@@ -80,10 +72,6 @@
 		"melee_damage": 12,
 		"attack_stamina_cost": 14.0,
 		"loadout": ["heal_self", "arrow_shot", "", "", ""],
-		"spells_by_level": {
-			"4": "holy_arrow",
-			"8": "great_heal"
-		},
 		"starting_equipment": {
 			"weapon": "short_bow",
 			"armor": "leather_armor"

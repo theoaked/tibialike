@@ -217,7 +217,7 @@
 			{ "item_id": "dark_essence", "count": 2 },
 			{ "item_id": "gold_coin", "count": 120 },
 			{ "item_id": "arcane_staff", "count": 1, "chance": 0.1 },
-			{ "item_id": "scroll_great_heal", "count": 1, "chance": 0.25 }
+			{ "item_id": "mana_potion", "count": 2, "chance": 0.5 }
 		]
 	}
 }

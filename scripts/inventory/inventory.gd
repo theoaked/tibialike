@@ -7,7 +7,7 @@ class_name Inventory
 ## Quem precisa do efeito de uso (ex: poção que cura) lê o `Stats` do
 ## get_parent — então este componente espera ser filho de uma entidade
 ## que também tenha um nó `Stats` irmão. Itens equipáveis são repassados
-## ao `Equipment` irmão e pergaminhos (`learn_spell`) ao `SpellCaster`.
+## ao `Equipment` irmão. (Magias vêm da árvore de perks, não de itens.)
 
 const SLOTS_COUNT := 20
 const MAX_STACK := 99
@@ -159,12 +159,6 @@ func use_item(index: int) -> void:
 	var effect: Dictionary = item_data.get("use_effect", {})
 	if effect.is_empty():
 		return
-	# Pergaminho: só é consumido se a magia foi de fato aprendida (classe
-	# certa, ainda não conhecida, barra com espaço).
-	if effect.has("learn_spell"):
-		var caster := get_parent().get_node_or_null("SpellCaster") as SpellCaster
-		if caster == null or not caster.learn_spell(String(effect["learn_spell"])):
-			return
 	var owner_stats: Stats = get_parent().get_node_or_null("Stats") as Stats
 	if owner_stats:
 		if effect.has("heal"):

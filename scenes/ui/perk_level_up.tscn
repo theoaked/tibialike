@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://b3perklvlup1"]
+
+[ext_resource type="Script" path="res://scenes/ui/perk_level_up.gd" id="1_perklvl"]
+
+[node name="PerkLevelUpPanel" type="CanvasLayer"]
+process_mode = 3
+layer = 9
+script = ExtResource("1_perklvl")

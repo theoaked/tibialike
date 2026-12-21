@@ -3,12 +3,10 @@ extends Node
 ## `stats` (max_hp, max_mana, max_stamina, mana_regen_per_sec,
 ## stamina_regen_per_sec), `melee_damage`, `attack_stamina_cost`, `loadout`
 ## (array de spell_ids para o SpellCaster — entradas vazias viram slots
-## vazios) e `starting_inventory` (lista de {item_id, count}).
+## vazios; são as magias iniciais, o resto vem da árvore de perks) e `starting_inventory` (lista de {item_id, count}).
 ## Opcionais:
 ##  - `stats_per_level`: {max_hp, max_mana, max_stamina} somados a cada
 ##    level acima do 1 (aplicado pelo Stats).
-##  - `spells_by_level`: {"<level>": spell_id} — magia aprendida
-##    automaticamente ao atingir o level.
 ##  - `starting_equipment`: {slot: item_id} equipado em partida nova.
 ##
 ## Nome do autoload é PlayerClassDB e não ClassDB pra não colidir com o

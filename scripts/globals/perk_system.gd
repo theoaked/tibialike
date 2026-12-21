@@ -1,0 +1,370 @@
+extends Node
+## Árvore de talentos (perks). Autoload `PerkSystem`.
+##
+## Dados: `data/perks.json` — uma árvore por classe:
+##   { "<class_id>": { "branches": ["Nome col 0", ...],
+##                     "nodes": { "<perk_id>": { ...nó... } } } }
+## Campos do nó:
+##  - name, description (texto pro jogador)
+##  - type: "active" (concede a magia `spell`, de spells.json) ou
+##          "passive" (soma `effects` por rank — chaves em Stats.MODIFIER_KEYS)
+##  - max_rank (padrão 1), cost (pontos por rank, padrão 1)
+##  - requires (opcional): [perk_id] — todos precisam ter rank >= 1
+##  - min_level (opcional): level mínimo do player
+##  - col / row: posição na tela da árvore (col = ramo)
+##
+## Estado (vai no save, dentro de `player.perks`): ranks comprados e pontos
+## livres. Ganha 1 ponto por level (EventBus.player_leveled_up).
+##
+## Magias: as conhecidas = loadout base da classe + magias dos perks ativos
+## comprados. A barra (SpellCaster.loadout, 5 slots) é um subconjunto delas;
+## se a barra está cheia ao comprar um perk ativo, `spell_needs_slot` pede
+## pra UI (PerkTree) escolher o slot a substituir.
+##
+## Passivos: `compute_modifiers()` soma os efeitos e o resultado SUBSTITUI os
+## modificadores do Stats (Stats.set_modifiers) — recalculado do zero a cada
+## compra/reset/load, então não acumula erro.
+
+signal points_changed(points: int)
+signal perks_changed
+## Perk ativo comprado com a barra de magias cheia — a UI deve oferecer a
+## escolha do slot (PerkTree escuta e abre em modo "colocar na barra").
+signal spell_needs_slot(spell_id: String)
+
+const PERKS_PATH := "res://data/perks.json"
+## Custo do reset no Mestre Arcano: max(RESET_MIN_COST, level * RESET_COST_PER_LEVEL).
+const RESET_COST_PER_LEVEL := 40
+const RESET_MIN_COST := 100
+
+var _trees: Dictionary = {}
+## perk_id -> rank (só os comprados)
+var ranks: Dictionary = {}
+## Pontos livres pra gastar.
+var points: int = 0
+
+func _ready() -> void:
+	var f := FileAccess.open(PERKS_PATH, FileAccess.READ)
+	if f == null:
+		push_error("PerkSystem: não consegui abrir %s" % PERKS_PATH)
+	else:
+		var parsed = JSON.parse_string(f.get_as_text())
+		if typeof(parsed) != TYPE_DICTIONARY:
+			push_error("PerkSystem: %s não é um JSON object válido" % PERKS_PATH)
+		else:
+			_trees = parsed
+	EventBus.player_leveled_up.connect(_on_player_leveled_up)
+
+# --- Dados -------------------------------------------------------------------
+
+func get_tree_def(class_id: String) -> Dictionary:
+	return _trees.get(class_id, {})
+
+## Nós da árvore da classe: {perk_id: def}.
+func get_nodes(class_id: String) -> Dictionary:
+	return get_tree_def(class_id).get("nodes", {})
+
+func get_branches(class_id: String) -> Array:
+	return get_tree_def(class_id).get("branches", [])
+
+## Definição do perk (procura em todas as árvores).
+func get_perk(perk_id: String) -> Dictionary:
+	for class_id in _trees.keys():
+		var nodes: Dictionary = _trees[class_id].get("nodes", {})
+		if nodes.has(perk_id):
+			return nodes[perk_id]
+	return {}
+
+func has_perk(perk_id: String) -> bool:
+	return not get_perk(perk_id).is_empty()
+
+func all_class_ids() -> Array:
+	return _trees.keys()
+
+# --- Estado ------------------------------------------------------------------
+
+func get_rank(perk_id: String) -> int:
+	return int(ranks.get(perk_id, 0))
+
+func max_rank(perk_id: String) -> int:
+	return maxi(1, int(get_perk(perk_id).get("max_rank", 1)))
+
+func perk_cost(perk_id: String) -> int:
+	return maxi(0, int(get_perk(perk_id).get("cost", 1)))
+
+## Pontos já gastos (soma rank × custo).
+func spent_points() -> int:
+	var total := 0
+	for id in ranks.keys():
+		total += int(ranks[id]) * perk_cost(String(id))
+	return total
+
+## "" se pode comprar 1 rank agora; senão o motivo (texto pro jogador).
+func buy_block_reason(perk_id: String) -> String:
+	var def := get_perk(perk_id)
+	if def.is_empty():
+		return "Talento desconhecido."
+	if not get_nodes(GameState.player_class).has(perk_id):
+		return "Talento de outra classe."
+	if get_rank(perk_id) >= max_rank(perk_id):
+		return "Já no máximo."
+	var min_level := int(def.get("min_level", 0))
+	if _player_level() < min_level:
+		return "Requer level %d." % min_level
+	var missing: Array[String] = []
+	for req in def.get("requires", []):
+		if get_rank(String(req)) < 1:
+			missing.append(String(get_perk(String(req)).get("name", req)))
+	if not missing.is_empty():
+		return "Requer: %s." % ", ".join(missing)
+	if points < perk_cost(perk_id):
+		return "Pontos insuficientes."
+	return ""
+
+func can_buy(perk_id: String) -> bool:
+	return buy_block_reason(perk_id).is_empty()
+
+## Requisitos de árvore (requires + level) cumpridos, ignorando pontos e
+## rank máximo. A UI usa pra diferenciar "bloqueado" de "disponível".
+func is_unlocked(perk_id: String) -> bool:
+	var def := get_perk(perk_id)
+	if def.is_empty():
+		return false
+	if _player_level() < int(def.get("min_level", 0)):
+		return false
+	for req in def.get("requires", []):
+		if get_rank(String(req)) < 1:
+			return false
+	return true
+
+## Perks da classe atual que dá pra comprar agora (ordem: col, row).
+func available_perks() -> Array[String]:
+	var out: Array[String] = []
+	var nodes := get_nodes(GameState.player_class)
+	for id in nodes.keys():
+		if can_buy(String(id)):
+			out.append(String(id))
+	out.sort_custom(func(a, b):
+		var da: Dictionary = nodes[a]
+		var db: Dictionary = nodes[b]
+		var ka := int(da.get("row", 0)) * 10 + int(da.get("col", 0))
+		var kb := int(db.get("row", 0)) * 10 + int(db.get("col", 0))
+		return ka < kb)
+	return out
+
+## Compra 1 rank. Aplica passivos; perk ativo ensina a magia (se a barra
+## estiver cheia, emite `spell_needs_slot`). Retorna false com toast.
+func buy(perk_id: String) -> bool:
+	var reason := buy_block_reason(perk_id)
+	if not reason.is_empty():
+		EventBus.toast_requested.emit(reason)
+		return false
+	var def := get_perk(perk_id)
+	points -= perk_cost(perk_id)
+	ranks[perk_id] = get_rank(perk_id) + 1
+	apply_to_player()
+	var perk_name := String(def.get("name", perk_id))
+	if String(def.get("type", "passive")) == "active":
+		_grant_spell(String(def.get("spell", "")))
+	else:
+		EventBus.toast_requested.emit("Talento: %s (%d/%d)" % [perk_name, get_rank(perk_id), max_rank(perk_id)])
+	EventBus.perk_purchased.emit(perk_id, get_rank(perk_id))
+	points_changed.emit(points)
+	perks_changed.emit()
+	return true
+
+func _grant_spell(spell_id: String) -> void:
+	var caster := _player_caster()
+	if caster == null or spell_id.is_empty() or not SpellDB.has_spell(spell_id):
+		return
+	if caster.knows_spell(spell_id):
+		return
+	if caster.learn_spell(spell_id, true):
+		return
+	# Barra cheia: a UI escolhe o slot a substituir.
+	var spell_name := String(SpellDB.get_spell(spell_id).get("name", spell_id))
+	EventBus.toast_requested.emit("Nova magia: %s — escolha um slot da barra." % spell_name)
+	spell_needs_slot.emit(spell_id)
+
+## Magias que o player conhece: loadout base da classe + perks ativos.
+func known_spells() -> Array[String]:
+	var out: Array[String] = []
+	var def := PlayerClassDB.get_class_def(GameState.player_class) if not GameState.player_class.is_empty() else {}
+	for s in def.get("loadout", []):
+		var id := String(s)
+		if not id.is_empty() and not out.has(id):
+			out.append(id)
+	for perk_id in ranks.keys():
+		var p := get_perk(String(perk_id))
+		if String(p.get("type", "")) == "active" and int(ranks[perk_id]) > 0:
+			var sid := String(p.get("spell", ""))
+			if not sid.is_empty() and not out.has(sid):
+				out.append(sid)
+	return out
+
+## Soma dos efeitos dos passivos comprados (por rank).
+func compute_modifiers() -> Dictionary:
+	var mods: Dictionary = {}
+	for perk_id in ranks.keys():
+		var p := get_perk(String(perk_id))
+		if String(p.get("type", "")) != "passive":
+			continue
+		var r := int(ranks[perk_id])
+		var effects: Dictionary = p.get("effects", {})
+		for key in effects.keys():
+			mods[key] = float(mods.get(key, 0.0)) + float(effects[key]) * r
+	return mods
+
+## Empurra os modificadores pro Stats do player (substitui, não soma).
+func apply_to_player() -> void:
+	var player := _player()
+	if player == null:
+		return
+	var stats := player.get_node_or_null("Stats") as Stats
+	if stats:
+		stats.set_modifiers(compute_modifiers())
+
+## Tira da barra magias que o player não conhece mais (reset, save antigo
+## com magia de pergaminho). Não emite nada se não mudou.
+func sanitize_loadout() -> void:
+	var caster := _player_caster()
+	if caster == null:
+		return
+	var known := known_spells()
+	var changed := false
+	var lo: Array[String] = caster.loadout.duplicate()
+	for i in lo.size():
+		if not lo[i].is_empty() and not known.has(lo[i]):
+			lo[i] = ""
+			changed = true
+	if changed:
+		caster.set_loadout(lo)
+		EventBus.loadout_changed.emit()
+
+# --- Reset (Mestre Arcano) ---------------------------------------------------
+
+func reset_cost() -> int:
+	return maxi(RESET_MIN_COST, _player_level() * RESET_COST_PER_LEVEL)
+
+## Devolve todos os pontos, limpa os perks e volta a barra pro loadout da
+## classe. Não cobra nada (ver reset_with_gold).
+func reset_tree() -> void:
+	points += spent_points()
+	ranks.clear()
+	apply_to_player()
+	var caster := _player_caster()
+	var def := PlayerClassDB.get_class_def(GameState.player_class)
+	if caster and not def.is_empty():
+		var base: Array[String] = []
+		for s in def.get("loadout", []):
+			base.append(String(s))
+		caster.set_loadout(base)
+		EventBus.loadout_changed.emit()
+	points_changed.emit(points)
+	perks_changed.emit()
+
+## Reset pago (ação de diálogo `reset_perks`). false + toast se não há
+## nada pra resetar ou falta ouro.
+func reset_with_gold() -> bool:
+	if ranks.is_empty():
+		EventBus.toast_requested.emit("Você não tem talentos para esquecer.")
+		return false
+	var player := _player()
+	var inv: Inventory = player.get_node_or_null("Inventory") as Inventory if player else null
+	var cost := reset_cost()
+	if inv == null or not inv.spend_gold(cost):
+		EventBus.toast_requested.emit("Ouro insuficiente (%d g)." % cost)
+		return false
+	reset_tree()
+	EventBus.toast_requested.emit("Talentos esquecidos: %d pontos devolvidos." % points)
+	return true
+
+# --- Ciclo de vida -----------------------------------------------------------
+
+## Partida nova / troca de classe: zera tudo.
+func reset_state() -> void:
+	ranks.clear()
+	points = 0
+	apply_to_player()
+	points_changed.emit(points)
+	perks_changed.emit()
+
+func _on_player_leveled_up(_level: int) -> void:
+	points += 1
+	points_changed.emit(points)
+
+## Pontos que o jogador deveria ter no total (1 por level acima do 1).
+func earned_points(level: int) -> int:
+	return maxi(0, level - 1)
+
+func serialize() -> Dictionary:
+	return {"ranks": ranks.duplicate(), "points": points}
+
+## `data` vazio/sem "ranks" = save antigo (antes da árvore): dá level-1
+## pontos retroativamente. Perks removidos do JSON são ignorados e o custo
+## deles volta como ponto. Garante pontos + gastos >= level-1.
+func deserialize(data: Dictionary, level: int) -> void:
+	ranks.clear()
+	if data.has("ranks"):
+		var class_nodes := get_nodes(GameState.player_class)
+		for id in (data["ranks"] as Dictionary).keys():
+			var pid := String(id)
+			if class_nodes.has(pid):
+				ranks[pid] = clampi(int(data["ranks"][id]), 0, max_rank(pid))
+				if ranks[pid] == 0:
+					ranks.erase(pid)
+		points = maxi(0, int(data.get("points", 0)))
+	else:
+		points = earned_points(level)
+	var missing := earned_points(level) - (points + spent_points())
+	if missing > 0:
+		points += missing
+	apply_to_player()
+	points_changed.emit(points)
+	perks_changed.emit()
+
+# --- Helpers -----------------------------------------------------------------
+
+func _player() -> Node:
+	return get_tree().get_first_node_in_group("player")
+
+func _player_caster() -> SpellCaster:
+	var p := _player()
+	return (p.get_node_or_null("SpellCaster") as SpellCaster) if p else null
+
+func _player_level() -> int:
+	var p := _player()
+	var stats: Stats = (p.get_node_or_null("Stats") as Stats) if p else null
+	return stats.level if stats else 1
+
+## Texto legível dos efeitos de um passivo (por rank), ex: "+5% dano corpo a corpo".
+func describe_effects(effects: Dictionary, rank_mult: int = 1) -> String:
+	var parts: Array[String] = []
+	for key in effects.keys():
+		var v := float(effects[key]) * rank_mult
+		parts.append(_describe_effect(String(key), v))
+	return ", ".join(parts)
+
+const EFFECT_LABELS := {
+	"melee_damage_pct": "dano corpo a corpo",
+	"ranged_damage_pct": "dano à distância",
+	"magic_damage_pct": "dano mágico",
+	"crit_chance": "chance de crítico",
+	"cost_reduction_pct": "custo de magias/golpes",
+	"move_speed_pct": "velocidade",
+	"defense": "defesa",
+	"max_hp": "HP máximo",
+	"max_mana": "mana máxima",
+	"max_stamina": "stamina máxima",
+	"hp_regen": "HP/s",
+	"mana_regen": "mana/s",
+	"stamina_regen": "stamina/s",
+}
+
+func _describe_effect(key: String, v: float) -> String:
+	var label := String(EFFECT_LABELS.get(key, key))
+	if key.ends_with("_pct") or key == "crit_chance":
+		var prefix := "-" if key == "cost_reduction_pct" else "+"
+		return "%s%d%% %s" % [prefix, int(round(v * 100.0)), label]
+	if is_equal_approx(v, round(v)):
+		return "+%d %s" % [int(round(v)), label]
+	return "+%.1f %s" % [v, label]

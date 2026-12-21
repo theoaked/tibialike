@@ -16,6 +16,9 @@ signal died
 signal skill_changed(track: String, level: int)
 ## Emitido uma vez por level ganho (se subir 2 de uma vez, emite 2x).
 signal leveled_up(new_level: int)
+## Modificadores (perks/buffs) mudaram — quem mostra stats derivados
+## (velocidade, defesa total...) pode redesenhar.
+signal modifiers_changed
 
 const HITS_PER_SKILL_UP := 10
 const SKILL_DAMAGE_PER_LEVEL := 0.02
@@ -23,6 +26,26 @@ const SKILL_DAMAGE_PER_LEVEL := 0.02
 ## -1 de dano). Dano mínimo é sempre 1 — assim armadura forte deixa ratos
 ## inofensivos, mas nunca deixa o player imortal.
 const DEFENSE_REDUCTION_PER_POINT := 0.5
+## Multiplicador do acerto crítico (chance vem do modificador `crit_chance`).
+const CRIT_MULTIPLIER := 1.5
+## Teto da redução de custo (`cost_reduction_pct`) — nunca de graça.
+const MAX_COST_REDUCTION := 0.6
+
+## Chaves de modificador reconhecidas (perks passivos em data/perks.json e
+## buffs temporários de magias `type: "buff"`). Todas são somadas:
+##  - melee_damage_pct / ranged_damage_pct / magic_damage_pct (0.05 = +5%)
+##  - crit_chance (0.04 = 4%)
+##  - defense (int, soma na defesa do equipamento)
+##  - max_hp / max_mana / max_stamina (somados ao máximo da classe+level)
+##  - hp_regen / mana_regen / stamina_regen (por segundo)
+##  - cost_reduction_pct (custo de magias e do golpe melee)
+##  - move_speed_pct (lido pelo player)
+const MODIFIER_KEYS := [
+	"melee_damage_pct", "ranged_damage_pct", "magic_damage_pct", "crit_chance",
+	"defense", "max_hp", "max_mana", "max_stamina",
+	"hp_regen", "mana_regen", "stamina_regen",
+	"cost_reduction_pct", "move_speed_pct",
+]
 
 @export var max_hp: int = 100
 @export var max_mana: float = 50.0
@@ -62,18 +85,110 @@ var _melee_uses: int = 0
 var _magic_uses: int = 0
 var _ranged_uses: int = 0
 
+# Modificadores. `_perk_mods` é SUBSTITUÍDO inteiro a cada recálculo
+# (set_modifiers) — nunca acumulado — então load/reset não somam erro.
+# `_timed_mods` são buffs com duração: [{mods: Dictionary, time: float}].
+var _perk_mods: Dictionary = {}
+var _timed_mods: Array = []
+var _hp_regen_acc: float = 0.0
+## true se o último compute_damage foi crítico (feedback visual/teste).
+var last_hit_crit: bool = false
+
 func _ready() -> void:
 	hp = max_hp
 	mana = max_mana
 	stamina = max_stamina
 
 func _process(delta: float) -> void:
+	_tick_timed_mods(delta)
 	if mana < max_mana:
-		mana = minf(max_mana, mana + mana_regen_per_sec * delta)
+		mana = minf(max_mana, mana + (mana_regen_per_sec + get_mod("mana_regen")) * delta)
 		mana_changed.emit(mana, max_mana)
 	if stamina < max_stamina:
-		stamina = minf(max_stamina, stamina + stamina_regen_per_sec * delta)
+		stamina = minf(max_stamina, stamina + (stamina_regen_per_sec + get_mod("stamina_regen")) * delta)
 		stamina_changed.emit(stamina, max_stamina)
+	var hp_regen := get_mod("hp_regen")
+	if hp_regen > 0.0 and not is_dead and hp < max_hp:
+		_hp_regen_acc += hp_regen * delta
+		if _hp_regen_acc >= 1.0:
+			var whole := int(_hp_regen_acc)
+			_hp_regen_acc -= whole
+			hp = mini(max_hp, hp + whole)
+			hp_changed.emit(hp, max_hp)
+
+# --- Modificadores (perks / buffs) -------------------------------------------
+
+## Valor somado de um modificador (perks + buffs ativos). 0 se ausente.
+func get_mod(key: String) -> float:
+	var total := float(_perk_mods.get(key, 0.0))
+	for entry: Dictionary in _timed_mods:
+		total += float(entry["mods"].get(key, 0.0))
+	return total
+
+## Substitui os modificadores permanentes (perks). Recalcula os máximos;
+## se um máximo subiu, o valor atual sobe junto (comprar +20 HP dá +20 HP).
+func set_modifiers(mods: Dictionary) -> void:
+	var old_hp := max_hp
+	var old_mana := max_mana
+	var old_stamina := max_stamina
+	_perk_mods = mods.duplicate()
+	_after_mods_changed(old_hp, old_mana, old_stamina)
+
+## Modificadores permanentes atuais (cópia) — pra UI/testes.
+func get_modifiers() -> Dictionary:
+	return _perk_mods.duplicate()
+
+## Buff temporário (magias `type: "buff"`). Mesmas chaves dos perks.
+func add_timed_modifier(mods: Dictionary, duration: float) -> void:
+	if duration <= 0.0 or mods.is_empty():
+		return
+	var old_hp := max_hp
+	var old_mana := max_mana
+	var old_stamina := max_stamina
+	_timed_mods.append({"mods": mods.duplicate(), "time": duration})
+	_after_mods_changed(old_hp, old_mana, old_stamina)
+
+## Buffs ativos (pra UI): [{mods, time}] — cópia.
+func get_timed_modifiers() -> Array:
+	return _timed_mods.duplicate(true)
+
+func _tick_timed_mods(delta: float) -> void:
+	if _timed_mods.is_empty():
+		return
+	var expired := false
+	for entry: Dictionary in _timed_mods:
+		entry["time"] = float(entry["time"]) - delta
+		if entry["time"] <= 0.0:
+			expired = true
+	if expired:
+		var old_hp := max_hp
+		var old_mana := max_mana
+		var old_stamina := max_stamina
+		_timed_mods = _timed_mods.filter(func(e): return float(e["time"]) > 0.0)
+		_after_mods_changed(old_hp, old_mana, old_stamina)
+
+func _after_mods_changed(old_hp: int, old_mana: float, old_stamina: float) -> void:
+	if _has_growth:
+		_recompute_max_stats()
+		if max_hp > old_hp:
+			hp += max_hp - old_hp
+		if max_mana > old_mana:
+			mana += max_mana - old_mana
+		if max_stamina > old_stamina:
+			stamina += max_stamina - old_stamina
+		hp = mini(hp, max_hp)
+		mana = minf(mana, max_mana)
+		stamina = minf(stamina, max_stamina)
+		refresh()
+	modifiers_changed.emit()
+
+## Defesa efetiva: equipamento/mob + modificadores.
+func get_total_defense() -> int:
+	return defense + int(get_mod("defense"))
+
+## Fator de custo de magias/golpe (1.0 = sem desconto).
+func cost_multiplier() -> float:
+	return 1.0 - clampf(get_mod("cost_reduction_pct"), 0.0, MAX_COST_REDUCTION)
 
 ## Reemite todos os valores. A HUD chama isto ao se conectar para popular
 ## as barras com o estado atual.
@@ -127,9 +242,10 @@ func gain_stamina(amount: float) -> void:
 ## Aplica a defesa ao dano bruto. Público pra UI/testes poderem prever o
 ## dano final sem aplicar.
 func mitigate(amount: int) -> int:
-	if defense <= 0:
+	var total_def := get_total_defense()
+	if total_def <= 0:
 		return amount
-	return maxi(1, amount - int(floor(defense * DEFENSE_REDUCTION_PER_POINT)))
+	return maxi(1, amount - int(floor(total_def * DEFENSE_REDUCTION_PER_POINT)))
 
 func spend_stamina(amount: float) -> bool:
 	if stamina < amount:
@@ -162,11 +278,20 @@ func add_xp(amount: int) -> void:
 func xp_to_next_level() -> int:
 	return level * 100
 
-## Dano de saída com bônus por skill. Quem causa dano (player) chama isto
-## em vez de mandar `base_damage` cru, pra refletir o skill-up no hit.
-func compute_damage(base: int, track: String) -> int:
+## Dano de saída com bônus por skill e por modificadores (`<track>_damage_pct`
+## e `crit_chance`). Quem causa dano (player) chama isto em vez de mandar
+## `base_damage` cru, pra refletir o skill-up e os perks no hit.
+## `allow_crit = false` dá o valor sem sortear crítico (UI/testes).
+func compute_damage(base: int, track: String, allow_crit: bool = true) -> int:
 	var skill := _skill_for(track)
-	return int(round(float(base) * (1.0 + skill * SKILL_DAMAGE_PER_LEVEL)))
+	var mult := 1.0 + skill * SKILL_DAMAGE_PER_LEVEL + get_mod(track + "_damage_pct")
+	var dmg := float(base) * mult
+	last_hit_crit = false
+	var crit := get_mod("crit_chance")
+	if allow_crit and crit > 0.0 and randf() < crit:
+		dmg *= CRIT_MULTIPLIER
+		last_hit_crit = true
+	return int(round(dmg))
 
 ## Conta um uso da trilha. Sobe nível a cada HITS_PER_SKILL_UP usos.
 func register_skill_use(track: String) -> void:
@@ -211,6 +336,7 @@ func apply_class_stats(stats_dict: Dictionary, per_level: Dictionary = {}) -> vo
 	_mana_per_level = float(per_level.get("max_mana", 0.0))
 	_stamina_per_level = float(per_level.get("max_stamina", 0.0))
 	_has_growth = true
+	_timed_mods.clear()
 	_recompute_max_stats()
 	hp = max_hp
 	mana = max_mana
@@ -224,9 +350,9 @@ func _recompute_max_stats() -> void:
 	if not _has_growth:
 		return
 	var lv := maxi(0, level - 1)
-	max_hp = _base_max_hp + _hp_per_level * lv
-	max_mana = _base_max_mana + _mana_per_level * lv
-	max_stamina = _base_max_stamina + _stamina_per_level * lv
+	max_hp = _base_max_hp + _hp_per_level * lv + int(get_mod("max_hp"))
+	max_mana = _base_max_mana + _mana_per_level * lv + get_mod("max_mana")
+	max_stamina = _base_max_stamina + _stamina_per_level * lv + get_mod("max_stamina")
 
 ## Serialização para save/load. Não inclui max_* nem regen — esses vêm
 ## da classe + level (ver _recompute_max_stats) e não precisam ir no save.
