@@ -165,7 +165,8 @@ func cast(slot: int) -> bool:
 	return true
 
 ## Animação do dono (CharacterVisual, se existir): arco/flecha = shoot,
-## golpe (trilha melee) = attack, resto = cast.
+## golpe (trilha melee, área/projétil) = attack, resto (inclusive buffs da
+## trilha melee, ex: Grito de Guerra / Pele de Ferro) = cast.
 func _play_visual(owner_node: Node, track: String, type: String, dir: Vector2) -> void:
 	var visual := owner_node.get_node_or_null("Visual")
 	if visual == null:
@@ -173,7 +174,7 @@ func _play_visual(owner_node: Node, track: String, type: String, dir: Vector2) -
 	var method := "play_cast"
 	if track == "ranged" and type == "projectile":
 		method = "play_shoot"
-	elif track == "melee":
+	elif track == "melee" and type in ["area", "projectile"]:
 		method = "play_attack"
 	if visual.has_method(method):
 		visual.call(method, dir)
