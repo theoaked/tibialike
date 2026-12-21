@@ -1,0 +1,111 @@
+[gd_scene load_steps=7 format=3 uid="uid://b1worldcrypt1"]
+
+[ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/world/crypt_tiles.tscn" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/game_map.gd" id="4_map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://b1chest00001" path="res://scenes/world/chest.tscn" id="6_chest"]
+
+[node name="WorldCrypt" type="Node2D"]
+script = ExtResource("4_map")
+map_id = "crypt"
+display_name = "Cripta"
+is_dungeon = true
+
+[node name="CryptTiles" parent="." instance=ExtResource("3_tiles")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(240, 624)
+
+[node name="ExitToTown" type="Area2D" parent="."]
+position = Vector2(112, 624)
+script = ExtResource("5_exit")
+target_map = "town"
+target_spawn = "FromCrypt"
+prompt = "E para subir"
+stairs_style = "up"
+
+[node name="ExitBossRoom" type="Area2D" parent="."]
+position = Vector2(1808, 1168)
+script = ExtResource("5_exit")
+target_map = "town"
+target_spawn = "FromCrypt"
+prompt = "E para subir"
+stairs_style = "up"
+
+[node name="SkeletonSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(656, 208)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="SkeletonSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(816, 336)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="BatSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(752, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bat"
+leash_range = 260.0
+
+[node name="BatSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(656, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bat"
+leash_range = 260.0
+
+[node name="SlimeSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(816, 1072)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "slime"
+leash_range = 260.0
+
+[node name="SlimeSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(688, 1072)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "slime"
+leash_range = 260.0
+
+[node name="SkeletonSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 560)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="SkeletonSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1328, 720)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="BatSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1264, 592)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bat"
+leash_range = 260.0
+
+[node name="SkeletonSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1648, 176)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="SlimeSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1776, 336)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "slime"
+leash_range = 260.0
+
+[node name="BossSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1712, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton_warrior"
+leash_range = 300.0
+
+[node name="RewardChest" parent="." instance=ExtResource("6_chest")]
+position = Vector2(1712, 1168)
+chest_id = "crypt_reward"

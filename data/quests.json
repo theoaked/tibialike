@@ -51,5 +51,31 @@
 			"xp": 600,
 			"items": [{ "item_id": "health_potion", "count": 3 }, { "item_id": "mana_potion", "count": 3 }]
 		}
+	},
+	"crypt_warrior": {
+		"name": "O Guerreiro da Cripta",
+		"description": "Desça pela escada da cripta (noroeste da cidade) e derrote o Guerreiro Esqueleto.",
+		"giver_npc_id": "guard",
+		"requires": "wolf_hunt",
+		"marker_map": "crypt",
+		"objective": { "type": "kill", "target": "skeleton_warrior", "count": 1 },
+		"reward": {
+			"gold": 400,
+			"xp": 900,
+			"items": [{ "item_id": "health_potion", "count": 3 }]
+		}
+	},
+	"necromancer_bane": {
+		"name": "A sombra na caverna",
+		"description": "Atravesse a caverna (nordeste, além da floresta) e derrote o Necromante.",
+		"giver_npc_id": "healer",
+		"requires": ["troll_amulet", "crypt_warrior"],
+		"marker_map": "cave",
+		"objective": { "type": "kill", "target": "necromancer", "count": 1 },
+		"reward": {
+			"gold": 1200,
+			"xp": 3000,
+			"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 5 }]
+		}
 	}
 }

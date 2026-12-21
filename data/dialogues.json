@@ -164,6 +164,30 @@
 				"next": "healer_amulet_turn_in",
 				"condition": "quest_status:troll_amulet:completable"
 			},
+			{
+				"label": "Você parece preocupada.",
+				"action": "goto",
+				"next": "healer_necro_offer",
+				"condition": "quest_available:necromancer_bane"
+			},
+			{
+				"label": "Você parece preocupada.",
+				"action": "goto",
+				"next": "healer_necro_locked",
+				"condition": ["quest_status:troll_amulet:completed", "quest_locked:necromancer_bane"]
+			},
+			{
+				"label": "Sobre o Necromante...",
+				"action": "goto",
+				"next": "healer_necro_progress",
+				"condition": "quest_status:necromancer_bane:active"
+			},
+			{
+				"label": "O Necromante está morto.",
+				"action": "goto",
+				"next": "healer_necro_turn_in",
+				"condition": "quest_status:necromancer_bane:completable"
+			},
 			{ "label": "Até logo.", "action": "close" }
 		]
 	},
@@ -290,6 +314,24 @@
 				"next": "guard_wolf_turn_in",
 				"condition": "quest_status:wolf_hunt:completable"
 			},
+			{
+				"label": "Há algo maior a fazer?",
+				"action": "goto",
+				"next": "guard_crypt_offer",
+				"condition": "quest_available:crypt_warrior"
+			},
+			{
+				"label": "Sobre a cripta...",
+				"action": "goto",
+				"next": "guard_crypt_progress",
+				"condition": "quest_status:crypt_warrior:active"
+			},
+			{
+				"label": "O Guerreiro Esqueleto caiu.",
+				"action": "goto",
+				"next": "guard_crypt_turn_in",
+				"condition": "quest_status:crypt_warrior:completable"
+			},
 			{ "label": "Até mais.", "action": "close" }
 		]
 	},
@@ -378,6 +420,73 @@
 		"choices": [
 			{ "label": "Quero ver os pergaminhos.", "action": "open_shop", "shop_id": "mage_shop" },
 			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"guard_crypt_offer": {
+		"lines": [
+			"Você deu conta dos lobos. Talvez esteja pronto para algo pior.",
+			"A velha cripta a noroeste da cidade foi reaberta. Os mortos andam de novo, liderados por um Guerreiro Esqueleto.",
+			"Desça a escada da cripta, derrote o Guerreiro e a guarda vai recompensá-lo."
+		],
+		"choices": [
+			{ "label": "Vou limpar a cripta.", "action": "start_quest", "quest_id": "crypt_warrior", "next": "guard_crypt_accepted" },
+			{ "label": "Ainda não estou pronto.", "action": "close" }
+		]
+	},
+	"guard_crypt_accepted": {
+		"lines": ["Saia pelo portão norte e siga para oeste, entre as lápides. Leve poções — esqueletos não sentem dor."],
+		"choices": [
+			{ "label": "Entendido.", "action": "close" }
+		]
+	},
+	"guard_crypt_progress": {
+		"lines": ["O Guerreiro Esqueleto ainda guarda a câmara mais funda da cripta. Dizem que há um baú atrás dele."],
+		"choices": [
+			{ "label": "Estou cuidando disso.", "action": "close" }
+		]
+	},
+	"guard_crypt_turn_in": {
+		"lines": ["Então os mortos voltaram a descansar. A cidade inteira vai dormir melhor.", "Aceite isto em nome da guarda."],
+		"choices": [
+			{ "label": "Receber recompensa.", "action": "turn_in_quest", "quest_id": "crypt_warrior", "next": "guard_after" }
+		]
+	},
+	"healer_necro_locked": {
+		"lines": [
+			"Sinto uma escuridão crescendo além da floresta...",
+			"Mas antes, prove sua força: o Guarda precisa de alguém para limpar a cripta."
+		],
+		"choices": [
+			{ "label": "Falarei com o Guarda.", "action": "close" }
+		]
+	},
+	"healer_necro_offer": {
+		"lines": [
+			"Os esqueletos da cripta não se ergueram sozinhos. Alguém os chamou.",
+			"Um Necromante se esconde na caverna a nordeste, depois da floresta. Goblins e orcs o servem.",
+			"Atravesse a caverna e acabe com ele. É a única forma de devolver a paz aos mortos."
+		],
+		"choices": [
+			{ "label": "Eu o derrotarei.", "action": "start_quest", "quest_id": "necromancer_bane", "next": "healer_necro_accepted" },
+			{ "label": "Preciso me preparar.", "action": "close" }
+		]
+	},
+	"healer_necro_accepted": {
+		"lines": ["Que a luz te guie nas trevas. Ele invoca mortos para lutar — não se deixe cercar."],
+		"choices": [
+			{ "label": "Até a volta.", "action": "close" }
+		]
+	},
+	"healer_necro_progress": {
+		"lines": ["A escuridão ainda pesa sobre a caverna. O Necromante vive."],
+		"choices": [
+			{ "label": "Estou indo.", "action": "close" }
+		]
+	},
+	"healer_necro_turn_in": {
+		"lines": ["Sinto o ar mais leve... Você conseguiu!", "Leve isto. Você é o herói desta cidade."],
+		"choices": [
+			{ "label": "Receber recompensa.", "action": "turn_in_quest", "quest_id": "necromancer_bane", "next": "healer_after" }
 		]
 	}
 }

@@ -1,6 +1,7 @@
 extends Node
 ## Save/load em JSON. Orquestra: pede serialize() ao player e ao QuestLog,
-## junta com flags do GameState e escreve em `user://save_slot_1.json`.
+## junta com flags do GameState e o estado do mundo (WorldManager: map_id,
+## baús abertos, chefes derrotados) e escreve em `user://save_slot_1.json`.
 ## No load faz o caminho inverso.
 ##
 ## No Windows, `user://` é `%APPDATA%\Godot\app_userdata\TibiaLikeRPG\`.
@@ -26,6 +27,8 @@ func save_game() -> bool:
 		"player": player.serialize(),
 		"quests": QuestLog.serialize(),
 		"flags": GameState.quest_flags.duplicate(true),
+		# Mapa atual + baús abertos + chefes derrotados (WorldManager).
+		"world": WorldManager.serialize(),
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -52,6 +55,9 @@ func load_game() -> bool:
 	if player == null:
 		push_error("SaveSystem.load_game: player não encontrado.")
 		return false
+	# Mapa primeiro (troca o World sem fade): o player.deserialize abaixo
+	# restaura a posição DENTRO desse mapa. Save antigo sem `world` = town.
+	WorldManager.deserialize(data.get("world", {}))
 	# Aplicar classe ANTES de deserialize do player: apply_class enche HP/
 	# mana/stamina cheios e ajusta max_*; em seguida deserialize sobrescreve
 	# os valores correntes (hp, mana etc) com o que foi salvo. A ordem
