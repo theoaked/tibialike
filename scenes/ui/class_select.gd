@@ -6,7 +6,11 @@ extends CanvasLayer
 
 signal class_chosen(class_id: String)
 
-const CARD_SIZE := Vector2(240, 360)
+const CARD_SIZE := Vector2(260, 400)
+## Tintas sobre o pergaminho dos cards (tema medieval global).
+const INK_GREEN := Color("2e6b1e")
+const INK_GOLD := Color("8a5a00")
+const INK_BLUE := Color("1f4f9a")
 const CLASS_ORDER := ["knight", "mage", "paladin"]
 
 func _ready() -> void:
@@ -30,11 +34,16 @@ func _build() -> void:
 	vbox.add_theme_constant_override("separation", 18)
 	center.add_child(vbox)
 
+	var banner := PanelContainer.new()
+	banner.theme_type_variation = &"BannerPanel"
+	banner.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vbox.add_child(banner)
 	var title := Label.new()
 	title.text = "Escolha sua classe"
-	title.add_theme_font_size_override("font_size", 28)
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override("font_size", 40)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(title)
+	banner.add_child(title)
 
 	var cards := HBoxContainer.new()
 	cards.add_theme_constant_override("separation", 18)
@@ -55,19 +64,15 @@ func _build_card(class_id: String) -> Control:
 	panel.custom_minimum_size = CARD_SIZE
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 14)
-	margin.add_theme_constant_override("margin_right", 14)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_bottom", 14)
 	panel.add_child(margin)
 
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 6)
 	margin.add_child(v)
 
 	var name_l := Label.new()
 	name_l.text = String(def.get("name", class_id))
-	name_l.add_theme_font_size_override("font_size", 22)
+	name_l.theme_type_variation = &"TitleLabel"
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(name_l)
 
@@ -83,8 +88,8 @@ func _build_card(class_id: String) -> Control:
 	var desc := Label.new()
 	desc.text = String(def.get("description", ""))
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.modulate = Color(0.85, 0.85, 0.85)
-	desc.custom_minimum_size = Vector2(CARD_SIZE.x - 28, 0)
+	desc.theme_type_variation = &"MutedLabel"
+	desc.custom_minimum_size = Vector2(CARD_SIZE.x - 36, 0)
 	v.add_child(desc)
 
 	var s: Dictionary = def.get("stats", {})
@@ -105,9 +110,9 @@ func _build_card(class_id: String) -> Control:
 			int(growth.get("max_mana", 0)),
 			int(growth.get("max_stamina", 0)),
 		]
-		growth_l.modulate = Color(0.75, 1.0, 0.75)
+		growth_l.add_theme_color_override("font_color", INK_GREEN)
 		growth_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		growth_l.custom_minimum_size = Vector2(CARD_SIZE.x - 28, 0)
+		growth_l.custom_minimum_size = Vector2(CARD_SIZE.x - 36, 0)
 		v.add_child(growth_l)
 
 	var gear: Dictionary = def.get("starting_equipment", {})
@@ -118,9 +123,9 @@ func _build_card(class_id: String) -> Control:
 			gear_names.append(String(ItemDB.get_item(item_id).get("name", item_id)))
 		var gear_l := Label.new()
 		gear_l.text = "Equipamento: " + ", ".join(gear_names)
-		gear_l.modulate = Color(1.0, 0.9, 0.7)
+		gear_l.add_theme_color_override("font_color", INK_GOLD)
 		gear_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		gear_l.custom_minimum_size = Vector2(CARD_SIZE.x - 28, 0)
+		gear_l.custom_minimum_size = Vector2(CARD_SIZE.x - 36, 0)
 		v.add_child(gear_l)
 
 	var loadout_l := Label.new()
@@ -132,9 +137,9 @@ func _build_card(class_id: String) -> Control:
 		var sp := SpellDB.get_spell(sid)
 		spell_names.append(String(sp.get("name", sid)))
 	loadout_l.text = "Magias iniciais: " + (", ".join(spell_names) if not spell_names.is_empty() else "—") + "\nNovas magias: árvore de talentos (P)"
-	loadout_l.modulate = Color(0.7, 0.85, 1.0)
+	loadout_l.add_theme_color_override("font_color", INK_BLUE)
 	loadout_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	loadout_l.custom_minimum_size = Vector2(CARD_SIZE.x - 28, 0)
+	loadout_l.custom_minimum_size = Vector2(CARD_SIZE.x - 36, 0)
 	v.add_child(loadout_l)
 
 	var spacer := Control.new()

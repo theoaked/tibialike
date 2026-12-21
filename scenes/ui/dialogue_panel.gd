@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Painel de diálogo. Escuta `EventBus.dialogue_requested(npc)` e abre. Mostra
 ## todas as `lines` da entrada do dialogue + botões de `choices` filtrados
-## por `condition`. Pausa o jogo enquanto aberto.
+## por `condition`. Pausa o jogo enquanto aberto (UIPause).
 ##
 ## Choice fields:
 ##  - label  (str)  texto do botão
@@ -56,19 +56,26 @@ func _show_dialogue(dialogue_id: String) -> void:
 	for c in choices:
 		if not _check_condition(c.get("condition", "")):
 			continue
-		var btn := Button.new()
-		btn.text = _format(String(c.get("label", "...")))
+		var btn := _make_choice(_format(String(c.get("label", "..."))))
 		btn.pressed.connect(_on_choice_pressed.bind(c))
 		choices_box.add_child(btn)
 	# Garantia: se nenhuma choice passou pelo filtro, oferece um "Tchau".
 	if choices_box.get_child_count() == 0:
-		var btn := Button.new()
-		btn.text = "Tchau."
+		var btn := _make_choice("Tchau.")
 		btn.pressed.connect(_close)
 		choices_box.add_child(btn)
-	get_tree().paused = true
 	show()
+	UIPause.acquire(self)
 	UIFocus.focus_first(choices_box)
+
+## Botão de escolha: texto alinhado à esquerda e quebrando linha (escolhas
+## longas não alargam o painel).
+func _make_choice(text: String) -> Button:
+	var btn := Button.new()
+	btn.text = "› " + text
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return btn
 
 ## Substitui placeholders dinâmicos nos textos do diálogo.
 func _format(text: String) -> String:
@@ -171,7 +178,7 @@ func _close() -> void:
 	_clear_choices()
 	hide()
 	get_viewport().gui_release_focus()
-	get_tree().paused = false
+	UIPause.release(self)
 	EventBus.dialogue_closed.emit()
 
 ## Esc / botão B do gamepad fecham o diálogo.
