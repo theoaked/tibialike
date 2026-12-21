@@ -1,6 +1,8 @@
 {
 	"rat": {
 		"name": "Rato",
+		"level": 1,
+		"rank": "normal",
 		"max_hp": 30,
 		"move_speed": 60.0,
 		"aggro_range": 220.0,
@@ -19,6 +21,8 @@
 	},
 	"spider": {
 		"name": "Aranha",
+		"level": 2,
+		"rank": "normal",
 		"max_hp": 40,
 		"move_speed": 80.0,
 		"aggro_range": 240.0,
@@ -37,6 +41,8 @@
 	},
 	"wolf": {
 		"name": "Lobo",
+		"level": 3,
+		"rank": "normal",
 		"max_hp": 80,
 		"move_speed": 95.0,
 		"aggro_range": 280.0,
@@ -55,6 +61,8 @@
 	},
 	"skeleton": {
 		"name": "Esqueleto",
+		"level": 5,
+		"rank": "normal",
 		"max_hp": 110,
 		"move_speed": 50.0,
 		"aggro_range": 220.0,
@@ -74,6 +82,8 @@
 	},
 	"troll": {
 		"name": "Troll",
+		"level": 8,
+		"rank": "elite",
 		"max_hp": 250,
 		"move_speed": 40.0,
 		"aggro_range": 260.0,
@@ -93,6 +103,8 @@
 	},
 	"bat": {
 		"name": "Morcego",
+		"level": 2,
+		"rank": "normal",
 		"max_hp": 22,
 		"move_speed": 110.0,
 		"aggro_range": 260.0,
@@ -111,6 +123,8 @@
 	},
 	"slime": {
 		"name": "Slime",
+		"level": 2,
+		"rank": "normal",
 		"max_hp": 45,
 		"move_speed": 35.0,
 		"aggro_range": 180.0,
@@ -130,6 +144,8 @@
 	},
 	"goblin": {
 		"name": "Goblin",
+		"level": 4,
+		"rank": "normal",
 		"max_hp": 60,
 		"move_speed": 85.0,
 		"aggro_range": 240.0,
@@ -149,6 +165,8 @@
 	},
 	"goblin_archer": {
 		"name": "Goblin Arqueiro",
+		"level": 5,
+		"rank": "normal",
 		"max_hp": 45,
 		"move_speed": 70.0,
 		"aggro_range": 300.0,
@@ -174,6 +192,8 @@
 	},
 	"orc": {
 		"name": "Orc",
+		"level": 7,
+		"rank": "normal",
 		"max_hp": 160,
 		"move_speed": 65.0,
 		"aggro_range": 250.0,
@@ -195,6 +215,8 @@
 	},
 	"necromancer": {
 		"name": "Necromante",
+		"level": 12,
+		"rank": "boss",
 		"max_hp": 400,
 		"move_speed": 45.0,
 		"aggro_range": 320.0,
