@@ -138,7 +138,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	# Ações cast_1..cast_N no Input Map (N = SpellCaster.MAX_SLOTS).
 	for i in SpellCaster.MAX_SLOTS:
-		if event.is_action_pressed("cast_%d" % (i + 1)):
+		var action := "cast_%d" % (i + 1)
+		if event.is_action_pressed(action):
+			# Gatilho analógico (LT = cast_3) manda vários eventos de eixo
+			# enquanto está apertado: só a borda de descida conta.
+			if event is InputEventJoypadMotion and not Input.is_action_just_pressed(action):
+				return
 			spell_caster.cast(i)
 			return
 
