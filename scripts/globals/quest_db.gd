@@ -1,7 +1,9 @@
 extends Node
 ## Carrega data/quests.json no boot. Cada quest tem `name`, `description`,
-## `giver_npc_id`, `objective` (com `type`, `target`, `count`) e `reward`
-## (`gold`, `xp`, possivelmente itens no futuro).
+## `giver_npc_id`, `objective` (`type` kill/collect/talk, `target`, `count`,
+## e no talk `item`/`target_name`) e `reward` (`gold`, `xp`, `items`).
+## Opcionais: `requires` (quest_id ou array) e `on_start.give_items`. A
+## lógica de estado fica no QuestLog.
 
 const QUESTS_PATH := "res://data/quests.json"
 

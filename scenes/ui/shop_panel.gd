@@ -128,6 +128,7 @@ func _on_buy_pressed(item_id: String, price: int) -> void:
 		# Inventário cheio — devolve o ouro.
 		_player_inventory.add_item("gold_coin", price)
 		push_warning("Inventário cheio: compra cancelada.")
+		EventBus.toast_requested.emit("Inventário cheio — compra cancelada.")
 
 func _on_sell_pressed(item_id: String, unit_price: int) -> void:
 	if not _player_inventory.remove_item(item_id, 1):

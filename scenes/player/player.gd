@@ -35,6 +35,7 @@ func _ready() -> void:
 	stats.damaged.connect(_on_damaged)
 	stats.died.connect(_on_died)
 	stats.leveled_up.connect(_on_leveled_up)
+	stats.skill_changed.connect(_on_skill_changed)
 	# Relay pro EventBus: QuestLog (quests collect) ouve sem conhecer o player.
 	inventory.changed.connect(EventBus.inventory_changed.emit)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
@@ -47,7 +48,10 @@ func _physics_process(delta: float) -> void:
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = dir * speed
 	move_and_slide()
-	if Input.is_action_pressed("attack") and _attack_cd <= 0.0:
+	# `attack` é lido por polling, então um clique na UI (slot do inventário,
+	# botão de equipamento...) também chegaria aqui — ignora se o mouse está
+	# sobre algum Control que captura clique.
+	if Input.is_action_pressed("attack") and _attack_cd <= 0.0 and get_viewport().gui_get_hovered_control() == null:
 		_try_attack()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -149,6 +153,13 @@ func _on_leveled_up(new_level: int) -> void:
 	EventBus.player_leveled_up.emit(new_level)
 	EventBus.toast_requested.emit("Você subiu para o level %d!" % new_level)
 	_grant_level_spells(new_level)
+
+const SKILL_NAMES := {"melee": "corpo a corpo", "magic": "magia", "ranged": "distância"}
+
+## Relay do skill-up local (Stats) pro EventBus + toast pro jogador.
+func _on_skill_changed(track: String, level: int) -> void:
+	EventBus.skill_changed.emit(track, level)
+	EventBus.toast_requested.emit("Skill de %s subiu para %d" % [SKILL_NAMES.get(track, track), level])
 
 ## Aprende as magias de `spells_by_level` da classe com level <= `up_to`.
 ## learn_spell ignora as já conhecidas, então dá pra chamar de novo no load

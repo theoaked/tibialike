@@ -1,6 +1,7 @@
 extends SceneTree
-## Confere se algum NPC / spawner / PlayerSpawn do world_town.tscn ficou em
-## cima (ou colado) de um tile com colisão (parede, água funda, árvore...).
+## Confere se algum NPC / spawner / item no chão / PlayerSpawn do
+## world_town.tscn ficou em cima (ou colado) de um tile com colisão (parede,
+## água funda, árvore...) ou dentro de uma casa (piso de madeira).
 ## Útil depois de mover nós no editor ou repintar o mapa.
 ##
 ##   godot --headless --path . --script res://tools/check_tile_collisions.gd
@@ -42,7 +43,7 @@ func _run() -> void:
 			var val = state.get_node_property_value(i, p)
 			if prop == &"position":
 				pos = val
-			elif prop in [&"npc_id", &"mob_id"]:
+			elif prop in [&"npc_id", &"mob_id", &"item_id"]:
 				interesting = true
 		if state.get_node_type(i) == &"Marker2D":
 			interesting = true
@@ -60,6 +61,10 @@ func _run() -> void:
 				print("PROBLEMA: %s em %s encosta no tile '%s'" % [node_name, pos, hit])
 				problems += 1
 				break
+		var floor_name := _floor_at(layers, pos - tiles_offset)
+		if floor_name.begins_with("wood"):
+			print("PROBLEMA: %s em %s está dentro de uma casa (piso '%s')" % [node_name, pos, floor_name])
+			problems += 1
 	print("%d pontos checados, %d problema(s)." % [points.size(), problems])
 	tiles_root.free()
 	quit(1 if problems > 0 else 0)
@@ -69,5 +74,15 @@ func _solid_at(layers: Array[TileMapLayer], pos: Vector2) -> String:
 	for layer in layers:
 		var data := layer.get_cell_tile_data(layer.local_to_map(pos))
 		if data != null and data.get_collision_polygons_count(0) > 0:
+			return String(data.get_custom_data("name"))
+	return ""
+
+## Nome do tile de chão (camada Ground) nessa posição, ou "".
+func _floor_at(layers: Array[TileMapLayer], pos: Vector2) -> String:
+	for layer in layers:
+		if layer.name != "Ground":
+			continue
+		var data := layer.get_cell_tile_data(layer.local_to_map(pos))
+		if data != null:
 			return String(data.get_custom_data("name"))
 	return ""

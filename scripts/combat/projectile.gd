@@ -34,6 +34,9 @@ var bonus_vs: Dictionary = {}
 var fx_id: String = ""
 
 var _traveled: float = 0.0
+# Já acertou algo neste frame (queue_free só remove no fim do frame; sem
+# isto, 2 corpos sobrepostos recebem body_entered e os 2 levam dano).
+var _spent: bool = false
 
 func _ready() -> void:
 	if hostile:
@@ -64,6 +67,8 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 func _on_body_entered(body: Node) -> void:
+	if _spent:
+		return
 	var target_group := "player" if hostile else "enemy"
 	if body.is_in_group(target_group) and body.has_node("Stats"):
 		var final_damage := damage
@@ -75,11 +80,13 @@ func _on_body_entered(body: Node) -> void:
 		(body.get_node("Stats") as Stats).take_damage(final_damage, src)
 		if slow_factor < 1.0 and slow_duration > 0.0 and body.has_method("apply_slow"):
 			body.apply_slow(slow_factor, slow_duration)
+		_spent = true
 		queue_free()
 		return
 	# Bateu numa parede (layer 1) — só some. TileMapLayer = parede/água/
 	# árvore pintada no mapa de tiles.
 	if body is StaticBody2D or body is TileMapLayer:
+		_spent = true
 		queue_free()
 
 # --- Visual (sprite de FX) ---------------------------------------------------

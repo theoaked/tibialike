@@ -27,6 +27,11 @@ func _ready() -> void:
 		var btn := Button.new()
 		btn.custom_minimum_size = SLOT_MIN_SIZE
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# Com ícone + nome longo o botão crescia além de SLOT_MIN_SIZE e a
+		# grade vazava pra fora do painel (e da tela). Corta com "…"; o nome
+		# completo vai no tooltip.
+		btn.clip_text = true
+		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		btn.pressed.connect(_on_slot_pressed.bind(i))
 		grid.add_child(btn)
 	_build_equipment_row()
@@ -51,6 +56,7 @@ func _build_equipment_row() -> void:
 		btn.custom_minimum_size = SLOT_MIN_SIZE
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.clip_text = true
+		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		btn.pressed.connect(_on_equip_slot_pressed.bind(slot))
 		row.add_child(btn)
 		_equip_buttons[slot] = btn
@@ -130,7 +136,7 @@ func _refresh() -> void:
 			var display_name: String = item_data.get("name", slot["item_id"])
 			btn.text = "%s  x%d" % [display_name, slot["count"]]
 			btn.disabled = false
-			btn.tooltip_text = _tooltip_for(slot["item_id"])
+			btn.tooltip_text = "%s\n%s" % [btn.text, _tooltip_for(slot["item_id"])]
 			btn.icon = SpriteLookup.for_item(slot["item_id"])
 
 func _on_slot_pressed(index: int) -> void:
