@@ -43,12 +43,14 @@ func _refresh() -> void:
 			btn.text = "—"
 			btn.disabled = true
 			btn.tooltip_text = ""
+			btn.icon = null
 		else:
 			var item_data := ItemDB.get_item(slot["item_id"])
 			var display_name: String = item_data.get("name", slot["item_id"])
 			btn.text = "%s  x%d" % [display_name, slot["count"]]
 			btn.disabled = false
 			btn.tooltip_text = item_data.get("description", "")
+			btn.icon = SpriteLookup.for_item(slot["item_id"])
 
 func _on_slot_pressed(index: int) -> void:
 	if inventory:

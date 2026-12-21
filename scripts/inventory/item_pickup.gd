@@ -22,7 +22,18 @@ func _ready() -> void:
 		"misc":
 			color = Color(0.8, 0.8, 0.8)
 	sprite.modulate = color
+	_apply_icon()
 	label.text = ("x%d" % count) if count > 1 else ""
+
+## Ícone do item no chão (assets/sprites/items/<id>.png). Sem arte, fica o
+## quadradinho colorido por categoria.
+func _apply_icon() -> void:
+	var tex := SpriteLookup.for_item(item_id)
+	if tex == null:
+		return
+	sprite.texture = tex
+	sprite.modulate = Color.WHITE
+	sprite.scale = Vector2(0.6, 0.6)
 
 func _on_body_entered(body: Node) -> void:
 	if not body.is_in_group("player"):

@@ -62,7 +62,7 @@ func _build_slots() -> void:
 		cd_bar.max_value = float(spell.get("cooldown", 1.0)) if not is_empty else 1.0
 		cd_bar.value = 0.0
 		cd_bar.custom_minimum_size = Vector2(0, 4)
-		vbox.add_child(key_label)
+		vbox.add_child(_with_spell_icon(key_label, spell_id))
 		vbox.add_child(name_label)
 		vbox.add_child(cost_label)
 		vbox.add_child(cd_bar)
@@ -73,6 +73,24 @@ func _build_slots() -> void:
 		_slot_panels.append(panel)
 		_cd_bars.append(cd_bar)
 		_cost_labels.append(cost_label)
+
+## Põe o ícone da magia (assets/sprites/spells/<id>.png, fallback no sprite
+## de FX) ao lado do label da tecla, na mesma linha — não aumenta a altura
+## do slot. Sem arte, devolve o próprio label.
+func _with_spell_icon(key_label: Label, spell_id: String) -> Control:
+	var tex := SpriteLookup.for_spell(spell_id)
+	if tex == null:
+		return key_label
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var icon := TextureRect.new()
+	icon.texture = tex
+	icon.custom_minimum_size = Vector2(20, 20)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon)
+	row.add_child(key_label)
+	return row
 
 func _process(_delta: float) -> void:
 	if _caster == null:

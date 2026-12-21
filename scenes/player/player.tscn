@@ -1,10 +1,11 @@
-[gd_scene load_steps=9 format=3 uid="uid://b1player00001"]
+[gd_scene load_steps=10 format=3 uid="uid://b1player00001"]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/combat/stats.gd" id="2_stats"]
 [ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="3_inv"]
 [ext_resource type="Script" path="res://scripts/combat/spell_caster.gd" id="4_caster"]
 [ext_resource type="Script" path="res://scripts/combat/melee_fx.gd" id="5_meleefx"]
+[ext_resource type="Script" path="res://scripts/visual/player_sprite.gd" id="6_playersprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p1"]
 size = Vector2(20, 28)
@@ -23,6 +24,7 @@ script = ExtResource("1_player")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 modulate = Color(0.4, 0.7, 1, 1)
 texture = SubResource("PlaceholderTexture2D_p1")
+script = ExtResource("6_playersprite")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_p1")
