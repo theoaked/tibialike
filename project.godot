@@ -34,6 +34,7 @@ PlayerClassDB="*res://scripts/globals/player_class_db.gd"
 SaveSystem="*res://scripts/globals/save_system.gd"
 PerkSystem="*res://scripts/globals/perk_system.gd"
 WorldManager="*res://scripts/world/world_manager.gd"
+Grid="*res://scripts/world/grid.gd"
 
 [display]
 
