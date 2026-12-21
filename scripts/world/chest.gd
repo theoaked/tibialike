@@ -47,10 +47,12 @@ func _refresh_look() -> void:
 	label.text = "Vazio" if opened else "E para abrir"
 	label.visible = _player_near
 
-func _unhandled_input(event: InputEvent) -> void:
-	if _player_near and event.is_action_pressed("interact"):
-		get_viewport().set_input_as_handled()
-		open()
+## Interface `interactable`: o Player escolhe o alvo mais próximo e chama
+## interact() (E / botão A / clique).
+var interact_range: float = INTERACT_RANGE
+
+func interact(_player: Node = null) -> void:
+	open()
 
 ## Abre o baú (também usado pelos testes). Retorna os itens entregues
 ## (vazio se já estava aberto).
