@@ -94,6 +94,12 @@
 		"yeti": {"native": true, "layers": ["pl_mob_yeti"]},
 		"frost_wraith": {"native": true, "layers": ["pl_mob_frost_wraith"]},
 		"magma_golem": {"native": true, "layers": ["pl_mob_magma_golem"]},
-		"void_horror": {"native": true, "layers": ["pl_mob_void_horror"]}
+		"void_horror": {"native": true, "layers": ["pl_mob_void_horror"]},
+		"tribal_warrior": {"native": true, "layers": ["pl_mob_tribal_warrior"]},
+		"tribal_shaman": {"native": true, "layers": ["pl_mob_tribal_shaman"]},
+		"blighted_treant": {"native": true, "layers": ["pl_mob_blighted_treant"]},
+		"bandit": {"native": true, "layers": ["pl_mob_bandit"]},
+		"wild_boar": {"native": true, "layers": ["pl_mob_wild_boar"]},
+		"nomad_raider": {"native": true, "layers": ["pl_mob_nomad_raider"]}
 	}
 }

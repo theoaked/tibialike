@@ -714,5 +714,47 @@
 		"type": "misc",
 		"value": 180,
 		"stack": true
+	},
+	"red_fang": {
+		"name": "Presa Rubra",
+		"description": "Presa de fera pintada com sangue seco, troféu dos guerreiros Presa-Rubra. Curtidores e curandeiros pagam bem.",
+		"type": "misc",
+		"value": 24,
+		"stack": true
+	},
+	"ritual_bone": {
+		"name": "Osso Ritual",
+		"description": "Osso entalhado com runas vermelhas pelos xamãs Presa-Rubra. Ainda parece morno na mão.",
+		"type": "misc",
+		"value": 32,
+		"stack": true
+	},
+	"rotten_bark": {
+		"name": "Casca Apodrecida",
+		"description": "Casca negra e úmida de uma árvore que andava. Alquimistas usam o fungo pálido que cresce nela.",
+		"type": "misc",
+		"value": 36,
+		"stack": true
+	},
+	"stolen_pouch": {
+		"name": "Bolsa Roubada",
+		"description": "Bolsinha de couro de algum viajante azarado. O dono não vai voltar para buscá-la.",
+		"type": "misc",
+		"value": 45,
+		"stack": true
+	},
+	"boar_tusk": {
+		"name": "Presa de Javali",
+		"description": "Presa curva e afiada de javali selvagem. Vira cabo de faca ou amuleto de caçador.",
+		"type": "misc",
+		"value": 20,
+		"stack": true
+	},
+	"desert_silk": {
+		"name": "Seda das Dunas",
+		"description": "Tecido fino tingido de areia e vinho, tirado dos turbantes dos saqueadores. Muito valorizado nas cidades.",
+		"type": "misc",
+		"value": 85,
+		"stack": true
 	}
 }

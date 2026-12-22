@@ -53,6 +53,18 @@ O visual do jogo vem de:
   `frost_essence`, `magma_core`, `void_tendril`) são mapas de gradiente dos
   ícones PixelLab da v5 (mesmo script, 0 gerações). Mesmos termos de serviço
   do PixelLab.
+- **Mobs de bioma (v7, Agente N1)**: arte própria gerada com **PixelLab** na
+  mesma conta, em 2026-12-22 — `chars/pl_mob_{tribal_warrior,tribal_shaman,blighted_treant,bandit,wild_boar,nomad_raider}.png`
+  (`create_character` v3 / Pro Flash com o template `bear` para o javali;
+  walk pelo template `walking` e ataque/morte custom, ambos em pixminimax),
+  montadas por `tools/build_pixellab.py`. IDs: `2c866179-eb93-4e88-bcc4-5740736e2e5d`,
+  `14b87f99-a283-4423-8717-17b705c6a0a7`, `9f61004f-2663-4c0e-a7d9-279509a4092f`,
+  `bc289c6a-f327-4c51-91e4-ef126c68536e`, `3a52a13e-5b59-4538-ae2b-84a16bd36861`,
+  `894eec97-64db-4454-a065-bd6711c7abcc`. Os ícones dos materiais
+  (`sprites/items/{red_fang,ritual_bone,rotten_bark,stolen_pouch,boar_tusk,desert_silk}.png`)
+  saíram **por código**, sem gerar nada: mapa de gradiente/pintura sobre os
+  ícones PixelLab da v5 (presa de orc, osso, couro de troll); a bolsa é
+  desenhada do zero (CC0). Mesmos termos de serviço do PixelLab.
 - **Tiles do mapa (v6)**: arte própria gerada com **PixelLab** na mesma
   conta, em 2026-12-22 — `tiles/world_tiles.png`, montado por
   `tools/build_tiles_v6.py` a partir de `tiles/src_v6/`. Ver a seção
