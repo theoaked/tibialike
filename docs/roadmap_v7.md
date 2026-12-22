@@ -362,3 +362,90 @@ Pendências para as próximas partes:
   abrir as entradas (`WorldManager.MAPS` + `PlayerSpawn` na dungeon +
   saída de volta + `Marker2D` de volta no overworld; receita em
   `docs/adding_content.md`). Parte 5: NPCs nas cidades novas.
+
+---
+
+## Parte 3 — Mobs por bioma (contrato)
+
+Iniciada em 2026-12-22. Base: `main` em `febf0d3`. Teto de gerações da
+parte: **240** (N1 110 + N2 130; V 0). Saldo no início: ~1028.
+
+### Decisões do coordenador
+
+- Cada bioma ganha mobs próprios: **12 novos gerados** (PixelLab, receita da
+  v5 em `docs/adding_content.md`: `create_character` + `animate_character`,
+  `tools/build_pixellab.py`, ~13 gerações por mob na v5) e **variantes por
+  código** (recolor/ajuste de sheets existentes, 0 gerações).
+- Tamanho pelo porte (32 / 40 / 48 px), escala 1:1, vista low top-down,
+  estilo medieval sombrio. Animações: walk, ataque (slash/shoot/cast),
+  death; oeste = espelho do leste.
+- Cada mob novo/variante: entrada em `data/mobs.json` (com `level` base =
+  level em que os stats valem; ver fórmula no topo de `enemy.gd`), em
+  `data/appearance.json` (`native`), loot fixo próprio (material do bioma +
+  ouro) e **material novo** no `data/items.json` com ícone por código
+  (recolor/edição de ícones existentes, 0 gerações) — exceto se o agente
+  julgar que um lote `create_1_direction_object` (~10 gerações) vale a pena,
+  dentro do teto.
+- Conflito em `mobs.json`/`appearance.json`/`items.json` entre agentes é
+  esperado: cada agente só **acrescenta** chaves novas; o coordenador junta
+  por JSON.
+- Integração no mundo (troca do `biome_mobs` do `data/world_layout.json`,
+  mobs dos acampamentos tribais, regerar o overworld) fica para a etapa de
+  integração depois do merge (coordenador/QA), não para N1/N2/V.
+
+### Agente N1 — mobs novos: floresta, planícies, tribos (teto 110)
+
+| id | nome (pt-BR) | bioma | porte | ataque | level base |
+|---|---|---|---|---|---|
+| `tribal_warrior` | Guerreiro Presa-Rubra | floresta (acampamentos) | 32 | melee | 15 |
+| `tribal_shaman` | Xamã Presa-Rubra | floresta (acampamentos) | 32 | à distância (magia, projétil) | 16 |
+| `blighted_treant` | Árvore Apodrecida | floresta funda | 48 | melee lento e forte | 18 |
+| `bandit` | Bandoleiro | planícies | 32 | melee | 20 |
+| `wild_boar` | Javali Selvagem | planícies | 32–40 (quadrúpede) | investida melee | 14 |
+| `nomad_raider` | Saqueador das Dunas | deserto (acampamentos) | 32 | melee | 42 |
+
+### Agente N2 — mobs novos: deserto, neve, cataclismo (teto 130)
+
+| id | nome (pt-BR) | bioma | porte | ataque | level base |
+|---|---|---|---|---|---|
+| `mummy` | Múmia | deserto | 32 | melee | 35 |
+| `giant_scorpion` | Escorpião Gigante | deserto | 40 (quadrúpede/aracnídeo) | melee (ferrão) | 38 |
+| `yeti` | Yeti | neve | 48 | melee forte | 55 |
+| `frost_wraith` | Espectro Gélido | neve (e ruína) | 32 | à distância (magia gelo) | 60 |
+| `magma_golem` | Golem de Magma | cataclismo | 48 | melee forte | 85 |
+| `void_horror` | Horror do Vazio | cataclismo (coração) | 48 | à distância (magia sombra) | 92 |
+
+### Agente V — variantes por código (0 gerações)
+
+Script reprodutível novo `tools/build_variants_v7.py` (mesmo estilo de
+`tools/fix_sheets_v6.py`: lê sheets do git/arquivo, recolore por faixas de
+cor, grava `assets/chars/pl_mob_<variante>.png/.json`). Pelo menos:
+
+| id | base | bioma | ideia |
+|---|---|---|---|
+| `snow_wolf` | wolf | neve | pelagem branca/azulada |
+| `jackal` | wolf | deserto | areia/caramelo, mais magro se der |
+| `plains_wolf` | wolf | planícies | cinza-pardo |
+| `frost_skeleton` | skeleton | neve | osso azulado, olhos ciano |
+| `sand_skeleton` | skeleton | deserto | osso amarelado, trapos |
+| `ash_skeleton` | skeleton | cataclismo | carvão com brasas |
+| `ice_troll` | troll | neve | pele azul-gelo |
+| `ash_troll` | cave_troll | cataclismo | pele cinza com rachaduras laranja |
+| `sand_spider` | spider | deserto | caramelo |
+| `ember_bat` | bat | cataclismo | asas avermelhadas |
+| `lava_slime` | slime | cataclismo | laranja brilhante |
+| `ice_slime` | slime | neve | ciano translúcido |
+| `desert_orc` | orc | deserto | pele/armadura areia |
+| `plains_goblin` | goblin | planícies | tons terrosos |
+
+Stats/levels das variantes: a partir do mob base, com `level` base no meio
+da faixa do bioma de destino (ver tabela da parte 2) e nomes pt-BR.
+
+### Validação (todos)
+
+Save real nunca tocado (`APPDATA=<subpasta própria do scratch>`,
+`-- --save-path=<mesma subpasta>/`). **Cada agente usa só a sua subpasta no
+scratchpad** (é compartilhado). `--import` 2×, `--quit-after 600`, todas as
+checagens `tools/check_*.gd` (perf com `--fixed-fps 60`) + checagem nova
+do agente (`tools/check_mobs_v7_<agente>.gd`: cada mob carrega, anima,
+ataca, morre, solta loot, nameplate com level, cadáver 1:1).
