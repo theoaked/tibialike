@@ -21,7 +21,7 @@ position = Vector2(240, 624)
 [node name="ExitToTown" type="Area2D" parent="."]
 position = Vector2(112, 624)
 script = ExtResource("5_exit")
-target_map = "town"
+target_map = "overworld"
 target_spawn = "FromCrypt"
 prompt = "E para subir"
 stairs_style = "up"
@@ -29,7 +29,7 @@ stairs_style = "up"
 [node name="ExitBossRoom" type="Area2D" parent="."]
 position = Vector2(1808, 1168)
 script = ExtResource("5_exit")
-target_map = "town"
+target_map = "overworld"
 target_spawn = "FromCrypt"
 prompt = "E para subir"
 stairs_style = "up"

@@ -22,9 +22,11 @@ extends Node
 
 const SAVE_PATH := "user://save_slot_1.json"
 const SAVE_FILE_NAME := "save_slot_1.json"
-## Versões: 1 = até a v5; 2 = v6, com `appearance` (criador de personagem).
-## Save mais antigo carrega normalmente (sem `appearance` = aparência padrão).
-const SAVE_VERSION := 2
+## Versões: 1 = até a v5; 2 = v6, com `appearance` (criador de personagem);
+## 3 = v7 parte 2, mapa `overworld` no lugar de `town`.
+## Save mais antigo carrega normalmente (sem `appearance` = aparência padrão;
+## `town` vira `overworld` — ver migrate()).
+const SAVE_VERSION := 3
 const CMDLINE_ARG := "--save-path="
 const ENV_VAR := "TIBIA_SAVE_PATH"
 
@@ -102,7 +104,7 @@ func load_game() -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_error("SaveSystem.load_game: JSON inválido em %s." % save_path)
 		return false
-	var data: Dictionary = parsed
+	var data: Dictionary = migrate(parsed)
 	if int(data.get("version", 0)) > SAVE_VERSION:
 		push_warning("SaveSystem.load_game: save de versão mais nova (%s vs %s) — tentando carregar mesmo assim." % [data.get("version"), SAVE_VERSION])
 	var player := _get_player()
@@ -132,6 +134,31 @@ func load_game() -> bool:
 	LegendaryRegistry.deserialize(data.get("legendaries", []))
 	LegendaryRegistry.refresh_player_passives()
 	return true
+
+## Atualiza um save antigo para o formato atual (sem efeitos colaterais).
+## v3 (overworld): o mapa `town` foi colado no overworld nas MESMAS
+## coordenadas, então basta trocar o map_id; a posição do player continua
+## valendo. Os ids de itens de mapa coletados ("town:<nó>") viram
+## "overworld:<nó>" (os nós da cidade mantêm o nome).
+static func migrate(data: Dictionary) -> Dictionary:
+	var out := data.duplicate(true)
+	if int(out.get("version", 1)) >= 3:
+		return out
+	var world: Dictionary = out.get("world", {})
+	if String(world.get("map_id", "town")) == "town":
+		world["map_id"] = "overworld"
+	var cp: Dictionary = world.get("collected_pickups", {})
+	var cp2 := {}
+	for k in cp.keys():
+		var key := String(k)
+		if key.begins_with("town:"):
+			key = "overworld:" + key.substr(5)
+		cp2[key] = cp[k]
+	if world.has("collected_pickups"):
+		world["collected_pickups"] = cp2
+	if out.has("world"):
+		out["world"] = world
+	return out
 
 func _get_player() -> Node:
 	return get_tree().get_first_node_in_group("player")
