@@ -160,3 +160,7 @@ func clear() -> void:
 		slots[s] = ""
 	_apply_defense()
 	changed.emit()
+	# v7: avisa por slot (como deserialize) — o LegendaryRegistry recalcula
+	# os passivos dos lendários; sem isso eles ficavam ativos após o clear.
+	for s in SLOTS:
+		EventBus.equipment_changed.emit(s, "")

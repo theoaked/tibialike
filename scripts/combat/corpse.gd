@@ -13,6 +13,8 @@ class_name Corpse
 signal changed
 
 const LIFETIME := 60.0
+## v7: corpo com item lendário dura mais (o lendário é único por save).
+const LEGENDARY_LIFETIME := 300.0
 const EMPTY_LINGER := 10.0
 const FULL_MODULATE := Color(0.55, 0.5, 0.5, 1.0)
 const EMPTY_MODULATE := Color(0.3, 0.3, 0.3, 0.6)
@@ -33,6 +35,26 @@ func _ready() -> void:
 	# dos tiles). O player fica fora do mapa, na Main, e é desenhado depois.
 	_apply_visual()
 	_update_empty_visual()
+	if not legendary_ids().is_empty():
+		_time_left = LEGENDARY_LIFETIME
+
+## v7: lendários ainda no corpo (não pegos).
+func legendary_ids() -> Array[String]:
+	var out: Array[String] = []
+	for e in loot:
+		var id := String(e.get("item_id", "")) if e is Dictionary else ""
+		if not id.is_empty() and ItemDB.is_legendary(id):
+			out.append(id)
+	return out
+
+## v7: corpo sumiu (tempo, troca de mapa) com lendário não pego → devolve o
+## lendário ao sorteio (senão o item único se perderia para sempre).
+func _exit_tree() -> void:
+	var reg := get_node_or_null("/root/LegendaryRegistry")
+	if reg == null or not reg.has_method("release"):
+		return
+	for id in legendary_ids():
+		reg.call("release", id)
 
 func _process(delta: float) -> void:
 	_time_left -= delta

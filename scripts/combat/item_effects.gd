@@ -23,8 +23,9 @@ class_name ItemEffects
 ## Elementos: fire, ice, lightning, poison, holy, shadow (ver ELEMENTS).
 ##
 ## Quem usa:
-##  - player (golpe melee) e Projectile (projétil do player) chamam
-##    `deal_hit(atacante, alvo, dano)` em vez de `Stats.take_damage` direto;
+##  - player (golpe melee), Projectile (projétil do player) e SpellCaster
+##    (magias de área) chamam `deal_hit(atacante, alvo, dano)` em vez de
+##    `Stats.take_damage` direto;
 ##  - MeleeFX e Projectile pedem `attack_color(atacante)` para a cor;
 ##  - LegendaryRegistry recalcula `passive_mods` a cada troca de equipamento
 ##    e empurra para `Stats.set_equip_modifiers`.
@@ -163,6 +164,10 @@ static func deal_hit(attacker: Node, target: Node, damage: int) -> int:
 			continue  # já entra como crit_chance (passivo)
 		if e.has("chance") and not force_procs and randf() >= float(e["chance"]):
 			continue
+		# Alvo morto por este acerto: queimar/lentidão não têm o que fazer
+		# (evita VFX de status num corpo); roubo de vida e corrente valem.
+		if tstats.is_dead and (kind == "burn" or kind == "slow"):
+			continue
 		match kind:
 			"burn":
 				apply_burn(target, String(e.get("element", element if not element.is_empty() else "fire")),
@@ -172,7 +177,7 @@ static func deal_hit(attacker: Node, target: Node, damage: int) -> int:
 			"lifesteal":
 				var heal := maxi(1, int(round(dealt * float(e.get("pct", 0.0)))))
 				var ast := src.get_node_or_null("Stats") as Stats if src else null
-				if ast and not ast.is_dead:
+				if ast and not ast.is_dead and ast.hp < ast.max_hp:
 					ast.heal(heal)
 					if src is Node2D:
 						VFX.spawn("lifesteal", (src as Node2D).global_position, {"target": src})
