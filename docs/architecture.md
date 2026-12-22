@@ -1,10 +1,13 @@
 # Arquitetura
 
 Visão geral de como o código está organizado e por quê. Atualizado na
-rodada v4 (grade de tiles, escala ~1 tile, pausa compartilhada da UI, tema
-medieval, descrição/comparação de itens, efeitos visuais). A v3 trouxe
-mapas/dungeons, talentos, corpos lootáveis, animação LPC, HUD nova e
-gamepad.
+rodada v5 (arte própria do PixelLab: paper doll do player em sheets
+`native`, NPCs/mobs em sheets inteiras, placa de nome no topo real da arte;
+LPC removido — ver [Personagens PixelLab](#personagens-pixellab-v5)). A v4
+trouxe grade de tiles, escala ~1 tile, pausa compartilhada da UI, tema
+medieval, descrição/comparação de itens e efeitos visuais; a v3,
+mapas/dungeons, talentos, corpos lootáveis, animação em camadas, HUD nova
+e gamepad.
 
 ## Princípios
 
@@ -320,53 +323,61 @@ de quem emite e quem escuta, e acrescente aqui.
 
 ### Visual (agente de arte)
 
-- **`CharacterVisual`** (`scripts/visual/character_visual.gd`, **novo**) —
-  nó filho **`Visual`** de player/enemy/npc. Descobre sozinho o tipo do pai
+- **`CharacterVisual`** (`scripts/visual/character_visual.gd`) — nó filho
+  **`Visual`** de player/enemy/npc. Descobre sozinho o tipo do pai
   (`enemy_id` → mob, `npc_id` → NPC, senão player). Dois modos:
-  - **LPC (paper doll)**: várias `Sprite2D` (corpo, cabeça, cabelo, roupa,
-    armadura, elmo, arma, escudo…) recortando atlas de `assets/lpc/parts/`.
-    Um único relógio dirige todas as camadas (ficam sincronizadas).
-    Animações: `walk` (parado = quadro 0), `slash`, `thrust`, `spellcast`,
-    `shoot`, `hurt` (também é a morte). 4 direções.
+  - **Sheets PixelLab (`native`, v5)**: várias `Sprite2D` (corpo, calça,
+    botas, armadura, cabelo/elmo, arma, escudo…) recortando os atlas de
+    `assets/chars/`. Um único relógio dirige todas as camadas (ficam
+    sincronizadas). Animações: `walk` (parado = quadro 0), `slash`,
+    `spellcast`, `shoot`, `hurt` (também é a morte). 4 direções. Detalhes
+    em [Personagens PixelLab](#personagens-pixellab-v5).
   - **Procedural** (fallback): sprite estático do `SpriteLookup` animado
     por código (balanço ao andar, investida, pulso no cast, flash, tombar na
     morte). Sem sprite nenhum, o `Body` (ColorRect) do pai continua visível.
   - API (contrato v3): `set_motion(velocity)`, `play_attack(dir)`,
     `play_cast(dir)`, `play_shoot(dir)`, `play_hurt()`, `play_death()` →
     `signal death_finished`, `set_class(class_id)`,
-    `set_equipment(equipped)`, `face(dir)`.
-  - No player ouve `class_applied` e `Equipment.changed` (troca as camadas
-    de equipamento: ordem `armor`, `helmet`, `shield`, `weapon`). A animação
-    de ataque depende da arma (`attack_anim` em appearance.json; ex.: cajado
-    = `thrust`).
+    `set_equipment(equipped)`, `face(dir)`; na v5, `visual_top()` (topo
+    real da arte, usado pela placa de nome).
+  - No player ouve `class_applied` e `Equipment.changed` e remonta as
+    camadas (slots na ordem `armor`, `helmet`, `shield`, `weapon`). Ataque
+    native é sempre `slash` (o cajado também); `play_shoot` usa `shoot` se
+    a sheet tiver a animação **e** (no player) houver arco equipado — senão
+    `spellcast`. Mob atirador (Goblin Arqueiro) usa o `shoot` da própria
+    sheet.
   - Por padrão lê `velocity` do pai todo frame (`auto_motion`). Na grade
     o pai copia `GridMover.velocity()` para o `velocity`, então o walk
     continua tocando durante o passo.
-  - **Escala (v4)**: todo personagem cabe ~1 tile. LPC usa
-    `base_scale()` = `appearance.json → defaults.scale.lpc` (0,7) × o
-    `scale` da entrada (troll 1,3, Troll das Cavernas e Guerreiro
-    Esqueleto 1,4, Necromante 1,35 → ≤ ~1,5 tile). Sprite DCSS de mob usa
-    `static_scale_for_mob(mob_id)` = maior lado do `visual.body_size` ÷
-    `defaults.scale.static_div` (28), entre 0,7 e 1,4. O pé fica em
+  - **Escala**: todo personagem cabe ~1 tile (chefes/troll ≤ ~1,5). Sheet
+    native é desenhada **1:1** (o tamanho vem da arte; o `scale` da
+    entrada multiplica, mas distorce os pixels). Sprite estático de mob
+    usa `static_scale_for_mob(mob_id)` = maior lado do `visual.body_size`
+    ÷ `defaults.scale.static_div` (28), entre 0,7 e 1,4. O pé fica em
     `FOOT_Y` = 12 px abaixo do centro do tile (o tile vai até +16). O
-    `Corpse` usa as mesmas funções (corpo do mesmo tamanho do mob vivo).
+    `Corpse` usa as mesmas regras (corpo do mesmo tamanho do mob vivo).
 
-- **`LpcAppearance`** (`scripts/visual/lpc_appearance.gd`, **novo**) —
-  cache estático de `assets/lpc/parts.json` (manifesto gerado por
-  `tools/build_lpc.py`) e `data/appearance.json`. `entry(section, id)` com
-  seções `classes`, `items`, `npcs`, `mobs`; `mob_entry(mob_id)` com
-  fallback por pedaço do id (`cave_troll` → `troll`); nome de parte
-  resolvido como `<parte>_<body>` e depois `<parte>`; parte inexistente é
-  ignorada. `corpse_texture(mob_id)` = último quadro da morte.
+- **`LpcAppearance`** (`scripts/visual/lpc_appearance.gd`) — cache
+  estático das sheets e do `data/appearance.json` (o nome vem da v3,
+  quando a arte era LPC; ver [Personagens PixelLab](#personagens-pixellab-v5)).
+  `entry(section, id)` com seções `classes`, `items`, `npcs`, `mobs`,
+  `defaults`; `mob_entry(mob_id)` com fallback por pedaço do id
+  (`skeleton_archer` → `skeleton`); `native_slot_layers(item_id, slot,
+  defaults)`; `resolve(nomes, body)` → camadas ordenadas por `z`;
+  `content_top(camada, anim)` (topo opaco medido na imagem, cacheado);
+  `corpse_texture(mob_id)` = último quadro da `hurt` de todas as camadas.
+  Sheet inexistente é ignorada.
 
 - **`SpriteLookup`** — continua para ícones/sprites estáticos; ganhou
   `for_mob_fallback(id)` (mesmo fallback por pedaço do id) e
-  `for_corpse(mob_id)` (LPC caído → sprite DCSS deitado e escurecido →
-  mancha genérica; nunca `null`).
+  `for_corpse(mob_id)` (sheet caída → sprite estático deitado e
+  escurecido → mancha genérica; nunca `null`).
 
 - **Removidos na v3**: `scripts/visual/player_sprite.gd`, `mob_sprite.gd`
   e `npc_sprite.gd`. O `CharacterVisual` faz o papel dos três (incluindo
-  o flash de dano e o espelhamento dos sprites DCSS).
+  o flash de dano e o espelhamento dos sprites DCSS). **Removido na v5**:
+  o LPC inteiro (`assets/lpc/`, `tools/build_lpc.py`, animação `thrust`
+  dos cajados, campos `layers`/`layers_male`/`attack_anim` dos itens).
 
 ### HUD (agente D)
 
@@ -998,29 +1009,113 @@ variável `APPDATA` apontando para uma pasta descartável (ver
 **Não é salvo**: mobs vivos, corpos, buffs, cooldowns, itens no chão,
 estado de UI. Max HP/mana/stamina também não (vêm de classe + level + perks).
 
-## Aparência LPC e sprites
+## Personagens PixelLab (v5)
 
-- **Personagens** (classes, itens equipáveis, NPCs, mobs humanoides):
-  `data/appearance.json` → lista de partes de `assets/lpc/parts.json` →
-  atlas em `assets/lpc/parts/<parte>.png` (e `<parte>_bg.png` para o que
-  fica atrás do corpo). Gerado por `tools/build_lpc.py` a partir do
-  Universal LPC Spritesheet Character Generator, com créditos por arquivo
-  em `assets/lpc/CREDITS_LPC.md`. Detalhes e receita em
-  `docs/adding_content.md`.
-- **Escala global (v4)**: `appearance.json → defaults.scale` = `{lpc: 0.7,
-  static_div: 28.0}` (ver CharacterVisual → Escala). Mudar `lpc` aumenta ou
-  diminui **todos** os personagens LPC de uma vez; o `scale` de cada
-  entrada multiplica por cima.
-- **Sprites estáticos** (convenção de caminho, `SpriteLookup`):
+Toda a arte de personagem é própria, gerada no PixelLab e montada por
+`tools/build_pixellab.py` (receitas em `docs/adding_content.md`).
+
+### Arquivos
+
+- `assets/chars/<sheet_id>.png` — atlas: as animações empilhadas
+  (`walk`, `slash`, `spellcast`, `shoot`, `hurt`), 4 linhas por animação
+  (cima, esquerda, baixo, direita; `hurt` pode ter 1 linha só), quadros
+  quadrados (32 px de arte num quadro de 40–76 px; o paper doll do player
+  usa 64 px).
+- `assets/chars/<sheet_id>.json` — manifesto **um por sheet** (dois agentes
+  nunca editam o mesmo arquivo):
+  ```json
+  {"foot": 15.0,
+   "layers": [{"texture": "res://assets/chars/plb_iron_sword.png", "z": 40,
+               "anims": {"walk": [0, 0, 64, 9, 4], "slash": [0, 256, 64, 8, 4], "...": []}},
+              {"texture": "res://assets/chars/plb_iron_sword_back.png", "z": -1, "anims": {}}]}
+  ```
+  `anims[anim] = [x, y, tamanho_do_quadro, colunas, linhas]`; `foot` =
+  px do centro do quadro até a sola do pé (rotação sul). Sheet de arma ou
+  escudo tem **duas camadas** (frente z 40, `_back` z −1).
+- `data/appearance.json` — quem usa quais sheets (`"native": true`).
+
+### Como o `LpcAppearance` carrega
+
+Na primeira consulta (`_ensure`), lê **todos** os `.json` de
+`assets/chars/` (`DirAccess.get_files_at`) e guarda cada um em `_parts`
+com o **nome do arquivo** como id (`plb_iron_sword.json` → `plb_iron_sword`),
+mais o `data/appearance.json`. `resolve(nomes, body)` troca cada nome pelas
+camadas do manifesto (`{part, texture, z, anims, foot, order}`), pula nome
+ou textura que não existe e ordena por `z` (empate: ordem pedida). Não há
+mais `parts.json`: criar uma sheet nova é só gerar o par `.png`/`.json` e
+importar.
+
+### Como o `CharacterVisual` monta as camadas (`_rebuild`)
+
+1. **Base**: `layers` da entrada (classe, NPC ou mob). No player:
+   `plb_base`, `plb_pants`, `plb_boots`.
+2. **Slots** (só player), na ordem `armor`, `helmet`, `shield`, `weapon`:
+   `LpcAppearance.native_slot_layers(item_id, slot, slot_defaults)` →
+   o `pl` do item equipado; se o slot estiver vazio ou o item não tiver
+   `pl`, `slot_defaults[slot]` da classe (`armor` → `plb_tunic`, `helmet`
+   → `plb_hair`); sem default, nada. (Elmo **troca** o cabelo, não vai por
+   cima.)
+3. **Ordem z** (do manifesto): arma/escudo de trás −1, corpo 0, calça 10,
+   botas 11, armadura 12, cabelo 13, elmo 14, arma/escudo da frente 40.
+4. **Pé**: o `foot` da **primeira parte pedida** (o corpo base), não da
+   camada de menor z (seria a `_back` da arma). O rig fica em
+   `FOOT_Y − foot × escala`, arredondado para o pixel.
+5. Uma `Sprite2D` por camada, com `region_rect` no quadro atual. Camada
+   sem a animação atual mostra o quadro parado do `walk` (some só na
+   `hurt`). `_clear_rig` remove os sprites velhos **na hora**
+   (`remove_child` + `queue_free`): trocar 4 itens no mesmo frame (load do
+   save) empilhava as camadas até o fim do frame.
+6. **`visual_top()`**: o quadro é bem maior que a arte (lobo: quadro 76 px,
+   bicho ~38), então o topo do quadro não serve como "cabeça". Para cada
+   camada, `LpcAppearance.content_top(camada, "walk")` mede na imagem o
+   pixel opaco mais alto de todos os quadros do walk (cache por textura);
+   o maior vira `_content_top`, e `visual_top()` devolve o y no espaço do
+   pai. A placa de nome (`scenes/ui/nameplate.gd`) usa isso + 3 px; sem
+   sheet devolve `NAN` e a placa volta à regra antiga.
+
+O `Corpse` (`corpse.gd`) segue as mesmas regras para mob native: escala 1
+e pé do manifesto; textura = `corpse_texture` (último quadro da `hurt`).
+Checagens: `tools/check_paperdoll.gd` (camadas, defaults, sincronia) e
+`tools/check_journey_v5.gd` (jornada inteira, 1026 checagens na entrega).
+
+### O que o `build_pixellab.py` faz
+
+- `python tools/build_pixellab.py <zip> <sheet_id>` → personagem inteiro
+  numa sheet (NPC, mob, chefe).
+- `python tools/build_pixellab.py --outfit <zip> plb` → corpo nu
+  (`plb_base`) + uma sheet por item do outfit (`plb_<nome>`) + as armas e
+  escudos desenhados por `tools/pixellab_held.py`, todas com o **mesmo**
+  tamanho de quadro e o mesmo número de quadros.
+- Animação reconhecida pelo nome (`walk`, `slash`, `cast` → `spellcast`,
+  `shoot`, `death` → `hurt`; dígitos e `-<id>` no fim ignorados). Oeste =
+  espelho do leste. Animação com nº ímpar de quadros perde o 1º (quadro de
+  referência do PixelLab).
+- **Alinhamento de pé**: o PixelLab às vezes gera a animação 1–3 px acima
+  ou abaixo da pose parada; o script mede no corpo e aplica o mesmo
+  deslocamento em todas as camadas.
+- **Armas** (`pixellab_held.py`): pixel art em texto "apontando para cima"
+  com o ponto de empunhadura `G`; em cada quadro é girada (múltiplos de
+  45°, seguindo o antebraço no golpe) e colada na mão medida em
+  `tools/pixellab_hands.json` (ombro/cotovelo/pulso por quadro, do
+  `estimate_skeleton`). Mão direita atrás do corpo no norte; mão esquerda
+  (arco, escudo) atrás no norte e no leste.
+
+## Sprites estáticos
+
+- **Escala global**: `appearance.json → defaults.scale.static_div` (28)
+  vale para sprites estáticos de mob (ver CharacterVisual → Escala). O
+  `defaults.scale.lpc` ainda existe no arquivo, mas só afeta entradas
+  **não** native — e hoje não há nenhuma.
+- **Convenção de caminho** (`SpriteLookup`):
 
 | Entidade | Caminho | Função |
 |---|---|---|
-| Mob (fallback sem LPC) | `assets/sprites/mobs/<mob_id>.png` | `for_mob` / `for_mob_fallback` |
-| Item | `assets/sprites/items/<item_id>.png` | `for_item` |
+| Mob (fallback sem sheet) | `assets/sprites/mobs/<mob_id>.png` | `for_mob` / `for_mob_fallback` |
+| Item (ícone PixelLab, 32×32) | `assets/sprites/items/<item_id>.png` | `for_item` |
 | Classe (retrato na seleção) | `assets/sprites/player/<class_id>.png` | `for_class` |
-| NPC (fallback sem LPC) | `assets/sprites/npcs/<npc_id>.png` | `for_npc` |
+| NPC (fallback sem sheet) | `assets/sprites/npcs/<npc_id>.png` | `for_npc` |
 | Projétil | `assets/sprites/fx/<id>.png` (aponta para +X) | `for_fx` |
-| Ícone de magia | `assets/sprites/spells/<spell_id>.png` | `for_spell` |
+| Ícone de magia (PixelLab, 32×32) | `assets/sprites/spells/<spell_id>.png` | `for_spell` |
 | Corpo | (derivado) | `for_corpse` |
 
 Arquivo ausente → `null` → quem chama mantém o placeholder. Filtro Nearest

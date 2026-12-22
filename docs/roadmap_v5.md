@@ -146,3 +146,45 @@ Depois: **QA** e **Documentação**.
   `delete_character`). Registrar IDs do PixelLab no relatório final.
 - Commit no próprio branch, mensagens em pt-BR, com
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+
+## Status da entrega (2026-12-22)
+
+Rodada concluída e mesclada na `main` (merges `eef4c72` I, `66da5e2` E,
+`a0b6841` N — os dois últimos com conflito só no `assets/CREDITS.md`,
+resolvido juntando as seções). Correção do coordenador: `c4c9530` (mob
+native usa o `shoot` da própria sheet). QA: `f7352de` (merge `eba1668`).
+Remoção do LPC por decisão do usuário: `f75072a` (+ `cc2211d`).
+Documentação: README, `docs/architecture.md`, `docs/adding_content.md`,
+`assets/CREDITS.md` e a seção "Rodada v5" do `docs/devlog.md`.
+
+Gerações: protótipo ~66, E ~660, N ~180, I ~40 — total ~946 de 2000/mês
+(todos dentro do orçamento).
+
+| Pedido / item do contrato | Status | Onde |
+|---|---|---|
+| Arte nova, estilo medieval sombrio, 32 px, 1:1 | ✅ | `assets/chars/*.png` + `*.json` (`"native": true`), `tools/build_pixellab.py` |
+| Um corpo base único para as 3 classes | ✅ | `plb_base` (PixelLab `5c623572…`); `classes.knight/paladin/mage` no `appearance.json` |
+| E1. 25 equipáveis como camadas, em walk/slash/cast/death (+ shoot nos do Paladino) | ✅ | 7 armaduras + 3 elmos PixelLab (`plb_*`); campo `pl` em todos os itens |
+| E2. Roupas iniciais e camadas fixas | ✅ | `layers` = `plb_base`, `plb_pants`, `plb_boots`; `slot_defaults` = `plb_tunic` (armadura), `plb_hair` (elmo) |
+| E3. Armas e escudos acompanhando a mão | ✅ (alternativa do contrato) | desenhados em código: `tools/pixellab_held.py` + `tools/pixellab_hands.json`; camada da frente e `_back` |
+| E4. Classes no paper doll native; `pl_knight` apagado | ✅ | `appearance.json`, `character_visual.gd`, `lpc_appearance.gd` (`native_slot_layers`) |
+| E5. Registrar o que ficou estranho | ✅ | devlog → "Ressalvas conhecidas (v5)" |
+| N1. 6 NPCs (walk) | ✅ | `pl_npc_*` |
+| N2. 14 mobs/chefes (walk, ataque, death; tamanho pelo porte; quadrúpedes) | ✅ | `pl_mob_*` (32 / 40 / 48 px) |
+| N3. Entrada native + cadáver 1:1 com pé do manifesto | ✅ | `appearance.json` → `mobs`/`npcs`; `corpse.gd` |
+| N4. Mob sem entrada continua no fallback | ✅ | `SpriteLookup.for_mob_fallback`; conferido pela jornada v5 |
+| I1. 44 ícones de item + 17 de magia, 32×32 | ✅ | `assets/sprites/items/`, `assets/sprites/spells/` |
+| I2. Itens da mesma família distinguíveis | ✅ (ressalva: arcos finos) | idem |
+| Créditos PixelLab | ✅ | `assets/CREDITS.md` |
+| QA: placa de nome no topo real da arte | ✅ | `CharacterVisual.visual_top()`, `LpcAppearance.content_top()`, `nameplate.gd` |
+| QA: rig sem sprites velhos; pé do corpo base | ✅ | `character_visual.gd` (`_clear_rig`, `_rebuild`) |
+| QA: jornada headless | ✅ 1026 checagens ok | `tools/check_journey_v5.gd`; `tools/check_paperdoll.gd` |
+| Remover o LPC (decisão do usuário no fim da rodada) | ✅ | `f75072a`: `assets/lpc/**`, `tools/build_lpc.py`, campos LPC dos itens, `mobs.zombie` |
+| Tiles do mapa | ➖ fora do escopo (decisão do usuário) | continuam DCSS |
+
+Pendências/ressalvas (detalhes no devlog): armas simples (ângulo que pula
+entre quadros, 1º quadro do slash leste com a espada para trás), escudo
+pouco visível de lado, corda do arco parada, gorro/manto/risco no tiro
+norte, ajustes finos de alguns mobs, NPCs só com walk, arcos finos nos
+ícones, números de dano no meio dos chefes de 48 px (`vfx.gd:45`), mago
+masculino (corpo único), tiles DCSS.

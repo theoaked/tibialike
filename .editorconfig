@@ -18,5 +18,10 @@ indent_style = tab
 indent_style = space
 indent_size = 4
 
+# Markdown: sempre espaços, nunca tabs (tab dentro de bloco de código e de
+# lista quebra a indentação no GitHub). Na v5 o README voltou para espaços
+# depois de o Godot ter trocado por tabs no commit d28599c.
 [*.md]
+indent_style = space
+indent_size = 4
 trim_trailing_whitespace = false
