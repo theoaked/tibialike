@@ -10,7 +10,8 @@ extends Node
 ##    sprite de projétil, padrão = id da magia)
 ##  - area:       `damage`, `radius` (acerta todos os inimigos no raio
 ##    ao redor do conjurador), `color`; opcionais `at_aim: true` + `range`
-##    (centro no ponto mirado) e `slow: {factor, duration}`
+##    (centro no ponto mirado), `slow: {factor, duration}` e `impact_delay`
+##    (s até o dano, pra casar com a queda visual — Meteoro, Chuva de Flechas)
 ##  - buff:       `buff: {duration, <chave de modificador do Stats>: valor}`
 ## Opcional em qualquer tipo: `classes: [class_id, ...]` — só essas classes
 ## conseguem usar. Sem o campo = todas. Magias novas são concedidas por
