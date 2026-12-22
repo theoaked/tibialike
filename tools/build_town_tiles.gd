@@ -19,8 +19,9 @@ extends SceneTree
 ## como fonte da verdade e não rode mais este script — ou ajuste o layout
 ## aqui e regenere.
 ##
-## O atlas `world_tiles.png` é gerado por tools/build_assets.py. Os nomes e
-## coordenadas em TILES precisam bater com TILE_LAYOUT de lá.
+## O atlas `world_tiles.png` (arte PixelLab, rodada v6) é montado por
+## tools/build_tiles_v6.py a partir de assets/tiles/src_v6/. Os nomes e
+## coordenadas em TILES precisam bater com LAYOUT de lá.
 
 const ATLAS_PATH := "res://assets/tiles/world_tiles.png"
 const TILESET_PATH := "res://assets/tiles/world_tileset.tres"
