@@ -20,9 +20,13 @@ O visual do jogo vem de:
   4 ícones de arco e o ícone do Escudo Arcano foram **editados por código**
   (`tools/fix_sheets_v6.py`: redução, troca de paleta, quadros ajustados; o
   Escudo Arcano é desenhado do zero, CC0) — mesma origem, sem gerar nada.
-- **Mapa, projéteis e sprites estáticos de reserva** (mob/NPC sem sheet
+- **Tiles do mapa (v6)**: arte própria gerada com **PixelLab** na mesma
+  conta, em 2026-12-22 — `tiles/world_tiles.png`, montado por
+  `tools/build_tiles_v6.py` a partir de `tiles/src_v6/`. Ver a seção
+  "Tiles do mapa (rodada v6)". Mesmos termos de serviço do PixelLab.
+- **Projéteis e sprites estáticos de reserva** (mob/NPC sem sheet
   PixelLab, retratos da seleção de classe): **um pack CC0** (Dungeon Crawl
-  Stone Soup) + alguns desenhos **procedurais**.
+  Stone Soup).
 - **Interface (tema medieval)**: fontes **SIL OFL 1.1** (Jersey 10 e
   Jacquard 24) + texturas **procedurais** (CC0). Ver a seção "Interface".
 
@@ -49,23 +53,51 @@ no `LICENSE.txt` dentro do zip (texto CC0 1.0 Universal).
 Só os PNGs efetivamente usados foram copiados/compostos para `assets/` — o
 pack inteiro NÃO está no repositório.
 
-## Gerados proceduralmente
+Vários arquivos são **derivados** do pack (recolor, rotação, composição de
+camadas da "paper doll" do DCSS) — marcados na tabela abaixo.
 
-Desenhados por `tools/build_assets.py` (Pillow); liberados como CC0 junto
-com o projeto:
+## Tiles do mapa (rodada v6) — PixelLab
 
-- Tiles: `wood_0` e `wood_1` (piso de madeira) dentro de `tiles/world_tiles.png`
+`tiles/world_tiles.png` (atlas 8×6 de tiles 32×32, mesmo layout/nomes de
+antes — `TILES` em `tools/build_town_tiles.gd`) é **arte própria gerada com
+PixelLab** (pixellab.ai) na conta do dono do projeto, em 2026-12-22. Uso
+sujeito aos termos de serviço do PixelLab (https://pixellab.ai/termsofservice).
+As fontes baixadas ficam em `tiles/src_v6/` (não precisa de rede para
+remontar).
 
-Vários outros arquivos são **derivados** do pack (recolor, rotação,
-composição de camadas da "paper doll" do DCSS) — marcados na tabela abaixo.
+- **Terrenos**: 7 tilesets `create_topdown_tileset` modo standard, 32 px,
+  sem transição (`tiles/src_v6/ts_*.png` + `.json`; usamos só os tiles
+  "cheios"): grama/terra, água funda/rasa, calçamento/madeira,
+  piso da cripta/calcário, muralha/rocha da caverna, tijolo cinza (o par
+  "tijolo marrom" saiu liso e não é usado), parede de pedra/parede da cripta.
+  IDs: `4b938541-192d-4677-b115-147a97fa47ce`, `82c63462-4335-4635-b41a-398e265effa7`,
+  `2ad6c55c-06e6-40b7-988a-7cc6155207b3`, `f69c608f-ec1a-47b3-ad92-5a8fc8fc9251`,
+  `adddef4d-fe7a-4897-9148-77e927912d04`, `d9664f58-7128-4096-b21d-0e00b08b9753`,
+  `88c9f3b4-859e-4abd-b017-a9993a918d0d`.
+- **Objetos** (árvores, pinheiro, arbustos, fonte, estátua, caixote, toco,
+  tocha, baú, árvore morta, portas, flores): 1 lote
+  `create_1_direction_object` (vista top-down, 32 px, 64 candidatos),
+  objeto `59174239-44c0-46c4-8320-a0f1167251a3` (`tiles/src_v6/objects/`).
+- **Pós-processo por código** (`tools/build_tiles_v6.py`, CC0): ajuste leve
+  de saturação/brilho, variações `_1`/`_2` com detalhes pintados no meio do
+  tile (tufos, pedrinhas, rachaduras, musgo, reflexos), gramas com flores
+  (flor colada na grama), parede de casa = muralha recolorida, calçamento
+  com pedras na metade do tamanho (2×2 reduzido e requantizado na paleta
+  original), nicho com caveira (recortado do próprio tileset da cripta),
+  portas coladas sobre a muralha e sombra elíptica sob os objetos.
 
-## Como regenerar
+Regenerar: `python tools/build_tiles_v6.py` e depois
+`godot --headless --path . --import`. O `tools/build_assets.py` não mexe
+mais no atlas.
+
+## Como regenerar (sprites DCSS de reserva e projéteis)
 
 1. Baixe e extraia o zip do pack (link acima) numa pasta fora do repo.
 2. `pip install pillow`
 3. Na raiz do repo: `python tools/build_assets.py "<pasta>/Dungeon Crawl Stone Soup Full"`
-   (sobrescreve os PNGs em `assets/sprites/**` e `assets/tiles/world_tiles.png`;
-   é determinístico).
+   (sobrescreve os PNGs em `assets/sprites/{mobs,player,npcs,fx}`; é
+   determinístico; desde a v6 não toca no atlas do mapa nem nos ícones
+   de itens/magias).
 4. `godot --headless --path . --import`
 5. Só se quiser recriar os mapas do zero:
    `godot --headless --path . --script res://tools/build_town_tiles.gd`
@@ -191,5 +223,3 @@ Caminhos relativos a `assets/`. "DCSS x" = arquivo `x` dentro do pack.
 | `sprites/fx/holy_arrow.png` | DCSS effect/arrow_2.png (recolor + brilho) |
 | `sprites/fx/enemy_arrow.png` | DCSS effect/stone_arrow_2.png |
 | `sprites/fx/dark_bolt.png` | DCSS effect/magic_bolt_8.png (recolor) |
-| `tiles/world_tiles.png` | Atlas 8 colunas x 6 linhas de 32x32. DCSS dungeon/floor/grass/*, dungeon/floor/{rect_gray (clareado), limestone, grey_dirt, tomb}, dungeon/water/{shallow_water, deep_water, deep_water_2}, dungeon/wall/{stone_brick, brick_brown, stone_gray, brick_gray, stone_dark, catacombs}, dungeon/doors/*, dungeon/trees/tree_*_yellow (recolor verde), dungeon/trees/mangrove_1, monster/fungi_plants/bush_2/3, dungeon/{sparkling_fountain, large_box, chest}, dungeon/statues/{statue_ancient_hero, granite_stump_new}, dungeon/wall/torches/torch_0; `wood_0`/`wood_1` procedurais |
-| `tiles/world_tileset.tres` | Gerado por tools/build_town_tiles.gd a partir do atlas |
