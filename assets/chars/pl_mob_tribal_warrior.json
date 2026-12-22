@@ -1,0 +1,32 @@
+{
+	"foot": 15.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					352,
+					44,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					176,
+					44,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					44,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_tribal_warrior.png",
+			"z": 0
+		}
+	]
+}

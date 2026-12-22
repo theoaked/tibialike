@@ -72,6 +72,12 @@
 		"spider": {"native": true, "layers": ["pl_mob_spider"]},
 		"wolf": {"native": true, "layers": ["pl_mob_wolf"]},
 		"bat": {"native": true, "layers": ["pl_mob_bat"]},
-		"slime": {"native": true, "layers": ["pl_mob_slime"]}
+		"slime": {"native": true, "layers": ["pl_mob_slime"]},
+		"tribal_warrior": {"native": true, "layers": ["pl_mob_tribal_warrior"]},
+		"tribal_shaman": {"native": true, "layers": ["pl_mob_tribal_shaman"]},
+		"blighted_treant": {"native": true, "layers": ["pl_mob_blighted_treant"]},
+		"bandit": {"native": true, "layers": ["pl_mob_bandit"]},
+		"wild_boar": {"native": true, "layers": ["pl_mob_wild_boar"]},
+		"nomad_raider": {"native": true, "layers": ["pl_mob_nomad_raider"]}
 	}
 }
