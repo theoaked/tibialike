@@ -112,3 +112,55 @@ Dono de: `scripts/visual/character_visual.gd`, `scripts/visual/lpc_appearance.gd
 Merge (W, M, T, C) → QA (jornada + checagem visual de cada classe, mapa,
 mobs) → docs (README, `docs/architecture.md`, `docs/adding_content.md`,
 `docs/devlog.md` seção v6, CREDITS) → status da entrega aqui.
+
+## Status da entrega (2026-12-22)
+
+Rodada concluída e mesclada na `main` local, sem push (merges `6eaa1b6` C,
+`44b091f` M, `9beef91` T, `d6bc43f` W). Coordenador: modo de teste
+`90905b7`. QA: `6d6686d`, `50946ee`, `115fd4f`, `ef55a58` (merge
+`0c1aae4`). Documentação: README, `docs/architecture.md`,
+`docs/adding_content.md`, `assets/CREDITS.md` e a seção "Rodada v6" do
+`docs/devlog.md`.
+
+Gerações: **17** (só T: 7 tilesets standard + 1 lote de objetos); C, M, W
+e QA: 0. Saldo ~1056 de 2000, renova 2027-01-22.
+
+| Pedido / item do contrato | Status | Onde |
+|---|---|---|
+| Economizar gerações (código primeiro) | ✅ 17 de 70 de teto | devlog → "Rodada v6" → "Gerações gastas" |
+| W1. Ângulo suave entre quadros; 1º quadro do slash leste/oeste para frente | ✅ (ressalva: no 1º quadro a lâmina passa sobre o peito) | `tools/pixellab_held.py` (`plan_angles`: 16 direções, suavização + histerese) |
+| W2. Armas menos finas: contorno, brilho, guarda; maça/machado/cajado/arco legíveis | ✅ | `WEAPONS` redesenhadas; contorno aplicado depois de girar (`outline`) |
+| W3. Escudo visível de perfil | ✅ | `side` em vista 3/4, encostado no peito (`_body_front`) |
+| W4. Corda do arco esticando no `shoot`; sem risco no tiro norte | ✅ (ressalva: última frame do shoot leste com a corda reta) | `_draw_string`; `fix_bare_shoot_north` (`1eb2e14`, `plb_base`) |
+| W5. Gorro sem parecer cabelo; manto sem capuz | ✅ | `fix_worn_items` (pastas `*-v6` do outfit) |
+| M1. Lobo no porte (~40 px) | ✅ | `tools/fix_sheets_v6.py wolf` (quadro 76 → 60, `foot` 18 → 14) |
+| M2. Esqueleto sem tom avermelhado | ✅ | `fix_sheets_v6.py skeleton` |
+| M3. Chefe esqueleto: capa menos saturada, walk sul menos duro | ✅ (passo ainda modesto) | `fix_sheets_v6.py skeleton_warrior` |
+| M4. Ataque da aranha visível; morcego legível de perfil | ✅ (ressalvas: pixels duplicados no bote; quadros de asa recolhida) | `fix_sheets_v6.py spider bat` |
+| M5. Números de dano acima da cabeça real (chefes de 48 px) | ✅ | `scripts/vfx/vfx.gd` (`_number_height`, `NUMBER_HEAD_GAP`; QA: `NUMBER_PLATE_GAP`/`NUMBER_BOSS_PLATE_GAP`) |
+| M6. Ícones: arcos mais grossos; `arcane_shield` diferente do `iron_shield` | ✅ | `fix_sheets_v6.py icons` |
+| M7. Apagar `build_item_icons_v3.py`/`build_spell_icons_v3.py` e referências | ✅ | `a102430`; docs atualizados |
+| T1. Atlas PixelLab no mesmo estilo, layout 8×6 e nomes de `TILES` | ✅ | `assets/tiles/world_tiles.png`, `tools/build_tiles_v6.py`, fontes em `assets/tiles/src_v6/` |
+| T2. Terrenos via `create_topdown_tileset` standard; variações por código | ✅ (ressalvas: high top-down, sem transições, grama uniforme) | 7 tilesets (`ts_*`); `TERRAINS`, `tufts`/`pebbles`/`cracks`/`moss`/`ripples` |
+| T3. Objetos pelo caminho mais barato | ✅ (flores grandes; `door_open` das casas com pedra da muralha) | 1 lote `create_1_direction_object` (10 gerações), `OBJECTS` |
+| T4. `build_assets.py` sem atlas nem ícones | ✅ | `tools/build_assets.py` (só reserva DCSS e projéteis) |
+| C1. Pele (6), cabelo (6), roupa inicial (5) com prévia animada | ✅ | `scenes/ui/class_select.gd`, `data/character_options.json` |
+| C2. Troca de paleta só em `plb_base/hair/tunic/pants` | ✅ | `assets/shaders/palette_swap.gdshader`, `LpcAppearance.palette_material`, `CharacterVisual.set_appearance` |
+| C3. Aparência no save, com versão e compatibilidade | ✅ | `SaveSystem` versão 2; save v1 = aparência padrão; `GameState.appearance` |
+| C4. Teclado e gamepad na tela nova | ✅ | foco do tema; `tools/check_appearance_v6.gd` (seleção por `ui_accept`) |
+| QA: retratos dos cards = paper doll da classe | ✅ | `class_select.gd` (`_make_visual_holder`); `SpriteLookup.for_class` só reserva |
+| QA: cabelo sem pixels brancos soltos | ✅ | `fix_sheets_v6.py hair` (rodar de novo após `build_pixellab --outfit`) |
+| QA: nicho com caveira raro na cripta | ✅ | `tools/build_dungeons.gd:46` (pesos 6/1,75/0,25) |
+| QA: nomes de NPC e baú legíveis no mapa | ✅ | `scenes/npcs/npc.tscn`, `scenes/world/chest.tscn` (cor clara própria) |
+| Extra: modo de teste (ouro e talentos, F10) | ✅ (desligar `enabled` antes de distribuir) | `data/debug.json`, `scenes/main.gd` |
+| Documentação | ✅ | README (criador, F10, save alternativo), `architecture.md`, `adding_content.md` (receitas a2, b2, d, tiles, pesos), devlog, CREDITS |
+
+Pendências/ressalvas (detalhes no devlog → "Ressalvas conhecidas (v6)"):
+grama uniforme e flores "adesivo"; tiles high top-down × personagens low
+top-down; sem transições de terreno nem autotile de parede; `door_open`
+das casas; `limestone` na caverna parece parede; cripta com pouco
+contraste; números de dano seguidos se encostam; arco pouco visível no
+retrato; 1º quadro do slash leste e última do shoot leste; passo do chefe
+esqueleto; bote da aranha e asas do morcego; avisos "sem animação shoot"
+de algumas armaduras; mago masculino; cores do criador cobertas pelo
+equipamento inicial; NPCs só com `walk`.

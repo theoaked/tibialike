@@ -17,6 +17,7 @@ inteiro.
 | 2026-12-21 | rodada v3 (10d) | Dungeons Cripta e Caverna com chefes e baús, arredores da cidade, troca de mapas, respawn por rank; árvore de talentos (substitui pergaminhos); corpos lootáveis; animação LPC com paper doll; placas de inimigos, minimapa, marcador de quest e barra de chefe; gamepad completo | `e14033c` … `052acf8` |
 | 2026-12-21 | rodada v4 (10e) | Movimento em grade de tiles (player e mobs, A*, 1 criatura por tile), personagens ~1 tile; inventário pausa (`UIPause`), foco da loja no controle, loja sem scroll horizontal; tema medieval global; descrição e comparação de itens; VFX data-driven nas magias, números de dano, tremor de tela | `1b14268` … `bf6bc6b` |
 | 2026-12-22 | rodada v5 (10f) | Arte própria do PixelLab: paper doll do player (corpo base único + 25 equipáveis como camadas, armas/escudos desenhados em código), 6 NPCs, 14 mobs/chefes, 61 ícones 32×32; placa de nome no topo real da arte; jornada headless v5 (1026 checagens); LPC removido | `f02e5e9` … `f75072a` |
+| 2026-12-22 | rodada v6 (10g) | Acabamento da arte com 17 gerações: criador de personagem por troca de paleta (pele, cabelo, roupa; save v2), tiles do mapa PixelLab (mesmo layout), armas com ângulo suave e contorno, escudo 3/4, corda do arco, gorro/manto retocados, mobs e ícones corrigidos por código, números de dano acima da cabeça/placa, retratos = paper doll, modo de teste (F10) | `3c14878` … `0c1aae4` |
 
 As etapas 1–9 seguiram o roadmap original do README: cada uma adicionou um
 sistema mínimo jogável, sempre com conteúdo em JSON e comunicação por
@@ -662,28 +663,212 @@ defaults e sincronia das animações.
 
 ### Ressalvas conhecidas (v5)
 
-- **Armas simples e finas**; o ângulo às vezes pula entre quadros (8
+- ~~**Armas simples e finas**; o ângulo às vezes pula entre quadros (8
   direções fixas), e no 1º quadro do slash para o leste a espada aparece
-  para trás.
-- **Escudo pouco visível de lado** (leste/oeste).
-- **Corda do arco parada** durante o tiro.
-- **Gorro de couro parece cabelo**; o **Manto Sombrio** saiu com capuz; no
-  tiro para o norte aparece um risco acima da cabeça.
-- **Mobs**: lobo grande (~50 px de arte); esqueleto avermelhado;
+  para trás.~~ **Resolvido na v6** (16 direções, suavização + histerese,
+  armas redesenhadas com contorno depois de girar; sobra uma ressalva
+  menor no 1º quadro do slash leste — ver v6).
+- ~~**Escudo pouco visível de lado** (leste/oeste).~~ **Resolvido na v6**
+  (vista 3/4).
+- ~~**Corda do arco parada** durante o tiro.~~ **Resolvido na v6**.
+- ~~**Gorro de couro parece cabelo**; o **Manto Sombrio** saiu com capuz;
+  no tiro para o norte aparece um risco acima da cabeça.~~ **Resolvido na
+  v6** (`fix_worn_items`, `fix_bare_shoot_north`).
+- ~~**Mobs**: lobo grande (~50 px de arte); esqueleto avermelhado;
   Guerreiro Esqueleto com capa saturada e walk sul rígido; ataque da
-  aranha sutil; morcego fino de perfil.
-- **NPCs só com `walk`** (sem animação de fala/gesto).
-- **Arcos finos nos ícones** (difíceis de ler em 32×32).
-- **Números de dano no meio dos chefes de 48 px**: nascem a uma altura
-  fixa (`NUMBER_HEIGHT`, `scripts/vfx/vfx.gd:45`), pensada para ~1 tile.
+  aranha sutil; morcego fino de perfil.~~ **Resolvido na v6** por código
+  (`fix_sheets_v6.py`), com ressalvas menores (ver v6).
+- **NPCs só com `walk`** (sem animação de fala/gesto). Continua.
+- ~~**Arcos finos nos ícones** (difíceis de ler em 32×32).~~ **Resolvido
+  na v6** (1 px mais grossos).
+- ~~**Números de dano no meio dos chefes de 48 px**.~~ **Resolvido na v6**
+  (`visual_top()` + folga da placa).
 - **Mago masculino**: as 3 classes usam o mesmo corpo base (decisão do
   usuário); um corpo feminino seria outro corpo e outros 25 itens.
-- **Tiles ainda DCSS** (decisão do usuário: ficam para outra rodada).
+  Continua.
+- ~~**Tiles ainda DCSS**.~~ **Resolvido na v6** (atlas PixelLab).
 - **LPC sem uso** carregava ~3,8 MB à toa — **resolvido** no fim da
   rodada (removido em `f75072a`).
-- **Comentários antigos**: o docstring do `tools/build_pixellab.py` ainda
-  dá `pl_knight` como exemplo, e o do `character_visual.gd` ainda cita
-  `thrust` — só texto, sem efeito.
+- **Comentários antigos**: o exemplo `pl_knight` do docstring do
+  `tools/build_pixellab.py` já saiu; o `character_visual.gd` ainda cita
+  `thrust` (no comentário do golpe e na tabela `FPS`) — sem efeito.
+
+## Rodada v6 — 2026-12-22
+
+### O que o usuário pediu
+
+Seguir com as pendências da v5 (**acabamento da arte**) **economizando ao
+máximo as gerações do PixelLab** (saldo no início: ~1073 de 2000, renova
+em 2027-01-22). Regra do contrato (`docs/roadmap_v6.md`): tudo que der para
+resolver por código (Python/PIL, GDScript, shader) ou com as ferramentas
+grátis do PixelLab é feito assim; geração paga só quando o código não
+resolve, sempre com `estimate=true` antes e dentro do teto de cada agente.
+
+### Decisões do usuário
+
+- **Tiles do mapa**: PixelLab **modo standard** (1 geração por tileset).
+- **Criador de personagem**: **só por código** (troca de paleta), corpo
+  único — sem gerar corpo nem roupas novas.
+
+### Agentes e donos
+
+| Agente | Responsabilidade | Dono de | Teto / gasto |
+|---|---|---|---|
+| **C — Criador de personagem** | cores de pele (6), cabelo (6) e roupa inicial (5) por shader de paleta; painel "Aparência" com prévia animada; aparência no save; teclado/gamepad | `character_visual.gd`, `lpc_appearance.gd`, `class_select.gd`, `game_state.gd`, `save_system.gd`, `assets/shaders/` | 0 / 0 |
+| **M — Mobs, ícones e VFX** | lobo, esqueleto, Guerreiro Esqueleto, aranha e morcego corrigidos por código; números de dano acima da cabeça; ícones de arco e Escudo Arcano; apagar os scripts de ícones da v3 | `pl_mob_*`, `pl_npc_*`, ícones, `vfx.gd`, `tools/fix_sheets_v6.py` | 20 / 0 |
+| **T — Tiles** | atlas `world_tiles.png` em arte PixelLab com o mesmo layout 8×6; `build_assets.py` sem atlas nem ícones | `assets/tiles/*`, `build_assets.py`, `tools/build_tiles_v6.py` | 40 / **17** |
+| **W — Armas e itens do paper doll** | ângulo suave, armas legíveis, escudo de perfil, corda do arco, risco no tiro norte, gorro e manto | `pixellab_held.py`, `pixellab_hands.json`, `plb_*` (menos base/roupas), `check_paperdoll.gd` | 10 / 0 |
+
+Depois: o coordenador acrescentou o **modo de teste** (`90905b7`), veio o
+**QA** (`6d6686d`, `50946ee`, `115fd4f`, `ef55a58`) e a documentação
+(este texto).
+
+### Ordem de merge
+
+Todos na `main` local, sem push:
+
+1. `6eaa1b6` — C (criador de personagem, `ded2969`).
+2. `44b091f` — M (`a102430` números de dano + scripts v3 apagados,
+   `65fa985` correções de sheet e ícone).
+3. `9beef91` — T (`20cc1ee`, tiles).
+4. `d6bc43f` — W (`db15bb5` armas/escudos/gorro/manto e `1eb2e14`, o
+   risco no `plb_base` — commit separado porque o `plb_base` é camada do
+   C, que só recolore por shader sem tocar no PNG).
+5. `90905b7` — modo de teste (coordenador).
+6. `0c1aae4` — QA.
+
+### Gerações gastas
+
+| Quem | Gerações | O quê |
+|---|---|---|
+| T | 17 | 7 tilesets `create_topdown_tileset` standard (1 cada) + 1 lote de 64 objetos `create_1_direction_object` (10) |
+| C, M, W, QA | 0 | só código |
+| **Total** | **17** | saldo ~1056 de 2000 até a renovação (2027-01-22) |
+
+### Decisões e porquês
+
+- **Criador por troca de paleta, não por arte nova.** Cada cor por
+  camada gerada no PixelLab custaria dezenas de gerações (roupa × todas
+  as animações). Um shader (`palette_swap.gdshader`) troca só os pixels
+  dentro de uma **faixa HSV** (assim contorno, roupa de baixo e cinto
+  ficam intactos) e mapeia pela **luminância** entre cores-chave da arte
+  original, então sombra continua sombra. As faixas foram medidas nas
+  PNGs atuais; `tools/check_appearance_v6.gd` emula a conta na CPU e
+  acusa vazamento. **Padrão = arte original sem shader** (nenhum custo
+  para quem não muda nada). Itens equipados nunca mudam de cor.
+- **Save versão 2** com `appearance`; save v1 continua carregando
+  (aparência padrão). A aparência é aplicada **antes** da classe no load,
+  para o boneco já remontar recolorido.
+- **Correções de sheet por código e reprodutíveis**: `fix_sheets_v6.py`
+  sempre lê a sheet **original** do git (`SRC_REV = 3c14878`) e grava por
+  cima — rodar duas vezes dá o mesmo PNG. O custo disso: se um mob for
+  regenerado no PixelLab, é preciso tirar o id do `FIXES` (senão volta a
+  versão velha).
+- **Lobo reduzido offline** (quadro 76 → 60, arte ~40 px), não
+  regenerado: a regra "nada de redimensionar no jogo" vale para o jogo;
+  redução offline revisada foi permitida pelo contrato e evitou gastar
+  gerações.
+- **Tiles: só os tiles "cheios" do tileset Wang.** O modo standard gera 16
+  tiles de transição entre dois terrenos; usamos só os 2 cheios por
+  tileset (repetem sem emenda) e fazemos as variações `_1`/`_2` por código
+  no **meio** do tile, sem tocar nas bordas. **Mesmo layout 8×6 e mesmos
+  nomes** de `TILES`: mapas e colisão continuam valendo sem repintar. As
+  fontes baixadas ficam no repositório (`src_v6/`, com `.gdignore`) para
+  remontar sem rede.
+- **O PixelLab troca lower/upper às vezes**: `TERRAINS` no script diz
+  explicitamente qual lado é qual terreno, conferido a olho. O par
+  "tijolo marrom" saiu liso: a parede das casas virou a muralha recolorida.
+- **Contorno depois de girar** (W): um contorno desenhado na grade se
+  deforma ao girar em ângulos diagonais; girando a arte limpa e
+  contornando depois, o contorno sai com 1 px em qualquer ângulo — o que
+  combina com as 16 direções (passos de 22,5°) da v6.
+- **Ângulo suavizado com histerese**: a medida do antebraço oscila
+  alguns graus entre quadros; a média com os vizinhos mais a histerese
+  (14°) acabou com o "pulo" da arma.
+- **Corda do arco fora da grade**: desenhada como linha entre as pontas,
+  vira um V até a mão que puxa no `shoot`. Por isso a grade do arco não
+  tem a coluna da corda e a paleta precisa da cor `s`.
+- **Retrato do card = paper doll** (QA): o sprite DCSS da classe não
+  combinava mais com o jogo; o card mostra o próprio boneco (equipamento
+  inicial e cores escolhidas). `SpriteLookup.for_class` ficou só como
+  reserva.
+- **Nicho com caveira raro** (QA): o peso de `brick_gray_1` na Cripta caiu
+  de 1 para 0,25 (166 → 38 paredes). Como o sorteio gasta 1 número
+  aleatório por célula, só os pesos mudaram e chão, tochas e colisão
+  saíram idênticos.
+- **Número de dano acima da placa** (QA): a placa de nome é HUD (desenhada
+  por cima do mundo) e escondia o número que nascia logo acima da
+  cabeça; inimigo ganhou folga maior (`NUMBER_PLATE_GAP`, chefe
+  `NUMBER_BOSS_PLATE_GAP`).
+- **Rótulos no mundo com cor própria** (QA): o `Label` do tema global é
+  tinta escura (pensado para pergaminho) e o nome dos NPCs e do baú
+  ficava ilegível em cima do mapa. Ganharam cor clara + contorno na cena.
+- **Modo de teste em JSON** (coordenador): `data/debug.json` dá ouro e
+  pontos de talento na partida nova e no F10, para o usuário testar loja e
+  talentos sem farmar. Fica num arquivo de dados (fácil desligar) e não
+  numa tecla escondida no código.
+
+### QA
+
+Checagem visual de cada classe (criador, retratos, paper doll), do mapa
+novo e dos mobs corrigidos. Checagens previstas no contrato, sempre com
+save isolado: `--import` 2×, `--quit-after 600`,
+`check_tile_collisions.gd`, `check_paperdoll.gd`, `check_journey_v5.gd`,
+mais o `check_appearance_v6.gd` do agente C. Correções do QA: retratos dos cards
+com o paper doll (`6d6686d`), cabelo sem os 53 pixels brancos soltos
+(`50946ee`, nova correção `hair` no `fix_sheets_v6.py`), nicho com caveira
+raro na Cripta (`115fd4f`) e número de dano acima da placa + nomes de NPC
+e baú legíveis (`ef55a58`).
+
+### Lições aprendidas
+
+- **Código antes de geração rende muito**: a rodada inteira custou 17
+  gerações (só tiles); o resto — criador de personagem, 5 mobs, 5 ícones,
+  armas, escudos, gorro e manto — saiu de graça.
+- **Correção reprodutível = ler do git, não do disco.** Um script que
+  corrige "o arquivo atual" acumula correções a cada execução; lendo a
+  versão original (`SRC_REV`) o resultado é sempre o mesmo.
+- **Paleta medida tem prazo de validade**: as faixas HSV do criador valem
+  para as PNGs de hoje. Regerou `plb_base`/`plb_hair`/`plb_tunic`/
+  `plb_pants`? Refaça a análise e rode o `check_appearance_v6.gd`.
+- **Ordem dos builds importa**: o `build_pixellab.py --outfit` remonta o
+  `plb_hair` sem a limpeza do QA; depois dele sempre
+  `python tools/fix_sheets_v6.py hair`.
+- **Tema global x mundo**: cor de texto pensada para pergaminho não serve
+  em cima do mapa. Rótulo no mundo precisa de cor própria.
+- **Arte nova muda a leitura do resto**: com o mapa novo, coisas que
+  estavam ok (nome do NPC, nichos com caveira,
+  números de dano) passaram a incomodar — vale um QA visual depois de
+  trocar qualquer camada grande de arte.
+
+### Ressalvas conhecidas (v6)
+
+- **Mapa**: grama uniforme; as flores ficaram grandes, com cara de
+  "adesivo" colado na grama.
+- **Vistas diferentes**: tiles standard saem em **high top-down**; os
+  personagens são **low top-down**.
+- **Sem transições de terreno** (bordas retas entre grama/terra/água) e
+  **paredes sem autotile** (sem cantos/arremates).
+- `door_open` das casas mostra a pedra da muralha (o tile é a muralha com
+  o arco por cima).
+- **Caverna**: o `limestone` no chão parece parede (peso em
+  `tools/build_dungeons.gd`, `cave` → `floor`).
+- **Cripta**: pouco contraste entre parede e chão.
+- **Números de dano seguidos se encostam** (o deslocamento lateral é só
+  ±7 px, `scripts/vfx/vfx.gd`).
+- **Arco do Paladino aparece pouco** no retrato de frente.
+- No **1º quadro do slash leste** a lâmina passa por cima do peito.
+- Na **última frame do shoot leste** a corda fica reta ao lado das pernas.
+- **Passo do chefe esqueleto** (walk sul) ainda modesto.
+- **Bote da aranha** com pixels duplicados visíveis em zoom (o
+  esticamento por código).
+- **Morcego** ainda tem quadros de asa recolhida.
+- Avisos **"sem animação shoot"** de algumas armaduras no build (a camada
+  fica parada no tiro).
+- **Mago masculino** (corpo único, decisão do usuário).
+- **Cores do criador aparecem pouco no início**: a armadura inicial cobre
+  a túnica e o gorro (do Mago) cobre o cabelo.
+- **NPCs só com `walk`** (herdado da v5).
 
 ## Próximos passos
 
@@ -693,10 +878,13 @@ defaults e sincronia das animações.
    player para recuperar (estilo Tibia).
 3. **Feedback** — ícones de buff/lentidão na HUD, painel de skills, sons.
 4. **Menu de opções** — tremor de tela, volume, escala da UI.
-5. **Arte (pendências da v5)** — tiles próprios no lugar do DCSS; armas
-   com mais detalhe (ou `take_apart` para as principais); números de dano
-   acima da cabeça dos chefes; um segundo corpo base (feminino) para o
-   criador de personagem; animações extras para NPCs.
+5. **Arte (pendências da v6)** — transições de terreno e autotile de
+   parede (ou um tileset com transição), flores menores e grama com mais
+   variação, `door_open` próprio para as casas, contraste da cripta e
+   `limestone` fora do chão da caverna; números de dano que não se
+   encostam; ajustes finos de aranha/morcego/chefe esqueleto; um segundo
+   corpo base (feminino) para o criador de personagem; animações extras
+   para NPCs.
 6. **Validação de dados** — script que confere se todos os IDs citados nos
    JSON existem (spell de perk, item de baú, mob de spawner, sheet do
    `appearance.json`, ids de `vfx` das magias e de `projectiles`).

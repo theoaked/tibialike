@@ -21,8 +21,9 @@ Desde a rodada v5 a **arte de personagens e ícones é própria**, gerada no
 (32 px, 1:1, sem distorcer os pixels): o player é um **paper doll** (um
 corpo base + uma camada por peça — cada arma, armadura, elmo e escudo
 aparece no boneco), e os 6 NPCs, os 12 mobs e os 2 chefes têm sheets
-próprias. Os tiles do mapa continuam do pack CC0 Dungeon Crawl Stone Soup.
-Créditos em [`assets/CREDITS.md`](assets/CREDITS.md).
+próprias. Na rodada v6 os **tiles do mapa** também passaram a ser PixelLab,
+e a tela de seleção ganhou um **criador de personagem** (cor de pele, de
+cabelo e da roupa inicial). Créditos em [`assets/CREDITS.md`](assets/CREDITS.md).
 
 Funciona com **teclado + mouse** ou **controle (gamepad)**.
 
@@ -50,15 +51,20 @@ Funciona com **teclado + mouse** ou **controle (gamepad)**.
 
 - Dentro do editor, pressione **F5** (ou o botão ▶ no canto superior direito).
 - A cena principal já está configurada em `project.godot` (`scenes/main.tscn`).
-- **Partida nova**: se não houver save, aparece a tela de **seleção de classe**.
-  Clique em "Escolher" num dos cards (no controle: d-pad + A).
+- **Partida nova**: se não houver save, aparece a tela de **seleção de classe**
+  com o painel **Aparência** à esquerda (ver [Criador de
+  personagem](#criador-de-personagem)). Escolha as cores e clique em
+  "Escolher" num dos cards (no controle: d-pad + A).
 - **Continuar**: se houver save, ele é carregado automaticamente — inclusive
   no mapa onde você salvou (cidade, Cripta ou Caverna).
 - Para **recomeçar do zero** (e ver a tela de classe de novo), apague o save
-  (caminho na seção [Save / Load](#save--load)).
+  (caminho na seção [Save / Load](#save--load)) — ou, sem apagar nada, use
+  um [save alternativo](#testar-sem-mexer-no-seu-save).
 
 **O que você vê ao apertar F5** (partida nova):
-1. A tela de seleção com os 3 cards (Cavaleiro, Mago, Paladino).
+1. A tela de seleção: o painel **Aparência** (quadradinhos de cor e uma
+   prévia animada do boneco) e os 3 cards (Cavaleiro, Mago, Paladino), cada
+   um com o retrato do próprio boneco da classe.
 2. Escolhida a classe, o personagem aparece na cidade: o mesmo corpo base
    para as 3 classes (de calça e botas), vestindo o equipamento inicial —
    Cavaleiro com espada enferrujada, armadura de couro e escudo de
@@ -72,6 +78,80 @@ Funciona com **teclado + mouse** ou **controle (gamepad)**.
    chefes maiores (~1,5 tile).
 5. No inventário (`I`), na loja e na barra de magias, ícones 32×32 novos
    para todos os itens e magias. Equipar uma peça troca o visual na hora.
+
+### Criador de personagem
+
+Na tela de seleção (só em partida nova), o painel **Aparência** tem três
+linhas de quadradinhos de cor:
+
+| Linha | Opções | Muda |
+|---|---|---|
+| Pele | 6 (Pálida, Clara, Oliva, Bronzeada, Morena, Escura) | o corpo |
+| Cabelo | 6 (Castanho, Preto, Loiro, Ruivo, Castanho-claro, Grisalho) | o cabelo (aparece quando não há elmo) |
+| Roupa | 5 (Linho, Vermelha, Azul, Verde, Preta) | a túnica e a calça iniciais |
+
+- A **prévia** ao lado anda e gira nas 4 direções; ela mostra a classe do
+  card em foco (ou sob o mouse). Marque **"Ver equipamento inicial"** para
+  ver o boneco com as peças iniciais da classe.
+- **Teclado/controle**: setas, d-pad ou analógico movem o foco entre os
+  quadradinhos e os cards; **Enter/Espaço/A** escolhe a cor ou a classe.
+- A cor padrão de cada linha (Clara, Castanho, Linho) é a arte original.
+- Itens equipados **não mudam de cor** — só o corpo, o cabelo e a
+  túnica/calça. No início a armadura inicial cobre a túnica e o gorro do
+  Mago cobre o cabelo, então as cores aparecem pouco até você trocar o
+  equipamento.
+- A aparência vai no save. Save antigo (de antes da v6) carrega com a
+  aparência padrão.
+
+### Testar sem mexer no seu save
+
+O jogo carrega o save sozinho ao abrir, então a tela de seleção só aparece
+sem save. Para testar uma partida nova **sem apagar o seu save**, rode o
+jogo apontando para outra pasta de save. No PowerShell, na pasta do
+projeto:
+
+```powershell
+$godot = "C:\Users\eduar\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64.exe"
+& $godot --path . -- --save-path=C:/temp/teste_v6/
+```
+
+- Tudo depois do `--` é argumento do jogo. A pasta é criada sozinha e o
+  save de teste fica em `C:/temp/teste_v6/save_slot_1.json`. O terminal
+  mostra `SaveSystem: usando save alternativo em …`.
+- Para ver a tela de seleção de novo, apague essa pasta (ou use outra).
+- Pelo editor (F5): abra o editor por um terminal com a variável
+  `TIBIA_SAVE_PATH` definida — o jogo iniciado pelo editor herda a
+  variável:
+  ```powershell
+  $env:TIBIA_SAVE_PATH = "C:/temp/teste_v6/"
+  & $godot --path . -e
+  ```
+- Detalhes (prioridade argumento → variável → padrão) em
+  [`docs/adding_content.md`](docs/adding_content.md#rodar-as-validações-headless).
+
+### Modo de teste (ouro e talentos)
+
+Para testar loja, equipamento e talentos sem farmar, existe um **modo de
+teste** em `data/debug.json`:
+
+```json
+{
+    "enabled": true,
+    "start_gold": 100000,
+    "start_perk_points": 50,
+    "f10_gold": 10000,
+    "f10_perk_points": 10
+}
+```
+
+- Com `enabled: true`, toda **partida nova** começa com `start_gold` de
+  ouro e `start_perk_points` pontos de talento.
+- **F10** (durante o jogo) dá mais `f10_gold` de ouro e `f10_perk_points`
+  pontos, a qualquer momento — inclusive num save que já existia. Aparece
+  um aviso "Modo de teste: +… ouro, +… pontos de talento".
+- ⚠️ **Antes de distribuir o jogo, troque para `"enabled": false`** (ou
+  apague o arquivo: sem ele o modo fica desligado). O ouro e os pontos
+  dados vão para o save como se fossem ganhos jogando.
 
 ## Controles
 
@@ -90,6 +170,7 @@ Funciona com **teclado + mouse** ou **controle (gamepad)**.
 | `Esc` | Fechar o painel aberto (loja, diálogo, loot, árvore, inventário) |
 | `F5` | Quick save |
 | `F9` | Quick load |
+| `F10` | Só com o [modo de teste](#modo-de-teste-ouro-e-talentos) ligado: +ouro e +pontos de talento |
 
 O cursor do sistema é trocado por uma **mira** (crosshair): projéteis,
 golpes e magias de área "no ponto mirado" saem na direção dela.
@@ -380,8 +461,10 @@ mágico".
   (paper doll PixelLab: corpo base + calça/botas + uma camada por peça) —
   trocar de arma, armadura, elmo ou escudo muda o visual na hora. Sem
   armadura ele usa uma túnica simples; sem elmo, aparece o cabelo. Espadas,
-  machado e cajados golpeiam; com arco equipado o tiro tem animação
-  própria.
+  machado e cajados golpeiam (a arma acompanha o braço no golpe); com arco
+  equipado o tiro tem animação própria e a corda estica. As cores de pele,
+  cabelo e túnica/calça vêm do [criador de personagem](#criador-de-personagem);
+  as peças equipadas mantêm a cor delas.
 
 | Item | Slot | Bônus | Classes | Onde conseguir |
 |---|---|---|---|---|
@@ -640,7 +723,7 @@ Definidos em `data/mobs.json`; os spawners ficam nas cenas
 - Arquivo: `user://save_slot_1.json` — no Windows,
   `%APPDATA%\Godot\app_userdata\TibiaLikeRPG\save_slot_1.json`. É JSON
   legível.
-- O save guarda: classe, **mapa atual** e posição (sempre o centro do tile), HP/mana/stamina, XP/level,
+- O save guarda: classe, **aparência** (pele/cabelo/roupa), **mapa atual** e posição (sempre o centro do tile), HP/mana/stamina, XP/level,
   skills, inventário + ouro, equipamento, barra de magias, **talentos e
   pontos livres**, estado de todas as quests, flags, **baús abertos** e
   **chefes derrotados**.
@@ -648,7 +731,10 @@ Definidos em `data/mobs.json`; os spawners ficam nas cenas
   itens que estavam no chão (as ervas voltam ao reabrir o jogo).
 - Saves antigos (de antes dos talentos) carregam normalmente: você recebe
   os pontos de talento retroativos (level − 1) e começa na cidade; magias
-  que vinham de pergaminho saem da barra.
+  que vinham de pergaminho saem da barra. Save de antes da v6 (versão 1,
+  sem aparência) carrega com as cores padrão.
+- Para testar sem tocar neste arquivo: [save
+  alternativo](#testar-sem-mexer-no-seu-save).
 - Para recomeçar do zero, apague o `save_slot_1.json`.
 
 ## Interface (tema medieval)
@@ -674,10 +760,14 @@ Definidos em `data/mobs.json`; os spawners ficam nas cenas
   morrem nas 4 direções. Armas, arcos e escudos do player são pixel art
   desenhada no próprio projeto (`tools/pixellab_held.py`).
 - **Ícones de itens e magias** (44 + 17, 32×32): arte própria do PixelLab.
-- **Mapa e projéteis**: pack **Dungeon Crawl Stone Soup (CC0, domínio
-  público)** + alguns desenhos procedurais. Mob novo sem sheet usa um
-  sprite estático animado por código (balanço ao andar, investida, flash,
-  tombar na morte).
+- **Tiles do mapa** (v6): arte própria do PixelLab (7 tilesets + 1 lote
+  de objetos), montada no atlas por `tools/build_tiles_v6.py`.
+- **Criador de personagem** (v6): as cores são trocadas por um shader de
+  paleta (`assets/shaders/palette_swap.gdshader`) — nenhuma arte nova.
+- **Projéteis e sprites de reserva**: pack **Dungeon Crawl Stone Soup
+  (CC0, domínio público)** + alguns desenhos procedurais. Mob novo sem
+  sheet usa um sprite estático animado por código (balanço ao andar,
+  investida, flash, tombar na morte).
 - O antigo LPC (CC-BY-SA) foi **removido** na v5: não há mais assets
   CC-BY-SA no projeto.
 - **Efeitos visuais** (`assets/vfx/`) e **texturas da UI**
@@ -714,13 +804,15 @@ scripts/
   visual/        CharacterVisual (paper doll das sheets PixelLab + fallback) e LpcAppearance
   vfx/           VFX (autoload): efeitos, auras, números de dano, tremor
 data/            JSON de conteúdo (items, mobs, spells, perks, quests, dialogues,
-                 shops, classes, chests, appearance, vfx)
+                 shops, classes, chests, appearance, vfx, character_options)
+                 + debug.json (modo de teste)
 assets/          chars/ (sheets PixelLab dos personagens), sprites/ (ícones,
-                 projéteis, fallbacks), tiles/, ui/ (tema, texturas, fontes),
+                 projéteis, fallbacks), tiles/ (atlas + fontes PixelLab em src_v6/),
+                 shaders/ (troca de paleta), ui/ (tema, texturas, fontes),
                  vfx/ (texturas de partícula) e CREDITS.md
-tools/           Scripts de geração/validação (sheets PixelLab, assets, TileMaps,
-                 dungeons, colisões/alinhamento, tema da UI, texturas de VFX,
-                 paper doll e jornada headless)
+tools/           Scripts de geração/validação (sheets PixelLab, correções de sheet,
+                 atlas de tiles, TileMaps, dungeons, colisões/alinhamento, tema
+                 da UI, texturas de VFX, paper doll, aparência e jornada headless)
 docs/            Documentação
 ```
 
@@ -730,8 +822,9 @@ Documentação:
   (itens, mobs, magias, talentos, aparência, mapas/dungeons, baús, quests,
   input, validações).
 - [`docs/devlog.md`](docs/devlog.md) — histórico do desenvolvimento e decisões.
-- [`docs/roadmap_v5.md`](docs/roadmap_v5.md) — contrato e status da rodada v5
-  (rodadas anteriores: [`roadmap_v4.md`](docs/roadmap_v4.md),
+- [`docs/roadmap_v6.md`](docs/roadmap_v6.md) — contrato e status da rodada v6
+  (rodadas anteriores: [`roadmap_v5.md`](docs/roadmap_v5.md),
+  [`roadmap_v4.md`](docs/roadmap_v4.md),
   [`roadmap_v3.md`](docs/roadmap_v3.md), [`roadmap_v2.md`](docs/roadmap_v2.md)).
 - [`assets/CREDITS.md`](assets/CREDITS.md) — origem e licença de cada asset.
 
@@ -761,6 +854,10 @@ Documentação:
     - ✅ 10f — Rodada v5: arte própria do PixelLab (paper doll do player
       com os 25 equipáveis visíveis, 6 NPCs, 14 mobs/chefes, 61 ícones),
       LPC removido
+    - ✅ 10g — Rodada v6: criador de personagem (pele, cabelo, roupa por
+      troca de paleta), tiles do mapa PixelLab, armas com ângulo suave,
+      escudo de perfil e corda do arco, mobs e ícones corrigidos por código,
+      números de dano acima da cabeça, modo de teste (F10)
 
 ## Solução de problemas
 
@@ -789,7 +886,13 @@ Documentação:
 - **Erros estranhos depois de um `git pull`**: feche o Godot, apague a pasta
   `.godot/` (é só cache) e abra de novo.
 - **Save antigo com comportamento estranho**: apague o `save_slot_1.json` e
-  comece uma partida nova.
+  comece uma partida nova (ou teste com um [save
+  alternativo](#testar-sem-mexer-no-seu-save)).
+- **Escolhi uma cor e ela quase não aparece**: a armadura inicial cobre a
+  túnica e o elmo/gorro cobre o cabelo; tire a peça no inventário para ver.
+  Peças equipadas nunca mudam de cor.
+- **Começou com 100000 de ouro / F10 dá ouro**: é o modo de teste
+  (`data/debug.json`, `"enabled": true`). Troque para `false`.
 - **Save sumiu depois de rodar testes**: os testes/validações headless usam
   a mesma pasta `user://` do jogo. Rode-os sempre com `APPDATA` isolado
   (ver [`docs/adding_content.md`](docs/adding_content.md#rodar-as-validações-headless))

@@ -10,6 +10,12 @@ O visual do jogo vem de:
   (https://pixellab.ai/termsofservice). Armas, arcos e escudos dessas sheets
   são pixel art desenhada à mão no próprio projeto (`tools/pixellab_held.py`,
   CC0), posicionada pela mão medida com o `estimate_skeleton` do PixelLab.
+  Na rodada v6, sem gerar nada: gorro de couro e Manto Sombrio retocados
+  por código (`pixellab_held.fix_worn_items`), risco removido do tiro norte
+  do `plb_base` e pixels brancos soltos removidos do `plb_hair`
+  (`tools/fix_sheets_v6.py hair`). As cores do criador de personagem são
+  aplicadas em tempo de jogo por shader (`shaders/palette_swap.gdshader`,
+  CC0) — os PNGs não mudam.
 - **Ícones de itens e de magias** (44 + 17): arte própria gerada com
   **PixelLab** em 2026-12-22 (rodada v5) — ver a seção "Ícones (rodada v5)".
 - **NPCs, mobs e chefes (v5)**: arte própria gerada com **PixelLab** na
@@ -24,9 +30,9 @@ O visual do jogo vem de:
   conta, em 2026-12-22 — `tiles/world_tiles.png`, montado por
   `tools/build_tiles_v6.py` a partir de `tiles/src_v6/`. Ver a seção
   "Tiles do mapa (rodada v6)". Mesmos termos de serviço do PixelLab.
-- **Projéteis e sprites estáticos de reserva** (mob/NPC sem sheet
-  PixelLab, retratos da seleção de classe): **um pack CC0** (Dungeon Crawl
-  Stone Soup).
+- **Projéteis e sprites estáticos de reserva** (mob/NPC/classe sem sheet
+  PixelLab — desde a v6 o retrato da seleção de classe é o próprio paper
+  doll): **um pack CC0** (Dungeon Crawl Stone Soup).
 - **Interface (tema medieval)**: fontes **SIL OFL 1.1** (Jersey 10 e
   Jacquard 24) + texturas **procedurais** (CC0). Ver a seção "Interface".
 
@@ -116,7 +122,7 @@ mais no atlas.
 |---|---|---|
 | Mob | `assets/sprites/mobs/<mob_id>.png` | `SpriteLookup.for_mob` |
 | Item (ícone) | `assets/sprites/items/<item_id>.png` | `SpriteLookup.for_item` |
-| Classe | `assets/sprites/player/<class_id>.png` | `SpriteLookup.for_class` |
+| Classe (só reserva) | `assets/sprites/player/<class_id>.png` | `SpriteLookup.for_class` |
 | NPC | `assets/sprites/npcs/<npc_id>.png` | `SpriteLookup.for_npc` |
 | Projétil | `assets/sprites/fx/<spell_id>.png` (aponta pra direita, +X) | `SpriteLookup.for_fx` |
 | Ícone de magia | `assets/sprites/spells/<spell_id>.png` | `SpriteLookup.for_spell` |
@@ -154,8 +160,10 @@ PixelLab (https://pixellab.ai/termsofservice).
 - Pós-processo: só o alfa foi binarizado (≥128 opaco, senão transparente);
   nenhum redimensionamento.
 - Os ícones antigos (DCSS / procedurais) foram substituídos; os scripts de
-  ícones da v3 foram apagados na v6. Rodar de novo `tools/build_assets.py`
-  **sobrescreve** os ícones PixelLab.
+  ícones da v3 foram apagados na v6 e o `tools/build_assets.py` não gera
+  mais ícones. Na v6, os 4 arcos ficaram 1 px mais grossos e o Escudo
+  Arcano foi redesenhado do zero por código (`tools/fix_sheets_v6.py
+  icons`, que lê os originais do git — rodar de novo dá o mesmo resultado).
 
 ## Interface — tema medieval (rodada v4)
 
