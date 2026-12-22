@@ -1,10 +1,10 @@
 {
-	"_doc": "Aparência LPC (paper doll). Camadas = ids de assets/lpc/parts.json (gerados por tools/build_lpc.py). O nome '<camada>' é resolvido como '<camada>_<body>' e, se não existir, '<camada>'. Camada inexistente é ignorada. Ver docs/adding_content.md.",
+	"_doc": "Aparência LPC (paper doll). Camadas = ids de assets/lpc/parts.json (gerados por tools/build_lpc.py). O nome '<camada>' é resolvido como '<camada>_<body>' e, se não existir, '<camada>'. Camada inexistente é ignorada. \"native\": true = spritesheet pronta do PixelLab (assets/chars/sheets.json, gerada por tools/build_pixellab.py): escala 1:1 e sem camadas de equipamento. Ver docs/adding_content.md.",
 	"defaults": {
 		"scale": {"_doc": "v4 (grade de tiles): personagem cabe ~1 tile. lpc = escala base de todo personagem LPC (multiplica o 'scale' de cada entrada; troll/chefes <= ~1,5 tile). static_div = sprite DCSS de mob: escala = maior lado do body_size (mobs.json) / static_div, entre 0,7 e 1,4.", "lpc": 0.7, "static_div": 28.0}
 	},
 	"classes": {
-		"knight": {"body": "male", "layers": ["body_human", "head_male", "hair_plain_brown", "shirt_white", "pants_brown", "boots_brown"]},
+		"knight": {"body": "male", "native": true, "layers": ["pl_knight"]},
 		"paladin": {"body": "male", "layers": ["body_human", "head_male", "hair_plain_blonde", "shirt_navy", "pants_gray", "boots_brown"]},
 		"mage": {"body": "female", "layers": ["body_human", "head_female", "hair_long_red", "shirt_blue", "pants_brown", "shoes_brown"]}
 	},

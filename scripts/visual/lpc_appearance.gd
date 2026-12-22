@@ -13,6 +13,9 @@ class_name LpcAppearance
 ## que não existe é ignorada (nunca quebra o jogo).
 
 const PARTS_PATH := "res://assets/lpc/parts.json"
+## Spritesheets prontas (PixelLab), no mesmo formato de parte do LPC.
+## Geradas por `tools/build_pixellab.py`; somadas a `_parts` no carregamento.
+const SHEETS_PATH := "res://assets/chars/sheets.json"
 const APPEARANCE_PATH := "res://data/appearance.json"
 
 static var _parts: Dictionary = {}
@@ -25,6 +28,7 @@ static func _ensure() -> void:
 		return
 	_loaded = true
 	_parts = _read_json(PARTS_PATH)
+	_parts.merge(_read_json(SHEETS_PATH))
 	_app = _read_json(APPEARANCE_PATH)
 
 static func _read_json(path: String) -> Dictionary:
@@ -68,7 +72,8 @@ static func item_layers(item_id: String, body: String) -> Array:
 	return e.get("layers", [])
 
 ## Converte nomes de parte em camadas renderizáveis, ordenadas por z.
-## Cada item: {"part", "texture", "z", "anims"}.
+## Cada item: {"part", "texture", "z", "anims", "foot"} — `foot` = distância
+## (px) do centro do quadro até a sola do pé (LPC: 30).
 static func resolve(names: Array, body: String) -> Array:
 	_ensure()
 	var out: Array = []
@@ -86,6 +91,7 @@ static func resolve(names: Array, body: String) -> Array:
 				"texture": String(layer["texture"]),
 				"z": int(layer.get("z", 0)),
 				"anims": layer.get("anims", {}),
+				"foot": float(part.get("foot", 30.0)),
 				"order": order,
 			})
 			order += 1

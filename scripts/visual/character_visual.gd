@@ -30,6 +30,11 @@ class_name CharacterVisual
 ## da entrada (troll/chefes maiores, ≤ ~1,5 tile). Sprite DCSS usa
 ## `static_scale_for_mob` (pelo `body_size` do mobs.json). O pé fica em
 ## `FOOT_Y` (perto da borda de baixo do tile; o nó pai está no centro).
+##
+## Spritesheet pronta (`"native": true` na entrada do appearance.json, ex.
+## o cavaleiro do PixelLab): uma camada só, no mesmo formato de parte do
+## LPC (`assets/chars/sheets.json`), desenhada em escala 1:1 (ignora
+## `defaults.scale.lpc`) e sem camadas de equipamento por cima.
 
 signal death_finished
 
@@ -62,6 +67,7 @@ const FLASH_TIME := 0.16
 var kind := "player"  # "player" | "enemy" | "npc"
 var body_type := "male"
 var lpc_scale := 1.0
+var native := false               # spritesheet pronta: 1:1, sem equipamento
 
 var _base_layers: Array = []      # nomes de parte da aparência base
 var _equipped: Dictionary = {}    # slot -> item_id (player)
@@ -188,7 +194,7 @@ func play_death() -> void:
 		_frame = 0
 		_frame_time = 0.0
 		_apply_frame()
-		var total := 6.0 / float(FPS["hurt"]) + DEATH_HOLD
+		var total := float(_frame_count("hurt")) / float(FPS["hurt"]) + DEATH_HOLD
 		get_tree().create_timer(total).timeout.connect(_emit_death)
 		return
 	if _fx_tween:
@@ -238,7 +244,8 @@ func _apply_class_entry(class_id: String) -> void:
 
 func _set_base(e: Dictionary) -> void:
 	body_type = String(e.get("body", "male"))
-	lpc_scale = base_scale() * float(e.get("scale", 1.0))
+	native = bool(e.get("native", false))
+	lpc_scale = (1.0 if native else base_scale()) * float(e.get("scale", 1.0))
 	_base_layers = e.get("layers", [])
 	_rebuild()
 
@@ -248,13 +255,15 @@ func _rebuild() -> void:
 	if _rig == null or _base_layers.is_empty():
 		return
 	var names: Array = _base_layers.duplicate()
-	for slot in EQUIP_ORDER:
-		var item_id := String(_equipped.get(slot, ""))
-		if not item_id.is_empty():
-			names.append_array(LpcAppearance.item_layers(item_id, body_type))
+	if not native:
+		for slot in EQUIP_ORDER:
+			var item_id := String(_equipped.get(slot, ""))
+			if not item_id.is_empty():
+				names.append_array(LpcAppearance.item_layers(item_id, body_type))
 	var resolved := LpcAppearance.resolve(names, body_type)
 	if resolved.is_empty():
 		return
+	var foot := float(resolved[0].get("foot", LPC_FOOT))
 	_clear_rig()
 	for l: Dictionary in resolved:
 		var s := Sprite2D.new()
@@ -266,7 +275,7 @@ func _rebuild() -> void:
 		_layers.append({"sprite": s, "anims": l["anims"], "part": l["part"]})
 	_has_lpc = true
 	_rig.scale = Vector2(lpc_scale, lpc_scale)
-	_rig.position = Vector2(0, _foot_y - LPC_FOOT * lpc_scale)
+	_rig.position = Vector2(0, roundf(_foot_y - foot * lpc_scale))
 	if _fallback_body:
 		_fallback_body.visible = false
 	_apply_frame()
@@ -331,6 +340,8 @@ func _on_equipment_node_changed(eq: Node) -> void:
 # ---------------------------------------------------------------------------
 
 func _attack_anim() -> String:
+	if native:
+		return "slash"
 	var weapon := String(_equipped.get("weapon", ""))
 	if not weapon.is_empty():
 		var a := String(LpcAppearance.entry("items", weapon).get("attack_anim", ""))
@@ -391,7 +402,7 @@ func _tick_lpc(delta: float) -> void:
 			while _frame_time >= step:
 				_frame_time -= step
 				_frame += 1
-				if _frame > 8:
+				if _frame >= _frame_count("walk"):
 					_frame = 1  # quadro 0 é a pose parada
 		else:
 			_anim = "walk"

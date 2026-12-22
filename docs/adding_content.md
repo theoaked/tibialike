@@ -697,6 +697,40 @@ Requer Python 3 + Pillow (`pip install pillow`) e git.
    `CREDITS_LPC.md`. **A atribuição é obrigatória** pela licença
    CC-BY-SA/GPL — nunca apague linhas de crédito.
 
+## Personagem gerado no PixelLab (spritesheet pronta)
+
+Desde 2026-12-22 o **cavaleiro** usa arte própria gerada no
+[PixelLab](https://pixellab.ai) (32 px, estilo medieval sombrio), no lugar
+das camadas LPC. Em vez do paper doll, é **uma spritesheet só**, desenhada
+em escala 1:1 (sem a redução de 0,7 que distorce os pixels do LPC) e
+**sem camadas de equipamento** por cima.
+
+1. No PixelLab, crie o personagem (32 px, vista "low top-down") e as
+   animações com estes nomes: `walk`, `slash`, `cast`, `death`. Basta gerar
+   sul, norte e leste: o oeste é o espelho do leste. `death` pode ter só o
+   sul (vale para todas as direções).
+2. Baixe o ZIP do personagem (no site: "Download"; ou
+   `https://api.pixellab.ai/mcp/characters/<id>/download`).
+3. Gere a sheet:
+   ```
+   python tools/build_pixellab.py personagem.zip pl_<nome>
+   ```
+   Isso cria `assets/chars/pl_<nome>.png` e atualiza
+   `assets/chars/sheets.json` (mesmo formato do `parts.json` do LPC, mais o
+   campo `foot`, que alinha o pé no tile).
+4. No `data/appearance.json`, aponte a entrada para a sheet com
+   `"native": true`:
+   ```json
+   "knight": {"body": "male", "native": true, "layers": ["pl_knight"]}
+   ```
+   Funciona igual em `classes`, `npcs` e `mobs`.
+5. Abra o projeto no Godot (para importar o PNG) e teste com F5.
+
+Ressalva: com `native`, os itens equipados **não aparecem** no boneco
+(continuam funcionando nos stats). Itens visíveis voltam quando houver
+camadas de equipamento do PixelLab (ferramenta `character_equipment`, que
+exige plano pago).
+
 ## Ajustar a escala de um mob ou personagem
 
 Desde a v4 os personagens cabem em **~1 tile** (32 px). Três botões, do

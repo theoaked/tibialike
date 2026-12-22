@@ -6,6 +6,10 @@ O visual do jogo vem de:
   CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 (licença aprovada pelo usuário na
   rodada v3). **Atribuição obrigatória**: ver a seção "LPC" abaixo e a lista
   completa por arquivo em [`lpc/CREDITS_LPC.md`](lpc/CREDITS_LPC.md).
+- **Cavaleiro (classe do player)**: arte própria gerada com **PixelLab**
+  (pixellab.ai) na conta do dono do projeto, em 2026-12-22 —
+  `chars/pl_knight.png`, montada por `tools/build_pixellab.py`. Uso sujeito
+  aos termos de serviço do PixelLab (https://pixellab.ai/termsofservice).
 - **Mapa, ícones de item, magias, projéteis e mobs sem LPC**: **um pack CC0**
   (Dungeon Crawl Stone Soup) + alguns desenhos **procedurais**.
 - **Interface (tema medieval)**: fontes **SIL OFL 1.1** (Jersey 10 e
