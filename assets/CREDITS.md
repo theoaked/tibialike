@@ -41,6 +41,18 @@ O visual do jogo vem de:
   (`tools/build_variants_v7.py`: troca de cor por faixas HSV com rampas por
   luminância, brasas/olhos acesos, miolo translúcido no Slime de Gelo).
   Mesma origem e mesmos termos do PixelLab.
+- **Mobs de bioma (v7 parte 3, Agente N2)**: arte própria gerada com
+  **PixelLab** na mesma conta, em 2026-12-22 — `chars/pl_mob_mummy`,
+  `pl_mob_giant_scorpion`, `pl_mob_yeti`, `pl_mob_frost_wraith`,
+  `pl_mob_magma_golem` e `pl_mob_void_horror` (`create_character` v3 /
+  `create_character_pro_flash` + `animate_character`), montadas por
+  `tools/build_pixellab.py` e retocadas por código em
+  `tools/build_mobs_v7_n2.py` (quadros de magia cortados remapeados,
+  manchas soltas, espectro translúcido). Os 6 ícones de material
+  (`sprites/items/mummy_wrappings`, `scorpion_stinger`, `yeti_fur`,
+  `frost_essence`, `magma_core`, `void_tendril`) são mapas de gradiente dos
+  ícones PixelLab da v5 (mesmo script, 0 gerações). Mesmos termos de serviço
+  do PixelLab.
 - **Tiles do mapa (v6)**: arte própria gerada com **PixelLab** na mesma
   conta, em 2026-12-22 — `tiles/world_tiles.png`, montado por
   `tools/build_tiles_v6.py` a partir de `tiles/src_v6/`. Ver a seção

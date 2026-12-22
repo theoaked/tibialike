@@ -650,5 +650,265 @@
 			{ "item_id": "plains_goblin_ear", "count": 1 },
 			{ "item_id": "gold_coin", "count": 16 }
 		]
+	},
+	"mummy": {
+		"name": "Múmia",
+		"level": 35,
+		"rank": "normal",
+		"max_hp": 540,
+		"move_speed": 45.0,
+		"aggro_range": 240.0,
+		"attack_range": 30.0,
+		"attack_damage": 44,
+		"attack_cooldown": 1.5,
+		"xp_reward": 490,
+		"defense": 6,
+		"visual": {
+			"body_color": [
+				0.72,
+				0.62,
+				0.42,
+				1.0
+			],
+			"body_size": [
+				22,
+				30
+			]
+		},
+		"loot": [
+			{
+				"item_id": "mummy_wrappings",
+				"count": 1
+			},
+			{
+				"item_id": "gold_coin",
+				"count": 60
+			},
+			{
+				"item_id": "health_potion",
+				"count": 1,
+				"chance": 0.1
+			}
+		]
+	},
+	"giant_scorpion": {
+		"name": "Escorpião Gigante",
+		"level": 38,
+		"rank": "normal",
+		"max_hp": 520,
+		"move_speed": 70.0,
+		"aggro_range": 260.0,
+		"attack_range": 30.0,
+		"attack_damage": 52,
+		"attack_cooldown": 1.2,
+		"xp_reward": 575,
+		"defense": 10,
+		"visual": {
+			"body_color": [
+				0.22,
+				0.16,
+				0.1,
+				1.0
+			],
+			"body_size": [
+				34,
+				26
+			]
+		},
+		"loot": [
+			{
+				"item_id": "scorpion_stinger",
+				"count": 1
+			},
+			{
+				"item_id": "gold_coin",
+				"count": 65
+			},
+			{
+				"item_id": "stamina_potion",
+				"count": 1,
+				"chance": 0.1
+			}
+		]
+	},
+	"yeti": {
+		"name": "Yeti",
+		"level": 55,
+		"rank": "elite",
+		"max_hp": 2250,
+		"move_speed": 55.0,
+		"aggro_range": 280.0,
+		"attack_range": 36.0,
+		"attack_damage": 117,
+		"attack_cooldown": 1.7,
+		"xp_reward": 1980,
+		"defense": 12,
+		"visual": {
+			"body_color": [
+				0.85,
+				0.9,
+				0.95,
+				1.0
+			],
+			"body_size": [
+				40,
+				44
+			]
+		},
+		"loot": [
+			{
+				"item_id": "yeti_fur",
+				"count": 2
+			},
+			{
+				"item_id": "gold_coin",
+				"count": 120
+			},
+			{
+				"item_id": "health_potion",
+				"count": 1,
+				"chance": 0.3
+			}
+		]
+	},
+	"frost_wraith": {
+		"name": "Espectro Gélido",
+		"level": 60,
+		"rank": "normal",
+		"max_hp": 775,
+		"move_speed": 60.0,
+		"aggro_range": 300.0,
+		"attack_range": 220.0,
+		"attack_damage": 77,
+		"attack_cooldown": 2.0,
+		"xp_reward": 1000,
+		"defense": 5,
+		"ranged": {
+			"projectile_speed": 240.0,
+			"projectile_range": 300.0,
+			"color": [
+				0.55,
+				0.9,
+				1.0
+			],
+			"fx": "ice_lance"
+		},
+		"visual": {
+			"body_color": [
+				0.6,
+				0.85,
+				1.0,
+				0.85
+			],
+			"body_size": [
+				24,
+				30
+			]
+		},
+		"loot": [
+			{
+				"item_id": "frost_essence",
+				"count": 1
+			},
+			{
+				"item_id": "gold_coin",
+				"count": 110
+			},
+			{
+				"item_id": "mana_potion",
+				"count": 1,
+				"chance": 0.2
+			}
+		]
+	},
+	"magma_golem": {
+		"name": "Golem de Magma",
+		"level": 85,
+		"rank": "elite",
+		"max_hp": 4990,
+		"move_speed": 40.0,
+		"aggro_range": 260.0,
+		"attack_range": 36.0,
+		"attack_damage": 240,
+		"attack_cooldown": 1.8,
+		"xp_reward": 4250,
+		"defense": 18,
+		"visual": {
+			"body_color": [
+				0.3,
+				0.22,
+				0.2,
+				1.0
+			],
+			"body_size": [
+				42,
+				46
+			]
+		},
+		"loot": [
+			{
+				"item_id": "magma_core",
+				"count": 1
+			},
+			{
+				"item_id": "gold_coin",
+				"count": 200
+			},
+			{
+				"item_id": "health_potion",
+				"count": 1,
+				"chance": 0.3
+			}
+		]
+	},
+	"void_horror": {
+		"name": "Horror do Vazio",
+		"level": 92,
+		"rank": "elite",
+		"max_hp": 3390,
+		"move_speed": 50.0,
+		"aggro_range": 340.0,
+		"attack_range": 230.0,
+		"attack_damage": 212,
+		"attack_cooldown": 1.8,
+		"xp_reward": 4230,
+		"defense": 10,
+		"ranged": {
+			"projectile_speed": 250.0,
+			"projectile_range": 330.0,
+			"color": [
+				0.6,
+				0.25,
+				0.85
+			],
+			"fx": "dark_bolt"
+		},
+		"visual": {
+			"body_color": [
+				0.3,
+				0.12,
+				0.4,
+				1.0
+			],
+			"body_size": [
+				40,
+				40
+			]
+		},
+		"loot": [
+			{
+				"item_id": "void_tendril",
+				"count": 1
+			},
+			{
+				"item_id": "gold_coin",
+				"count": 220
+			},
+			{
+				"item_id": "mana_potion",
+				"count": 1,
+				"chance": 0.3
+			}
+		]
 	}
 }

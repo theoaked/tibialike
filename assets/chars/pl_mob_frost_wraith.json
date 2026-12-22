@@ -1,0 +1,33 @@
+{
+	"foot": 14.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					352,
+					44,
+					8,
+					1
+				],
+				"spellcast": [
+					0,
+					176,
+					44,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					44,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_frost_wraith.png",
+			"z": 0
+		}
+	],
+	"v7_n2_fix": "v7 N2: quadros remapeados spellcast/south, spellcast/east, hurt/south; manchas soltas removidas; transl\u00facido (alfa 205)"
+}

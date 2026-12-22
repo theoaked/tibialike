@@ -88,6 +88,12 @@
 		"lava_slime": {"native": true, "layers": ["pl_mob_lava_slime"]},
 		"ice_slime": {"native": true, "layers": ["pl_mob_ice_slime"]},
 		"desert_orc": {"native": true, "layers": ["pl_mob_desert_orc"]},
-		"plains_goblin": {"native": true, "layers": ["pl_mob_plains_goblin"]}
+		"plains_goblin": {"native": true, "layers": ["pl_mob_plains_goblin"]},
+		"mummy": {"native": true, "layers": ["pl_mob_mummy"]},
+		"giant_scorpion": {"native": true, "layers": ["pl_mob_giant_scorpion"]},
+		"yeti": {"native": true, "layers": ["pl_mob_yeti"]},
+		"frost_wraith": {"native": true, "layers": ["pl_mob_frost_wraith"]},
+		"magma_golem": {"native": true, "layers": ["pl_mob_magma_golem"]},
+		"void_horror": {"native": true, "layers": ["pl_mob_void_horror"]}
 	}
 }
