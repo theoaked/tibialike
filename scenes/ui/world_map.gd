@@ -125,12 +125,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				zoom_by(1.0 / ZOOM_STEP)
 			KEY_C:
 				center_on_player()
+			KEY_T:
+				_debug_teleport(view_center)
 	elif event is InputEventJoypadButton and event.pressed:
 		match (event as InputEventJoypadButton).button_index:
 			JOY_BUTTON_RIGHT_SHOULDER:
 				zoom_by(ZOOM_STEP)
 			JOY_BUTTON_LEFT_SHOULDER:
 				zoom_by(1.0 / ZOOM_STEP)
+			JOY_BUTTON_Y:
+				_debug_teleport(view_center)
 	get_viewport().set_input_as_handled()
 
 ## Mouse sobre o mapa: roda = zoom no ponto do cursor; arrastar = mover.
@@ -143,6 +147,8 @@ func _on_view_gui_input(event: InputEvent) -> void:
 			zoom_by(1.0 / 1.2, mb.position)
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
 			_drag = mb.pressed
+		elif mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			_debug_teleport(view_to_img(mb.position))
 		_view.accept_event()
 	elif event is InputEventMouseMotion and _drag:
 		view_center -= (event as InputEventMouseMotion).relative / scale_px()
@@ -366,6 +372,17 @@ func img_to_view(p: Vector2) -> Vector2:
 
 func view_to_img(p: Vector2) -> Vector2:
 	return view_center + (p - _view.size / 2.0) / scale_px()
+
+## Modo de teste: teleporta o player para o ponto `img` (pixel da imagem =
+## célula) e fecha o mapa. Só com `enabled` no data/debug.json.
+func _debug_teleport(img: Vector2) -> void:
+	if not DebugMode.enabled():
+		return
+	var cell := Vector2i(img.floor()) + Vector2i(_origin)
+	if DebugMode.teleport_player(get_tree(), cell):
+		close()
+	else:
+		EventBus.toast_requested.emit("Teleporte: sem chão livre ali.")
 
 func _player() -> Node2D:
 	return get_tree().get_first_node_in_group("player") as Node2D

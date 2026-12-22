@@ -165,12 +165,12 @@ teste** em `data/debug.json`:
 
 ```json
 {
-    "enabled": true,
-    "start_gold": 100000,
-    "start_perk_points": 50,
-    "f10_gold": 10000,
-    "f10_perk_points": 10,
-    "f11_levels": 5
+	"enabled": true,
+	"start_gold": 100000,
+	"start_perk_points": 50,
+	"f10_gold": 10000,
+	"f10_perk_points": 10,
+	"f11_levels": 5
 }
 ```
 
@@ -184,6 +184,13 @@ teste** em `data/debug.json`:
   barras enchem e cada nível dá 1 ponto de talento). Aviso: "Modo de
   teste: +5 níveis — agora você é nível N". Serve para testar áreas de
   level alto (Caverna nv 12–22) sem farmar.
+- **F12** liga/desliga o **godmode**: o player não perde vida, mana nem
+  vigor, e qualquer golpe dele mata o alvo na hora. Não vai para o save
+  (desliga ao fechar o jogo).
+- **Teleporte**: abra o mapa-múndi (**M**) e clique com o **botão direito**
+  num ponto, ou aperte **T** (gamepad: **Y**) para ir ao centro da vista.
+  O player vai para o chão livre mais próximo. Código em
+  `scripts/globals/debug_mode.gd`.
 - ⚠️ **Antes de distribuir o jogo, troque para `"enabled": false`** (ou
   apague o arquivo: sem ele o modo fica desligado). O ouro e os pontos
   dados vão para o save como se fossem ganhos jogando.
@@ -266,13 +273,13 @@ Roteiro:
    vilarejos nenhum mob fica (a **cidade em ruínas** de Valgelo **não** é
    segura, e é nv 58–68).
 10. **Entradas de dungeon "Em breve"**: 11 escadas com **grades** espalhadas
-    pelos biomas. Apertar `E` mostra "Em breve: …" — elas abrem na parte 4.
-    A Cripta e a Caverna funcionam como antes.
+	pelos biomas. Apertar `E` mostra "Em breve: …" — elas abrem na parte 4.
+	A Cripta e a Caverna funcionam como antes.
 11. **Lendários de todos os biomas**: agora há regiões de Planícies,
-    Deserto, Neve e Cataclismo, então os lendários desses biomas também
-    podem cair (continua raro).
+	Deserto, Neve e Cataclismo, então os lendários desses biomas também
+	podem cair (continua raro).
 12. **Desempenho**: mobs só existem perto de você (~40 tiles). Longe, o
-    ponto de mob "dorme"; ao voltar, os mobs reaparecem.
+	ponto de mob "dorme"; ao voltar, os mobs reaparecem.
 
 ## Controles
 
@@ -294,6 +301,8 @@ Roteiro:
 | `F9` | Quick load |
 | `F10` | Só com o [modo de teste](#modo-de-teste-ouro-e-talentos) ligado: +ouro e +pontos de talento |
 | `F11` | Só com o modo de teste ligado: sobe `f11_levels` níveis (padrão 5) |
+| `F12` | Só com o modo de teste ligado: godmode (imortal, mata com 1 golpe) |
+| Botão direito / `T` no mapa-múndi | Só com o modo de teste ligado: teleporte |
 
 O cursor do sistema é trocado por uma **mira** (crosshair): projéteis,
 golpes e magias de área "no ponto mirado" saem na direção dela. Com o jogo
@@ -407,11 +416,11 @@ ramos (colunas) de 5 talentos cada.
 3. A árvore completa abre com **`P`** (teclado) ou **`Start`** (controle).
 4. Tipos de talento:
    - **Ativo** (azul no modal): ensina uma magia/técnica. Ela vai para o
-     primeiro slot vazio da barra; se a barra (5 slots) estiver cheia, a
-     árvore abre pedindo para você escolher qual slot substituir.
+	 primeiro slot vazio da barra; se a barra (5 slots) estiver cheia, a
+	 árvore abre pedindo para você escolher qual slot substituir.
    - **Passivo** (verde): bônus permanente (+% de dano, crítico, defesa,
-     HP/mana/stamina máximos, regeneração, velocidade, desconto no custo).
-     Muitos têm vários **ranks** (ex.: 0/3) — cada rank soma o bônus de novo.
+	 HP/mana/stamina máximos, regeneração, velocidade, desconto no custo).
+	 Muitos têm vários **ranks** (ex.: 0/3) — cada rank soma o bônus de novo.
 5. Para comprar, o talento precisa: ter os **requisitos** (talentos acima dele
    ligados por linhas), o **level mínimo** e pontos suficientes (alguns custam 2).
 6. Cores na árvore: **dourado** = no máximo, **amarelo-claro** = comprado
@@ -716,7 +725,7 @@ entrando por escada). Visão geral (norte em cima):
    Lenhafria                  |  Campo dos Ossos                                   ~ (leste)
    ----------------------------------------------------------------------------
    DESERTO (nv 25–50)  Poço Amargo · Pedra do Sol · Oásis · SOLMORTO · Duna · Escorpião
-                                         ~ mar (sul) ~
+										 ~ mar (sul) ~
 ```
 
 | Bioma | Levels (estrada → longe) | Cidades | Vilarejos | Acampamentos tribais (hostis) | Entradas de dungeon (fechadas, parte 4) |
@@ -750,12 +759,12 @@ entrando por escada). Visão geral (norte em cima):
 lugar**:
 
 ```
-                    [Caverna] (bem ao nordeste, trilha a partir da clareira NE)
-                        |
+					[Caverna] (bem ao nordeste, trilha a partir da clareira NE)
+						|
  [Cemitério/Cripta]  [Norte]   [Nordeste]
-          \            |           /
+		  \            |           /
  [Oeste] -- estrada em anel em volta da muralha -- [Leste]
-          /     ( CIDADE murada — zona segura )      \
+		  /     ( CIDADE murada — zona segura )      \
  [Sudoeste]          [Sul]                     [Sudeste]
 ```
 
@@ -791,14 +800,14 @@ lugar**:
 - **Chefes** têm placa dourada, nome maior e uma **barra de vida grande no
   topo da tela** enquanto você luta com eles. Eles:
   - **entram em fúria** com pouca vida (ficam mais rápidos e atacam mais
-    rápido — Guerreiro abaixo de 50%, Necromante abaixo de 40%);
+	rápido — Guerreiro abaixo de 50%, Necromante abaixo de 40%);
   - **invocam esqueletos** de tempos em tempos enquanto você está perto
-    (Guerreiro: 1 por vez, até 2; Necromante: 2 por vez, até 4).
+	(Guerreiro: 1 por vez, até 2; Necromante: 2 por vez, até 4).
 - **Respawn**:
   - mobs normais: 90 s + 9 s por level acima do 1 (máximo 180 s);
   - elites (Troll, Troll das Cavernas): 300 s;
   - chefes: só **ao sair e entrar de novo na dungeon** (o mapa é recriado) —
-    ou depois de ~10 min se você ficar lá dentro.
+	ou depois de ~10 min se você ficar lá dentro.
 - Morrer dentro de uma dungeon leva você de volta à cidade.
 
 ## Baús
@@ -840,7 +849,7 @@ Cadeia completa (a seta indica pré-requisito):
 
 ```
 O problema dos ratos (Aldeã) ──► Carta urgente (Guarda) ──► Caçada de lobos (Guarda) ──┬──► O Guerreiro da Cripta (Guarda) ──┐
-                                                                                        │                                    │
+																						│                                    │
 Remédio de ervas (Curandeira, livre desde o início) ──────────────────────────────────┴──► O amuleto roubado (Curandeira) ──┴──► A sombra na caverna (Curandeira)
 ```
 
@@ -1137,34 +1146,34 @@ scenes/          Cenas .tscn (+ scripts de cena: player.gd, main.gd, UI)
   npcs/          npc.tscn genérico
   combat/        projectile.tscn, corpse.tscn
   world/         mapas world_overworld/crypt/cave (o overworld é gerado), TileMaps
-                 (*_tiles.tscn; town_tiles = fonte da cidade), spawner, baú, item no chão
+				 (*_tiles.tscn; town_tiles = fonte da cidade), spawner, baú, item no chão
   ui/            HUD, minimapa, mapa-múndi (world_map), MapRender, placas, barra de
-                 magias, inventário, diálogo, loja, loot, árvore de talentos, level-up,
-                 seleção de classe; helpers UIPause, UIFocus, ItemInfo/ItemDetails/
-                 ItemButton/ItemLabel
+				 magias, inventário, diálogo, loja, loot, árvore de talentos, level-up,
+				 seleção de classe; helpers UIPause, UIFocus, ItemInfo/ItemDetails/
+				 ItemButton/ItemLabel
 scripts/
   globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem,
-                 LegendaryRegistry, WorldRegions, MapFog) + SpriteLookup
+				 LegendaryRegistry, WorldRegions, MapFog) + SpriteLookup
   combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse, ItemEffects
   inventory/     Inventory, Equipment, ItemPickup
   enemies/       Enemy (IA)
   npcs/          NPC
   world/         WorldManager e Grid (autoloads), GridMover, GameMap, MapExit, SafeZone,
-                 EnemySpawner, BossBehavior, Chest
+				 EnemySpawner, BossBehavior, Chest
   visual/        CharacterVisual (paper doll das sheets PixelLab + fallback) e LpcAppearance
   vfx/           VFX (autoload): efeitos, auras, números de dano, tremor
 data/            JSON de conteúdo (items, mobs, spells, perks, quests, dialogues,
-                 shops, classes, chests, appearance, vfx, character_options,
-                 regions, loot_tiers, world_layout) + debug.json (modo de teste)
+				 shops, classes, chests, appearance, vfx, character_options,
+				 regions, loot_tiers, world_layout) + debug.json (modo de teste)
 assets/          chars/ (sheets PixelLab dos personagens), sprites/ (ícones,
-                 projéteis, fallbacks), tiles/ (atlas world_tiles + biome_tiles e
-                 fontes PixelLab em src_v6/ e src_biomes/),
-                 shaders/ (troca de paleta), ui/ (tema, texturas, fontes),
-                 vfx/ (texturas de partícula) e CREDITS.md
+				 projéteis, fallbacks), tiles/ (atlas world_tiles + biome_tiles e
+				 fontes PixelLab em src_v6/ e src_biomes/),
+				 shaders/ (troca de paleta), ui/ (tema, texturas, fontes),
+				 vfx/ (texturas de partícula) e CREDITS.md
 tools/           Scripts de geração/validação (sheets PixelLab, correções de sheet,
-                 atlas de tiles, TileMaps, dungeons, gerador do mundo
-                 build_overworld.gd, colisões/alinhamento, tema da UI, texturas de
-                 VFX, paper doll, aparência, jornada, mundo e desempenho headless)
+				 atlas de tiles, TileMaps, dungeons, gerador do mundo
+				 build_overworld.gd, colisões/alinhamento, tema da UI, texturas de
+				 VFX, paper doll, aparência, jornada, mundo e desempenho headless)
 docs/            Documentação
 ```
 
@@ -1194,33 +1203,33 @@ Documentação:
 8. ✅ Magias, ranged, skill-up + respawn de mobs
 9. ✅ Save/load JSON completo
 10. Mais conteúdo
-    - ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
-    - ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
-    - ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
-      4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
-    - ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
-      arredores da cidade, árvore de talentos, corpos lootáveis, animação
-      LPC com paper doll, minimapa/placas/barra de chefe, gamepad
-    - ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
-      personagens ~1 tile, inventário pausa, foco/scroll da loja no
-      controle, tema medieval, descrição e comparação de itens, efeitos
-      visuais nas magias, números de dano e tremor de tela
-    - ✅ 10f — Rodada v5: arte própria do PixelLab (paper doll do player
-      com os 25 equipáveis visíveis, 6 NPCs, 14 mobs/chefes, 61 ícones),
-      LPC removido
-    - ✅ 10g — Rodada v6: criador de personagem (pele, cabelo, roupa por
-      troca de paleta), tiles do mapa PixelLab, armas com ângulo suave,
-      escudo de perfil e corda do arco, mobs e ícones corrigidos por código,
-      números de dano acima da cabeça, modo de teste (F10)
-    - ✅ 10h — Rodada v7, parte 1 (fundação): regiões com faixa de level,
-      mob com level próprio e escala por fórmula, loot por tier, aviso de
-      região perigosa, F11, 15 lendários únicos com efeitos elementais
-    - ✅ 10i — Rodada v7, parte 2 (mundo grande): overworld contínuo
-      600 × 450 gerado por script, 5 biomas com cidades, vilarejos,
-      acampamentos, estradas e cratera, tiles de bioma PixelLab, spawners
-      dormentes, mapa-múndi com névoa, save v3
-    - ⏳ 10j — Rodada v7, partes 3–5: mobs e dungeons por bioma, vida nas
-      cidades (ver `docs/roadmap_v7.md`)
+	- ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
+	- ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
+	- ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
+	  4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
+	- ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
+	  arredores da cidade, árvore de talentos, corpos lootáveis, animação
+	  LPC com paper doll, minimapa/placas/barra de chefe, gamepad
+	- ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
+	  personagens ~1 tile, inventário pausa, foco/scroll da loja no
+	  controle, tema medieval, descrição e comparação de itens, efeitos
+	  visuais nas magias, números de dano e tremor de tela
+	- ✅ 10f — Rodada v5: arte própria do PixelLab (paper doll do player
+	  com os 25 equipáveis visíveis, 6 NPCs, 14 mobs/chefes, 61 ícones),
+	  LPC removido
+	- ✅ 10g — Rodada v6: criador de personagem (pele, cabelo, roupa por
+	  troca de paleta), tiles do mapa PixelLab, armas com ângulo suave,
+	  escudo de perfil e corda do arco, mobs e ícones corrigidos por código,
+	  números de dano acima da cabeça, modo de teste (F10)
+	- ✅ 10h — Rodada v7, parte 1 (fundação): regiões com faixa de level,
+	  mob com level próprio e escala por fórmula, loot por tier, aviso de
+	  região perigosa, F11, 15 lendários únicos com efeitos elementais
+	- ✅ 10i — Rodada v7, parte 2 (mundo grande): overworld contínuo
+	  600 × 450 gerado por script, 5 biomas com cidades, vilarejos,
+	  acampamentos, estradas e cratera, tiles de bioma PixelLab, spawners
+	  dormentes, mapa-múndi com névoa, save v3
+	- ⏳ 10j — Rodada v7, partes 3–5: mobs e dungeons por bioma, vida nas
+	  cidades (ver `docs/roadmap_v7.md`)
 
 ## Solução de problemas
 

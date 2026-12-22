@@ -66,6 +66,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		var player := get_tree().get_first_node_in_group("player")
 		if dbg.get("enabled", false) and player:
 			debug_add_levels(player, int(dbg.get("f11_levels", 0)))
+	elif event is InputEventKey and event.pressed and not event.echo \
+			and event.physical_keycode == KEY_F12:
+		if DebugMode.enabled():
+			DebugMode.godmode = not DebugMode.godmode
+			EventBus.toast_requested.emit("Godmode %s" % ("LIGADO: imortal e mata com 1 golpe" if DebugMode.godmode else "desligado"))
 
 # --- Modo de teste (data/debug.json) ------------------------------------------
 

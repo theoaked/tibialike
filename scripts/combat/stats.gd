@@ -222,7 +222,16 @@ func refresh() -> void:
 func take_damage(amount: int, source: Node = null) -> void:
 	if is_dead or amount <= 0:
 		return
-	amount = mitigate(amount)
+	# Modo de teste (F12): player imortal e golpe dele mata na hora.
+	if DebugMode.godmode:
+		if DebugMode.is_player(self):
+			return
+		if source != null and DebugMode.is_player(source):
+			amount = hp
+		else:
+			amount = mitigate(amount)
+	else:
+		amount = mitigate(amount)
 	var actual := mini(hp, amount)
 	hp -= actual
 	damaged.emit(actual, source)
@@ -242,6 +251,8 @@ func heal(amount: int) -> void:
 		is_dead = false
 
 func spend_mana(amount: float) -> bool:
+	if DebugMode.godmode and DebugMode.is_player(self):
+		return true
 	if mana < amount:
 		return false
 	mana -= amount
@@ -272,6 +283,8 @@ func mitigate(amount: int) -> int:
 	return amount
 
 func spend_stamina(amount: float) -> bool:
+	if DebugMode.godmode and DebugMode.is_player(self):
+		return true
 	if stamina < amount:
 		return false
 	stamina -= amount
