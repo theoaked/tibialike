@@ -1,6 +1,9 @@
 extends SceneTree
 ## Checagem de desempenho da v7 / parte 2 (Agente P): mundo grande.
 ##
+## >>> RODE COM `--fixed-fps 60` (antes do --script). Sem ele a checagem
+## >>> recusa rodar e sai com código 1 explicando o motivo.
+##
 ## Monta um mapa SINTÉTICO do tamanho do overworld (600 × 450 células, ~400
 ## spawners, ~330 regiões injetadas no WorldRegions — nada disso é salvo em
 ## disco), troca o mapa do jogo por ele e anda com o player de ponta a ponta
@@ -17,7 +20,8 @@ extends SceneTree
 ##
 ## `--fixed-fps 60` faz cada frame valer 1/60 s de jogo (o player anda o
 ## mapa inteiro em ~8000 frames sem esperar 2 min de relógio). Sem ele a
-## caminhada para no limite de frames e o resto da checagem segue.
+## caminhada não chega ao fim no limite de frames (headless roda sem vsync e
+## os frames ficam curtos demais), por isso a checagem exige a opção.
 ## Opcional (sem --headless): `--shots=<pasta>` salva screenshots do
 ## minimapa e do mapa-múndi (mapa atual e sintético).
 ##
@@ -44,9 +48,12 @@ var _report: Array[String] = []
 var _measuring := false
 var _last_us := 0
 var _frame_us: Array[int] = []
+## Delta do último _process: com `--fixed-fps 60` é sempre 1/60 exato.
+var _last_delta := 0.0
 
-func _process(_delta: float) -> bool:
+func _process(delta: float) -> bool:
 	_frames += 1
+	_last_delta = delta
 	var now := Time.get_ticks_usec()
 	if _measuring and _last_us > 0:
 		_frame_us.append(now - _last_us)
@@ -81,6 +88,13 @@ func _run() -> void:
 	if _g("SaveSystem").is_default_path():
 		printerr("check_perf_v7: use -- --save-path=<pasta temporária>/ (nunca o save real)")
 		quit(2)
+		return
+	# O Godot não repassa `--fixed-fps` em OS.get_cmdline_args(): detecta pelo
+	# delta, que com a opção é sempre exatamente 1/60.
+	await _wait(3)
+	if not is_equal_approx(_last_delta, 1.0 / 60.0):
+		printerr("check_perf_v7: rode com `--fixed-fps 60` (ex.: godot --headless --fixed-fps 60 --path . --script res://tools/check_perf_v7.gd -- --save-path=<tmp>/). Sem ele a caminhada de ponta a ponta não termina no limite de frames e os números não valem.")
+		quit(1)
 		return
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):

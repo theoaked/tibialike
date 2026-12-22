@@ -392,10 +392,10 @@ prompt = "E: Abismo de Cinzas"
 
 [node name="Placa_bastiao" type="Label" parent="." groups=["place_sign"]]
 z_index = 20
-offset_left = -144
-offset_top = -222
-offset_right = 176
-offset_bottom = -194
+offset_left = -272
+offset_top = -188
+offset_right = 48
+offset_bottom = -160
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)

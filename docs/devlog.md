@@ -19,6 +19,7 @@ inteiro.
 | 2026-12-22 | rodada v5 (10f) | Arte própria do PixelLab: paper doll do player (corpo base único + 25 equipáveis como camadas, armas/escudos desenhados em código), 6 NPCs, 14 mobs/chefes, 61 ícones 32×32; placa de nome no topo real da arte; jornada headless v5 (1026 checagens); LPC removido | `f02e5e9` … `f75072a` |
 | 2026-12-22 | rodada v6 (10g) | Acabamento da arte com 17 gerações: criador de personagem por troca de paleta (pele, cabelo, roupa; save v2), tiles do mapa PixelLab (mesmo layout), armas com ângulo suave e contorno, escudo 3/4, corda do arco, gorro/manto retocados, mobs e ícones corrigidos por código, números de dano acima da cabeça/placa, retratos = paper doll, modo de teste (F10) | `3c14878` … `0c1aae4` |
 | 2026-12-22 | rodada v7 parte 1 (10h) | Fundação do mundo grande, 0 gerações: regiões com faixa de level/bioma/tier (`WorldRegions`), mob com level próprio e escala por fórmula, loot por tier com bônus de level, aviso de região perigosa, F11; 15 lendários únicos com efeitos (`ItemEffects`, `LegendaryRegistry`), arte por código | `ec3218f` … `4db19fa` |
+| 2026-12-22 | rodada v7 parte 2 (10i) | Mundo grande, 28 gerações: overworld contínuo 600 × 450 gerado por script (`build_overworld.gd` + `world_layout.json`) com 5 biomas, cidade da v6 colada (Bastião do Carvalho), 4 cidades + porto + ruína, 17 vilarejos, 6 acampamentos, 11 entradas "Em breve", 54 regiões, 512 spawners; atlas de biomas PixelLab; spawners dormentes, índice de regiões, `MapRender`, mapa-múndi (M) com névoa (`MapFog`), minimapa na N; save v3 com migração; cursor visível em menus | `35dc04d` … `b1baed5` |
 
 As etapas 1–9 seguiram o roadmap original do README: cada uma adicionou um
 sistema mínimo jogável, sempre com conteúdo em JSON e comunicação por
@@ -993,11 +994,164 @@ Checagens finais (todas 0 falhas, save isolado): jornada 1041, aparência
   biomas até a parte 2).
 - Respawn ainda usa o level base, não o sorteado.
 
+## Rodada v7 — parte 2 — 2026-12-22
+
+### O que o usuário pediu
+
+A parte 2 do plano da v7 (`docs/roadmap_v7.md`, contrato "Parte 2 —
+Mundo grande"): **um mapa bem maior**, com os 5 biomas e seus
+assentamentos — Floresta (1 cidade grande, 3 vilarejos, tribos),
+Planícies (2 cidades, uma portuária, 6 vilarejos), Deserto (1 cidade, 5
+vilarejos, tribos), Neve (2 cidades, uma em ruínas, 3 vilarejos) e a
+cratera do Cataclismo (só dungeons e mobs, nv 70–100). Sem foco em
+quests; mobs ainda os existentes (os de bioma vêm na parte 3), dungeons
+novas só como entradas reservadas (parte 4), NPCs nas cidades novas na
+parte 5. Teto de gerações PixelLab da parte: **60**.
+
+### Agentes e donos
+
+| Agente | Responsabilidade | Dono de | Gerações |
+|---|---|---|---|
+| **G — Gerador do overworld** | overworld contínuo 600 × 450 por script, cidade da v6 colada, assentamentos, estradas, rio/lagos, costa, cratera, regiões, spawners, placas, entradas "Em breve", migração do save | `tools/build_overworld.gd`, `world_overworld.tscn` + `overworld_tiles.tscn`, `data/world_layout.json`, `data/regions.json`, `world_manager.gd`, `save_system.gd` (migração), `world_town.tscn` (apagado), `check_tile_collisions.gd`, source 1 do `world_tileset.tres`, placeholder do atlas, `tools/check_overworld_v7.gd` | 0 |
+| **B — Arte dos biomas** | atlas `biome_tiles.png` 8 × 9 no layout fixo, fontes PixelLab, montagem por código | `assets/tiles/biome_tiles.png`, `assets/tiles/src_biomes/`, `tools/build_biome_tiles.py`, `assets/CREDITS.md` (seção de biomas) | **28** |
+| **P — Desempenho e mapa** | spawners dormentes, índice espacial das regiões, pré-render do mapa, minimapa em mapa grande, mapa-múndi com névoa, grade rápida | `enemy_spawner.gd`, `world_regions.gd`, `scenes/ui/minimap.*`, `scenes/ui/world_map.*`, `map_render.gd`, autoload `MapFog`, `grid.gd`, ação `world_map`, `tools/check_perf_v7.gd` | 0 |
+
+Coordenador: contrato e layout do atlas (`35dc04d`), hook do `MapFog` no
+`SaveSystem` (`49b10a0`), uid da checagem (`f05b713`) e o cursor do mouse
+nos menus (`f55d035`). Depois: **QA** (`b1baed5`) e esta documentação.
+
+### Ordem de merge
+
+Na `main` local, sem push:
+
+1. `6db9d96` — G (`d8aaff0`).
+2. `19ad37e` — P (`73b9661`).
+3. `b80707f` — B (`1080c08`).
+4. `49b10a0` — hook do `MapFog` no save (coordenador); `f05b713` uid.
+5. `f55d035` — cursor do mouse visível com o jogo pausado (coordenador,
+   direto na `main`).
+6. QA (`b1baed5`) + esta documentação — merge a definir pelo coordenador.
+
+### Gerações gastas
+
+**28** (teto 60; saldo PixelLab ~1028): 18 tilesets
+`create_topdown_tileset` standard (15 usados + 3 descartados: estrada/grama
+sem textura, neve com manchas, calçamento em fileiras de tijolo) e 1 lote
+`create_1_direction_object` de 64 candidatos (10 gerações). Variações,
+crista de duna, neve (textura do gelo recolorida), trilha na neve,
+obsidiana, calçamento, cercas e sombras: por código. G, P, QA e docs: 0.
+
+### Decisões e porquês
+
+- **Mundo gerado por script, não pintado**: 270 mil células não se pintam
+  à mão, e o gerador determinístico (seed no `world_layout.json`) permite
+  mudar o mundo editando JSON e gerar de novo em ~8 s. Custo: a cena
+  gerada não aceita edição manual.
+- **Layout em dados, regras no código**: assentamentos, estradas, rios,
+  lagos, cratera, faixas de level e `biome_mobs` ficam no JSON; onde cada
+  bioma fica (ruído + limites) está no gerador. Assim a parte 3 troca
+  mobs sem tocar em código.
+- **Cidade da v6 colada sem deslocamento** (centro em 0,0): as posições
+  salvas no mapa `town` valem iguais no `overworld`, então a migração do
+  save (v3, `SaveSystem.migrate`) é só trocar o `map_id` e os ids de
+  pickups; `town` ficou como apelido (`MAP_ALIASES`). A placa do Bastião
+  foi para um poste na praça (QA: cobria o nome da Curandeira).
+- **Level pela distância da estrada** (`road` ≤ 14, `wild` ≤ 34, `deep`
+  além): explorar fora da estrada é mais perigoso, como pedido, sem
+  precisar desenhar sub-regiões à mão.
+- **Spawner sorteia o mob na geração** e guarda o pool em
+  `metadata/mob_pool`: o jogo não lê o layout em runtime; a parte 3 só
+  edita `biome_mobs` e gera de novo.
+- **Atlas com nomes fixos antes da arte** (`biome_tiles.json`, feito pelo
+  coordenador): G pintou por nome com um placeholder de cores chapadas
+  enquanto B gerava a arte; ao mesclar B, nada precisou ser repintado.
+- **Dormência só em mapa grande** (lado > 160 células): raio 40, folga 8,
+  checagem 2×/s com fase aleatória; mob recolhido sem loot/XP. Dungeons
+  continuam como antes. Respawn passou a usar o level real.
+- **Índice de regiões por baldes de 16 células**, com a busca antiga
+  mantida como `region_at_linear` para provar equivalência no teste.
+- **Um pré-render para minimapa e mapa-múndi** (`MapRender`, cor média do
+  tile, cache estático): o overworld é desenhado uma vez por sessão.
+- **Mapa-múndi na tecla M, minimapa na N**: o contrato pôs o mapa-múndi
+  na M (a tecla "mapa" de costume); o minimapa foi para a N. No controle,
+  L3 continua no minimapa e R3 abre o mapa-múndi.
+- **Névoa em quadradinhos de 4 × 4 células** (`MapFog`, raio 14), salva
+  comprimida no save (`map_fog`); o minimapa grande usa a mesma névoa
+  (QA: antes ele entregava o mapa inteiro).
+- **Entradas de dungeon já no mapa, fechadas**: `MapExit` abre sozinho
+  quando o mapa existir em `WorldManager.MAPS` — a parte 4 não precisa
+  achar lugar para elas.
+- **Cursor do mouse com o jogo pausado**: a crosshair roda com
+  `process_mode = ALWAYS`, some e devolve o cursor do sistema em menus,
+  diálogos, loja e mapa-múndi (antes não dava para ver onde clicar).
+
+### QA
+
+Correções (`b1baed5`):
+
+- Placa do Bastião do Carvalho num poste na praça (`TOWN_SIGN_CELL`),
+  em vez de flutuar sobre o corredor norte em cima do nome da Curandeira.
+- Minimapa grande (N) mostrava o mapa inteiro sem névoa: agora usa o
+  `MapFog` e esconde saídas/mobs em áreas não visitadas.
+- `hud.gd`: tecla de reserva do minimapa de M para N.
+- `check_perf_v7`: sem `--fixed-fps 60` avisa e sai com código 1 (o Godot
+  não repassa a opção em `OS.get_cmdline_args`; detecta pelo delta).
+
+Números medidos: carga a frio do overworld **~2,8 s** no 1º frame (o
+`TileMapLayer` 600 × 450); volta de dungeon ~1,85 s sob o fade; ~120 FPS
+andando.
+
+Checagens finais (todas 0 falhas, save isolado): aparência 171, jornada
+1041, lendários 406, overworld 197, paper doll ok, desempenho 55 (com
+`--fixed-fps 60`), regiões 770, colisões 0, integração 52.
+
+### Lições aprendidas
+
+- **Scratchpad compartilhado entre agentes precisa de subpastas** (uma por
+  agente/tarefa): os agentes em paralelo usavam a mesma pasta temporária
+  para prévias, saves de teste e PNGs, e arquivos com o mesmo nome podiam
+  ser sobrescritos ou apagados por outro agente.
+- **Contrato de nomes antes da arte** destrava o paralelismo: o JSON do
+  atlas fixo deixou G e B trabalharem ao mesmo tempo sem conflito.
+- **Checagem de desempenho headless precisa de tempo fixo**: sem
+  `--fixed-fps` os frames headless são curtíssimos e a caminhada não
+  termina; e o Godot não mostra essa opção ao script — a checagem
+  detecta pelo `delta`. Documentar o comando junto com a checagem.
+- **Mapa gerado = conteúdo no gerador**: nós que antes viviam na cena
+  (NPCs da cidade, spawners das clareiras) viraram constantes do gerador;
+  quem for editar precisa saber disso (está no `adding_content.md`).
+- **Atalho mudado em um lugar só**: o `project.godot` passou o
+  `toggle_minimap` para N, mas a reserva em runtime do `hud.gd` (usada se
+  a ação faltar) continuava em `M`, a tecla do mapa-múndi — o QA corrigiu.
+  Ao mudar um atalho, procure todos os lugares que registram a ação.
+- **Mapa grande pesa na carga, não no frame**: dormência e índice
+  resolveram o frame; a travada de ~3 s na carga é do `TileMapLayer`
+  inteiro e pede streaming.
+
+### Pendências (v7 parte 2)
+
+- **Travada de carga** (~2,8 s a frio, ~1,85 s ao voltar de dungeon):
+  carregar o `TileMapLayer` por chunks/streaming ou manter o overworld em
+  memória enquanto o player está numa dungeon.
+- **Transições entre biomas em escadinha** (bordas por célula, sem tile
+  de transição).
+- **Chão da ruína (Valgelo) ruidoso** demais.
+- **Aviso de região perigosa fica alguns segundos** depois de sair da
+  região (`world_regions.gd:403`, `check_danger`).
+- **Cais do Porto da Bruma** não conferido em tela.
+- **Placas de mobs vizinhos se sobrepõem** (`scenes/ui/nameplate.gd`).
+- **HUD cobre o canto do minimapa grande**.
+- **Spawn em (0,0) vs `PlayerSpawn` em (−1,−1)**: a BFS de alcance do
+  gerador parte de (−1,−1); conferir qual é o ponto real de partida.
+- Herdadas: loja vende lendário sem confirmação
+  (`shop_panel.gd`, `_on_sell_pressed`); NPCs só no Bastião.
+
 ## Próximos passos
 
-0. **v7 partes 2–5** (`docs/roadmap_v7.md`): mundo grande com 5 biomas,
-   mobs e dungeons por bioma, vida nas cidades; confirmação ao vender
-   lendário.
+0. **v7 partes 3–5** (`docs/roadmap_v7.md`): mobs por bioma (editar
+   `biome_mobs` e gerar de novo), dungeons por bioma (abrir as entradas
+   reservadas), vida nas cidades; travada de carga do overworld;
+   confirmação ao vender lendário.
 
 1. **Múltiplos saves** com slot picker na tela inicial (o save
    alternativo para testes já existe).

@@ -52,7 +52,7 @@ func _ready() -> void:
 	# labels do .tscn viram o primeiro bloco e os extras são criados aqui.
 	quest_progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-## Registra `toggle_minimap` (tecla M) em runtime se o project.godot não
+## Registra `toggle_minimap` (tecla N; M é o mapa-múndi desde a v7) em runtime se o project.godot não
 ## tiver a ação — assim não disputamos a seção [input] (dono: Agente C).
 ## Para mapear no gamepad, basta criar a ação no project.godot.
 func _ensure_input() -> void:
@@ -60,7 +60,7 @@ func _ensure_input() -> void:
 		return
 	InputMap.add_action(TOGGLE_MINIMAP_ACTION)
 	var ev := InputEventKey.new()
-	ev.physical_keycode = KEY_M
+	ev.physical_keycode = KEY_N
 	InputMap.action_add_event(TOGGLE_MINIMAP_ACTION, ev)
 
 func _unhandled_input(event: InputEvent) -> void:

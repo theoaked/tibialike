@@ -296,3 +296,69 @@ preciso), nova checagem `tools/check_perf_v7.gd`.
 
 Save real nunca tocado (`APPDATA=<scratch>`, `-- --save-path=<scratch>/`).
 `--import` 2×, `--quit-after 600`, todas as checagens existentes + as novas.
+
+## Status da parte 2 (2026-12-22)
+
+Parte 2 concluída. Merges na `main` local, sem push: `6db9d96` (G,
+`d8aaff0`), `19ad37e` (P, `73b9661`), `b80707f` (B, `1080c08`); hook do
+`MapFog` no save `49b10a0` e uid `f05b713` (coordenador); cursor do mouse
+com o jogo pausado `f55d035` (coordenador); QA `b1baed5` (merge a definir
+pelo coordenador). Documentação: README (testar a parte 2, controles M/N,
+mapa e lugares por bioma, checagens com o comando do perf),
+`docs/architecture.md` (seção "Mundo grande"), `docs/adding_content.md`
+(receitas do gerador, assentamento, estrada, bioma, `biome_mobs`, cidade
+inicial, abrir entrada de dungeon, arte dos biomas) e a seção "Rodada v7 —
+parte 2" do `docs/devlog.md`.
+
+Gerações: **28** de 60 (B: 18 tilesets standard, 3 descartados, + 1 lote
+de objetos de 10). Saldo PixelLab ~1028.
+
+Checagens finais (todas 0 falhas, save isolado): aparência 171, jornada
+1041, lendários 406, overworld 197, paper doll ok, desempenho 55 (`--fixed-fps
+60`), regiões 770, colisões 0, integração 52.
+
+| Item do contrato | Status | Onde |
+|---|---|---|
+| Overworld contínuo ~600 × 450, Cripta/Caverna por `MapExit` | ✅ 600 × 450, origem (−110, −230) | `scenes/world/world_overworld.tscn` + `overworld_tiles.tscn` (~4,7 MB), gerados |
+| Cidade atual = cidade grande da Floresta, entradas preservadas | ✅ colada **sem** deslocamento (Bastião do Carvalho); `world_town.tscn` apagado | `build_overworld.gd` (`TOWN_NODES`, `TOWN_SPAWNERS`, `TOWN_CORRIDORS`, `TOWN_SIGN_CELL`) |
+| Biomas, levels e tiers da tabela | ✅ faixas `road`/`wild`/`deep` por distância da estrada (14/34); cratera `pass`/`rim`/`core` | `data/world_layout.json` → `biomes`, `band_distance` |
+| Assentamentos por bioma | ✅ Floresta 1+3, Planícies 2 (porto)+6, Deserto 1+5, Neve 2 (ruína)+3; 6 acampamentos (3 Floresta, 3 Deserto) | `world_layout.json` → `settlements`, `camps` |
+| Estradas, zona segura nas cidades/vilarejos, ruína não segura | ✅ 28 estradas; 22 zonas seguras; Valgelo nv 58–68 | `roads`, `SafeZone_<id>`, regiões `ow_safe_*`, `ow_ruin_valgelo` |
+| Mobs existentes por bioma em dados | ✅ 491 spawners + 21 do Bastião, `metadata/mob_pool` | `world_layout.json` → `biome_mobs` |
+| Placa com o nome do lugar | ✅ grupo `place_sign` | `Placa_<id>` |
+| G1. Gerador determinístico, ruído, rios/lagos, costa, cratera com passagens | ✅ ~8 s; 2 passagens | `tools/build_overworld.gd` (`--tileset`, `--placeholder`, `--preview=`) |
+| G2. Placeholder do atlas | ✅ | `_make_placeholder` |
+| G3. Regiões do overworld | ✅ 54 (safe 100, ruína 50, acampamentos 20, passagens 15, clareiras 10, arredores 5, fundo 0) | `data/regions.json` (reescritas pelo gerador) |
+| G4. Spawners espalhados com level da região | ✅ | idem |
+| G5. Migração do save; player novo na cidade da Floresta | ✅ save v3, `migrate()`; `MAP_ALIASES` town→overworld | `save_system.gd`, `world_manager.gd` |
+| G6. Checagem | ✅ 197 ok | `tools/check_overworld_v7.gd` |
+| Entradas reservadas "Em breve" (2–3 por bioma) | ✅ 11 | `Dungeon_<id>` (`map_exit.gd`, abre ao registrar o mapa) |
+| B1/B2. Atlas 8 × 9 no layout fixo, arte PixelLab | ✅ 28 gerações | `assets/tiles/biome_tiles.png`, `tools/build_biome_tiles.py`, `assets/tiles/src_biomes/` |
+| P1. Spawners dormentes; respawn com level real | ✅ raio 40, folga 8, só mapa com lado > 160 | `enemy_spawner.gd` (`dormancy_enabled`) |
+| P2. `region_at` indexado | ✅ baldes de 16 células, `region_at_linear` de referência | `world_regions.gd` |
+| P3. Minimapa em 600 × 450 com marcador de quest | ✅ pré-render compartilhado; tecla **N** / L3 | `map_render.gd`, `minimap.gd` |
+| P4. Mapa-múndi (M) com nomes, biomas, player, névoa salva | ✅ tecla **M** / R3; névoa no save (`map_fog`) | `world_map.gd/.tscn`, autoload `MapFog` |
+| P5. Checagem de desempenho | ✅ 55 ok (exige `--fixed-fps 60`) | `tools/check_perf_v7.gd` |
+| Grade rápida (extra) | ✅ ~3× | `grid.gd` (`_fast_walk`) |
+| Cursor nos menus (extra) | ✅ | `scenes/ui/crosshair.gd` |
+
+Números do QA: carga a frio do overworld ~2,8 s no 1º frame
+(`TileMapLayer` 600 × 450); volta de dungeon ~1,85 s sob o fade; ~120 FPS
+andando.
+
+Pendências para as próximas partes:
+
+- **Travada de carga** do overworld: chunks/streaming do `TileMapLayer` ou
+  manter o overworld em memória durante as dungeons.
+- Transições entre biomas em escadinha; chão da ruína ruidoso.
+- Aviso de região perigosa persiste alguns segundos após sair
+  (`world_regions.gd:403`).
+- Cais do Porto da Bruma não conferido em tela.
+- Placas de mobs vizinhos sobrepostas (`nameplate.gd`).
+- HUD cobre o canto do minimapa grande.
+- Spawn (0,0) vs `PlayerSpawn` (−1,−1) — conferir o ponto de partida.
+- Herdadas da parte 1: loja vende lendário sem confirmação.
+- Parte 3: trocar `biome_mobs` por mobs de bioma e gerar de novo. Parte 4:
+  abrir as entradas (`WorldManager.MAPS` + `PlayerSpawn` na dungeon +
+  saída de volta + `Marker2D` de volta no overworld; receita em
+  `docs/adding_content.md`). Parte 5: NPCs nas cidades novas.

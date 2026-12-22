@@ -34,6 +34,16 @@ elemental, queimadura, lentidão, corrente, roubo de vida e passivos — ver
 [Regiões e level dos mobs](#regiões-e-level-dos-mobs-v7) e [Itens
 lendários](#itens-lendários-v7).
 
+Na **parte 2 da v7** o mapa virou um **mundo grande e contínuo** (600 ×
+450 tiles, ~2 min para atravessar a pé), gerado por script: **5 biomas**
+(Floresta, Planícies, Deserto, Neve e a cratera do Cataclismo, nv 1 a
+100), 4 cidades + 1 porto + 1 cidade em ruínas, 17 vilarejos, 6
+acampamentos tribais, estradas, rio, lagos, costa e ~500 pontos de mobs.
+A cidade de antes virou o **Bastião do Carvalho**, cidade da Floresta, no
+mesmo lugar. Vieram também o **mapa-múndi** (tecla `M`) com névoa das
+áreas não visitadas e arte nova de tiles para os biomas — ver [O
+mapa](#o-mapa) e [Testar a v7 parte 2](#testar-a-v7-parte-2-mundo-grande).
+
 Funciona com **teclado + mouse** ou **controle (gamepad)**.
 
 ## Pré-requisitos
@@ -65,7 +75,9 @@ Funciona com **teclado + mouse** ou **controle (gamepad)**.
   personagem](#criador-de-personagem)). Escolha as cores e clique em
   "Escolher" num dos cards (no controle: d-pad + A).
 - **Continuar**: se houver save, ele é carregado automaticamente — inclusive
-  no mapa onde você salvou (cidade, Cripta ou Caverna).
+  no mapa onde você salvou (mundo, Cripta ou Caverna). Save de antes da
+  v7 parte 2 (mapa antigo "cidade") é **convertido sozinho** para o mundo
+  novo, na mesma posição — ver [Save / Load](#save--load).
 - Para **recomeçar do zero** (e ver a tela de classe de novo), apague o save
   (caminho na seção [Save / Load](#save--load)) — ou, sem apagar nada, use
   um [save alternativo](#testar-sem-mexer-no-seu-save).
@@ -74,15 +86,19 @@ Funciona com **teclado + mouse** ou **controle (gamepad)**.
 1. A tela de seleção: o painel **Aparência** (quadradinhos de cor e uma
    prévia animada do boneco) e os 3 cards (Cavaleiro, Mago, Paladino), cada
    um com o retrato do próprio boneco da classe.
-2. Escolhida a classe, o personagem aparece na cidade: o mesmo corpo base
-   para as 3 classes (de calça e botas), vestindo o equipamento inicial —
+2. Escolhida a classe, o personagem aparece na praça do **Bastião do
+   Carvalho** (a cidade inicial, na Floresta). Na primeira entrada no
+   mundo o jogo fica parado **~3 s** carregando o mapa grande (ver
+   [Solução de problemas](#solução-de-problemas)). O boneco usa o mesmo
+   corpo base nas 3 classes (de calça e botas), com o equipamento inicial —
    Cavaleiro com espada enferrujada, armadura de couro e escudo de
    madeira; Mago com cajado de carvalho e gorro de couro (sem armadura:
    túnica simples); Paladino com arco curto e armadura de couro (sem elmo:
    aparece o cabelo).
 3. Os 6 NPCs da cidade (Vendedor, Aldeã, Ferreiro, Curandeira, Guarda,
    Mestre Arcano), cada um com arte própria.
-4. Saindo pelos portões: ratos, aranhas, lobos, morcegos, slimes, goblins,
+4. Saindo pelos portões (nas clareiras em volta do Bastião e, mais
+   longe, pelo mundo todo): ratos, aranhas, lobos, morcegos, slimes, goblins,
    orcs e trolls animados (andar, atacar, morrer) e, nas dungeons, os
    chefes maiores (~1,5 tile).
 5. No inventário (`I`), na loja e na barra de magias, ícones 32×32 novos
@@ -205,6 +221,59 @@ ligado. Roteiro rápido:
    brilha. Como cada lendário é único por save, depois de cair os 3 da
    floresta não cai mais nenhum de floresta naquele save.
 
+### Testar a v7 parte 2 (mundo grande)
+
+Faça **uma cópia do seu `save_slot_1.json`** antes (o save é convertido
+para a versão nova ao salvar) ou use um [save
+alternativo](#testar-sem-mexer-no-seu-save). Modo de teste ligado ajuda.
+Roteiro:
+
+1. **Carregar**: o mundo novo demora **~3 s** na primeira vez (a tela fica
+   parada) e ~2 s ao voltar de uma dungeon (escondido pelo escurecer da
+   tela). É conhecido — ver [Solução de problemas](#solução-de-problemas).
+2. **Save antigo**: com um save de antes desta parte, o jogo abre no
+   Bastião do Carvalho na **mesma posição** em que você estava na cidade
+   antiga. Nada se perde (itens, quests, baús, lendários).
+3. **Bastião do Carvalho**: é a cidade de antes, igual (NPCs, quests,
+   clareiras, Cripta a noroeste, Caverna a nordeste). A placa com o nome
+   fica num poste na praça. Da estrada em anel em volta da muralha saem
+   agora **4 trilhas** (norte, sul, leste e oeste) que viram as estradas
+   para o resto do mundo.
+4. **Mapa-múndi (`M`)**: mostra o mapa inteiro, com **névoa** onde você
+   ainda não passou, o nome dos biomas, das cidades, vilarejos,
+   acampamentos e entradas de dungeon **já visitados**, e você (marcador
+   branco). Mova a vista com setas/WASD, zoom com `+`/`-` ou a roda do
+   mouse, `Enter` ou `C` centraliza em você, arraste com o mouse. Fecha com
+   `M` ou `Esc`. O jogo pausa enquanto ele está aberto. A névoa vai no
+   save.
+5. **Minimapa (`N`)**: a tecla mudou (era `M`). No modo grande ele também
+   esconde o que está na névoa.
+6. **Biomas**: siga uma estrada. Leste = **Planícies** (Altarrubra, Porto
+   da Bruma na costa), sul = **Deserto** (Solmorto), norte = **Neve**
+   (Fortefrio, Ruínas de Valgelo), extremo nordeste = **cratera do
+   Cataclismo** (só entra pelas 2 passagens nas montanhas). Cada lugar tem
+   uma **placa** com o nome. Lista completa em [O mapa](#o-mapa).
+7. **Level por distância da estrada**: perto da estrada os mobs têm o
+   level mínimo do bioma; longe dela ("ermos" e "profundezas") sobem.
+   Acampamentos tribais são bem mais fortes. Passe o mouse nos mobs para
+   ver o level na placa.
+8. **Áreas altas com F11**: o Deserto começa no nv 25, a Neve no 40 e a
+   cratera no 70. Para chegar lá vivo, aperte **F11** várias vezes (cada
+   vez = `f11_levels`, padrão 5; para subir mais rápido troque
+   temporariamente para 20 em `data/debug.json`). Com level baixo,
+   entrar numa área alta mostra o **aviso vermelho**.
+9. **Zonas seguras**: dentro dos muros das cidades e no centro dos
+   vilarejos nenhum mob fica (a **cidade em ruínas** de Valgelo **não** é
+   segura, e é nv 58–68).
+10. **Entradas de dungeon "Em breve"**: 11 escadas com **grades** espalhadas
+    pelos biomas. Apertar `E` mostra "Em breve: …" — elas abrem na parte 4.
+    A Cripta e a Caverna funcionam como antes.
+11. **Lendários de todos os biomas**: agora há regiões de Planícies,
+    Deserto, Neve e Cataclismo, então os lendários desses biomas também
+    podem cair (continua raro).
+12. **Desempenho**: mobs só existem perto de você (~40 tiles). Longe, o
+    ponto de mob "dorme"; ao voltar, os mobs reaparecem.
+
 ## Controles
 
 ### Teclado e mouse
@@ -218,15 +287,28 @@ ligado. Roteiro rápido:
 | `E` | Interagir com o que estiver mais perto, num dos 8 tiles em volta: NPC, corpo, baú ou escada |
 | `I` | Abrir/fechar inventário + equipamento (o jogo **pausa** enquanto está aberto) |
 | `P` | Abrir/fechar a árvore de talentos |
-| `M` | Minimapa: pequeno → mapa grande → oculto → pequeno… |
-| `Esc` | Fechar o painel aberto (loja, diálogo, loot, árvore, inventário) |
+| `M` | Abrir/fechar o **mapa-múndi** (v7; pausa o jogo — controles logo abaixo) |
+| `N` | Minimapa: pequeno → mapa grande → oculto → pequeno… (era `M` até a v7 parte 1) |
+| `Esc` | Fechar o painel aberto (loja, diálogo, loot, árvore, inventário, mapa-múndi) |
 | `F5` | Quick save |
 | `F9` | Quick load |
 | `F10` | Só com o [modo de teste](#modo-de-teste-ouro-e-talentos) ligado: +ouro e +pontos de talento |
 | `F11` | Só com o modo de teste ligado: sobe `f11_levels` níveis (padrão 5) |
 
 O cursor do sistema é trocado por uma **mira** (crosshair): projéteis,
-golpes e magias de área "no ponto mirado" saem na direção dela.
+golpes e magias de área "no ponto mirado" saem na direção dela. Com o jogo
+pausado (inventário, loja, diálogo, saque, árvore, mapa-múndi) a mira some
+e o **cursor normal do mouse volta**, para clicar nos botões.
+
+**Dentro do mapa-múndi** (`M`):
+
+| Tecla / mouse | Ação |
+|---|---|
+| Setas ou `W A S D` | Mover a vista |
+| `+` / `-`, `PgUp` / `PgDn` ou roda do mouse | Zoom (a roda aproxima no ponto do cursor) |
+| `Enter`, `Espaço` ou `C` | Centralizar em você |
+| Arrastar com o botão esquerdo | Mover a vista |
+| `M` ou `Esc` | Fechar |
 
 ### Controle (gamepad)
 
@@ -243,6 +325,7 @@ Back = Share/Create, Start = Options).
 | `Back` (Select/View) | Inventário |
 | `Start` (Menu) | Árvore de talentos |
 | `L3` (apertar o analógico esquerdo) | Minimapa (alterna os modos) |
+| `R3` (apertar o analógico direito) | Mapa-múndi. Dentro dele: d-pad/analógico movem a vista, `LB`/`RB` zoom, `A` centraliza, `B` ou `R3` fecha |
 
 Dentro dos painéis (inventário, loja, diálogo, loot, árvore, level-up):
 **d-pad/analógico** move o foco entre os botões (o botão em foco ganha uma
@@ -619,6 +702,53 @@ O texto mostra, nesta ordem:
 
 ## O mapa
 
+Desde a v7 parte 2 o jogo tem **um mundo contínuo** ("Reinos Partidos",
+mapa `overworld`, 600 × 450 tiles) gerado por script a partir de
+`data/world_layout.json`, mais a Cripta e a Caverna (mapas separados,
+entrando por escada). Visão geral (norte em cima):
+
+```
+   NEVE (nv 40–70)  Pinhal · Nevasca · FORTEFRIO · Lareira · RUÍNAS DE VALGELO     CRATERA DO
+   ----------------------------------------------------------------------------  CATACLISMO
+   FLORESTA (1–20)            |  PLANÍCIES (10–35)                                (70–100)
+   Vau dos Corvos · Musgo     |  Trigal · Vau Sereno · ALTARRUBRA · Moinho
+   BASTIÃO DO CARVALHO (início)  Ponte Quebrada · Cruz das Viúvas · PORTO DA BRUMA  ~ mar
+   Lenhafria                  |  Campo dos Ossos                                   ~ (leste)
+   ----------------------------------------------------------------------------
+   DESERTO (nv 25–50)  Poço Amargo · Pedra do Sol · Oásis · SOLMORTO · Duna · Escorpião
+                                         ~ mar (sul) ~
+```
+
+| Bioma | Levels (estrada → longe) | Cidades | Vilarejos | Acampamentos tribais (hostis) | Entradas de dungeon (fechadas, parte 4) |
+|---|---|---|---|---|---|
+| **Floresta Sombria** (oeste, início) | 1–6 → 5–12 → 11–20 | Bastião do Carvalho | Aldeia do Musgo, Vau dos Corvos, Lenhafria | Acampamento Presa-Rubra (14–20), Clã do Toco Podre (14–20), Totem dos Uivos (13–19) | Toca das Raízes, Mina dos Anões Perdidos (+ Cripta e Caverna, abertas) |
+| **Planícies de Cinza** (centro/leste, costa) | 10–16 → 15–25 → 24–35 | Altarrubra, Porto da Bruma (porto) | Trigal Cinzento, Vau Sereno, Moinho do Enforcado, Ponte Quebrada, Cruz das Viúvas, Campo dos Ossos | — | Catacumbas de Altarrubra, Forte dos Bandidos, Farol Afogado |
+| **Deserto Rubro** (sul) | 25–31 → 30–40 → 39–50 | Solmorto | Poço Amargo, Oásis da Viúva, Duna Partida, Vila Escorpião, Pedra do Sol | Acampamento dos Chacais (44–50), Tendas da Lua Seca (43–50), Clã do Crânio Branco (45–50) | Tumba do Rei Sem Nome, Ninho das Escorpiãs |
+| **Ermos Gelados** (norte) | 40–47 → 46–58 → 57–70 | Fortefrio, Ruínas de Valgelo (ruína, nv 58–68, **não** segura) | Pinhal Branco, Aldeia da Nevasca, Lareira Velha | — | Cripta Congelada, Caverna do Wyrm Branco |
+| **Cratera da Estrela Caída** (extremo nordeste) | passagens 70–76 → bordas 74–88 → coração 86–100 | — | — | — | Coração da Cratera, Abismo de Cinzas |
+
+- **Estradas** ligam cidades e vilarejos (calçada entre cidades, terra
+  entre vilarejos, pontes sobre o rio). Perto da estrada (até 14 tiles) o
+  level é o mais baixo do bioma; de 15 a 34 tiles ("ermos") sobe; além
+  disso ("profundezas") é o mais alto. Sair da estrada é mais perigoso.
+- **Cidades** têm muralha, portões, casas, poço e barracas; o **porto**
+  tem cais no mar; **vilarejos** têm cerca e casas. Dentro deles é **zona
+  segura**. Ainda **não há NPCs** fora do Bastião (parte 5) — só a placa
+  com o nome.
+- **Cratera do Cataclismo**: cercada de montanhas, só se entra pela
+  **Passagem das Cinzas** (oeste) ou pela **Garganta do Fim** (sudoeste).
+  Tier de loot 5, o melhor.
+- **Mar** a leste e ao sul (água funda não se atravessa).
+- **Entradas reservadas**: escadas com grades; `E` mostra "Em breve".
+- No mapa-múndi (`M`) cada tipo tem um ícone de cor: cidade dourada,
+  porto azul, ruína cinza, vilarejo claro, acampamento vermelho, dungeon
+  roxa.
+
+### Bastião do Carvalho (a cidade inicial)
+
+É a cidade das versões anteriores, colada no mundo **sem mudar nada de
+lugar**:
+
 ```
                     [Caverna] (bem ao nordeste, trilha a partir da clareira NE)
                         |
@@ -738,19 +868,27 @@ Dicas:
 | Onde | O quê |
 |---|---|
 | Superior esquerdo | HP, Mana, Stamina, Level/XP e Ouro (sobre um painel de madeira escura) |
-| Superior direito | **Minimapa** e, abaixo dele, o **tracker de quests** |
-| Topo central | **Barra do chefe** (nome, nível e vida) quando você está lutando com um chefe; avisos curtos ("toasts") logo abaixo; **aviso vermelho** "Região perigosa: … (Nv X–Y)" ao entrar numa região muito acima do seu level (v7) |
+| Superior direito | **Minimapa** e, abaixo dele, o **tracker de quests** || Topo central | **Barra do chefe** (nome, nível e vida) quando você está lutando com um chefe; avisos curtos ("toasts") logo abaixo; **aviso vermelho** "Região perigosa: … (Nv X–Y)" ao entrar numa região muito acima do seu level (v7) |
 | Parte inferior | Barra de magias com 5 slots: tecla e botão do controle, ícone, nome, custo e recarga. Slot vazio = "—" |
 | Sobre os inimigos | **Placa** com nome, nível e vida |
 | Sobre os NPCs | "!" (quest disponível) ou "?" (entregar/falar) |
 
-**Minimapa** (`M` / `L3` alterna: pequeno → mapa grande no centro da tela →
-oculto):
+**Minimapa** (`N` / `L3` alterna: pequeno → mapa grande no centro da tela →
+oculto; até a v7 parte 1 era `M`):
 
 - ponto branco com seta = você; azul = NPCs; ciano = escadas/saídas;
   vermelho = mobs normais, prateado = elites, dourado = chefes;
 - **marcador de quest**: um losango na cor da quest (a 1ª do tracker é a
   maior); se o alvo está fora da área visível, vira uma seta na borda.
+- O fundo é a **cor média de cada tile** (v7 parte 2), então dá para ver
+  estrada, água, muralha e bioma. No modo grande, o que você ainda não
+  visitou fica coberto pela **névoa** (a mesma do mapa-múndi).
+
+**Mapa-múndi** (`M` / `R3`, v7 parte 2): o mapa atual inteiro (no mundo,
+os 600 × 450 tiles) com névoa nas áreas não visitadas, nomes dos biomas,
+ícones e nomes dos lugares já visitados, escadas, marcadores de quest e a
+sua posição. Pausa o jogo. Controles na [tabela de
+controles](#teclado-e-mouse). A névoa é salva no save (campo `map_fog`).
 
 **Placas dos inimigos**:
 
@@ -776,6 +914,15 @@ oculto):
 Definidos em `data/mobs.json`; os spawners ficam nas cenas
 `scenes/world/world_<mapa>.tscn`. Respawn em [Dungeons e chefes](#dungeons-e-chefes).
 
+**Mundo grande (v7 parte 2)**: além dos 21 spawners das clareiras do
+Bastião (coluna "Onde" abaixo), há **491 spawners** espalhados pelos
+biomas. Ainda são **os mesmos mobs** (a parte 3 traz mobs próprios de
+cada bioma), escolhidos por bioma e distância da estrada a partir da
+lista `biome_mobs` de `data/world_layout.json` e com o level da região —
+um lobo na Neve é nv 40+. Para não pesar, um spawner só cria o mob quando
+você está a até **40 tiles**; ao se afastar (48+ tiles) o mob fora de
+combate some sem deixar loot e volta quando você retornar.
+
 **v7**: HP, dano e XP da tabela valem **no level base** (coluna "Nv
 base"). No jogo cada mob nasce com o level da região onde está (ver
 [Regiões e level dos mobs](#regiões-e-level-dos-mobs-v7)) e esses números
@@ -800,18 +947,22 @@ Cripta (nv 12–14) é bem mais forte que o da entrada (nv 5–7).
 | Guerreiro Esqueleto | 13 | **chefe** | 480 | 12 | 700 | Cripta (sala final) | defesa 5, fúria < 50%, invoca esqueletos | 3 Osso, 90 ouro, Escudo de Ferro (25%), Cota de Malha (15%) |
 | Necromante | 21 | **chefe** | 1400 | 20 | 2000 | Caverna (sala final) | **atira à distância**, defesa 5, fúria < 40%, invoca esqueletos | 3 Essência Sombria, 250 ouro, Cajado Arcano (25%), Arco Élfico (20%) |
 
-O respawn automático ainda usa o **level base** (não o sorteado).
+O tempo de respawn automático usa o **level real** do mob (o sorteado;
+corrigido na v7 parte 2).
 
 ## Regiões e level dos mobs (v7)
 
 O mundo é dividido em **regiões** (`data/regions.json`): retângulos de
 tiles em cada mapa, cada um com nome, bioma, **faixa de level** e **tier
-de loot** (1–5). Hoje existem só os 3 mapas atuais (o mundo grande vem na
-parte 2):
+de loot** (1–5). As do mundo (`overworld`, 54 regiões) são **geradas**
+pelo `tools/build_overworld.gd` — não edite à mão (ver
+[`docs/adding_content.md`](docs/adding_content.md#mundo-grande-overworld-v7-parte-2)):
 
 | Mapa | Regiões (faixa de level · tier) |
 |---|---|
-| Cidade/floresta | Dentro das muralhas (**zona segura**, sem aviso) · Clareira dos Ratos 1–2 · Brejo do Sudoeste 2–3 · Matagal do Oeste 2–3 · Bosque dos Lobos 2–4 · Margem do Sudeste 3–5 · Acampamento Goblin 4–6 · Cemitério Esquecido 4–6 · Covil do Troll 6–8 (tier 2) · resto do mapa (Arredores) 1–3 — tier 1 salvo indicado |
+| Mundo — Bastião e arredores | Dentro das muralhas (**zona segura**) · Clareira dos Ratos 1–2 · Brejo do Sudoeste 2–3 · Matagal do Oeste 2–3 · Bosque dos Lobos 2–4 · Margem do Sudeste 3–5 · Acampamento Goblin 4–6 · Cemitério Esquecido 4–6 · Covil do Troll 6–8 (tier 2) · resto do bloco da cidade (Arredores) 1–3 — tier 1 salvo indicado |
+| Mundo — biomas | por bioma, 3 faixas pela distância da estrada (tabela em [O mapa](#o-mapa)): Floresta tier 1–2, Planícies 2–3, Deserto 3, Neve 4, Cataclismo 5 |
+| Mundo — lugares | 21 cidades/vilarejos **seguros** · Ruínas de Valgelo 58–68 (tier 4) · 6 acampamentos tribais (tier 2 na Floresta, 3 no Deserto) · 2 passagens da cratera 70–76 (tier 5) |
 | Cripta | Cripta 5–7 · Profundezas 7–9 (tier 2) · Câmara do Guardião 12–14 (tier 3) |
 | Caverna | Caverna 12–13 · Salão dos Orcs 13–15 · Galerias do Nordeste 14–15 · Toca do Troll das Cavernas 15–16 (tier 3) · Santuário do Necromante 20–22 (tier 4) |
 
@@ -827,7 +978,7 @@ parte 2):
   60 s.
 - **Tier de loot**: cada tier soma ao corpo ouro e uma tabela própria de
   itens (tier 1 = poções e peças simples; tier 4–5 = armaduras/armas das
-  dungeons; tier 5 = cataclismo, para a parte 2). No loot do tier, mob
+  dungeons; tier 5 = cataclismo). No loot do tier, mob
   **elite** dá ×2,5 de ouro, +1 sorteio de item e ×3 de chance de
   lendário; **chefe** ×6, +2 sorteios e ×15.
 
@@ -836,9 +987,9 @@ parte 2):
 15 itens **únicos** (3 por bioma), com nome e borda **laranja**. Cada um
 só existe **uma vez por save**: depois que caiu, não cai de novo (salvo se
 o corpo sumir sem você pegar — aí ele volta ao sorteio). Nenhum exige
-level. Hoje só os **de floresta** podem cair (os arredores da cidade são
-bioma floresta e a Cripta e a Caverna usam `loot_biome` floresta); os
-outros biomas chegam com o mundo grande (parte 2).
+level. Cada um cai só em regiões do **seu bioma** (a Cripta e a Caverna
+usam `loot_biome` floresta). Desde a v7 parte 2 o mundo tem regiões dos
+5 biomas, então **todos os 15** podem cair.
 
 | Lendário | Bioma | Slot | Classe | Bônus | Efeitos |
 |---|---|---|---|---|---|
@@ -879,9 +1030,18 @@ outros biomas chegam com o mundo grande (parte 2).
 - O save guarda: classe, **aparência** (pele/cabelo/roupa), **mapa atual** e posição (sempre o centro do tile), HP/mana/stamina, XP/level,
   skills, inventário + ouro, equipamento, barra de magias, **talentos e
   pontos livres**, estado de todas as quests, flags, **baús abertos**,
-  **chefes derrotados** e (v7) os **lendários já encontrados**. Save
-  antigo sem esse campo = nenhum lendário encontrado. Lendário que ainda
-  está num corpo (não pego) não conta como encontrado no save.
+  **chefes derrotados**, (v7) os **lendários já encontrados** e (v7 parte
+  2) a **névoa do mapa-múndi** (áreas visitadas, campo `map_fog`). Save
+  antigo sem esses campos = nenhum lendário encontrado / nada visitado.
+  Lendário que ainda está num corpo (não pego) não conta como encontrado
+  no save.
+- **Save da cidade antiga (v7 parte 2)**: o mapa `town` foi aposentado e
+  a cidade foi colada no mundo nas **mesmas coordenadas**. Ao carregar um
+  save antigo (versão 1 ou 2), o jogo troca o mapa para o mundo
+  (`overworld`) e mantém a posição; as ervas já colhidas continuam
+  colhidas. Ao salvar de novo, o arquivo vira **versão 3**, com o mapa
+  `overworld` — que uma versão do jogo anterior à parte 2 não conhece.
+  Guarde uma cópia se for voltar de versão.
 - **Não** guarda: mobs vivos e corpos (renascem/somem), cooldowns e buffs, e
   itens que estavam no chão (as ervas voltam ao reabrir o jogo).
 - Saves antigos (de antes dos talentos) carregam normalmente: você recebe
@@ -917,6 +1077,11 @@ outros biomas chegam com o mundo grande (parte 2).
 - **Ícones de itens e magias** (44 + 17, 32×32): arte própria do PixelLab.
 - **Tiles do mapa** (v6): arte própria do PixelLab (7 tilesets + 1 lote
   de objetos), montada no atlas por `tools/build_tiles_v6.py`.
+- **Tiles dos biomas** (v7 parte 2): arte própria do PixelLab (15
+  tilesets + 1 lote de objetos, 28 gerações contando 3 tilesets
+  descartados), montada no atlas `assets/tiles/biome_tiles.png` por
+  `tools/build_biome_tiles.py`. O mapa do mundo mistura os dois atlas (a
+  cidade e a floresta usam o da v6).
 - **Criador de personagem** (v6): as cores são trocadas por um shader de
   paleta (`assets/shaders/palette_swap.gdshader`) — nenhuma arte nova.
 - **Projéteis e sprites de reserva**: pack **Dungeon Crawl Stone Soup
@@ -942,17 +1107,26 @@ Scripts headless em `tools/` que jogam/inspecionam o jogo sem abrir janela
 e saem com código 0 (ok) ou 1 (falhou). Comandos completos, com o
 `APPDATA` isolado para **não tocar no seu save**, em
 [`docs/adding_content.md`](docs/adding_content.md#rodar-as-validações-headless).
-Resultado na entrega da v7 parte 1 (todas com **0 falhas**):
+Resultado na entrega da v7 parte 2 (todas com **0 falhas**):
 
 | Checagem | O que confere | Resultado |
 |---|---|---|
-| `check_tile_collisions.gd` | NPCs, spawners, baús e escadas no centro de tile livre, fora da zona segura | 0 problemas |
+| `check_tile_collisions.gd` | NPCs, spawners, baús, escadas e spawn points no centro de tile livre, fora das zonas seguras (mundo, Cripta, Caverna) | 0 problemas |
 | `check_paperdoll.gd` | camadas do paper doll de todo item (inclusive lendários) | ok |
 | `check_journey_v5.gd` | as 3 classes jogam cidade → Cripta → Caverna, save/load, chefes | 1041 ok |
 | `check_appearance_v6.gd` | criador de personagem e save antigo v1 | 171 ok |
-| `check_regions_v7.gd` | regiões, level/escala dos mobs, loot por tier, aviso, F11 | 279 ok |
+| `check_regions_v7.gd` | regiões, level/escala dos mobs, loot por tier, aviso, F11 | 770 ok |
 | `check_legendaries_v7.gd` | os 15 lendários: esquema, arte, efeitos, único por save | 406 ok |
 | `check_v7_integration.gd` | regiões × lendários no jogo real (drop, corpo, save, magia de área, loja) | 52 ok |
+| `check_overworld_v7.gd` | mundo grande: layout, tamanho, atlas, tudo alcançável a pé, regiões cobrindo o mapa, spawners, placas, "Em breve", Cripta/Caverna, migração do save | 197 ok |
+| `check_perf_v7.gd` | desempenho num mapa sintético 600 × 450 (tempo de frame andando de ponta a ponta, dormência, índice de regiões, minimapa, mapa-múndi, névoa). **Precisa de `--fixed-fps 60`** | 55 ok |
+
+O `check_perf_v7.gd` só roda com a opção `--fixed-fps 60` **antes** do
+`--script` (sem ela ele recusa e sai com código 1):
+
+```powershell
+& $godot --headless --fixed-fps 60 --path . --script res://tools/check_perf_v7.gd -- --save-path=$qa/
+```
 
 ## Estrutura do projeto
 
@@ -962,13 +1136,15 @@ scenes/          Cenas .tscn (+ scripts de cena: player.gd, main.gd, UI)
   enemies/       enemy.tscn genérico (vira qualquer mob via mob_id)
   npcs/          npc.tscn genérico
   combat/        projectile.tscn, corpse.tscn
-  world/         mapas world_town/crypt/cave, TileMaps (*_tiles.tscn), spawner, baú, item no chão
-  ui/            HUD, minimapa, placas, barra de magias, inventário, diálogo, loja,
-                 loot, árvore de talentos, level-up, seleção de classe; helpers
-                 UIPause, UIFocus, ItemInfo/ItemDetails/ItemButton/ItemLabel
+  world/         mapas world_overworld/crypt/cave (o overworld é gerado), TileMaps
+                 (*_tiles.tscn; town_tiles = fonte da cidade), spawner, baú, item no chão
+  ui/            HUD, minimapa, mapa-múndi (world_map), MapRender, placas, barra de
+                 magias, inventário, diálogo, loja, loot, árvore de talentos, level-up,
+                 seleção de classe; helpers UIPause, UIFocus, ItemInfo/ItemDetails/
+                 ItemButton/ItemLabel
 scripts/
   globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem,
-                 LegendaryRegistry, WorldRegions) + SpriteLookup
+                 LegendaryRegistry, WorldRegions, MapFog) + SpriteLookup
   combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse, ItemEffects
   inventory/     Inventory, Equipment, ItemPickup
   enemies/       Enemy (IA)
@@ -979,14 +1155,16 @@ scripts/
   vfx/           VFX (autoload): efeitos, auras, números de dano, tremor
 data/            JSON de conteúdo (items, mobs, spells, perks, quests, dialogues,
                  shops, classes, chests, appearance, vfx, character_options,
-                 regions, loot_tiers) + debug.json (modo de teste)
+                 regions, loot_tiers, world_layout) + debug.json (modo de teste)
 assets/          chars/ (sheets PixelLab dos personagens), sprites/ (ícones,
-                 projéteis, fallbacks), tiles/ (atlas + fontes PixelLab em src_v6/),
+                 projéteis, fallbacks), tiles/ (atlas world_tiles + biome_tiles e
+                 fontes PixelLab em src_v6/ e src_biomes/),
                  shaders/ (troca de paleta), ui/ (tema, texturas, fontes),
                  vfx/ (texturas de partícula) e CREDITS.md
 tools/           Scripts de geração/validação (sheets PixelLab, correções de sheet,
-                 atlas de tiles, TileMaps, dungeons, colisões/alinhamento, tema
-                 da UI, texturas de VFX, paper doll, aparência e jornada headless)
+                 atlas de tiles, TileMaps, dungeons, gerador do mundo
+                 build_overworld.gd, colisões/alinhamento, tema da UI, texturas de
+                 VFX, paper doll, aparência, jornada, mundo e desempenho headless)
 docs/            Documentação
 ```
 
@@ -997,7 +1175,7 @@ Documentação:
   input, validações).
 - [`docs/devlog.md`](docs/devlog.md) — histórico do desenvolvimento e decisões.
 - [`docs/roadmap_v7.md`](docs/roadmap_v7.md) — plano da v7 (mundo grande,
-  biomas, level por área, lendários) e status da parte 1
+  biomas, level por área, lendários) e status das partes 1 e 2
   (rodadas anteriores: [`roadmap_v6.md`](docs/roadmap_v6.md),
   [`roadmap_v5.md`](docs/roadmap_v5.md),
   [`roadmap_v4.md`](docs/roadmap_v4.md),
@@ -1037,8 +1215,12 @@ Documentação:
     - ✅ 10h — Rodada v7, parte 1 (fundação): regiões com faixa de level,
       mob com level próprio e escala por fórmula, loot por tier, aviso de
       região perigosa, F11, 15 lendários únicos com efeitos elementais
-    - ⏳ 10i — Rodada v7, partes 2–5: mundo grande com 5 biomas, mobs e
-      dungeons por bioma, vida nas cidades (ver `docs/roadmap_v7.md`)
+    - ✅ 10i — Rodada v7, parte 2 (mundo grande): overworld contínuo
+      600 × 450 gerado por script, 5 biomas com cidades, vilarejos,
+      acampamentos, estradas e cratera, tiles de bioma PixelLab, spawners
+      dormentes, mapa-múndi com névoa, save v3
+    - ⏳ 10j — Rodada v7, partes 3–5: mobs e dungeons por bioma, vida nas
+      cidades (ver `docs/roadmap_v7.md`)
 
 ## Solução de problemas
 
@@ -1048,8 +1230,25 @@ Documentação:
 - **Erro de autoload**: confirme em *Project Settings → Globals → Autoload*
   que `GameState`, `EventBus`, `ItemDB`, `MobDB`, `DialogueDB`, `ShopDB`,
   `QuestDB`, `QuestLog`, `SpellDB`, `PlayerClassDB`, `SaveSystem`,
-  `PerkSystem`, `WorldManager`, `Grid`, `VFX`, `LegendaryRegistry` e
-  `WorldRegions` estão registrados.
+  `PerkSystem`, `WorldManager`, `Grid`, `VFX`, `LegendaryRegistry`,
+  `WorldRegions` e `MapFog` estão registrados.
+- **O jogo trava ~3 s ao abrir / ao entrar no mundo** (v7 parte 2): é a
+  carga do mapa grande (600 × 450 tiles) no primeiro quadro. Voltar de uma
+  dungeon leva ~2 s, escondido pelo escurecer da tela. Conhecido — a
+  solução (carregar o mapa em pedaços ou manter o mundo na memória) fica
+  para uma próxima parte. Depois de carregado, o jogo roda liso (~120 FPS
+  andando no teste).
+- **`M` abriu um mapa grande em vez de trocar o minimapa**: desde a v7
+  parte 2, `M` é o mapa-múndi e o minimapa é `N`.
+- **Escada com grades / "Em breve"**: entrada de dungeon reservada para a
+  parte 4. Ainda não tem mapa.
+- **Mapa-múndi todo escuro**: é a névoa — só aparece o que você já
+  visitou. Save antigo começa sem nada visitado.
+- **Rodei `build_overworld.gd` e o mapa mudou / sumiu algo que editei à
+  mão**: o gerador sobrescreve `world_overworld.tscn`,
+  `overworld_tiles.tscn` e as regiões do mundo em `data/regions.json`.
+  Edite `data/world_layout.json` (ou o próprio gerador), não as cenas —
+  ver [`docs/adding_content.md`](docs/adding_content.md#mundo-grande-overworld-v7-parte-2).
 - **Erros do tema na primeira importação** (`medieval_theme.tres` sem
   textura/fonte) logo depois de clonar: o tema foi lido antes de as
   texturas serem importadas. Rode o import (ou abra o editor) **de novo** —
@@ -1080,8 +1279,8 @@ Documentação:
   região (v7). Veja o nível na placa; a sala do chefe e as partes fundas
   das dungeons têm faixa bem mais alta.
 - **Nunca cai lendário**: é raro de propósito (0,03% a 1,2% por mob,
-  conforme o tier) e cada um só cai uma vez por save. Hoje só caem os de
-  floresta. Para testar, ver [Testar a
+  conforme o tier) e cada um só cai uma vez por save, e só no bioma dele.
+  Para testar, ver [Testar a
   v7](#testar-a-v7-regiões-aviso-e-lendários).
 - **Save sumiu depois de rodar testes**: os testes/validações headless usam
   a mesma pasta `user://` do jogo. Rode-os sempre com `APPDATA` isolado

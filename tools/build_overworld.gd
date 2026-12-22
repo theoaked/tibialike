@@ -51,6 +51,8 @@ const BIOME_SOURCE := 1
 ## Bloco da cidade da v6 (células globais) e a borda dele que é regerada.
 const TOWN_MIN := Vector2i(-50, -40)
 const TOWN_MAX := Vector2i(49, 39)
+## Poste com o nome da cidade da v6 (praça central).
+const TOWN_SIGN_CELL := Vector2i(-4, -5)
 const TOWN_BORDER := 3
 ## Corredores do anel da cidade até a borda do bloco: [min, max] inclusivos.
 const TOWN_CORRIDORS := {
@@ -614,7 +616,10 @@ func _plan_structures() -> void:
 		_settle[sid] = entry
 		if bool(s.get("town_block", false)):
 			_plan_town_block()
-			_signs.append({"id": sid, "name": String(s["name"]), "cell": Vector2i(0, -7), "kind": "city", "post": false})
+			# Poste na praça (canto noroeste, longe da fonte e dos NPCs); a
+			# placa fica logo acima dele, como nas outras cidades.
+			_plan_obj(TOWN_SIGN_CELL, "signpost")
+			_signs.append({"id": sid, "name": String(s["name"]), "cell": TOWN_SIGN_CELL, "kind": "city", "post": true})
 			continue
 		match String(s["type"]):
 			"city", "port":
