@@ -1,7 +1,9 @@
 extends Control
 ## Crosshair customizado. Segue o mouse (ou a mira do gamepad) e desenha uma cruzinha + ponto
 ## central via _draw. Esconde o cursor do sistema enquanto o jogo está
-## focado. Top-level pra ignorar transformações da árvore.
+## rodando; com o jogo pausado (menus, diálogos, loja, mapa-múndi — todos
+## pausam via UIPause) some e devolve o cursor do sistema, para clicar na UI.
+## Top-level pra ignorar transformações da árvore.
 
 @export var color: Color = Color(1, 1, 1, 0.85)
 @export var size_px: float = 12.0
@@ -12,12 +14,21 @@ extends Control
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_level = true
+	# Roda mesmo pausado: é quem troca crosshair <-> cursor do sistema.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 ## Distância (px de tela) da crosshair ao player quando a mira é o gamepad.
 @export var pad_distance: float = 90.0
 
 func _process(_delta: float) -> void:
+	var paused := get_tree().paused
+	visible = not paused
+	var want := Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_HIDDEN
+	if Input.mouse_mode != want:
+		Input.mouse_mode = want
+	if paused:
+		return
 	global_position = _target_position()
 	queue_redraw()
 
