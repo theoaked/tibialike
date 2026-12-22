@@ -111,6 +111,42 @@ static func resolve(names: Array, body: String) -> Array:
 	out.sort_custom(func(a, b): return a["z"] < b["z"] or (a["z"] == b["z"] and a["order"] < b["order"]))
 	return out
 
+static var _top_cache: Dictionary = {}
+
+## Distância (px, escala 1) do centro do quadro até o pixel opaco mais alto
+## da animação `anim` da camada (todas as linhas e quadros). As sheets do
+## PixelLab têm quadro bem maior que o personagem (ex: lobo 76 px para ~38 px
+## de arte), então o topo do quadro não serve como "cabeça". Lê a imagem uma
+## vez por textura+animação (cache). 0 se a camada não tiver a animação.
+static func content_top(layer: Dictionary, anim: String = "walk") -> float:
+	var anims: Dictionary = layer.get("anims", {})
+	if not anims.has(anim):
+		return 0.0
+	var key := "%s#%s" % [layer.get("texture", ""), anim]
+	if _top_cache.has(key):
+		return _top_cache[key]
+	var top := 0.0
+	var tex := load(String(layer.get("texture", ""))) as Texture2D
+	var img := tex.get_image() if tex else null
+	if img != null and img.is_compressed():
+		img.decompress()
+	if img != null:
+		var info: Array = anims[anim]
+		var fs := int(info[2])
+		var best := fs
+		for r in int(info[4]):
+			for c in int(info[3]):
+				var rect := Rect2i(int(info[0]) + c * fs, int(info[1]) + r * fs, fs, fs)
+				if not Rect2i(Vector2i.ZERO, img.get_size()).encloses(rect):
+					continue
+				var used := img.get_region(rect).get_used_rect()
+				if used.size.y > 0:
+					best = mini(best, used.position.y)
+		if best < fs:
+			top = fs / 2.0 - float(best)
+	_top_cache[key] = top
+	return top
+
 ## Textura de cadáver: último quadro da animação "hurt" (personagem caído)
 ## de todas as camadas, já na escala do mob. Cacheado por mob_id.
 static func corpse_texture(mob_id: String) -> Texture2D:
