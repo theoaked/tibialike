@@ -327,5 +327,328 @@
 			{ "item_id": "health_potion", "count": 1, "chance": 0.3 },
 			{ "item_id": "plate_armor", "count": 1, "chance": 0.03 }
 		]
+	},
+	"snow_wolf": {
+		"name": "Lobo da Neve",
+		"level": 55,
+		"rank": "normal",
+		"max_hp": 727,
+		"move_speed": 95.0,
+		"aggro_range": 280.0,
+		"attack_range": 30.0,
+		"attack_damage": 74,
+		"attack_cooldown": 1.2,
+		"xp_reward": 636,
+		"visual": {
+			"body_color": [0.85, 0.9, 0.96, 1.0],
+			"body_size": [26, 20]
+		},
+		"loot": [
+			{ "item_id": "snow_wolf_pelt", "count": 1 },
+			{ "item_id": "gold_coin", "count": 43 }
+		]
+	},
+	"jackal": {
+		"name": "Chacal",
+		"level": 37,
+		"rank": "normal",
+		"max_hp": 314,
+		"move_speed": 106.4,
+		"aggro_range": 280.0,
+		"attack_range": 30.0,
+		"attack_damage": 37,
+		"attack_cooldown": 1.2,
+		"xp_reward": 275,
+		"visual": {
+			"body_color": [0.75, 0.55, 0.3, 1.0],
+			"body_size": [26, 20]
+		},
+		"loot": [
+			{ "item_id": "jackal_pelt", "count": 1 },
+			{ "item_id": "gold_coin", "count": 30 }
+		]
+	},
+	"plains_wolf": {
+		"name": "Lobo Pardo",
+		"level": 22,
+		"rank": "normal",
+		"max_hp": 200,
+		"move_speed": 95.0,
+		"aggro_range": 280.0,
+		"attack_range": 30.0,
+		"attack_damage": 23,
+		"attack_cooldown": 1.2,
+		"xp_reward": 175,
+		"visual": {
+			"body_color": [0.55, 0.48, 0.38, 1.0],
+			"body_size": [26, 20]
+		},
+		"loot": [
+			{ "item_id": "plains_wolf_pelt", "count": 1 },
+			{ "item_id": "gold_coin", "count": 21 }
+		]
+	},
+	"hellhound": {
+		"name": "Cão Infernal",
+		"level": 85,
+		"rank": "normal",
+		"max_hp": 1358,
+		"move_speed": 95.0,
+		"aggro_range": 280.0,
+		"attack_range": 30.0,
+		"attack_damage": 176,
+		"attack_cooldown": 1.2,
+		"xp_reward": 1188,
+		"visual": {
+			"body_color": [0.3, 0.2, 0.18, 1.0],
+			"body_size": [26, 20]
+		},
+		"loot": [
+			{ "item_id": "hellhound_hide", "count": 1 },
+			{ "item_id": "gold_coin", "count": 66 }
+		]
+	},
+	"frost_skeleton": {
+		"name": "Esqueleto Gélido",
+		"level": 55,
+		"rank": "normal",
+		"max_hp": 791,
+		"move_speed": 50.0,
+		"aggro_range": 220.0,
+		"attack_range": 28.0,
+		"attack_damage": 60,
+		"attack_cooldown": 1.3,
+		"xp_reward": 647,
+		"visual": {
+			"body_color": [0.75, 0.88, 0.95, 1.0],
+			"body_size": [22, 28]
+		},
+		"loot": [
+			{ "item_id": "frost_bone", "count": 1 },
+			{ "item_id": "gold_coin", "count": 49 }
+		]
+	},
+	"sand_skeleton": {
+		"name": "Esqueleto das Areias",
+		"level": 37,
+		"rank": "normal",
+		"max_hp": 443,
+		"move_speed": 50.0,
+		"aggro_range": 220.0,
+		"attack_range": 28.0,
+		"attack_damage": 32,
+		"attack_cooldown": 1.3,
+		"xp_reward": 362,
+		"visual": {
+			"body_color": [0.9, 0.8, 0.55, 1.0],
+			"body_size": [22, 28]
+		},
+		"loot": [
+			{ "item_id": "sand_bone", "count": 1 },
+			{ "item_id": "gold_coin", "count": 35 }
+		]
+	},
+	"ash_skeleton": {
+		"name": "Esqueleto de Cinzas",
+		"level": 85,
+		"rank": "normal",
+		"max_hp": 1626,
+		"move_speed": 50.0,
+		"aggro_range": 220.0,
+		"attack_range": 28.0,
+		"attack_damage": 130,
+		"attack_cooldown": 1.3,
+		"xp_reward": 1330,
+		"visual": {
+			"body_color": [0.3, 0.27, 0.26, 1.0],
+			"body_size": [22, 28]
+		},
+		"loot": [
+			{ "item_id": "ash_bone", "count": 1 },
+			{ "item_id": "gold_coin", "count": 75 }
+		]
+	},
+	"ice_troll": {
+		"name": "Troll do Gelo",
+		"level": 55,
+		"rank": "elite",
+		"max_hp": 1794,
+		"move_speed": 40.0,
+		"aggro_range": 260.0,
+		"attack_range": 34.0,
+		"attack_damage": 117,
+		"attack_cooldown": 1.6,
+		"xp_reward": 1579,
+		"defense": 4,
+		"visual": {
+			"body_color": [0.45, 0.65, 0.82, 1.0],
+			"body_size": [36, 40]
+		},
+		"loot": [
+			{ "item_id": "ice_troll_hide", "count": 1 },
+			{ "item_id": "gold_coin", "count": 154 }
+		]
+	},
+	"ash_troll": {
+		"name": "Troll de Cinzas",
+		"level": 85,
+		"rank": "elite",
+		"max_hp": 4921,
+		"move_speed": 45.0,
+		"aggro_range": 260.0,
+		"attack_range": 36.0,
+		"attack_damage": 227,
+		"attack_cooldown": 1.7,
+		"xp_reward": 4258,
+		"defense": 18,
+		"visual": {
+			"body_color": [0.33, 0.3, 0.3, 1.0],
+			"body_size": [40, 44]
+		},
+		"loot": [
+			{ "item_id": "ash_troll_hide", "count": 2 },
+			{ "item_id": "gold_coin", "count": 308 }
+		]
+	},
+	"sand_spider": {
+		"name": "Aranha das Areias",
+		"level": 37,
+		"rank": "normal",
+		"max_hp": 193,
+		"move_speed": 84.0,
+		"aggro_range": 240.0,
+		"attack_range": 26.0,
+		"attack_damage": 24,
+		"attack_cooldown": 1.0,
+		"xp_reward": 169,
+		"visual": {
+			"body_color": [0.7, 0.5, 0.25, 1.0],
+			"body_size": [18, 14]
+		},
+		"loot": [
+			{ "item_id": "sand_spider_silk", "count": 1 },
+			{ "item_id": "gold_coin", "count": 15 }
+		]
+	},
+	"frost_spider": {
+		"name": "Aranha Gélida",
+		"level": 55,
+		"rank": "normal",
+		"max_hp": 345,
+		"move_speed": 80.0,
+		"aggro_range": 240.0,
+		"attack_range": 26.0,
+		"attack_damage": 43,
+		"attack_cooldown": 1.0,
+		"xp_reward": 302,
+		"visual": {
+			"body_color": [0.6, 0.72, 0.82, 1.0],
+			"body_size": [18, 14]
+		},
+		"loot": [
+			{ "item_id": "frost_spider_silk", "count": 1 },
+			{ "item_id": "gold_coin", "count": 22 }
+		]
+	},
+	"ember_bat": {
+		"name": "Morcego de Brasa",
+		"level": 85,
+		"rank": "normal",
+		"max_hp": 390,
+		"move_speed": 110.0,
+		"aggro_range": 260.0,
+		"attack_range": 24.0,
+		"attack_damage": 53,
+		"attack_cooldown": 0.9,
+		"xp_reward": 319,
+		"visual": {
+			"body_color": [0.45, 0.18, 0.1, 1.0],
+			"body_size": [18, 10]
+		},
+		"loot": [
+			{ "item_id": "ember_bat_wing", "count": 1, "chance": 0.6 },
+			{ "item_id": "gold_coin", "count": 17 }
+		]
+	},
+	"lava_slime": {
+		"name": "Slime de Lava",
+		"level": 85,
+		"rank": "normal",
+		"max_hp": 798,
+		"move_speed": 35.0,
+		"aggro_range": 180.0,
+		"attack_range": 24.0,
+		"attack_damage": 106,
+		"attack_cooldown": 1.5,
+		"xp_reward": 532,
+		"visual": {
+			"body_color": [1.0, 0.45, 0.1, 0.95],
+			"body_size": [20, 16]
+		},
+		"loot": [
+			{ "item_id": "lava_gel", "count": 1, "chance": 0.7 },
+			{ "item_id": "gold_coin", "count": 22 }
+		]
+	},
+	"ice_slime": {
+		"name": "Slime de Gelo",
+		"level": 55,
+		"rank": "normal",
+		"max_hp": 447,
+		"move_speed": 35.0,
+		"aggro_range": 180.0,
+		"attack_range": 24.0,
+		"attack_damage": 43,
+		"attack_cooldown": 1.5,
+		"xp_reward": 298,
+		"visual": {
+			"body_color": [0.5, 0.85, 0.95, 0.8],
+			"body_size": [20, 16]
+		},
+		"loot": [
+			{ "item_id": "ice_gel", "count": 1, "chance": 0.7 },
+			{ "item_id": "gold_coin", "count": 15 }
+		]
+	},
+	"desert_orc": {
+		"name": "Orc do Deserto",
+		"level": 37,
+		"rank": "normal",
+		"max_hp": 556,
+		"move_speed": 65.0,
+		"aggro_range": 250.0,
+		"attack_range": 30.0,
+		"attack_damage": 45,
+		"attack_cooldown": 1.4,
+		"xp_reward": 521,
+		"defense": 7,
+		"visual": {
+			"body_color": [0.7, 0.55, 0.35, 1.0],
+			"body_size": [30, 34]
+		},
+		"loot": [
+			{ "item_id": "desert_orc_tusk", "count": 1 },
+			{ "item_id": "gold_coin", "count": 63 }
+		]
+	},
+	"plains_goblin": {
+		"name": "Goblin Pardo",
+		"level": 22,
+		"rank": "normal",
+		"max_hp": 131,
+		"move_speed": 85.0,
+		"aggro_range": 240.0,
+		"attack_range": 26.0,
+		"attack_damage": 15,
+		"attack_cooldown": 1.1,
+		"xp_reward": 109,
+		"visual": {
+			"body_color": [0.55, 0.5, 0.3, 1.0],
+			"body_size": [18, 22]
+		},
+		"loot": [
+			{ "item_id": "plains_goblin_ear", "count": 1 },
+			{ "item_id": "gold_coin", "count": 16 }
+		]
 	}
 }

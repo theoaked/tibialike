@@ -72,6 +72,22 @@
 		"spider": {"native": true, "layers": ["pl_mob_spider"]},
 		"wolf": {"native": true, "layers": ["pl_mob_wolf"]},
 		"bat": {"native": true, "layers": ["pl_mob_bat"]},
-		"slime": {"native": true, "layers": ["pl_mob_slime"]}
+		"slime": {"native": true, "layers": ["pl_mob_slime"]},
+		"snow_wolf": {"native": true, "layers": ["pl_mob_snow_wolf"]},
+		"jackal": {"native": true, "layers": ["pl_mob_jackal"]},
+		"plains_wolf": {"native": true, "layers": ["pl_mob_plains_wolf"]},
+		"hellhound": {"native": true, "layers": ["pl_mob_hellhound"]},
+		"frost_skeleton": {"native": true, "layers": ["pl_mob_frost_skeleton"]},
+		"sand_skeleton": {"native": true, "layers": ["pl_mob_sand_skeleton"]},
+		"ash_skeleton": {"native": true, "layers": ["pl_mob_ash_skeleton"]},
+		"ice_troll": {"native": true, "layers": ["pl_mob_ice_troll"]},
+		"ash_troll": {"native": true, "layers": ["pl_mob_ash_troll"]},
+		"sand_spider": {"native": true, "layers": ["pl_mob_sand_spider"]},
+		"frost_spider": {"native": true, "layers": ["pl_mob_frost_spider"]},
+		"ember_bat": {"native": true, "layers": ["pl_mob_ember_bat"]},
+		"lava_slime": {"native": true, "layers": ["pl_mob_lava_slime"]},
+		"ice_slime": {"native": true, "layers": ["pl_mob_ice_slime"]},
+		"desert_orc": {"native": true, "layers": ["pl_mob_desert_orc"]},
+		"plains_goblin": {"native": true, "layers": ["pl_mob_plains_goblin"]}
 	}
 }

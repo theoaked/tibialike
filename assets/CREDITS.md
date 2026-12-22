@@ -32,6 +32,15 @@ O visual do jogo vem de:
   4 ícones de arco e o ícone do Escudo Arcano foram **editados por código**
   (`tools/fix_sheets_v6.py`: redução, troca de paleta, quadros ajustados; o
   Escudo Arcano é desenhado do zero, CC0) — mesma origem, sem gerar nada.
+- **Variantes de mobs por bioma (v7 parte 3, 16)**: sem gerar nada —
+  `chars/pl_mob_{snow_wolf,jackal,plains_wolf,hellhound,frost_skeleton,
+  sand_skeleton,ash_skeleton,ice_troll,ash_troll,sand_spider,frost_spider,
+  ember_bat,lava_slime,ice_slime,desert_orc,plains_goblin}` e os ícones dos
+  materiais delas (`sprites/items/<material>.png`) são as sheets/ícones
+  PixelLab dos mobs base (v5/v6) **editados por código**
+  (`tools/build_variants_v7.py`: troca de cor por faixas HSV com rampas por
+  luminância, brasas/olhos acesos, miolo translúcido no Slime de Gelo).
+  Mesma origem e mesmos termos do PixelLab.
 - **Tiles do mapa (v6)**: arte própria gerada com **PixelLab** na mesma
   conta, em 2026-12-22 — `tiles/world_tiles.png`, montado por
   `tools/build_tiles_v6.py` a partir de `tiles/src_v6/`. Ver a seção
