@@ -2,6 +2,7 @@
 
     python tools/fix_sheets_v6.py              # aplica todas
     python tools/fix_sheets_v6.py wolf bat     # só algumas (ids sem o prefixo pl_mob_)
+    python tools/fix_sheets_v6.py hair         # cabelo do player (plb_hair)
 
 Reprodutível: a entrada é sempre a sheet ORIGINAL da v5, lida do git
 (`git show <SRC_REV>:assets/chars/pl_mob_<id>.png` e o `.json`), e a saída
@@ -25,6 +26,14 @@ Correções:
                         de asas abertas, quadros de asa "de lado" (finos e
                         altos) são alargados 1,4x e todo quadro de perfil
                         ganha contorno lateral mais grosso.
+
+  hair              QA  cabelo do player (assets/chars/plb_hair): apaga os
+                        pixels quase brancos (#eefafb) soltos abaixo da
+                        cabeça (sobra do recorte do PixelLab, 1-2 px por
+                        quadro). Não mexe nas faixas de cor do cabelo
+                        (data/character_options.json). Se o
+                        `build_pixellab.py --outfit` remontar o plb_hair,
+                        rode `fix_sheets_v6.py hair` de novo.
 
   icons             M6  ícones de arco (items/*_bow, hunter_longbow) com o
                         corpo 1 px mais grosso; Escudo Arcano (spells/
@@ -588,6 +597,28 @@ def fix_icons() -> None:
     save_icon("spells/arcane_shield", arcane_shield_icon())
 
 
+# ---------------------------------------------------------------------------
+# QA — cabelo do player sem pixels brancos soltos
+# ---------------------------------------------------------------------------
+
+def fix_hair() -> None:
+    sid = "plb_hair"
+    img, man = load(sid)
+    out = img.copy()
+    px = out.load()
+    n = 0
+    for y in range(out.height):
+        for x in range(out.width):
+            p = px[x, y]
+            if not p[3]:
+                continue
+            _, s, v = hsv(p[:3])
+            if v > 0.85 and s < 0.15:  # quase branco: cabelo não tem branco
+                px[x, y] = TRANSPARENT
+                n += 1
+    save(sid, out, man, f"v6 QA: {n} pixels quase brancos soltos removidos")
+
+
 FIXES = {
     "wolf": fix_wolf,
     "skeleton": fix_skeleton,
@@ -595,6 +626,7 @@ FIXES = {
     "spider": fix_spider,
     "bat": fix_bat,
     "icons": fix_icons,
+    "hair": fix_hair,
 }
 
 
