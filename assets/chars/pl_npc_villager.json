@@ -1,0 +1,18 @@
+{
+	"foot": 16.0,
+	"layers": [
+		{
+			"anims": {
+				"walk": [
+					0,
+					0,
+					48,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_npc_villager.png",
+			"z": 0
+		}
+	]
+}

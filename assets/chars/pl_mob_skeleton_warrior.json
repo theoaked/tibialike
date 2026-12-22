@@ -1,0 +1,32 @@
+{
+	"foot": 23.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					544,
+					68,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					272,
+					68,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					68,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_skeleton_warrior.png",
+			"z": 0
+		}
+	]
+}

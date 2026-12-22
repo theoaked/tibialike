@@ -1,0 +1,18 @@
+{
+	"foot": 14.0,
+	"layers": [
+		{
+			"anims": {
+				"walk": [
+					0,
+					0,
+					40,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_npc_mage_trainer.png",
+			"z": 0
+		}
+	]
+}

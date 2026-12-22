@@ -1,0 +1,32 @@
+{
+	"foot": 14.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					320,
+					40,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					160,
+					40,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					40,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_slime.png",
+			"z": 0
+		}
+	]
+}

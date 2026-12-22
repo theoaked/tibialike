@@ -16,6 +16,10 @@ O visual do jogo vem de:
   CC0), posicionada pela mão medida com o `estimate_skeleton` do PixelLab.
 - **Ícones de itens e de magias** (44 + 17): arte própria gerada com
   **PixelLab** em 2026-12-22 (rodada v5) — ver a seção "Ícones (rodada v5)".
+- **NPCs, mobs e chefes (v5)**: arte própria gerada com **PixelLab** na
+  mesma conta, em 2026-12-22 — `chars/pl_npc_*.png` (6 NPCs) e
+  `chars/pl_mob_*.png` (14 mobs/chefes), montadas por
+  `tools/build_pixellab.py`. Mesmos termos de serviço do PixelLab.
 - **Mapa, projéteis e mobs sem LPC**: **um pack CC0**
   (Dungeon Crawl Stone Soup) + alguns desenhos **procedurais**.
 - **Interface (tema medieval)**: fontes **SIL OFL 1.1** (Jersey 10 e

@@ -121,9 +121,16 @@ func _apply_visual() -> void:
 		# que o mob vivo. Alinha o pé como o CharacterVisual faz (o mob caído
 		# fica onde estava em pé).
 		# v4: × escala base dos personagens (~1 tile), pé em FOOT_Y.
-		var base := CharacterVisual.base_scale()
+		# v5: sheet PixelLab ("native") é 1:1 e o pé vem do manifesto.
+		var native := bool(lpc.get("native", false))
+		var base := 1.0 if native else CharacterVisual.base_scale()
+		var foot := CharacterVisual.LPC_FOOT
+		if native:
+			var layers := LpcAppearance.resolve(lpc.get("layers", []), String(lpc.get("body", "male")))
+			if not layers.is_empty():
+				foot = float(layers[0].get("foot", foot))
 		sprite.scale = Vector2(base, base)
-		sprite.position = Vector2(0, CharacterVisual.FOOT_Y - CharacterVisual.LPC_FOOT * float(lpc.get("scale", 1.0)) * base)
+		sprite.position = Vector2(0, roundf(CharacterVisual.FOOT_Y - foot * float(lpc.get("scale", 1.0)) * base))
 		return
 	var s := CharacterVisual.static_scale_for_mob(mob_id)
 	sprite.scale = Vector2(s, s)

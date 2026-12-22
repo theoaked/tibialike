@@ -36,23 +36,28 @@
 		"ranger_mail": {"layers": ["armor_chain", "tabard_green"], "pl": ["plb_ranger_mail"]}
 	},
 	"npcs": {
-		"merchant": {"body": "male", "layers": ["body_human", "head_male", "hair_plain_brown", "beard_black", "shirt_white", "vest_brown", "pants_tan", "shoes_brown"]},
-		"villager": {"body": "female", "layers": ["body_human", "head_female", "hair_long_brown", "blouse_green", "pants_tan", "shoes_brown"]},
-		"blacksmith": {"body": "male", "layers": ["body_human", "head_male", "hair_buzzcut_black", "beard_black", "pants_black", "boots_black", "apron_leather"]},
-		"healer": {"body": "female", "layers": ["body_human", "head_female", "hair_long_blonde", "robe_white", "shoes_brown"]},
-		"guard": {"body": "male", "layers": ["body_human", "head_male", "hair_plain_brown", "shirt_white", "pants_gray", "boots_black", "armor_chain", "tabard_red", "helmet_nasal", "sword_iron", "shield_iron"]},
-		"mage_trainer": {"body": "male", "layers": ["body_human", "head_elderly", "hair_long_white", "beard_white", "shirt_purple", "pants_black", "shoes_brown", "hat_wizard", "staff_arcane"]}
+		"merchant": {"native": true, "layers": ["pl_npc_merchant"]},
+		"villager": {"native": true, "layers": ["pl_npc_villager"]},
+		"blacksmith": {"native": true, "layers": ["pl_npc_blacksmith"]},
+		"healer": {"native": true, "layers": ["pl_npc_healer"]},
+		"guard": {"native": true, "layers": ["pl_npc_guard"]},
+		"mage_trainer": {"native": true, "layers": ["pl_npc_mage_trainer"]}
 	},
 	"mobs": {
-		"skeleton": {"body": "male", "layers": ["body_skeleton", "head_skeleton", "sword_rusty"]},
-		"skeleton_warrior": {"body": "male", "scale": 1.4, "layers": ["body_skeleton", "head_skeleton", "armor_plate", "helmet_barbuta", "sword_iron", "shield_iron"]},
+		"skeleton": {"native": true, "layers": ["pl_mob_skeleton"]},
+		"skeleton_warrior": {"native": true, "layers": ["pl_mob_skeleton_warrior"]},
 		"zombie": {"body": "male", "layers": ["body_zombie", "head_zombie", "pants_brown"]},
-		"orc": {"body": "male", "scale": 1.1, "layers": ["body_green", "head_orc", "pants_brown", "armor_leather", "axe_war"]},
-		"goblin": {"body": "teen", "scale": 0.85, "layers": ["body_green", "head_goblin", "shirt_brown", "pants_brown", "shoes_brown", "dagger"]},
-		"goblin_archer": {"body": "teen", "scale": 0.85, "layers": ["body_green", "head_goblin", "shirt_white", "pants_brown", "shoes_brown", "bow_short"]},
-		"troll": {"body": "muscular", "scale": 1.3, "layers": ["body_troll", "head_troll", "pants_brown", "club"]},
-		"cave_troll": {"body": "muscular", "scale": 1.4, "layers": ["body_cave_troll", "head_cave_troll", "pants_brown", "club"]},
-		"orc_shaman": {"body": "male", "layers": ["body_green", "head_orc", "shirt_brown", "pants_brown", "boots_brown", "hood_black", "staff_bone"]},
-		"necromancer": {"body": "male", "scale": 1.35, "layers": ["body_pale", "head_pale", "shirt_black", "pants_black", "boots_black", "hood_black", "staff_necro"]}
+		"orc": {"native": true, "layers": ["pl_mob_orc"]},
+		"goblin": {"native": true, "layers": ["pl_mob_goblin"]},
+		"goblin_archer": {"native": true, "layers": ["pl_mob_goblin_archer"]},
+		"troll": {"native": true, "layers": ["pl_mob_troll"]},
+		"cave_troll": {"native": true, "layers": ["pl_mob_cave_troll"]},
+		"orc_shaman": {"native": true, "layers": ["pl_mob_orc_shaman"]},
+		"necromancer": {"native": true, "layers": ["pl_mob_necromancer"]},
+		"rat": {"native": true, "layers": ["pl_mob_rat"]},
+		"spider": {"native": true, "layers": ["pl_mob_spider"]},
+		"wolf": {"native": true, "layers": ["pl_mob_wolf"]},
+		"bat": {"native": true, "layers": ["pl_mob_bat"]},
+		"slime": {"native": true, "layers": ["pl_mob_slime"]}
 	}
 }
