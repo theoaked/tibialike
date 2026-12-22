@@ -40,7 +40,13 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
 
 - **`GameState`** (`scripts/globals/game_state.gd`)
   `player_class` (vazio = partida nova → tela de seleção) e `quest_flags`
-  (`set_flag`/`get_flag`, emite `flag_changed`).
+  (`set_flag`/`get_flag`, emite `flag_changed`). **v6**: `appearance` =
+  `{skin, hair, outfit}` (ids de `data/character_options.json`, sempre
+  completa — começa no padrão); `set_appearance(app)` normaliza
+  (`LpcAppearance.normalize_appearance`) e emite
+  `appearance_changed(appearance)`, que o `CharacterVisual` do player
+  escuta para recolorir na hora. Ver [Criador de
+  personagem](#criador-de-personagem-v6).
 
 - **`EventBus`** (`scripts/globals/event_bus.gd`) — lista central de signals
   globais (tabela completa abaixo).
@@ -194,13 +200,14 @@ de quem emite e quem escuta, e acrescente aqui.
   `LootPanel`, `PerkTreePanel` e `PerkLevelUpPanel` (assim o agente de
   sistemas não precisou editar `main.tscn`). O `main.gd` decide no boot entre
   auto-load do save e tela de seleção de classe, chama
-  `WorldManager.attach_initial_map()` e trata F5/F9.
+  `WorldManager.attach_initial_map()` e trata F5/F9. **v6**: também o
+  [modo de teste](#modo-de-teste-v6) (`data/debug.json`, tecla F10).
 - **`scenes/player/player.tscn`** — `CharacterBody2D` (layer 2, mask 1) com
   `Sprite2D` (legado, escondido pelo Visual), `Visual` (CharacterVisual),
   colisão (20×22, cabe no tile), `Camera2D` (zoom 2; limites ajustados ao
-  mapa pelo WorldManager), `Stats`, `Inventory`, `MeleeArea` (raio 48 —
-  **sobra da v3**: desde a v4 o golpe usa `melee_cells`, não a área),
-  `SpellCaster`, `MeleeFX`, `Equipment`. Lógica em `player.gd`.
+  mapa pelo WorldManager), `Stats`, `Inventory`, `SpellCaster`, `MeleeFX`,
+  `Equipment`. Lógica em `player.gd`. (A antiga `MeleeArea` foi removida no
+  fim da v4: o golpe usa `melee_cells`.)
 - **`scenes/enemies/enemy.tscn`** — `CharacterBody2D` genérico (layer 3,
   mask 1): `Body` (ColorRect placeholder), `Visual`, colisão, `Stats`,
   `HPBar` (invisível — a Nameplate substitui), `MeleeFX`. Vira qualquer mob
@@ -208,7 +215,11 @@ de quem emite e quem escuta, e acrescente aqui.
   serve para projéteis/áreas — quem decide por onde o mob anda é o `Grid`.
 - **`scenes/npcs/npc.tscn`** — `StaticBody2D` (layer 1): `Body`, `Visual`,
   colisão, `NameLabel`. No `_ready` o NPC se centraliza no tile
-  (`Grid.snap`) e, por ser corpo estático, bloqueia aquele tile.
+  (`Grid.snap`) e, por ser corpo estático, bloqueia aquele tile. O
+  `NameLabel` (e o rótulo do baú em `chest.tscn`) tem **cor clara e
+  contorno próprios** (override na cena, QA v6): o `Label` do tema global
+  usa tinta escura, pensada para pergaminho, e sumia em cima do mapa.
+  Rótulo novo desenhado no mundo precisa do mesmo override.
 - **`scenes/combat/corpse.tscn`** — `Node2D` com `Sprite` (script `corpse.gd`).
 - **`scenes/combat/projectile.tscn`** — `Area2D` (script `projectile.gd`).
 - **Mapas** (`scenes/world/world_<map_id>.tscn`, raiz com `game_map.gd`):
@@ -339,7 +350,9 @@ de quem emite e quem escuta, e acrescente aqui.
     `play_cast(dir)`, `play_shoot(dir)`, `play_hurt()`, `play_death()` →
     `signal death_finished`, `set_class(class_id)`,
     `set_equipment(equipped)`, `face(dir)`; na v5, `visual_top()` (topo
-    real da arte, usado pela placa de nome).
+    real da arte, usado pela placa de nome e, na v6, pelos números de
+    dano); na v6, `set_appearance(app)` (só troca o material das camadas,
+    sem remontar o rig nem reiniciar a animação).
   - No player ouve `class_applied` e `Equipment.changed` e remonta as
     camadas (slots na ordem `armor`, `helmet`, `shield`, `weapon`). Ataque
     native é sempre `slash` (o cajado também); `play_shoot` usa `shoot` se
@@ -366,7 +379,11 @@ de quem emite e quem escuta, e acrescente aqui.
   defaults)`; `resolve(nomes, body)` → camadas ordenadas por `z`;
   `content_top(camada, anim)` (topo opaco medido na imagem, cacheado);
   `corpse_texture(mob_id)` = último quadro da `hurt` de todas as camadas.
-  Sheet inexistente é ignorada.
+  Sheet inexistente é ignorada. **v6**: também carrega
+  `data/character_options.json` — `appearance_options(grupo)`,
+  `default_appearance()`, `normalize_appearance(app)`,
+  `palette_material(part, app)` (ver [Criador de
+  personagem](#criador-de-personagem-v6)).
 
 - **`SpriteLookup`** — continua para ícones/sprites estáticos; ganhou
   `for_mob_fallback(id)` (mesmo fallback por pedaço do id) e
@@ -740,8 +757,19 @@ Outros: `BossBehavior` (`boss_enrage`, `boss_summon`), mortes
 3. `healed(amount)` → número `heal` (só se curou de fato: HP cheio não
    emite).
 4. `died` → `death_puff` ou, se o mob tem bloco `boss`, `boss_death`.
-5. Posição: 20 px acima da origem; números seguidos no mesmo alvo
-   (< 0,35 s) sobem em degraus de 7 px e alternam de lado.
+5. Posição (`_number_pos` / `_number_height` em `scripts/vfx/vfx.gd`):
+   - **v6**: com sheet, o número nasce acima do **topo real da arte**
+     (`Visual.visual_top()`, já cacheado) — chefes de 48 px tinham o
+     número no meio do corpo. Folga: `NUMBER_HEAD_GAP` (4 px) no player;
+     em inimigo, que tem placa de nome por cima do mundo, `NUMBER_PLATE_GAP`
+     (18 px) e `NUMBER_BOSS_PLATE_GAP` (23 px, chefe — placa maior), para o
+     número não nascer escondido atrás da placa. O tranco em curso do
+     `Visual` é descontado (o número não pula junto). Sem sheet
+     (`visual_top()` = `NAN`): `NUMBER_HEIGHT` fixo (20 px), que também é
+     a altura mínima.
+   - Números seguidos no mesmo alvo (< 0,35 s, `NUMBER_STACK_TIME`) sobem
+     em degraus de 7 px e alternam ±7 px de lado. (Ressalva v6: com
+     números largos, dois seguidos ainda se encostam.)
 6. `damage_number.gd`: fonte padrão do Godot (não a do tema, para os
    números ficarem limpos), rasterizada no dobro e com escala 0,5 — com
    o zoom 2 da câmera o texto sai 1:1 e nítido.
@@ -807,6 +835,7 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 | `save_game` / `load_game` | `F5` / `F9` | — |
 | `ui_accept` | Enter, Espaço | A |
 | `ui_cancel` | `Esc` | B |
+| (sem ação) modo de teste | `F10` (tecla física, lida direto em `main.gd`) | — |
 
 - **Mira** (`Player.get_aim_direction()`): analógico direito se estiver
   inclinado; senão o mouse, se foi o último dispositivo usado; senão a
@@ -846,7 +875,8 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 
 1. `main.gd::_ready`: `WorldManager.attach_initial_map()` (deferred); se
    `SaveSystem.has_save()` → `_auto_load`; senão abre `class_select.tscn`.
-2. Escolha → `GameState.player_class = id` → `Player.apply_class(id)`
+2. Escolha → (v6) `GameState.set_appearance(cores escolhidas)` →
+   `GameState.player_class = id` → `Player.apply_class(id)`
    (stats, dano melee, custo, loadout base, **`PerkSystem.reset_state()`**;
    emite `class_applied` e `loadout_changed`) → `grant_starting_inventory(id)`.
 
@@ -956,13 +986,16 @@ leva até lá. Não altera a lógica do QuestLog.
 Padrão **componentes serializáveis**: cada parte expõe
 `serialize() -> Dictionary` e `deserialize(data)`; o `SaveSystem` só junta.
 
-Schema atual (`SAVE_VERSION = 1` — os campos novos são opcionais, então a
-versão não mudou):
+Schema atual (`SAVE_VERSION = 2` desde a v6). Versão 1 = até a v5; a 2
+acrescentou `appearance`. Os campos novos são opcionais: save v1 carrega
+normalmente (sem `appearance` = aparência padrão). Save de versão **maior**
+que a do jogo dá só um aviso e tenta carregar.
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "class": "knight",
+  "appearance": { "skin": "clara", "hair": "castanho", "outfit": "linho" },
   "player": {
     "position": [x, y],   // v4: sempre o centro do tile lógico
     "stats": { "hp", "mana", "stamina", "xp", "level",
@@ -987,7 +1020,10 @@ versão não mudou):
 
 1. `WorldManager.deserialize(world)` — carrega o mapa salvo **sem fade**
    (a posição do player é restaurada dentro dele). Sem `world` = `town`.
-2. classe → `apply_class` (máximos certos; zera perks).
+2. aparência → `GameState.set_appearance(data.appearance)` **antes** da
+   classe, para o Visual já remontar recolorido (id desconhecido ou campo
+   ausente = padrão); depois classe → `apply_class` (máximos certos; zera
+   perks).
 3. `player.deserialize`: **perks antes dos stats** (o +HP máximo dos
    passivos precisa existir antes de restaurar o HP salvo) → stats →
    inventário → equipamento → loadout → `PerkSystem.sanitize_loadout()`
@@ -998,6 +1034,13 @@ Tolerância: save sem `perks` (pré-v3) ganha `level − 1` pontos; perks
 removidos do JSON devolvem o custo como ponto; sempre garante
 `pontos + gastos ≥ level − 1`. Save sem `world` cai na cidade. Item/magia
 removidos viram slot vazio.
+
+**Save alternativo** (para testes): argumento `-- --save-path=<arquivo
+ou pasta/>` ou variável `TIBIA_SAVE_PATH` (prioridade nessa ordem; ver
+`SaveSystem.resolve_save_path`). Pasta terminada em `/` →
+`save_slot_1.json` dentro dela; a pasta é criada ao salvar.
+`is_default_path()` diz se está no save real — as suítes de teste abortam
+se for `true`.
 
 **Onde fica**: `user://` = `%APPDATA%\Godot\app_userdata\TibiaLikeRPG\`
 no Windows. Essa pasta é **a mesma para toda cópia do projeto** (editor,
@@ -1033,6 +1076,88 @@ Toda a arte de personagem é própria, gerada no PixelLab e montada por
   px do centro do quadro até a sola do pé (rotação sul). Sheet de arma ou
   escudo tem **duas camadas** (frente z 40, `_back` z −1).
 - `data/appearance.json` — quem usa quais sheets (`"native": true`).
+
+### Correções por código (`tools/fix_sheets_v6.py`, v6)
+
+Retoques em sheets e ícones PixelLab **sem gerar nada**: lobo reduzido
+(quadro 76 → 60 px, `foot` recalculado), esqueleto sem tom avermelhado,
+Guerreiro Esqueleto com capa menos saturada e walk sul com passo, bote da
+aranha, morcego legível de perfil, cabelo do player sem pixels brancos
+soltos, 4 ícones de arco mais grossos e Escudo Arcano redesenhado.
+
+- **Entrada sempre do histórico**: o script lê a sheet com
+  `git show <SRC_REV>:assets/chars/<id>.png` (e o `.json`), com
+  `SRC_REV = 3c14878` (sheets originais da v5), e sobrescreve o arquivo
+  em `assets/`. Rodar de novo dá o mesmo resultado (não acumula). O
+  manifesto ganha `"v6_fix"` com o que foi feito.
+- Uso: `python tools/fix_sheets_v6.py` (tudo) ou com ids (`wolf`,
+  `skeleton`, `skeleton_warrior`, `spider`, `bat`, `icons`, `hair`).
+- **Cuidado ao regenerar**: se um desses mobs for gerado de novo no
+  PixelLab, tire o id do `FIXES` — senão o script volta a gravar a versão
+  antiga corrigida por cima. O mesmo vale para o `plb_hair`: o `hair` lê o
+  cabelo do `SRC_REV`; se o cabelo mudar de verdade no PixelLab, troque o
+  `SRC_REV` (ou adapte o `fix_hair`) antes de rodar.
+
+### Criador de personagem (v6)
+
+Cores de pele, cabelo e roupa inicial **por troca de paleta**, sem arte
+nova (decisão do usuário: só código, corpo único).
+
+- **Dados**: `data/character_options.json`.
+  - `rules[sheet]`: quais pixels da sheet são recoloridos — faixa HSV
+    (`hue` 0..1 e `hue_width` = metade da faixa, ≥ 0,5 ignora o matiz;
+    `sat`/`val` = `[min, max]`) — e `src` = **cores-chave** da arte
+    original, do escuro para o claro. Só 4 sheets têm regra: `plb_base`
+    (pele), `plb_hair`, `plb_tunic`, `plb_pants`.
+  - `options.skin|hair|outfit`: `[{id, name, swatch, ramps}]` (6 / 6 / 5).
+    `ramps[sheet]` = rampa de destino, **mesmo número de cores** de `src`;
+    sem rampa = cor original. `outfit` recolore túnica **e** calça.
+  - `defaults`: `clara` / `castanho` / `linho` = arte original (rampas
+    vazias → **sem shader**).
+- **Shader** `assets/shaders/palette_swap.gdshader` (`canvas_item`): se o
+  pixel cai na faixa HSV, ele é trocado pela rampa de acordo com a
+  **luminância** (interpolando entre as cores-chave), então sombra continua
+  sombra. Contorno, roupa de baixo e cinto ficam fora da faixa e não
+  mudam. Até 8 cores-chave (`MAX_STOPS`).
+- **`LpcAppearance.palette_material(part, app)`** devolve um
+  `ShaderMaterial` cacheado por sheet + rampa, ou `null` (sheet sem regra
+  ou cor original). O `CharacterVisual` aplica em cada `Sprite2D` no
+  `_rebuild` e em `set_appearance`. Itens equipados e botas não têm regra
+  → nunca mudam de cor.
+- **⚠️ As faixas e cores-chave valem para as PNGs atuais** de `plb_base`,
+  `plb_hair`, `plb_tunic` e `plb_pants`. Se alguma for regerada no
+  PixelLab, refaça a análise das cores (faixa e `src`) e rode
+  `tools/check_appearance_v6.gd`, que acusa vazamento (contorno/roupa de
+  baixo/cinto mudando de cor). O check emula a conta do shader na CPU:
+  mudou o shader, mude o check.
+- **Tela** (`scenes/ui/class_select.gd`): painel "Aparência" com botões de
+  cor por grupo, prévia animada (3×, anda e gira as 4 direções, segue o
+  card em foco/sob o mouse, `CheckButton` "Ver equipamento inicial") e o
+  retrato de cada card = **paper doll da própria classe** (equipamento
+  inicial + cores escolhidas, parado de frente, 2× inteiro, centralizado
+  por `visual_top()`). Prévia e retratos usam `_make_visual_holder` (um
+  `Node2D` com `CharacterVisual` dentro de um `Control`). O
+  `SpriteLookup.for_class` (sprite DCSS) virou só **reserva** do
+  `CharacterVisual` para classe sem sheets. Ao escolher a classe:
+  `GameState.set_appearance` → `class_chosen`. Teclado/gamepad pelo foco
+  do tema (`ui_accept`).
+- **Fluxo**: `GameState.appearance` → save (`appearance`, versão 2) →
+  load (`set_appearance` antes da classe). Morrer/respawnar mantém.
+
+### Modo de teste (v6)
+
+`data/debug.json` (lido por `scenes/main.gd`, `_debug_config`; arquivo
+ausente ou inválido = desligado):
+
+| Campo | Efeito |
+|---|---|
+| `enabled` | liga/desliga tudo |
+| `start_gold`, `start_perk_points` | dados na **partida nova** (`_on_class_chosen`, depois do inventário inicial) |
+| `f10_gold`, `f10_perk_points` | dados ao apertar **F10** (`_unhandled_input`, tecla física), a qualquer momento — vale também em save existente |
+
+`_grant_debug` põe o ouro como item `gold_coin` (igual ao loot), soma em
+`PerkSystem.points` (+ `points_changed`) e mostra um toast. O que foi dado
+vai para o save normalmente. **Desligue `enabled` antes de distribuir.**
 
 ### Como o `LpcAppearance` carrega
 
@@ -1076,7 +1201,8 @@ importar.
 O `Corpse` (`corpse.gd`) segue as mesmas regras para mob native: escala 1
 e pé do manifesto; textura = `corpse_texture` (último quadro da `hurt`).
 Checagens: `tools/check_paperdoll.gd` (camadas, defaults, sincronia) e
-`tools/check_journey_v5.gd` (jornada inteira, 1026 checagens na entrega).
+`tools/check_journey_v5.gd` (jornada inteira, 1026 checagens na entrega da
+v5); na v6, `tools/check_appearance_v6.gd` (criador de personagem).
 
 ### O que o `build_pixellab.py` faz
 
@@ -1093,12 +1219,39 @@ Checagens: `tools/check_paperdoll.gd` (camadas, defaults, sincronia) e
 - **Alinhamento de pé**: o PixelLab às vezes gera a animação 1–3 px acima
   ou abaixo da pose parada; o script mede no corpo e aplica o mesmo
   deslocamento em todas as camadas.
-- **Armas** (`pixellab_held.py`): pixel art em texto "apontando para cima"
-  com o ponto de empunhadura `G`; em cada quadro é girada (múltiplos de
-  45°, seguindo o antebraço no golpe) e colada na mão medida em
+- **Armas** (`pixellab_held.py`, refeito na v6): pixel art em texto
+  "apontando para cima", **sem contorno**, com o ponto de empunhadura `G`.
+  Em cada quadro é girada em **16 direções** (passos de 22,5°) e **só
+  depois** ganha o contorno escuro de 1 px (`outline`, cor `OUTLINE`) —
+  assim o contorno sai limpo em qualquer ângulo. Colada na mão medida em
   `tools/pixellab_hands.json` (ombro/cotovelo/pulso por quadro, do
-  `estimate_skeleton`). Mão direita atrás do corpo no norte; mão esquerda
-  (arco, escudo) atrás no norte e no leste.
+  `estimate_skeleton`; quadro sem medida = média dos vizinhos ou rotação
+  deslocada pelo bbox). Mão direita atrás do corpo no norte; mão esquerda
+  (arco, escudo) atrás no norte e no leste (`BACK_DIRS`).
+  - **Ângulo** (`plan_angles`): andar/parado = ângulo fixo por direção
+    (`KINDS[kind].idle`); no golpe/conjuração (`follow`) segue o
+    antebraço, suavizado (média circular com os vizinhos, peso 1-2-1) e
+    com **histerese** (`HYSTERESIS` = 14°: mudança menor mantém o ângulo
+    anterior). O 1º quadro do `slash` leste/oeste fica no meio do caminho
+    entre a pose parada e o quadro 1, passando pela frente. Na morte, do
+    quadro `DEATH_DROP_FRAME` em diante a arma fica deitada.
+  - **Arco**: a grade é só a madeira (vista leste, barriga à direita); a
+    **corda** é desenhada à parte (`_draw_string`, cor `s` da paleta) entre
+    as pontas (1ª e última linha). No `shoot`, se a mão direita estiver do
+    lado da corda, ela vira um V até a mão (até `STRING_MAX_PULL` = 9 px);
+    senão fica reta. No tiro para o norte com os braços erguidos o arco
+    inclina `BOW_NORTH_CANT` (−35°) e desloca 2 px para a esquerda.
+  - **Escudo**: `art` (frente/sul), `back` (costas/norte) e `side` (vista
+    **3/4**, leste: aro + face), encostado na frente do peito pelo
+    contorno do corpo em cada quadro (`_body_front`,
+    `SHIELD_SIDE_OVERLAP`).
+  - **Retoques sem gerar** (`fix_worn_items`, antes de montar): gorro de
+    couro sem as abas que pareciam cabelo, manto sombrio sem capuz (pastas
+    `items/<item>-v6`, o original do ZIP fica intacto) e
+    `fix_bare_shoot_north` (apaga o risco acima da cabeça no `shoot` norte
+    do corpo nu, `plb_base`).
+- **Depois do `--outfit`**: rode `python tools/fix_sheets_v6.py hair` (o
+  build remonta o `plb_hair` sem a limpeza dos pixels brancos soltos).
 
 ## Sprites estáticos
 
@@ -1112,7 +1265,7 @@ Checagens: `tools/check_paperdoll.gd` (camadas, defaults, sincronia) e
 |---|---|---|
 | Mob (fallback sem sheet) | `assets/sprites/mobs/<mob_id>.png` | `for_mob` / `for_mob_fallback` |
 | Item (ícone PixelLab, 32×32) | `assets/sprites/items/<item_id>.png` | `for_item` |
-| Classe (retrato na seleção) | `assets/sprites/player/<class_id>.png` | `for_class` |
+| Classe (só reserva: desde a v6 o retrato da seleção é o paper doll) | `assets/sprites/player/<class_id>.png` | `for_class` |
 | NPC (fallback sem sheet) | `assets/sprites/npcs/<npc_id>.png` | `for_npc` |
 | Projétil | `assets/sprites/fx/<id>.png` (aponta para +X) | `for_fx` |
 | Ícone de magia (PixelLab, 32×32) | `assets/sprites/spells/<spell_id>.png` | `for_spell` |
@@ -1123,9 +1276,23 @@ Arquivo ausente → `null` → quem chama mantém o placeholder. Filtro Nearest
 
 ## TileMaps
 
-- Atlas `assets/tiles/world_tiles.png` (gerado por `tools/build_assets.py`)
-  e TileSet compartilhado `assets/tiles/world_tileset.tres` (1 physics
-  layer em World; custom data `name`, usada pelo minimapa).
+- Atlas `assets/tiles/world_tiles.png` (8×6 tiles de 32 px, arte PixelLab
+  desde a v6) e TileSet compartilhado `assets/tiles/world_tileset.tres` (1
+  physics layer em World; custom data `name`, usada pelo minimapa).
+- **O atlas é montado por `tools/build_tiles_v6.py`** a partir de
+  `assets/tiles/src_v6/` (fontes PixelLab baixadas: `ts_<nome>.png/.json`
+  de 7 tilesets `create_topdown_tileset` standard e `objects/frame_NN.png`
+  de 1 lote `create_1_direction_object`; a pasta tem `.gdignore`, o Godot
+  não importa). Do tileset só se usam os tiles "cheios" (4 cantos iguais);
+  `TERRAINS` diz qual lado (`lower`/`upper`) é qual terreno (o PixelLab às
+  vezes troca), `OBJECTS` qual candidato vira qual objeto, e as variações
+  `_1`/`_2`, flores, parede de casa, nicho com caveira, portas e sombras são
+  feitas por código no meio do tile (bordas intactas → emendam). Semente
+  fixa: determinístico, sem rede. O `LAYOUT` (nome → coluna/linha) é **o
+  mesmo** de `TILES` em `tools/build_town_tiles.gd` e de `T` em
+  `tools/build_dungeons.gd` — trocar a arte não exige repintar mapas nem
+  refazer colisão. O `tools/build_assets.py` **não gera mais** o atlas nem
+  os ícones (só sprites DCSS de reserva e projéteis).
 - Cidade + arredores: `town_tiles.tscn`, gerada por
   `tools/build_town_tiles.gd` (cidade murada no centro — interior x −19..18,
   y −10..9 em células —, portões N/S/L, estrada em anel, floresta com
@@ -1134,6 +1301,12 @@ Arquivo ausente → `null` → quem chama mantém o placeholder. Filtro Nearest
 - Dungeons: `crypt_tiles.tscn` e `cave_tiles.tscn`, geradas por
   `tools/build_dungeons.gd` (salas + corredores escavados num bloco de
   parede; Cripta com salas retangulares, Caverna com salas elípticas).
+  `floor`/`wall` de cada dungeon são `[[tiles], [pesos]]`; o `_pick` gasta
+  **1 `randf` por célula** seja qual for o peso, então mudar só os pesos
+  troca qual tile sai em cada célula mas mantém salas, tochas e colisão
+  (na v6 o nicho com caveira `brick_gray_1` da Cripta caiu de 6/1/1 para
+  6/1,75/0,25 — 166 → 38 paredes). Mudar `seed`, salas ou corredores
+  muda o mapa.
 - `Ground` de cada TileMap está no grupo `minimap_ground`.
 - `tools/check_tile_collisions.gd` confere **todos os mapas**: NPC/spawner/
   item/baú/escada/spawn point em cima de tile sólido, spawner dentro de
@@ -1155,7 +1328,5 @@ Comandos e passo a passo: `docs/adding_content.md`.
   (Auras/status no personagem já existem desde a v4.)
 - **Opções no jogo** (tremor de tela, volume) — hoje o tremor só desliga
   por configuração de projeto.
-- **Caminho de save alternativo** (argumento/variável) para testes não
-  tocarem o save real — em andamento no QA da v4.
 - **Validação de IDs** entre JSONs (script que confere referências,
   incluindo os ids de `vfx` das magias).

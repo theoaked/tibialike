@@ -37,7 +37,9 @@ Sumário:
 [Armadura/elmo novo](#receita-a1-armadura-ou-elmo-novo-pixellab) ·
 [Arma/escudo novo](#receita-a2-arma-ou-escudo-novo-pixellab_heldpy) ·
 [Mob/NPC novo (arte)](#receita-b-mob-ou-npc-novo-pixellab) ·
+[Retocar sheet por código](#receita-b2-retocar-uma-sheet-ou-ícone-por-código-fix_sheets_v6py) ·
 [Ícone novo](#receita-c-ícone-novo-3232) ·
+[Cor nova no criador](#receita-d-cor-nova-no-criador-de-personagem) ·
 [Escala](#ajustar-a-escala-de-um-mob-ou-personagem) ·
 [NPC com loja](#npc-com-loja) ·
 [Quests](#quests) ·
@@ -47,6 +49,8 @@ Sumário:
 [Mapa/dungeon novo](#novo-mapa-ou-dungeon) ·
 [Baú](#baú-de-recompensa) ·
 [Mapa de tiles](#editar-o-mapa-de-tiles-no-editor) ·
+[Arte dos tiles](#trocar-a-arte-dos-tiles-pixellab-build_tiles_v6py) ·
+[Pesos de dungeon](#pesos-dos-tiles-de-uma-dungeon) ·
 [Tema da UI](#mudar-o-tema-da-ui-cores-bordas-fonte) ·
 [Input/gamepad](#adicionar-uma-ação-de-input-teclado--gamepad) ·
 [Validações](#rodar-as-validações-headless)
@@ -697,7 +701,8 @@ aproximados observados na v5:
 | `dress_animation` (vestir 1 item em 1 animação) | ≈ 6–10 |
 | Armadura/elmo completo (`make_item` + 5 animações) | ≈ 36–56 |
 | Mob/NPC inteiro (personagem + animações) | ≈ 5–15 |
-| Lote de 64 candidatos de ícone | ≈ 10 |
+| Lote de 64 candidatos de ícone (ou de objetos de mapa) | ≈ 10 |
+| Tileset do mapa (`create_topdown_tileset`, modo **standard**) | **1** por tileset (v6) |
 | `take_apart` (arma "de mão" pelo PixelLab) | ≈ 26 + ≈ 10 do estado — por isso as armas são desenhadas em código |
 
 Lições:
@@ -768,12 +773,20 @@ Exemplo: item `steel_helmet` (já criado em `data/items.json`, ver
    Recria `plb_base` e **todas** as `plb_*` (incluindo as armas desenhadas
    em código) com o mesmo quadro e o pé alinhado. Se aparecer
    `aviso: item '...' sem as animações [...]`, falta um `dress_animation`.
+   Logo depois, limpe de novo o cabelo (o build remonta o `plb_hair` sem
+   essa correção):
+   ```powershell
+   python tools/fix_sheets_v6.py hair
+   ```
+   Confira com `git status assets/chars` que só mudaram as sheets
+   esperadas (+ `plb_hair` idêntico ao commitado).
 6. Em `data/appearance.json` → `items`:
    ```json
    "steel_helmet": {"pl": ["plb_steel_helmet"]}
    ```
-7. Importe (abra o editor ou `--import`), rode o `check_paperdoll.gd` e
-   teste: F5 → equipe o elmo → ande, ataque, use magia e morra.
+7. Importe (abra o editor ou `--import`), rode o `check_paperdoll.gd` e o
+   `check_appearance_v6.gd` (ver [Validações](#rodar-as-validações-headless))
+   e teste: F5 → equipe o elmo → ande, ataque, use magia e morra.
 8. Commit com os PNGs, os `.png.import` e os `.json` de `assets/chars/`.
 
 ### Receita (a2): arma ou escudo novo (`pixellab_held.py`)
@@ -783,48 +796,169 @@ demais). Por isso armas, arcos, cajados e escudos são **pixel art escrita
 em texto** dentro de `tools/pixellab_held.py` e colados na mão do corpo
 quadro a quadro. Custo: **0 gerações**.
 
-1. Em `tools/pixellab_held.py`, no dicionário `WEAPONS`, copie uma entrada
-   parecida (a chave é o `item_id`):
-   ```python
-   "steel_sword": {
-       "kind": "sword",
-       "pal": {"o": OUTLINE, "a": "#d0d4da", "b": "#7a818c", "d": "#4f545c",
-               "G": "#4a3426", "e": "#4a3426", "p": "#6b7078"},
-       "art": [
-           "..o..",
-           ".oao.",
-           ".oab.",
-           # ... lâmina ...
-           "odddo",
-           "..G..",
-           "..e..",
-           "..p..",
-       ],
-   },
-   ```
-   - `kind`: `sword`, `axe`, `staff`, `bow` ou `shield` (define a mão e o
-     ângulo; tabela `KINDS`).
-   - `art`: a arma **apontando para cima**, um caractere por pixel. `.` =
-     vazio; `G` = **empunhadura** (onde fica a mão); as outras letras são
-     cores de `pal`.
-   - Escudo tem três desenhos: `art` (de frente), `back` (de costas) e
-     `side` (de lado).
-2. Monte de novo as sheets com o mesmo ZIP do outfit (passo 4 da receita
+Como o script trata a arte (v6) — entenda antes de desenhar:
+- A grade é desenhada **sem contorno**. O script gira a arma (16 direções,
+  passos de 22,5°) e **só depois** põe o contorno escuro de 1 px em volta.
+  Se você desenhar contorno na grade, ele sai dobrado. (Não existe mais a
+  letra `o`/`OUTLINE` na paleta.)
+- **Toda letra da grade precisa estar em `pal`** (menos `.`), senão o
+  script para com `KeyError`. `G` = **empunhadura**: o pixel que fica na
+  mão (pode ser 1 ou 2×2; ele é pintado com a cor `G` da paleta).
+- A arma é desenhada **apontando para cima**; no golpe ela segue o
+  antebraço sozinha (ângulo suavizado entre quadros).
+
+**Exemplo 1 — espada** (`steel_sword`, já criada em `data/items.json`).
+Em `tools/pixellab_held.py`, dentro de `WEAPONS = {...}`, cole (a chave é
+o `item_id`):
+
+```python
+"steel_sword": {
+    "kind": "sword",
+    "pal": {"a": "#d6dbe0", "m": "#a0a7b0", "b": "#646a74", "w": "#ffffff",
+            "d": "#8c9299", "k": "#50545c", "G": "#3e2c22", "e": "#4e3626", "p": "#8c9299"},
+    "art": [
+        "..w..",
+        "..wb.",
+        "..ab.",
+        "..ab.",
+        "..ab.",
+        "..ab.",
+        "..ab.",
+        "..ab.",
+        "..ab.",
+        "..ab.",
+        "kdddk",
+        "..G..",
+        "..e..",
+        ".ppp.",
+    ],
+},
+```
+
+- `a`/`b` = lado claro/escuro da lâmina, `w` = brilho da ponta, `kdddk` =
+  guarda, `e` = cabo, `ppp` = pomo. Todas as linhas com a **mesma
+  largura** (aqui 5) deixam a grade fácil de ler.
+- `kind`: `sword`, `axe`, `staff`, `bow` ou `shield` — define a mão (arco
+  e escudo na esquerda, o resto na direita) e o ângulo parado (tabela
+  `KINDS`: espada aponta para baixo ao andar; machado e cajado, para cima).
+
+Os exemplos 2 e 3 são itens novos: crie `yew_bow` e `bronze_shield` em
+`data/items.json` antes (ver [Item equipável](#item-equipável)).
+
+**Exemplo 2 — arco** (`yew_bow`). O arco é a **madeira só**, vista de lado
+(leste), barriga para a direita e empunhadura (`GG`) no meio. **Não
+desenhe a corda**: ela é traçada pelo script entre a primeira e a última
+linha (pixel mais à esquerda), com a cor **`s`** da paleta (obrigatória
+em arco), e estica até a mão no `shoot`.
+
+```python
+"yew_bow": {
+    "kind": "bow",
+    "pal": {"w": "#7a5636", "l": "#4c3420", "t": "#cbbd9c", "s": "#bdb4a2", "G": "#30221a"},
+    "art": [
+        "t.....",
+        ".ww...",
+        "..wl..",
+        "...wl.",
+        "...wl.",
+        "....wl",
+        "....GG",
+        "....GG",
+        "....wl",
+        "...wl.",
+        "...wl.",
+        "..wl..",
+        ".ww...",
+        "t.....",
+    ],
+},
+```
+
+(`t` = pontas, `w`/`l` = braço do arco claro/escuro, 2 px de grossura.)
+
+**Exemplo 3 — escudo** (`bronze_shield`). Três desenhos: `art` (de
+frente, sul), `back` (de costas, norte) e `side` — **vista 3/4** do leste
+(oeste é espelho): coluna 0 = borda de trás, última coluna = borda da
+frente, e a face aparecendo no meio. O script encosta o `side` na frente
+do peito em cada quadro.
+
+```python
+"bronze_shield": {
+    "kind": "shield",
+    "pal": {"r": "#6a4a26", "R": "#c8964e", "w": "#a8743a", "v": "#865a2c",
+            "b": "#e0c080", "G": "#e0c080", "y": "#4a3424", "z": "#3a2a1c", "t": "#2a1e16"},
+    "art": [
+        ".RRRRR.",
+        "RwvwvwR",
+        "rwvwvwr",
+        "rwvbvwr",
+        "rwbGbwr",
+        "rwvbvwr",
+        "rwvwvwr",
+        ".rwvwr.",
+        "..rrr..",
+    ],
+    "back": [
+        ".rrrrr.",
+        "rzyzyzr",
+        "rzyzyzr",
+        "rzyzyzr",
+        "rttGttr",
+        "rzyzyzr",
+        "rzyzyzr",
+        ".rzyzr.",
+        "..rrr..",
+    ],
+    "side": [
+        ".RR.",
+        "rwvR",
+        "rwvR",
+        "rwvR",
+        "rwbb",
+        "rGbb",
+        "rwvR",
+        "rwvR",
+        "rwvR",
+        ".rr.",
+    ],
+},
+```
+
+(É o desenho do `wooden_shield` com outra paleta — o jeito mais seguro de
+começar é copiar uma entrada existente do mesmo `kind` e trocar as cores.)
+
+Depois:
+
+1. Monte de novo as sheets com o ZIP do outfit (passo 4 da receita
    anterior; não precisa baixar outro se o corpo não mudou):
    ```powershell
    python tools/build_pixellab.py --outfit outfit.zip plb
+   python tools/fix_sheets_v6.py hair
    ```
-   Cada arma vira **uma sheet com duas camadas**: a da frente (z 40) e a
+   A segunda linha refaz a limpeza do cabelo, que o build desfaz. Cada
+   arma vira **uma sheet com duas camadas**: a da frente (z 40) e a
    `_back` (z −1, atrás do corpo: olhando para o norte, e no leste para a
-   mão esquerda).
-3. `data/appearance.json` → `items` → `"steel_sword": {"pl": ["plb_steel_sword"]}`.
-4. Importe, rode o `check_paperdoll.gd` e teste olhando nas 4 direções e no
-   golpe.
+   mão esquerda). Nome da sheet: `plb_<item_id>`.
+2. `data/appearance.json` → `items` → `"steel_sword": {"pl": ["plb_steel_sword"]}`.
+3. Importe, rode o `check_paperdoll.gd` e teste: F5 → equipe → olhe nas 4
+   direções parado, andando, no golpe (espada/machado/cajado) ou no tiro
+   (arco: a corda deve esticar até a mão) e na morte.
+4. Ficou torto? Ajuste só a grade/paleta e rode o passo 1 de novo — é
+   determinístico. Constantes de ajuste fino no topo do script:
+   `HYSTERESIS` (quanto o ângulo "segura" antes de mudar),
+   `STRING_MAX_PULL` (quanto a corda estica), `BOW_NORTH_CANT` (inclinação
+   do arco no tiro para o norte), `SHIELD_SIDE_OVERLAP` (quanto o escudo
+   de lado entra atrás do peito).
 
 A posição da mão vem de `tools/pixellab_hands.json` (ombro, cotovelo e
 pulso de cada braço em cada quadro, medidos com `estimate_skeleton` no
 corpo nu). Só precisa medir de novo se o **corpo base** ganhar ou trocar
 animações.
+
+> O mesmo build aplica também os retoques de itens vestidos
+> (`fix_worn_items`: gorro de couro sem abas, manto sombrio sem capuz) e
+> apaga o risco acima da cabeça no tiro para o norte do `plb_base`
+> (`fix_bare_shoot_north`). Nada disso gasta geração.
 
 ### Receita (b): mob ou NPC novo (PixelLab)
 
@@ -865,16 +999,68 @@ Exemplo: mob `ghoul`. Custo ≈ 5–15 gerações.
 6. Importe e teste (F5 / `check_journey_v5.gd`). Registre em
    `assets/CREDITS.md`.
 
-> **Ajustes por código (v6):** `tools/fix_sheets_v6.py` corrige sheets e
-> ícones sem gerar no PixelLab (reduzir o lobo, trocar paleta, bote da
-> aranha, perfil do morcego, arcos mais grossos). Ele lê sempre a versão
-> original do git (`SRC_REV`) — rodar de novo dá o mesmo resultado. Se
-> regenerar um desses mobs no PixelLab, tire o id do `FIXES` do script
-> (senão ele volta a sobrescrever com a versão antiga corrigida).
+> ⚠️ **Regerou um mob que o `fix_sheets_v6.py` corrige** (lobo, esqueleto,
+> Guerreiro Esqueleto, aranha, morcego)? Tire o id do `FIXES` do script —
+> senão, ao rodá-lo, ele volta a gravar a versão **antiga** corrigida por
+> cima da nova. Ver a [receita (b2)](#receita-b2-retocar-uma-sheet-ou-ícone-por-código-fix_sheets_v6py).
 
 Ids compostos herdam do "parente": `skeleton_archer` sem entrada usa a de
 `skeleton`. Sem entrada nenhuma, o mob cai no sprite estático ou no
 retângulo colorido — nada quebra.
+
+### Receita (b2): retocar uma sheet ou ícone por código (`fix_sheets_v6.py`)
+
+Antes de gastar gerações para consertar um detalhe (cor errada, tamanho,
+um quadro fraco), tente por código. Na v6 o `tools/fix_sheets_v6.py`
+corrigiu sem gerar nada: lobo grande demais (reduzido de quadro 76 → 60
+px), esqueleto avermelhado (troca de paleta), capa saturada e walk sul
+duro do Guerreiro Esqueleto, bote da aranha, perfil do morcego, pixels
+brancos soltos no cabelo do player, arcos finos nos ícones e o ícone do
+Escudo Arcano. Custo: **0 gerações**.
+
+Como ele funciona:
+- A **entrada é sempre a versão original no git**:
+  `git show <SRC_REV>:assets/chars/<id>.png` (e o `.json`), com
+  `SRC_REV = "3c14878"` (as sheets da v5). A saída sobrescreve
+  `assets/chars/<id>.png/.json` (ou o ícone em `assets/sprites/`). Por
+  isso rodar de novo dá **o mesmo resultado** — não acumula correção em
+  cima de correção.
+- Cada correção é uma função `fix_<id>()` registrada no dicionário
+  `FIXES`. O manifesto corrigido ganha `"v6_fix": "<o que foi feito>"`.
+
+Rodar (na raiz do projeto, precisa de Python + Pillow e do git):
+
+```powershell
+python tools/fix_sheets_v6.py              # todas
+python tools/fix_sheets_v6.py wolf bat     # só algumas (ids sem o prefixo pl_mob_)
+python tools/fix_sheets_v6.py hair         # cabelo do player (plb_hair)
+python tools/fix_sheets_v6.py icons        # ícones de arco e Escudo Arcano
+& $godot --headless --path . --import
+```
+
+Para **acrescentar** uma correção (ex.: clarear o `pl_mob_goblin`):
+
+1. Escreva `def fix_goblin() -> None:` copiando uma parecida — a do
+   `skeleton` é o modelo de troca de paleta: `img, man = load("pl_mob_goblin")`,
+   `recolor(img, fn)` (`fn` recebe `(r, g, b)` e devolve a cor nova ou
+   `None` para manter) e `save("pl_mob_goblin", img, man, "nota")`. Para
+   mexer quadro a quadro use `map_frames(img, man, fn, ["slash"])`
+   (`fn(quadro, anim, direção, coluna)` devolve o quadro novo).
+2. Registre em `FIXES`: `"goblin": fix_goblin,`.
+3. Se a sheet já mudou depois do `SRC_REV` (foi regerada), a entrada do
+   git estaria velha: troque o `SRC_REV` para um commit que tenha a sheet
+   atual **antes** de qualquer correção.
+4. Rode `python tools/fix_sheets_v6.py goblin`, importe e confira no jogo
+   (F5) e no `check_journey_v5.gd`. Commit com PNG e JSON.
+
+⚠️ Cuidados:
+- **Regerou no PixelLab** um mob/ícone que está no `FIXES`? Tire o id de
+  lá (ou troque o `SRC_REV` e revise a correção). Senão a próxima
+  execução sem argumentos grava a versão antiga por cima.
+- **`hair` depois de todo `build_pixellab.py --outfit`**: o build remonta
+  o `plb_hair` a partir do ZIP, sem a limpeza. Se o cabelo for regerado
+  de verdade no PixelLab, troque o `SRC_REV` antes (senão volta o cabelo
+  antigo) e refaça as faixas de cor do criador (receita (d)).
 
 ### Receita (c): ícone novo (32×32)
 
@@ -896,11 +1082,58 @@ num lote só.
 4. Importe (editor ou `--import`) e registre em `assets/CREDITS.md`
    (seção "Ícones (rodada v5)").
 
-> ⚠️ **O script antigo de assets sobrescreve os ícones novos.**
-> `tools/build_assets.py` regrava `assets/sprites/items/` e
-> `assets/sprites/spells/` com a arte antiga (DCSS/procedural). Não rode
-> esse script; se rodou, desfaça com `git checkout -- assets/sprites`.
-> (Os scripts de ícones da v3 foram apagados na v6 pelo mesmo motivo.)
+> Desde a v6 o `tools/build_assets.py` **não mexe** nos ícones (só nos
+> sprites DCSS de reserva e projéteis), e os scripts de ícones da v3 foram
+> apagados. Mas o `fix_sheets_v6.py icons` regrava os 4 ícones de arco e o
+> `arcane_shield` a partir da versão antiga do git: se trocar um desses
+> ícones, tire-o do `fix_icons` (ou não rode `icons`).
+
+### Receita (d): cor nova no criador de personagem
+
+As cores da tela de seleção vêm de `data/character_options.json`; o jogo
+recolore por shader (`assets/shaders/palette_swap.gdshader`), sem arte
+nova. Custo: **0 gerações**. Exemplo: um cabelo **Ruivo-escuro**.
+
+1. Em `data/character_options.json` → `options` → `hair`, copie uma opção
+   e troque `id`, `name`, `swatch` e a rampa:
+   ```json
+   {"id": "ruivo_escuro", "name": "Ruivo-escuro", "swatch": "#7e3420",
+    "ramps": {"plb_hair": ["#401810", "#5a2214", "#7e3420", "#9c4a30"]}}
+   ```
+   - `id`: snake_case, sem acento (vai para o save). `name`: o que aparece
+     na tela. `swatch`: cor do quadradinho.
+   - A rampa precisa ter **o mesmo número de cores** do `src` da regra da
+     sheet (`rules.plb_hair.src` tem 4; `plb_base` 6; `plb_tunic` 6;
+     `plb_pants` 4), **do escuro para o claro** — cada cor ocupa o papel da
+     cor-chave original na mesma posição, então a sombra continua sombra.
+     Tamanho errado = a cor é ignorada (aviso no console).
+   - Pele: grupo `skin`, sheet `plb_base`. Roupa: grupo `outfit`, com
+     rampa para `plb_tunic` **e** `plb_pants` (sem a de `plb_pants`, a
+     calça fica com a cor original).
+   - Opção com `"ramps": {}` = arte original (é o caso dos padrões).
+2. Rode o jogo com um [save alternativo](#rodar-as-validações-headless) para
+   cair na tela de seleção sem apagar o seu save:
+   ```powershell
+   & $godot --path . -- --save-path=C:/temp/teste_v6/
+   ```
+   (apague `C:/temp/teste_v6/` para ver a tela de novo). Escolha a cor e
+   olhe a prévia girando; marque "Ver equipamento inicial" para ver com
+   as peças.
+3. Rode o `check_appearance_v6.gd` ([Validações](#rodar-as-validações-headless)):
+   ele confere quantidades, rampas e se contorno, roupa de baixo e cinto
+   continuam com a cor original.
+4. Mudar o **padrão**: `defaults` no mesmo arquivo. Saves que tinham um id
+   que você **apagou** caem no padrão sem erro.
+
+⚠️ As `rules` (faixa HSV de cada sheet: `hue`, `hue_width`, `sat`, `val`,
+e as cores-chave `src`) foram medidas nas PNGs **atuais** de `plb_base`,
+`plb_hair`, `plb_tunic` e `plb_pants`. Se alguma for **regerada** (ou o
+`build_pixellab.py --outfit` mudar as cores), refaça a análise: liste as
+cores opacas da sheet, ache a faixa que pega só a pele/cabelo/tecido e
+escolha 4–6 cores-chave do escuro ao claro; depois rode o
+`check_appearance_v6.gd`, que **acusa vazamento** (shader pintando
+contorno, roupa de baixo ou cinto). Mudou a conta do shader? Mude também
+a emulação no check.
 
 ### Histórico: LPC (removido na v5)
 
@@ -1164,8 +1397,10 @@ Para uma classe nova, também:
 - o id nos `classes` dos itens e magias que ela deve usar;
 - a aparência em `data/appearance.json` → `classes` (sem ela, usa a do
   cavaleiro). Para o mesmo boneco das outras classes, copie a entrada do
-  `knight` (`plb_base` + calça/botas + `slot_defaults`);
-- o retrato `assets/sprites/player/<class_id>.png` (tela de seleção).
+  `knight` (`plb_base` + calça/botas + `slot_defaults`). O retrato do card
+  na seleção é esse mesmo boneco (v6) — não precisa de PNG; o
+  `assets/sprites/player/<class_id>.png` só é usado se a classe não tiver
+  sheets.
 
 ## Adicionar um sprite estático
 
@@ -1191,11 +1426,10 @@ novo no PixelLab, veja a [receita (c)](#receita-c-ícone-novo-3232).)
    CC-BY-SA/GPL com créditos). Registre a origem em `assets/CREDITS.md`.
    Não use sprites do Tibia nem de outros jogos comerciais.
 
-> ⚠️ Os sprites DCSS foram gerados por `tools/build_assets.py` (os scripts
-> de ícones da v3 foram apagados na v6). Rodar esse script de novo
-> **sobrescreve os ícones PixelLab da v5** em
-> `assets/sprites/items/` e `assets/sprites/spells/` (desfaça com
-> `git checkout -- assets/sprites`).
+> Os sprites DCSS de reserva (`mobs/`, `player/`, `npcs/`) e os projéteis
+> (`fx/`) são gerados por `tools/build_assets.py`. Desde a v6 ele **não**
+> toca nos ícones (`items/`, `spells/`) nem no atlas do mapa; rodá-lo de
+> novo só regrava esses sprites de reserva.
 
 ## Novo mapa ou dungeon
 
@@ -1207,7 +1441,8 @@ Exemplo: uma dungeon `mine` (Mina). Todo mapa é uma cena
      copie a entrada `crypt` de `DUNGEONS` com a chave `mine`: `scene`
      (`res://scenes/world/mine_tiles.tscn`), `root_name` (`MineTiles`),
      `size` (células), `seed`, `room_shape` (`rect` ou `ellipse`), `floor`
-     e `wall` (`[[tiles], [pesos]]`), `torch_chance`, `corner_decor`,
+     e `wall` (`[[tiles], [pesos]]`, ver [Pesos dos tiles](#pesos-dos-tiles-de-uma-dungeon)),
+     `torch_chance`, `corner_decor`,
      `rooms` (`[canto_min, canto_max]` em células; a 1ª é a entrada e a
      última a do chefe) e `corridors` (polilinhas, 3 tiles de largura).
      Rode:
@@ -1315,6 +1550,110 @@ Passo a passo:
    **nessa** cena, não na de tiles.
 9. Rode o checador e o jogo. Para ver colisões no jogo: **Debug → Visible
    Collision Shapes** antes do F5.
+
+## Trocar a arte dos tiles (PixelLab, `build_tiles_v6.py`)
+
+Desde a v6 o atlas `assets/tiles/world_tiles.png` (8×6 tiles de 32 px) é
+**arte PixelLab** montada por `tools/build_tiles_v6.py` a partir das fontes
+baixadas em `assets/tiles/src_v6/` (a pasta tem `.gdignore`: o Godot não
+importa nada dali). O layout (nome do tile → coluna/linha) **não muda**,
+então trocar a arte não exige repintar mapas nem refazer colisão.
+
+| Fonte em `src_v6/` | O que é | Custo no PixelLab |
+|---|---|---|
+| `ts_<nome>.png` + `ts_<nome>.json` | tileset Wang `create_topdown_tileset`, modo **standard**, 32 px, sem transição — o script só usa os 2 tiles "cheios" (todo-`lower` e todo-`upper`) | **1 geração por tileset** (2 terrenos) |
+| `objects/frame_NN.png` | 64 candidatos 32×32 de **um** `create_1_direction_object` (vista top-down) | ≈ 10 por lote |
+
+Remontar o atlas (Python + Pillow; não precisa de rede):
+
+```powershell
+python tools/build_tiles_v6.py
+& $godot --headless --path . --import
+```
+
+É determinístico (semente fixa): sem mudar nada, sai o mesmo PNG.
+
+**Trocar a arte de um terreno** (ex.: grama mais variada):
+
+1. No PixelLab, gere um tileset com `create_topdown_tileset` modo
+   **standard** (1 geração; confira com `estimate=true`), 32 px, sem
+   transição, com os dois terrenos em `lower_description` e
+   `upper_description` (descreva o estilo: medieval sombrio, sem copiar
+   outro jogo).
+2. Baixe o PNG e o JSON de metadados do tileset (`get_topdown_tileset`
+   mostra os links) e salve por cima dos antigos com o mesmo nome, ex.:
+   `assets/tiles/src_v6/ts_grass_dirt.png` e `.json`. (Nome novo? Use
+   `ts_<nome>` e aponte para ele em `TERRAINS`.)
+3. Em `tools/build_tiles_v6.py`:
+   - `TERRAINS`: `"grass": ("grass_dirt", "upper")` = o terreno `grass`
+     vem do tile todo-`upper` desse tileset. **O PixelLab às vezes troca
+     lower/upper** — olhe o PNG e corrija o lado aqui.
+   - Em `build()`, `grade(..., sat=, val=, warm=)` ajusta saturação,
+     brilho e um leve desvio de cor para casar com o resto; as variações
+     `_1`/`_2` são detalhes pintados no meio do tile (`tufts`, `pebbles`,
+     `cracks`, `moss`, `ripples`), sem mexer nas bordas — assim tudo
+     continua emendando.
+4. Rode o script, importe e olhe no jogo (F5). Rode o
+   `check_tile_collisions.gd` (não deve mudar nada).
+5. Registre o id do tileset novo em `assets/CREDITS.md` (seção "Tiles do
+   mapa (rodada v6)") e faça commit das fontes junto com o atlas.
+
+**Trocar um objeto** (árvore, baú, porta…): gere um lote
+`create_1_direction_object` (vista top-down, 32 px, ≈ 10 gerações, até 64
+candidatos — junte vários objetos num lote), salve os candidatos em
+`src_v6/objects/frame_NN.png` e aponte o tile para o índice escolhido em
+`OBJECTS` (ex.: `"chest": 37`). `SHADOW` diz quais objetos ganham sombra
+no chão.
+
+**Acrescentar um tile novo** (nome que ainda não existe): há 4 posições
+livres na última linha do atlas (colunas 4–7 da linha 5). Precisa:
+1. criar a imagem em `build()` e pôr o nome no `LAYOUT` do
+   `build_tiles_v6.py`;
+2. o mesmo nome e coordenada em `TILES` de `tools/build_town_tiles.gd`
+   (com o tipo de colisão: `"full"`, `"obj"` ou nenhum) e, se for usado em
+   dungeon, em `T` de `tools/build_dungeons.gd`;
+3. recriar o TileSet: `& $godot --headless --path . --script res://tools/build_town_tiles.gd -- --tileset`.
+   ⚠️ Esse comando **também regrava** `scenes/world/town_tiles.tscn`; se
+   você editou a cidade à mão, desfaça só a cena depois:
+   `git checkout -- scenes/world/town_tiles.tscn`.
+
+Ressalvas conhecidas (v6): tiles standard saem em vista **high top-down**
+(os personagens são low top-down); não há transição entre terrenos (as
+bordas são retas) nem autotile de parede; o `door_open` das casas mostra a
+pedra da muralha. Ver o devlog.
+
+## Pesos dos tiles de uma dungeon
+
+As dungeons (`tools/build_dungeons.gd`, dicionário `DUNGEONS`) sorteiam o
+chão e a parede de cada célula por **pesos**:
+
+```gdscript
+"floor": [["crypt_floor_0", "crypt_floor_1"], [3, 1]],
+"wall": [["crypt_wall_0", "brick_gray_0", "brick_gray_1"], [6, 1.75, 0.25]],
+```
+
+- Cada tile sai com chance `peso ÷ soma dos pesos`. Ex.: a parede da
+  Cripta é `crypt_wall_0` 75%, `brick_gray_0` ~22% e o nicho com caveira
+  `brick_gray_1` ~3% (na v6 o QA baixou de 6/1/1 → 6/1,75/0,25: 166 → 38
+  nichos).
+- O sorteio gasta **um número aleatório por célula** seja qual for o
+  peso. Então **mudar só os pesos mantém o mapa** (salas, corredores,
+  tochas, colisão): só troca qual tile de parede/chão aparece em cada
+  célula. Mudar `seed`, `rooms` ou `corridors` gera outro mapa.
+- Caverna: `"floor": [["dirt_0", "dirt_1", "limestone"], [8, 3, 1]]` — o
+  `limestone` no chão da caverna parece parede (ressalva da v6); para
+  tirá-lo, baixe o peso dele para 0.
+
+Depois de mudar, regenere a dungeon e confira:
+
+```powershell
+& $godot --headless --path . --script res://tools/build_dungeons.gd -- crypt
+& $godot --headless --path . --script res://tools/check_tile_collisions.gd
+```
+
+⚠️ Isso **sobrescreve** `scenes/world/crypt_tiles.tscn` (perde edições
+feitas à mão no editor). Faça commit antes; `git diff --stat` deve mostrar
+só a cena da dungeon.
 
 ## Mudar o tema da UI (cores, bordas, fonte)
 
@@ -1475,13 +1814,25 @@ New-Item -ItemType Directory -Force $qa | Out-Null
 #    ícones nas telas. Recusa rodar no save padrão.
 & $godot --headless --path . --script res://tools/check_journey_v5.gd -- --save-path=$qa/
 "código de saída: $LASTEXITCODE"
+
+# 7) Criador de personagem (v6): opções de cor, padrão, shader só nas
+#    camadas certas, contorno/roupa de baixo/cinto sem mudar de cor, tela
+#    de seleção, salvar/carregar e save antigo (v1). Recusa o save padrão.
+& $godot --headless --path . --script res://tools/check_appearance_v6.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
 ```
 
 Os passos 5 e 6 imprimem `FALHOU: <o quê>` para cada problema e saem com
 código 1 se algo falhar (0 = tudo certo). Na entrega da v5 a jornada
 fechou com **1026 checagens ok** e nenhuma falha. Rode o 5 sempre que mexer
-em `assets/chars/` ou na seção `items`/`classes` do `appearance.json`, e o
-6 antes de dar uma rodada por terminada.
+em `assets/chars/` ou na seção `items`/`classes` do `appearance.json`, o 7
+sempre que mexer em `data/character_options.json`, no shader ou nas sheets
+`plb_base`/`plb_hair`/`plb_tunic`/`plb_pants`, e o 6 antes de dar uma
+rodada por terminada (com o 7).
+
+Para testar **jogando** (não headless) sem mexer no seu save, ver o README
+→ "Testar sem mexer no seu save"; para ganhar ouro e pontos de talento na
+hora, o README → "Modo de teste" (`data/debug.json`, F10).
 
 Saída do passo 2 quando está tudo certo: uma linha por mapa
 (`[res://scenes/world/world_town.tscn] N pontos checados (M spawners), 0
@@ -1527,8 +1878,10 @@ Observações:
   (cidade) e `... --script res://tools/build_dungeons.gd` (dungeons; passe
   `-- crypt` ou `-- cave` para gerar só uma).
 - Regenerar arte: personagens → [Aparência (PixelLab)](#aparência-dos-personagens-pixellab)
-  (`python tools/build_pixellab.py …`); DCSS → `assets/CREDITS.md`
-  (`python tools/build_assets.py "<pasta do pack>"` — **sobrescreve os
-  ícones PixelLab**, ver [Sprite estático](#adicionar-um-sprite-estático));
+  (`python tools/build_pixellab.py …` e depois `python tools/fix_sheets_v6.py`);
+  atlas do mapa → [Arte dos tiles](#trocar-a-arte-dos-tiles-pixellab-build_tiles_v6py)
+  (`python tools/build_tiles_v6.py`); sprites DCSS de reserva e projéteis →
+  `assets/CREDITS.md` (`python tools/build_assets.py "<pasta do pack>"`;
+  desde a v6 não toca em ícones nem no atlas);
   partículas de VFX → `python tools/build_vfx_textures.py` + `--import`;
   tema da UI → [Mudar o tema da UI](#mudar-o-tema-da-ui-cores-bordas-fonte).
