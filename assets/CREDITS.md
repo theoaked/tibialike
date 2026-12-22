@@ -117,9 +117,9 @@ PixelLab (https://pixellab.ai/termsofservice).
   `4f7c2f5c-8db1-44e4-b3b5-ae8b895714f9` (lote C: arcos e escudo arcano).
 - Pós-processo: só o alfa foi binarizado (≥128 opaco, senão transparente);
   nenhum redimensionamento.
-- Os ícones antigos (DCSS / procedurais / `tools/build_item_icons_v3.py` e
-  `tools/build_spell_icons_v3.py`) foram substituídos. Rodar de novo
-  `tools/build_assets.py` ou esses scripts **sobrescreve** os ícones PixelLab.
+- Os ícones antigos (DCSS / procedurais) foram substituídos; os scripts de
+  ícones da v3 foram apagados na v6. Rodar de novo `tools/build_assets.py`
+  **sobrescreve** os ícones PixelLab.
 
 ## Interface — tema medieval (rodada v4)
 

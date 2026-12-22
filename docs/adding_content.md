@@ -889,11 +889,11 @@ num lote só.
 4. Importe (editor ou `--import`) e registre em `assets/CREDITS.md`
    (seção "Ícones (rodada v5)").
 
-> ⚠️ **Os scripts antigos de ícones sobrescrevem os ícones novos.**
-> `tools/build_assets.py`, `tools/build_item_icons_v3.py` e
-> `tools/build_spell_icons_v3.py` regravam `assets/sprites/items/` e
+> ⚠️ **O script antigo de assets sobrescreve os ícones novos.**
+> `tools/build_assets.py` regrava `assets/sprites/items/` e
 > `assets/sprites/spells/` com a arte antiga (DCSS/procedural). Não rode
-> esses scripts; se rodou, desfaça com `git checkout -- assets/sprites`.
+> esse script; se rodou, desfaça com `git checkout -- assets/sprites`.
+> (Os scripts de ícones da v3 foram apagados na v6 pelo mesmo motivo.)
 
 ### Histórico: LPC (removido na v5)
 
@@ -1184,9 +1184,9 @@ novo no PixelLab, veja a [receita (c)](#receita-c-ícone-novo-3232).)
    CC-BY-SA/GPL com créditos). Registre a origem em `assets/CREDITS.md`.
    Não use sprites do Tibia nem de outros jogos comerciais.
 
-> ⚠️ Os sprites DCSS foram gerados por `tools/build_assets.py` (e os ícones
-> v3 por `tools/build_item_icons_v3.py` / `tools/build_spell_icons_v3.py`).
-> Rodar esses scripts de novo **sobrescreve os ícones PixelLab da v5** em
+> ⚠️ Os sprites DCSS foram gerados por `tools/build_assets.py` (os scripts
+> de ícones da v3 foram apagados na v6). Rodar esse script de novo
+> **sobrescreve os ícones PixelLab da v5** em
 > `assets/sprites/items/` e `assets/sprites/spells/` (desfaça com
 > `git checkout -- assets/sprites`).
 

@@ -41,8 +41,12 @@ const MAX_NUMBERS := 40
 ## z_index dos efeitos "por cima" (no Main) e dos números.
 const Z_TOP := 5
 const Z_NUMBERS := 20
-## Altura (px) acima da origem do personagem onde nascem os números.
+## Altura mínima (px) acima da origem do personagem onde nascem os números.
+## v6: com sheet PixelLab o número nasce acima do topo real da arte
+## (`CharacterVisual.visual_top()` + NUMBER_HEAD_GAP) — chefes de 48 px
+## ficavam com o número no meio do corpo.
 const NUMBER_HEIGHT := 20.0
+const NUMBER_HEAD_GAP := 4.0
 const NUMBER_STACK_TIME := 0.35
 ## "Tranco" visual do alvo atingido (px / s). Só mexe no nó `Visual`.
 const KNOCK_DIST := 3.0
@@ -499,7 +503,21 @@ func _number_pos(who: Node2D) -> Vector2:
 	who.set_meta("_vfx_num_t", now)
 	who.set_meta("_vfx_num_n", n)
 	var side := 0.0 if n == 0 else (7.0 if n % 2 == 1 else -7.0)
-	return who.global_position + Vector2(side, -NUMBER_HEIGHT - 7.0 * mini(n, 4))
+	return who.global_position + Vector2(side, -_number_height(who) - 7.0 * mini(n, 4))
+
+## Altura do número: acima da cabeça real (visual_top) quando há sheet;
+## senão o NUMBER_HEIGHT fixo. Desconta o tranco em curso do Visual (_knock)
+## para o número não pular junto. visual_top() já é cacheado no visual.
+func _number_height(who: Node2D) -> float:
+	var h := NUMBER_HEIGHT
+	var visual := who.get_node_or_null("Visual") as Node2D
+	if visual and visual.has_method("visual_top"):
+		var vt := float(visual.call("visual_top"))
+		if not is_nan(vt):
+			var base: Vector2 = visual.get_meta("_vfx_knock_base", visual.position)
+			vt -= visual.position.y - base.y
+			h = maxf(h, -vt + NUMBER_HEAD_GAP)
+	return h
 
 ## Tranco visual: empurra só o nó `Visual` alguns px pra longe da origem do
 ## golpe e volta. O corpo físico (e a grade) não se mexe.
