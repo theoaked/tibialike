@@ -169,6 +169,7 @@
 		"cooldown": 4.0,
 		"skill_track": "magic",
 		"color": [1.0, 0.35, 0.1],
+		"impact_delay": 0.35,
 		"vfx": { "cast": "fire_cast", "area": "meteor" },
 		"classes": ["mage"]
 	},
@@ -213,6 +214,7 @@
 		"cooldown": 5.0,
 		"skill_track": "ranged",
 		"color": [0.9, 0.8, 0.4],
+		"impact_delay": 0.3,
 		"vfx": { "cast": "bow_cast", "area": "arrow_rain" },
 		"classes": ["paladin"]
 	},

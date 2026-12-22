@@ -1,20 +1,67 @@
 extends Node
 ## Save/load em JSON. Orquestra: pede serialize() ao player e ao QuestLog,
 ## junta com flags do GameState e o estado do mundo (WorldManager: map_id,
-## baús abertos, chefes derrotados) e escreve em `user://save_slot_1.json`.
-## No load faz o caminho inverso.
+## baús abertos, chefes derrotados) e escreve em `save_path` (padrão
+## `user://save_slot_1.json`). No load faz o caminho inverso.
 ##
 ## No Windows, `user://` é `%APPDATA%\Godot\app_userdata\TibiaLikeRPG\`.
+##
+## SAVE ALTERNATIVO (testes, QA, partidas descartáveis): o arquivo pode ser
+## trocado sem mexer no save do jogador, nesta ordem de prioridade:
+##   1. argumento de usuário na linha de comando (depois do `--`):
+##        Godot --path . -- --save-path=C:/temp/qa/save.json
+##        Godot --path . --headless --script res://x.gd -- --save-path=C:/temp/qa/
+##   2. variável de ambiente `TIBIA_SAVE_PATH` (mesmo formato).
+##   3. padrão `user://save_slot_1.json`.
+## O valor pode ser um arquivo (`.json`) ou um diretório (termina em `/` ou
+## `\`, ou já existe como pasta) — nesse caso usa `save_slot_1.json` dentro
+## dele. Aceita caminho absoluto, `user://...` ou relativo (vira relativo a
+## `user://`, nunca grava dentro do projeto). A pasta é criada no primeiro
+## save. `is_default_path()` diz se é o padrão (as suítes de teste se recusam
+## a rodar nesse caso). Sem argumento nem variável, nada muda.
 
 const SAVE_PATH := "user://save_slot_1.json"
+const SAVE_FILE_NAME := "save_slot_1.json"
 const SAVE_VERSION := 1
+const CMDLINE_ARG := "--save-path="
+const ENV_VAR := "TIBIA_SAVE_PATH"
+
+## Arquivo efetivamente usado (ver cabeçalho). Resolvido no _init.
+var save_path: String = SAVE_PATH
+
+func _init() -> void:
+	save_path = resolve_save_path(OS.get_cmdline_user_args(), OS.get_environment(ENV_VAR))
+	if not is_default_path():
+		print("SaveSystem: usando save alternativo em ", save_path)
+
+## Calcula o arquivo de save a partir dos argumentos de usuário e do valor da
+## variável de ambiente (vazio = não definida). Sem efeitos colaterais.
+static func resolve_save_path(user_args: PackedStringArray, env_value: String) -> String:
+	var raw := ""
+	for arg in user_args:
+		if arg.begins_with(CMDLINE_ARG):
+			raw = arg.substr(CMDLINE_ARG.length()).strip_edges()
+	if raw.is_empty():
+		raw = env_value.strip_edges()
+	if raw.is_empty():
+		return SAVE_PATH
+	raw = raw.replace("\\", "/")
+	# Relativo vira relativo ao user:// (nunca grava dentro do projeto).
+	if raw.is_relative_path() and not raw.contains("://"):
+		raw = "user://" + raw
+	if raw.ends_with("/") or DirAccess.dir_exists_absolute(raw):
+		raw = raw.trim_suffix("/") + "/" + SAVE_FILE_NAME
+	return raw
+
+func is_default_path() -> bool:
+	return save_path == SAVE_PATH
 
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return FileAccess.file_exists(save_path)
 
 func delete_save() -> void:
 	if has_save():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 
 func save_game() -> bool:
 	var player := _get_player()
@@ -30,9 +77,10 @@ func save_game() -> bool:
 		# Mapa atual + baús abertos + chefes derrotados (WorldManager).
 		"world": WorldManager.serialize(),
 	}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(save_path).get_base_dir())
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
-		push_error("SaveSystem.save_game: não consegui abrir %s para escrita." % SAVE_PATH)
+		push_error("SaveSystem.save_game: não consegui abrir %s para escrita." % save_path)
 		return false
 	f.store_string(JSON.stringify(data, "\t"))
 	return true
@@ -40,13 +88,13 @@ func save_game() -> bool:
 func load_game() -> bool:
 	if not has_save():
 		return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f := FileAccess.open(save_path, FileAccess.READ)
 	if f == null:
-		push_error("SaveSystem.load_game: não consegui abrir %s." % SAVE_PATH)
+		push_error("SaveSystem.load_game: não consegui abrir %s." % save_path)
 		return false
 	var parsed = JSON.parse_string(f.get_as_text())
 	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("SaveSystem.load_game: JSON inválido em %s." % SAVE_PATH)
+		push_error("SaveSystem.load_game: JSON inválido em %s." % save_path)
 		return false
 	var data: Dictionary = parsed
 	if int(data.get("version", 0)) != SAVE_VERSION:

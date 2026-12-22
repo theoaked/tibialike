@@ -44,6 +44,8 @@ signal stepped(cell: Vector2i)
 @export var enemy_id: String = "rat"
 @export var move_speed: float = 60.0
 @export var aggro_range: float = 220.0
+## Só vale para mobs ranged (distância de tiro em px). Corpo a corpo, na
+## grade v4, ataca quando está num tile vizinho (cell_distance <= 1).
 @export var attack_range: float = 28.0
 @export var attack_damage: int = 4
 @export var attack_cooldown: float = 1.4

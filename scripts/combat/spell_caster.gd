@@ -238,21 +238,21 @@ func _cast_self_heal(spell: Dictionary, stats: Stats) -> void:
 ## o centro é o ponto mirado (Meteoro, Chuva de Flechas), limitado a `range`.
 ## Acerta todos os inimigos do grupo "enemy" dentro de `radius` — por
 ## distância, sem física. `slow` opcional deixa os atingidos lentos.
+## `impact_delay` (s) opcional: o dano espera a queda visual (meteoro cai
+## ~0,35 s) — quem estiver no raio NA HORA do impacto é atingido. O timer
+## pausa junto com o jogo; troca de mapa no meio (VFX.map_serial) cancela.
 func _cast_area(spell: Dictionary, owner_node: Node, stats: Stats, direction: Vector2) -> void:
 	var origin: Vector2 = (owner_node as Node2D).global_position
 	if bool(spell.get("at_aim", false)):
 		origin = _aim_point(owner_node, origin, direction, float(spell.get("range", 200)))
 	var radius := float(spell.get("radius", 64))
-	var slow: Dictionary = spell.get("slow", {})
-	var status_fx := VFX.spell_vfx(spell, "status")
-	for enemy in owner_node.get_tree().get_nodes_in_group("enemy"):
-		if not (enemy is Node2D) or not enemy.has_node("Stats"):
-			continue
-		if (enemy as Node2D).global_position.distance_to(origin) <= radius:
-			(enemy.get_node("Stats") as Stats).take_damage(_spell_damage(spell, stats), owner_node)
-			if not slow.is_empty() and enemy.has_method("apply_slow"):
-				enemy.apply_slow(float(slow.get("factor", 1.0)), float(slow.get("duration", 0.0)))
-				VFX.spawn(status_fx, (enemy as Node2D).global_position, {"target": enemy, "duration": float(slow.get("duration", 0.0))})
+	var delay := float(spell.get("impact_delay", 0.0))
+	if delay > 0.0:
+		# Conectado a um método deste nó: se o player sumir, a conexão cai junto.
+		var timer := get_tree().create_timer(delay, false)
+		timer.timeout.connect(_area_impact.bind(spell, origin, radius, VFX.map_serial()))
+	else:
+		_apply_area_damage(spell, owner_node, stats, origin, radius)
 	# Visual da área: efeito do campo `vfx.area`; sem ele, o anel simples.
 	if VFX.spawn(VFX.spell_vfx(spell, "area"), origin, {"radius": radius, "dir": direction}) != null:
 		return
@@ -262,6 +262,34 @@ func _cast_area(spell: Dictionary, owner_node: Node, stats: Stats, direction: Ve
 	fx.radius = radius
 	fx.color = Color(color_arr[0], color_arr[1], color_arr[2])
 	owner_node.get_tree().current_scene.add_child(fx)
+
+## Impacto atrasado (`impact_delay`): só aplica se ainda estamos no mesmo
+## mapa e o dono continua vivo na árvore.
+func _area_impact(spell: Dictionary, origin: Vector2, radius: float, serial: int) -> void:
+	if serial != VFX.map_serial() or not is_inside_tree():
+		return
+	var owner_node := get_parent()
+	if owner_node == null:
+		return
+	var stats := owner_node.get_node_or_null("Stats") as Stats
+	if stats == null or stats.is_dead:
+		return
+	_apply_area_damage(spell, owner_node, stats, origin, radius)
+
+func _apply_area_damage(spell: Dictionary, owner_node: Node, stats: Stats, origin: Vector2, radius: float) -> void:
+	var slow: Dictionary = spell.get("slow", {})
+	var status_fx := VFX.spell_vfx(spell, "status")
+	for enemy in owner_node.get_tree().get_nodes_in_group("enemy"):
+		if not (enemy is Node2D) or not is_instance_valid(enemy) or not enemy.has_node("Stats"):
+			continue
+		var est := enemy.get_node("Stats") as Stats
+		if est.is_dead:
+			continue
+		if (enemy as Node2D).global_position.distance_to(origin) <= radius:
+			est.take_damage(_spell_damage(spell, stats), owner_node)
+			if not slow.is_empty() and enemy.has_method("apply_slow"):
+				enemy.apply_slow(float(slow.get("factor", 1.0)), float(slow.get("duration", 0.0)))
+				VFX.spawn(status_fx, (enemy as Node2D).global_position, {"target": enemy, "duration": float(slow.get("duration", 0.0))})
 
 ## Ponto mirado pra magias `at_aim`: `dono.get_aim_point(range)` se existir,
 ## senão `DEFAULT_AIM_DISTANCE` na direção da mira.
