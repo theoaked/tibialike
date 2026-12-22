@@ -7,12 +7,15 @@ extends Node
 ## é resolvida por `priority` (maior vence; empate = ordem do arquivo). Região
 ## sem `rects` cobre o mapa inteiro (use priority 0 como "fundo" do mapa).
 ## Na parte 2 (overworld grande) basta adicionar regiões do mapa novo com
-## retângulos por bioma/cidade/dungeon — nada muda no código.
+## retângulos por bioma/cidade/dungeon — nada muda no código. `region_at` usa
+## um índice por mapa + grade espacial (ver "índice" abaixo): centenas de
+## regiões custam o mesmo que dez.
 ##
 ## API:
 ##   region_at(map_id, cell) -> Dictionary   ({} = sem região)
 ##   region_at_world(map_id, pos) / region_of_node(node) / current_region()
 ##   get_region(id) -> Dictionary
+##   set_regions(list) / reload() / rebuild_index()   (testes, mapa sintético)
 ##   level_range(region) -> Vector2i (x = min, y = max)
 ##   biome(region) / loot_biome(region) / tier(region) / is_safe(region)
 ##   roll_level(region, rng) -> int        (sorteio uniforme na faixa)
@@ -77,6 +80,7 @@ func _load() -> void:
 		var pb := int(b[0].get("priority", 0))
 		return pa > pb if pa != pb else a[1] < b[1])
 	regions = indexed.map(func(e): return e[0])
+	rebuild_index()
 	var lt: Variant = _read_json(LOOT_TIERS_PATH)
 	loot_tiers = lt if lt is Dictionary else {}
 
@@ -87,10 +91,109 @@ func _read_json(path: String) -> Variant:
 		return null
 	return JSON.parse_string(f.get_as_text())
 
+## Troca a lista de regiões (testes / mapa sintético) e reindexa. A ordem
+## por prioridade é refeita aqui, igual ao `_load`.
+func set_regions(list: Array) -> void:
+	var indexed: Array = []
+	for i in list.size():
+		if list[i] is Dictionary and (list[i] as Dictionary).has("id"):
+			indexed.append([list[i], i])
+	indexed.sort_custom(func(a, b):
+		var pa := int(a[0].get("priority", 0))
+		var pb := int(b[0].get("priority", 0))
+		return pa > pb if pa != pb else a[1] < b[1])
+	regions = indexed.map(func(e): return e[0])
+	rebuild_index()
+
+## Recarrega data/regions.json (desfaz `set_regions`).
+func reload() -> void:
+	_load()
+
+# ------------------------------------------------------------------ índice (v7 parte 2)
+#
+# `region_at` é chamado por spawner/mob a cada spawn e pelo aviso de perigo
+# 4×/s — com centenas de regiões no overworld, varrer tudo seria caro. O
+# índice separa as regiões por mapa e, dentro do mapa, por "balde" de
+# BUCKET×BUCKET células: cada balde guarda só os retângulos que encostam
+# nele, já na ordem de prioridade (`rank` = posição em `regions`). Uma
+# consulta olha 1 balde (poucos retângulos) + a primeira região "mapa
+# inteiro" (sem rects) do mapa. O resultado é idêntico à busca linear antiga.
+
+const BUCKET := 16
+
+## map_id -> {full_rank: int (-1 = nenhuma), buckets: {Vector2i: Array[[rank, Rect2i]]}}
+var _index: Dictionary = {}
+var _index_src: Array = []        # a Array `regions` indexada (detecta troca)
+var _by_id: Dictionary = {}       # id -> região (a 1ª com o id, como antes)
+var _index_size: int = -1
+
+## Reconstrói o índice (chame depois de mexer em `regions` à mão; trocar a
+## Array inteira ou mudar o tamanho é detectado sozinho).
+func rebuild_index() -> void:
+	_index = {}
+	_by_id = {}
+	for rank in regions.size():
+		var r: Dictionary = regions[rank]
+		if not _by_id.has(String(r["id"])):
+			_by_id[String(r["id"])] = r
+		var mid := String(r.get("map", ""))
+		if not _index.has(mid):
+			_index[mid] = {"full_rank": -1, "buckets": {}}
+		var mi: Dictionary = _index[mid]
+		var rects: Array = r.get("rects", [])
+		if rects.is_empty():
+			if int(mi["full_rank"]) < 0:
+				mi["full_rank"] = rank
+			continue
+		var buckets: Dictionary = mi["buckets"]
+		for rc in rects:
+			if not (rc is Array and rc.size() >= 4):
+				continue
+			var rect := Rect2i(int(rc[0]), int(rc[1]), int(rc[2]), int(rc[3]))
+			if rect.size.x <= 0 or rect.size.y <= 0:
+				continue
+			var b0 := _bucket_of(rect.position)
+			var b1 := _bucket_of(rect.end - Vector2i.ONE)
+			for by in range(b0.y, b1.y + 1):
+				for bx in range(b0.x, b1.x + 1):
+					var key := Vector2i(bx, by)
+					if not buckets.has(key):
+						buckets[key] = []
+					# Ranks crescem no laço externo: o balde já fica ordenado.
+					(buckets[key] as Array).append([rank, rect])
+	_index_src = regions
+	_index_size = regions.size()
+
+func _bucket_of(cell: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(cell.x) / BUCKET), floori(float(cell.y) / BUCKET))
+
+func _ensure_index() -> void:
+	if _index_size != regions.size() or not is_same(_index_src, regions):
+		rebuild_index()
+
 # ------------------------------------------------------------------ consulta
 
-## Região do `cell` no mapa `map_id` ({} se nenhuma cobre).
+## Região do `cell` no mapa `map_id` ({} se nenhuma cobre). Prioridade:
+## maior `priority` vence; empate = ordem do arquivo; região sem rects =
+## mapa inteiro (compete pela mesma regra).
 func region_at(map_id: String, cell: Vector2i) -> Dictionary:
+	_ensure_index()
+	var mi: Dictionary = _index.get(map_id, {})
+	if mi.is_empty():
+		return {}
+	var best := int(mi["full_rank"])
+	var list: Array = (mi["buckets"] as Dictionary).get(_bucket_of(cell), [])
+	for e: Array in list:
+		var rank: int = e[0]
+		if best >= 0 and rank > best:
+			break
+		if (e[1] as Rect2i).has_point(cell):
+			best = rank
+			break
+	return regions[best] if best >= 0 else {}
+
+## Versão antiga (busca linear) — referência para testes de equivalência.
+func region_at_linear(map_id: String, cell: Vector2i) -> Dictionary:
 	for r: Dictionary in regions:
 		if String(r.get("map", "")) != map_id:
 			continue
@@ -131,10 +234,8 @@ func current_region() -> Dictionary:
 	return region_at_world(_map_id(), p.global_position)
 
 func get_region(id: String) -> Dictionary:
-	for r: Dictionary in regions:
-		if String(r["id"]) == id:
-			return r
-	return {}
+	_ensure_index()
+	return _by_id.get(id, {})
 
 func level_range(region: Dictionary) -> Vector2i:
 	var lv: Array = region.get("level", [1, 1])
