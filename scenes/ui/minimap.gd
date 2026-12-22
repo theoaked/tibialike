@@ -22,6 +22,8 @@ class_name Minimap
 ## Modos (tecla N / L3, ação "toggle_minimap"): MINI (zoom fixo centrado no
 ## player) → BIG (mapa inteiro no centro da tela) → HIDDEN → MINI...
 ## (v7 parte 2: a tecla M passou para o mapa-múndi, `scenes/ui/world_map.*`.)
+## No modo BIG a névoa do MapFog cobre o que ainda não foi visitado (como no
+## mapa-múndi) e as saídas escondidas na névoa não aparecem.
 
 enum Mode { MINI, BIG, HIDDEN }
 
@@ -35,6 +37,7 @@ const C_BORDER := Color(0.85, 0.78, 0.55, 0.95)
 const C_PLAYER := Color(1, 1, 1)
 const C_NPC := Color(0.35, 0.75, 1.0)
 const C_EXIT := Color(0.3, 1.0, 0.95)
+const C_FOG := Color(0.06, 0.05, 0.04, 1.0)
 const C_ENEMY := {
 	"normal": Color(0.95, 0.25, 0.2),
 	"elite": Color(0.85, 0.88, 0.95),
@@ -71,6 +74,12 @@ var _facing := Vector2.DOWN
 var markers: Array = []
 var _refresh_t: float = 0.0
 var _mini_offsets: Array = []
+## Névoa do modo BIG (MapFog.fog_image), refeita quando algo é descoberto.
+var _fog_tex: ImageTexture
+var _fog_origin := Vector2i.ZERO
+var _fog_size := Vector2i.ZERO
+var _fog_dirty := true
+var _fog_map := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -80,6 +89,9 @@ func _ready() -> void:
 	if EventBus.has_signal("map_changed"):
 		EventBus.connect("map_changed", _on_map_changed)
 	reload.call_deferred()
+	MapFog.revealed.connect(func(_m: String) -> void: _fog_dirty = true)
+	if EventBus.has_signal("game_loaded"):
+		EventBus.connect("game_loaded", func() -> void: _fog_dirty = true)
 
 func _on_map_changed(_map_id: Variant = null) -> void:
 	# O mapa novo entra na árvore no mesmo frame; espera ele montar.
@@ -99,6 +111,7 @@ func reload() -> void:
 	var entry: Dictionary = _cache[map_key]
 	texture = entry["tex"]
 	_origin = entry["origin"]
+	_fog_dirty = true
 	queue_redraw()
 
 static func clear_cache() -> void:
@@ -159,6 +172,7 @@ func cycle_mode() -> void:
 func set_mode(m: int) -> void:
 	mode = m
 	visible = mode != Mode.HIDDEN
+	_fog_dirty = true  # load/partida nova trocam a névoa sem sinal
 	if mode == Mode.BIG:
 		set_anchors_preset(Control.PRESET_CENTER)
 		offset_left = -BIG_SIZE.x / 2.0
@@ -243,9 +257,17 @@ func _draw() -> void:
 		if vis.size.x > 0.0 and vis.size.y > 0.0:
 			var src := Rect2((vis.position - top_left) / s, vis.size / s)
 			draw_texture_rect_region(texture, vis, src)
+		if mode == Mode.BIG:
+			_update_fog()
+			if _fog_tex:
+				var fog_tl := top_left + Vector2(_fog_origin - _origin) * s
+				draw_texture_rect(_fog_tex, Rect2(fog_tl, Vector2(_fog_size) * MapFog.CELL * s), false, C_FOG)
 	var dot := 2.5 if mode == Mode.MINI else 3.5
+	var fog_map := QuestTarget.current_map_id(get_tree()) if mode == Mode.BIG else ""
 	for ex in get_tree().get_nodes_in_group("map_exit"):
 		if ex is Node2D:
+			if not fog_map.is_empty() and not MapFog.is_revealed(fog_map, Vector2i((ex.global_position / _tile_size).floor())):
+				continue
 			var p := world_to_map(ex.global_position)
 			draw_rect(Rect2(p - Vector2(dot + 1, dot + 1), Vector2(dot + 1, dot + 1) * 2.0), C_EXIT)
 	for npc in get_tree().get_nodes_in_group("npc"):
@@ -256,6 +278,8 @@ func _draw() -> void:
 			continue
 		var p := world_to_map(e.global_position)
 		if not r.grow(4).has_point(p):
+			continue
+		if not fog_map.is_empty() and not MapFog.is_revealed(fog_map, Vector2i((e.global_position / _tile_size).floor())):
 			continue
 		var rank := String(MobDB.get_mob(str(e.get("enemy_id"))).get("rank", "normal"))
 		var col: Color = C_ENEMY.get(rank, C_ENEMY["normal"])
@@ -277,6 +301,22 @@ func _draw() -> void:
 		draw_style_box(get_theme_stylebox("frame", "Minimap"), r.grow(4))
 	else:
 		draw_rect(r, C_BORDER, false, 2.0)
+
+## Refaz a textura da névoa (só no modo BIG, quando algo mudou).
+func _update_fog() -> void:
+	var map_id := QuestTarget.current_map_id(get_tree())
+	if not _fog_dirty and map_id == _fog_map and _fog_tex != null:
+		return
+	_fog_dirty = false
+	_fog_map = map_id
+	if texture == null or map_id.is_empty():
+		_fog_tex = null
+		return
+	var f: Dictionary = MapFog.fog_image(map_id, _origin, texture.get_size())
+	var img: Image = f["image"]
+	_fog_tex = ImageTexture.create_from_image(img)
+	_fog_origin = f["origin_cells"]
+	_fog_size = img.get_size()
 
 func _draw_player() -> void:
 	if _player == null:
