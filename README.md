@@ -166,11 +166,11 @@ ramos (colunas) de 5 talentos cada.
 3. A árvore completa abre com **`P`** (teclado) ou **`Start`** (controle).
 4. Tipos de talento:
    - **Ativo** (azul no modal): ensina uma magia/técnica. Ela vai para o
-     primeiro slot vazio da barra; se a barra (5 slots) estiver cheia, a
-     árvore abre pedindo para você escolher qual slot substituir.
+	 primeiro slot vazio da barra; se a barra (5 slots) estiver cheia, a
+	 árvore abre pedindo para você escolher qual slot substituir.
    - **Passivo** (verde): bônus permanente (+% de dano, crítico, defesa,
-     HP/mana/stamina máximos, regeneração, velocidade, desconto no custo).
-     Muitos têm vários **ranks** (ex.: 0/3) — cada rank soma o bônus de novo.
+	 HP/mana/stamina máximos, regeneração, velocidade, desconto no custo).
+	 Muitos têm vários **ranks** (ex.: 0/3) — cada rank soma o bônus de novo.
 5. Para comprar, o talento precisa: ter os **requisitos** (talentos acima dele
    ligados por linhas), o **level mínimo** e pontos suficientes (alguns custam 2).
 6. Cores na árvore: **dourado** = no máximo, **amarelo-claro** = comprado
@@ -437,12 +437,12 @@ O texto mostra, nesta ordem:
 ## O mapa
 
 ```
-                    [Caverna] (bem ao nordeste, trilha a partir da clareira NE)
-                        |
+					[Caverna] (bem ao nordeste, trilha a partir da clareira NE)
+						|
  [Cemitério/Cripta]  [Norte]   [Nordeste]
-          \            |           /
+		  \            |           /
  [Oeste] -- estrada em anel em volta da muralha -- [Leste]
-          /     ( CIDADE murada — zona segura )      \
+		  /     ( CIDADE murada — zona segura )      \
  [Sudoeste]          [Sul]                     [Sudeste]
 ```
 
@@ -477,14 +477,14 @@ O texto mostra, nesta ordem:
 - **Chefes** têm placa dourada, nome maior e uma **barra de vida grande no
   topo da tela** enquanto você luta com eles. Eles:
   - **entram em fúria** com pouca vida (ficam mais rápidos e atacam mais
-    rápido — Guerreiro abaixo de 50%, Necromante abaixo de 40%);
+	rápido — Guerreiro abaixo de 50%, Necromante abaixo de 40%);
   - **invocam esqueletos** de tempos em tempos enquanto você está perto
-    (Guerreiro: 1 por vez, até 2; Necromante: 2 por vez, até 4).
+	(Guerreiro: 1 por vez, até 2; Necromante: 2 por vez, até 4).
 - **Respawn**:
   - mobs normais: 90 s + 9 s por level acima do 1 (máximo 180 s);
   - elites (Troll, Troll das Cavernas): 300 s;
   - chefes: só **ao sair e entrar de novo na dungeon** (o mapa é recriado) —
-    ou depois de ~10 min se você ficar lá dentro.
+	ou depois de ~10 min se você ficar lá dentro.
 - Morrer dentro de uma dungeon leva você de volta à cidade.
 
 ## Baús
@@ -526,7 +526,7 @@ Cadeia completa (a seta indica pré-requisito):
 
 ```
 O problema dos ratos (Aldeã) ──► Carta urgente (Guarda) ──► Caçada de lobos (Guarda) ──┬──► O Guerreiro da Cripta (Guarda) ──┐
-                                                                                        │                                    │
+																						│                                    │
 Remédio de ervas (Curandeira, livre desde o início) ──────────────────────────────────┴──► O amuleto roubado (Curandeira) ──┴──► A sombra na caverna (Curandeira)
 ```
 
@@ -673,8 +673,8 @@ scenes/          Cenas .tscn (+ scripts de cena: player.gd, main.gd, UI)
   combat/        projectile.tscn, corpse.tscn
   world/         mapas world_town/crypt/cave, TileMaps (*_tiles.tscn), spawner, baú, item no chão
   ui/            HUD, minimapa, placas, barra de magias, inventário, diálogo, loja,
-                 loot, árvore de talentos, level-up, seleção de classe; helpers
-                 UIPause, UIFocus, ItemInfo/ItemDetails/ItemButton/ItemLabel
+				 loot, árvore de talentos, level-up, seleção de classe; helpers
+				 UIPause, UIFocus, ItemInfo/ItemDetails/ItemButton/ItemLabel
 scripts/
   globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem) + SpriteLookup
   combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse
@@ -682,15 +682,15 @@ scripts/
   enemies/       Enemy (IA)
   npcs/          NPC
   world/         WorldManager e Grid (autoloads), GridMover, GameMap, MapExit, SafeZone,
-                 EnemySpawner, BossBehavior, Chest
+				 EnemySpawner, BossBehavior, Chest
   visual/        CharacterVisual (animação LPC + fallback) e LpcAppearance
   vfx/           VFX (autoload): efeitos, auras, números de dano, tremor
 data/            JSON de conteúdo (items, mobs, spells, perks, quests, dialogues,
-                 shops, classes, chests, appearance, vfx)
+				 shops, classes, chests, appearance, vfx)
 assets/          sprites/, tiles/, lpc/ (camadas animadas), ui/ (tema, texturas,
-                 fontes), vfx/ (texturas de partícula) e CREDITS.md
+				 fontes), vfx/ (texturas de partícula) e CREDITS.md
 tools/           Scripts de geração/validação (assets, LPC, TileMaps, dungeons,
-                 colisões/alinhamento, tema da UI, texturas de VFX)
+				 colisões/alinhamento, tema da UI, texturas de VFX)
 docs/            Documentação
 ```
 
@@ -716,17 +716,17 @@ Documentação:
 8. ✅ Magias, ranged, skill-up + respawn de mobs
 9. ✅ Save/load JSON completo
 10. Mais conteúdo
-    - ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
-    - ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
-    - ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
-      4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
-    - ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
-      arredores da cidade, árvore de talentos, corpos lootáveis, animação
-      LPC com paper doll, minimapa/placas/barra de chefe, gamepad
-    - ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
-      personagens ~1 tile, inventário pausa, foco/scroll da loja no
-      controle, tema medieval, descrição e comparação de itens, efeitos
-      visuais nas magias, números de dano e tremor de tela
+	- ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
+	- ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
+	- ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
+	  4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
+	- ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
+	  arredores da cidade, árvore de talentos, corpos lootáveis, animação
+	  LPC com paper doll, minimapa/placas/barra de chefe, gamepad
+	- ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
+	  personagens ~1 tile, inventário pausa, foco/scroll da loja no
+	  controle, tema medieval, descrição e comparação de itens, efeitos
+	  visuais nas magias, números de dano e tremor de tela
 
 ## Solução de problemas
 
