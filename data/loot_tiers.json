@@ -1,0 +1,97 @@
+{
+	"_doc": "Loot extra por tier de região (v7), SOMADO ao loot fixo do mob (mobs.json). Por tier: gold [min,max] (ouro extra, sempre cai), rolls (quantas tentativas de item), item_chance (chance de cada tentativa dar item), items (tabela sorteada por peso; rare=true = item raro, peso cresce com o bônus de level), legendary_chance (chance base de um lendário do bioma da região). rank: multiplicadores por rank do mob (gold, rolls extras, legendary). level_bonus: bônus quando o mob tem level ACIMA do player (diff = mob - player, só positivo): mult = 1 + min(diff * per_level, max). Ouro e item_chance usam mult; peso dos raros usa 1 + (mult-1) * rare_weight_scale; chance de lendário usa 1 + (mult-1) * legendary_scale.",
+	"tiers": {
+		"1": {
+			"gold": [0, 3],
+			"rolls": 1,
+			"item_chance": 0.10,
+			"legendary_chance": 0.0003,
+			"items": [
+				{ "item_id": "small_health_potion", "weight": 6 },
+				{ "item_id": "small_mana_potion", "weight": 5 },
+				{ "item_id": "stamina_potion", "weight": 3 },
+				{ "item_id": "leather_cap", "weight": 1, "rare": true },
+				{ "item_id": "wooden_shield", "weight": 1, "rare": true }
+			]
+		},
+		"2": {
+			"gold": [2, 8],
+			"rolls": 1,
+			"item_chance": 0.15,
+			"legendary_chance": 0.0008,
+			"items": [
+				{ "item_id": "small_health_potion", "weight": 5 },
+				{ "item_id": "small_mana_potion", "weight": 4 },
+				{ "item_id": "health_potion", "weight": 3 },
+				{ "item_id": "mana_potion", "weight": 2 },
+				{ "item_id": "iron_helmet", "weight": 1, "rare": true },
+				{ "item_id": "iron_shield", "weight": 1, "rare": true },
+				{ "item_id": "iron_sword", "weight": 1, "rare": true }
+			]
+		},
+		"3": {
+			"gold": [6, 18],
+			"rolls": 1,
+			"item_chance": 0.20,
+			"legendary_chance": 0.002,
+			"items": [
+				{ "item_id": "health_potion", "weight": 5 },
+				{ "item_id": "mana_potion", "weight": 4 },
+				{ "item_id": "stamina_potion", "weight": 2 },
+				{ "item_id": "chain_mail", "weight": 1, "rare": true },
+				{ "item_id": "mage_robe", "weight": 1, "rare": true },
+				{ "item_id": "wizard_hat", "weight": 1, "rare": true },
+				{ "item_id": "crypt_blade", "weight": 0.5, "rare": true },
+				{ "item_id": "bone_staff", "weight": 0.5, "rare": true },
+				{ "item_id": "bone_bow", "weight": 0.5, "rare": true }
+			]
+		},
+		"4": {
+			"gold": [20, 50],
+			"rolls": 2,
+			"item_chance": 0.22,
+			"legendary_chance": 0.004,
+			"items": [
+				{ "item_id": "health_potion", "weight": 5 },
+				{ "item_id": "mana_potion", "weight": 5 },
+				{ "item_id": "plate_armor", "weight": 1, "rare": true },
+				{ "item_id": "battle_axe", "weight": 1, "rare": true },
+				{ "item_id": "arcane_staff", "weight": 1, "rare": true },
+				{ "item_id": "elven_bow", "weight": 1, "rare": true },
+				{ "item_id": "obsidian_plate", "weight": 0.3, "rare": true },
+				{ "item_id": "shadow_robe", "weight": 0.3, "rare": true },
+				{ "item_id": "ranger_mail", "weight": 0.3, "rare": true }
+			]
+		},
+		"5": {
+			"gold": [60, 160],
+			"rolls": 3,
+			"item_chance": 0.35,
+			"legendary_chance": 0.012,
+			"items": [
+				{ "item_id": "health_potion", "weight": 4 },
+				{ "item_id": "mana_potion", "weight": 4 },
+				{ "item_id": "plate_armor", "weight": 1.5, "rare": true },
+				{ "item_id": "arcane_staff", "weight": 1.5, "rare": true },
+				{ "item_id": "elven_bow", "weight": 1.5, "rare": true },
+				{ "item_id": "obsidian_greatsword", "weight": 1, "rare": true },
+				{ "item_id": "necro_staff", "weight": 1, "rare": true },
+				{ "item_id": "hunter_longbow", "weight": 1, "rare": true },
+				{ "item_id": "obsidian_plate", "weight": 1, "rare": true },
+				{ "item_id": "shadow_robe", "weight": 1, "rare": true },
+				{ "item_id": "ranger_mail", "weight": 1, "rare": true }
+			]
+		}
+	},
+	"rank": {
+		"normal": { "gold": 1.0, "extra_rolls": 0, "legendary": 1.0 },
+		"elite": { "gold": 2.5, "extra_rolls": 1, "legendary": 3.0 },
+		"boss": { "gold": 6.0, "extra_rolls": 2, "legendary": 15.0 }
+	},
+	"level_bonus": {
+		"per_level": 0.05,
+		"max": 1.5,
+		"rare_weight_scale": 3.0,
+		"legendary_scale": 2.0
+	}
+}

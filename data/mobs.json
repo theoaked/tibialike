@@ -61,7 +61,7 @@
 	},
 	"skeleton": {
 		"name": "Esqueleto",
-		"level": 5,
+		"level": 6,
 		"rank": "normal",
 		"max_hp": 110,
 		"move_speed": 50.0,
@@ -144,7 +144,7 @@
 	},
 	"goblin": {
 		"name": "Goblin",
-		"level": 4,
+		"level": 6,
 		"rank": "normal",
 		"max_hp": 60,
 		"move_speed": 85.0,
@@ -165,7 +165,7 @@
 	},
 	"goblin_archer": {
 		"name": "Goblin Arqueiro",
-		"level": 5,
+		"level": 7,
 		"rank": "normal",
 		"max_hp": 45,
 		"move_speed": 70.0,
@@ -192,7 +192,7 @@
 	},
 	"orc": {
 		"name": "Orc",
-		"level": 7,
+		"level": 9,
 		"rank": "normal",
 		"max_hp": 160,
 		"move_speed": 65.0,
@@ -215,7 +215,7 @@
 	},
 	"necromancer": {
 		"name": "Necromante",
-		"level": 10,
+		"level": 21,
 		"rank": "boss",
 		"max_hp": 1400,
 		"move_speed": 50.0,
@@ -250,7 +250,7 @@
 	},
 	"skeleton_warrior": {
 		"name": "Guerreiro Esqueleto",
-		"level": 5,
+		"level": 13,
 		"rank": "boss",
 		"max_hp": 480,
 		"move_speed": 60.0,
@@ -279,7 +279,7 @@
 	},
 	"orc_shaman": {
 		"name": "Xamã Orc",
-		"level": 8,
+		"level": 14,
 		"rank": "normal",
 		"max_hp": 140,
 		"move_speed": 55.0,
@@ -307,7 +307,7 @@
 	},
 	"cave_troll": {
 		"name": "Troll das Cavernas",
-		"level": 9,
+		"level": 15,
 		"rank": "elite",
 		"max_hp": 520,
 		"move_speed": 45.0,

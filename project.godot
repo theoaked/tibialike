@@ -36,6 +36,7 @@ PerkSystem="*res://scripts/globals/perk_system.gd"
 WorldManager="*res://scripts/world/world_manager.gd"
 Grid="*res://scripts/world/grid.gd"
 VFX="*res://scripts/vfx/vfx.gd"
+WorldRegions="*res://scripts/globals/world_regions.gd"
 
 [display]
 
