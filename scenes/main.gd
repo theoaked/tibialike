@@ -9,6 +9,7 @@ extends Node2D
 ## Aqui só ficam comportamentos globais que não cabem em nenhum nó específico.
 
 const CLASS_SELECT_SCENE := preload("res://scenes/ui/class_select.tscn")
+const DEBUG_PATH := "res://data/debug.json"
 
 func _ready() -> void:
 	# Mapa inicial (World = world_town). O WorldManager troca este nó por
@@ -38,6 +39,9 @@ func _on_class_chosen(class_id: String) -> void:
 	if player and player.has_method("apply_class"):
 		player.apply_class(class_id)
 		player.grant_starting_inventory(class_id)
+		var dbg := _debug_config()
+		if dbg.get("enabled", false):
+			_grant_debug(player, int(dbg.get("start_gold", 0)), int(dbg.get("start_perk_points", 0)))
 	get_tree().paused = false
 	# Devolve ao crosshair customizado (Crosshair node esconde o cursor de
 	# novo no próximo _process).
@@ -50,3 +54,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("load_game"):
 		if SaveSystem.load_game():
 			EventBus.game_loaded.emit()
+	elif event is InputEventKey and event.pressed and not event.echo \
+			and event.physical_keycode == KEY_F10:
+		var dbg := _debug_config()
+		var player := get_tree().get_first_node_in_group("player")
+		if dbg.get("enabled", false) and player:
+			_grant_debug(player, int(dbg.get("f10_gold", 0)), int(dbg.get("f10_perk_points", 0)))
+
+# --- Modo de teste (data/debug.json) ------------------------------------------
+
+## Lê data/debug.json. Arquivo ausente/inválido = modo de teste desligado.
+func _debug_config() -> Dictionary:
+	var f := FileAccess.open(DEBUG_PATH, FileAccess.READ)
+	if f == null:
+		return {}
+	var data: Variant = JSON.parse_string(f.get_as_text())
+	return data if data is Dictionary else {}
+
+## Dá ouro (via item "gold_coin", como o loot) e pontos de talento ao player.
+func _grant_debug(player: Node, gold: int, perk_points: int) -> void:
+	if gold > 0 and "inventory" in player:
+		player.inventory.add_item("gold_coin", gold)
+	if perk_points > 0:
+		PerkSystem.points += perk_points
+		PerkSystem.points_changed.emit(PerkSystem.points)
+	EventBus.toast_requested.emit("Modo de teste: +%d ouro, +%d pontos de talento" % [gold, perk_points])
