@@ -1,0 +1,67 @@
+{
+	"_doc": "Criador de personagem (v6): cores de pele, cabelo e roupa inicial por TROCA DE PALETA (shader assets/shaders/palette_swap.gdshader), sem arte nova. 'rules' diz, por sheet, quais pixels são recoloridos (faixa HSV: hue 0..1 com hue_width = metade da faixa, >= 0.5 ignora o matiz; sat/val = [min, max]) e 'src' = cores-chave da arte original, do escuro para o claro. Cada opção dá, por sheet, a rampa de destino (mesmo número de cores de 'src', mesma ordem): o pixel é mapeado pela luminância entre as cores-chave, então a sombra continua sombra. Opção sem rampa para uma sheet = cor original. 'swatch' = cor do quadradinho na tela de seleção. Para adicionar uma cor: copie uma opção, troque id/nome/rampa. Checagem: tools/check_appearance_v6.gd.",
+	"rules": {
+		"plb_base": {
+			"hue": 0.0,
+			"hue_width": 0.1,
+			"sat": [0.25, 0.6],
+			"val": [0.22, 1.0],
+			"src": ["#432b35", "#6d3e4a", "#8d535b", "#b97d74", "#deaa9a", "#edc1a9"]
+		},
+		"plb_hair": {
+			"hue": 0.025,
+			"hue_width": 0.06,
+			"sat": [0.2, 0.32],
+			"val": [0.2, 0.6],
+			"src": ["#463734", "#54423f", "#614d49", "#7b615d"]
+		},
+		"plb_tunic": {
+			"hue": 0.0,
+			"hue_width": 0.5,
+			"sat": [0.0, 0.3],
+			"val": [0.3, 1.0],
+			"src": ["#4d5d5d", "#69645e", "#837f75", "#9c9a8c", "#aaa68f", "#c2beab"]
+		},
+		"plb_pants": {
+			"hue": 0.075,
+			"hue_width": 0.05,
+			"sat": [0.35, 0.55],
+			"val": [0.18, 0.45],
+			"src": ["#3d2d20", "#4a3829", "#544130", "#604a38"]
+		}
+	},
+	"defaults": {"skin": "clara", "hair": "castanho", "outfit": "linho"},
+	"options": {
+		"skin": [
+			{"id": "palida", "name": "Pálida", "swatch": "#e4bcb0", "ramps": {"plb_base": ["#4a3440", "#7a5560", "#a87a7e", "#d6aaa0", "#f0d2c4", "#fbe6da"]}},
+			{"id": "clara", "name": "Clara", "swatch": "#deaa9a", "ramps": {}},
+			{"id": "oliva", "name": "Oliva", "swatch": "#c09a74", "ramps": {"plb_base": ["#3a2a22", "#5c4232", "#7a5a40", "#a07a58", "#c09a74", "#d4b08a"]}},
+			{"id": "bronzeada", "name": "Bronzeada", "swatch": "#c88e6c", "ramps": {"plb_base": ["#3a2228", "#5e3530", "#7e4a3c", "#a66a50", "#c88e6c", "#dcaa84"]}},
+			{"id": "morena", "name": "Morena", "swatch": "#a87452", "ramps": {"plb_base": ["#2e1a1e", "#4a2a26", "#643a30", "#87553e", "#a87452", "#c08c66"]}},
+			{"id": "escura", "name": "Escura", "swatch": "#7a513a", "ramps": {"plb_base": ["#1f1214", "#34201c", "#472b23", "#5f3c2c", "#7a513a", "#8f6448"]}}
+		],
+		"hair": [
+			{"id": "castanho", "name": "Castanho", "swatch": "#614d49", "ramps": {}},
+			{"id": "preto", "name": "Preto", "swatch": "#2e2b36", "ramps": {"plb_hair": ["#16141a", "#222029", "#2e2b36", "#45404e"]}},
+			{"id": "loiro", "name": "Loiro", "swatch": "#c4a352", "ramps": {"plb_hair": ["#8a6a2e", "#a8873e", "#c4a352", "#e0c878"]}},
+			{"id": "ruivo", "name": "Ruivo", "swatch": "#a64422", "ramps": {"plb_hair": ["#6e2614", "#8a341a", "#a64422", "#c8623a"]}},
+			{"id": "castanho_claro", "name": "Castanho-claro", "swatch": "#94734c", "ramps": {"plb_hair": ["#6a4a30", "#80603e", "#94734c", "#b08e64"]}},
+			{"id": "grisalho", "name": "Grisalho", "swatch": "#a6a4a8", "ramps": {"plb_hair": ["#6c6a6e", "#8a888c", "#a6a4a8", "#cccacc"]}}
+		],
+		"outfit": [
+			{"id": "linho", "name": "Linho", "swatch": "#aaa68f", "ramps": {}},
+			{"id": "vermelho", "name": "Vermelha", "swatch": "#963634", "ramps": {
+				"plb_tunic": ["#3e1416", "#5e1e20", "#7a2a2a", "#963634", "#a8443c", "#c25a4c"],
+				"plb_pants": ["#2a2420", "#352d28", "#3f3630", "#4a4038"]}},
+			{"id": "azul", "name": "Azul", "swatch": "#3d568c", "ramps": {
+				"plb_tunic": ["#1a2440", "#24335a", "#2f4474", "#3d568c", "#4a659c", "#6080b4"],
+				"plb_pants": ["#2a2a30", "#34343c", "#3e3e48", "#4a4a56"]}},
+			{"id": "verde", "name": "Verde", "swatch": "#466a42", "ramps": {
+				"plb_tunic": ["#1c3020", "#28422a", "#355636", "#466a42", "#52784c", "#6a9060"],
+				"plb_pants": ["#33261c", "#3f3024", "#4a392b", "#564434"]}},
+			{"id": "preto", "name": "Preta", "swatch": "#3c3c44", "ramps": {
+				"plb_tunic": ["#18181c", "#222226", "#2e2e34", "#3c3c44", "#46464e", "#5a5a64"],
+				"plb_pants": ["#1e1c1c", "#262424", "#2e2b2a", "#383432"]}}
+		]
+	}
+}
