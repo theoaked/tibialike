@@ -478,6 +478,66 @@ WEAPONS: dict[str, dict] = {
 	},
 }
 
+# ---------------------------------------------------------------------------
+# Lendários (v7): MESMA arte (grade) da arma/escudo base, paleta própria.
+# `groups`: [(letras da grade, rampa escuro -> claro)]; cada cor da base nas
+# letras do grupo vira a cor da rampa pela posição da sua luminância entre as
+# cores do grupo. Letras fora dos grupos ficam como na base (empunhadura).
+# Como a arte é a mesma, a camada pronta pode ser recolorida direto da sheet
+# da base (tools/build_legendaries.py, 0 gerações) — e um rebuild do outfit
+# (`build_pixellab.py --outfit`) gera exatamente as mesmas camadas.
+# ---------------------------------------------------------------------------
+
+LEGENDARY_HELD: dict[str, dict] = {
+	"legend_thornfang": {"base": "iron_sword", "groups": [
+		("ambwdkp", ["#1c3a10", "#2f6b1a", "#4f9e2a", "#8fd651", "#dcffb4"])]},
+	"legend_elderwood_bow": {"base": "elven_bow", "groups": [
+		("wl", ["#3a2a14", "#5e4a22"]), ("vt", ["#4f9e2a", "#a8f060"])]},
+	"legend_stormcaller": {"base": "arcane_staff", "groups": [
+		("cCb", ["#2a3590", "#5a72ff", "#b4c2ff", "#f4f6ff"]), ("hk", ["#1e2030", "#3a3d52"])]},
+	"legend_dawn_aegis": {"base": "iron_shield", "groups": [
+		("aAb", ["#8a6410", "#d8a830", "#fff0a0"]), ("cCG", ["#fff2c0", "#ffffff"]), ("yz", ["#4a3a14", "#6a5420"])]},
+	"legend_sunscorch": {"base": "crypt_blade", "groups": [
+		("ambgw", ["#7a1e08", "#c8400c", "#f07a1a", "#ffb43c", "#fff0b0"]), ("dkp", ["#7a5410", "#e0b050"])]},
+	"legend_dune_viper_bow": {"base": "hunter_longbow", "groups": [
+		("wlg", ["#1f3a10", "#3d6a1c", "#6aa83a"]), ("t", ["#d8ff8a"])]},
+	"legend_frostbite": {"base": "battle_axe", "groups": [
+		("ambws", ["#1f4f7a", "#3f8ac0", "#7fc8f0", "#c8f0ff", "#ffffff"]), ("hk", ["#2a3448", "#4a5c7a"])]},
+	"legend_glacial_heart": {"base": "necro_staff", "groups": [
+		("dmn", ["#2a7ab8", "#7fd0ff", "#eafcff"]), ("hk", ["#3a4a66", "#7a8eae"])]},
+	"legend_starfall": {"base": "obsidian_greatsword", "groups": [
+		("abcgw", ["#3a0e08", "#8a2a0c", "#e05a14", "#ffa030", "#fff0b0"]), ("dkp", ["#3a2a20", "#c89a3a"])]},
+	"legend_void_eye": {"base": "bone_staff", "groups": [
+		("ab", ["#3a1f5c", "#7a4ab8"]), ("x", ["#f0c8ff"])]},
+}
+
+
+def _lum_hex(c: str) -> float:
+	c = c.lstrip("#")
+	r, g, b = int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16)
+	return 0.299 * r + 0.587 * g + 0.114 * b
+
+
+def legendary_palette(lid: str) -> dict[str, str]:
+	"""Paleta do lendário a partir da paleta da base e dos grupos de rampa."""
+	ld = LEGENDARY_HELD[lid]
+	base_pal = WEAPONS[ld["base"]]["pal"]
+	pal = dict(base_pal)
+	for chars, ramp in ld["groups"]:
+		cols = sorted({base_pal[ch] for ch in chars if ch in base_pal}, key=_lum_hex)
+		for ch in chars:
+			if ch not in base_pal:
+				continue
+			i = cols.index(base_pal[ch])
+			k = 0 if len(cols) == 1 else round(i * (len(ramp) - 1) / (len(cols) - 1))
+			pal[ch] = ramp[k] if len(cols) > 1 else ramp[-1]
+	return pal
+
+
+for _lid, _ld in LEGENDARY_HELD.items():
+	WEAPONS[_lid] = {**WEAPONS[_ld["base"]], "pal": legendary_palette(_lid), "base": _ld["base"]}
+
+
 # Mão e orientação por tipo. idle = ângulo fixo (andar/parado) por direção;
 # follow = animações em que a arma segue o antebraço.
 KINDS = {

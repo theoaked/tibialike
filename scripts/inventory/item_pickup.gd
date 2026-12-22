@@ -31,6 +31,8 @@ func _ready() -> void:
 	sprite.modulate = color
 	_apply_icon()
 	label.text = ("x%d" % count) if count > 1 else ""
+	if ItemDB.is_legendary(item_id):
+		_add_legendary_glow()
 	var left := WorldManager.pickup_respawn_left(get_persist_id())
 	if left > 0.0:
 		_set_active(false)
@@ -65,6 +67,29 @@ func _apply_icon() -> void:
 	sprite.texture = tex
 	sprite.modulate = Color.WHITE
 	sprite.scale = Vector2(0.6, 0.6)
+
+## v7: lendário no chão — brilho laranja pulsando atrás do ícone e
+## faíscas subindo (some junto com o pickup).
+func _add_legendary_glow() -> void:
+	var c := ItemDB.LEGENDARY_COLOR
+	var glow := Sprite2D.new()
+	glow.name = "LegendaryGlow"
+	glow.texture = VFX.texture("glow")
+	glow.material = VFX.additive_material()
+	glow.modulate = Color(c.r, c.g, c.b, 0.75)
+	glow.scale = Vector2(0.55, 0.55)
+	glow.show_behind_parent = true
+	add_child(glow)
+	move_child(glow, 0)
+	var tw := glow.create_tween().set_loops()
+	tw.tween_property(glow, "scale", Vector2(0.75, 0.75), 0.6).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(glow, "scale", Vector2(0.55, 0.55), 0.6).set_trans(Tween.TRANS_SINE)
+	var sparks := VFX.make_particles({"texture": "star", "amount": 5, "life": 1.0, "one_shot": false,
+		"emission": "rect", "rect": [14, 6], "direction": "up", "spread": 15, "speed": [6, 14],
+		"scale": [0.25, 0.45], "color": [1, 0.7, 0.2, 1.0], "additive": true}, {})
+	sparks.name = "LegendarySparks"
+	add_child(sparks)
+	sparks.emitting = true
 
 func _on_body_entered(body: Node) -> void:
 	if not visible or not body.is_in_group("player"):

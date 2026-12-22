@@ -283,7 +283,8 @@ func _try_attack() -> void:
 		if Grid.cell_of(body) in cells:
 			# Crítico sorteado por alvo.
 			var dmg := stats.compute_damage(melee_damage + equipment.get_attack("melee"), "melee")
-			(body.get_node("Stats") as Stats).take_damage(dmg, self)
+			# v7: efeitos dos itens equipados (lendários) — ver ItemEffects.
+			ItemEffects.deal_hit(self, body, dmg)
 			hit_any = true
 	if hit_any:
 		stats.register_skill_use("melee")

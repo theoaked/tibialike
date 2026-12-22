@@ -20,6 +20,10 @@ extends Node
 ##    partículas de projétil (o rastro sobrevive ao projétil e some sozinho).
 ##  - `mark_hit_crit(target, crit)` o próximo número de dano do alvo usa
 ##    esse crítico (projéteis: o dano é sorteado no lançamento).
+##  - `mark_hit_element(target, element)` (v7, lendários) o próximo número
+##    de dano do alvo sai na cor do elemento (ItemEffects.ELEMENTS) e a
+##    faísca vira `hit_<elemento>`; `mark_hit_dot(target)` = número menor
+##    (tique de queimadura/veneno).
 ##
 ## Números de dano/cura, faísca de acerto, "tranco" visual, morte de chefe:
 ## ligados sozinhos — observamos todo `Stats` que entra na árvore
@@ -151,8 +155,9 @@ func spawn(effect_id: String, pos: Vector2, params: Dictionary = {}) -> Node:
 			fx.global_position = pos
 			return fx
 
-## Número flutuante. `kind`: normal | crit | heal | player_hit.
-func damage_number(pos: Vector2, amount: int, kind: String = "normal") -> Node:
+## Número flutuante. `kind`: normal | crit | heal | player_hit | dot.
+## `color` (alfa > 0) substitui a cor do estilo (dano elemental).
+func damage_number(pos: Vector2, amount: int, kind: String = "normal", color: Color = Color(0, 0, 0, 0)) -> Node:
 	var parent := _layer("top")
 	if parent == null:
 		return null
@@ -161,7 +166,7 @@ func damage_number(pos: Vector2, amount: int, kind: String = "normal") -> Node:
 		var oldest: Node = _numbers.pop_front()
 		oldest.queue_free()
 	var n := NumberScript.new()
-	n.setup(amount, kind)
+	n.setup(amount, kind, color)
 	n.z_index = Z_NUMBERS
 	n.add_to_group("vfx")
 	parent.add_child(n)
@@ -190,6 +195,16 @@ func screen_shake(strength: float, duration: float) -> void:
 func mark_hit_crit(target: Node, crit: bool) -> void:
 	if is_instance_valid(target):
 		target.set_meta("_vfx_crit", crit)
+
+## Elemento do próximo dano do alvo (cor do número + faísca do elemento).
+func mark_hit_element(target: Node, element: String) -> void:
+	if is_instance_valid(target) and not element.is_empty():
+		target.set_meta("_vfx_element", element)
+
+## O próximo dano do alvo é um tique de efeito (número menor, sem faísca).
+func mark_hit_dot(target: Node) -> void:
+	if is_instance_valid(target):
+		target.set_meta("_vfx_dot", true)
 
 ## Rastro de partículas que segue `node` (local_coords = false: as
 ## partículas ficam no mundo enquanto o nó anda). Um rastro por nó.
@@ -462,6 +477,15 @@ func _on_stats_damaged(amount: int, source: Node, st: Stats) -> void:
 		spawn("hit_player", pos, {"dir": away})
 		_knock(who, away)
 		return
+	var element := ""
+	if who.has_meta("_vfx_element"):
+		element = String(who.get_meta("_vfx_element"))
+		who.remove_meta("_vfx_element")
+	var dot := false
+	if who.has_meta("_vfx_dot"):
+		dot = true
+		who.remove_meta("_vfx_dot")
+	var ecolor := ItemEffects.element_color(element)
 	var crit := false
 	if who.has_meta("_vfx_crit"):
 		crit = bool(who.get_meta("_vfx_crit"))
@@ -469,8 +493,18 @@ func _on_stats_damaged(amount: int, source: Node, st: Stats) -> void:
 	elif is_instance_valid(source):
 		var sst := source.get_node_or_null("Stats") as Stats
 		crit = sst != null and sst.last_hit_crit
-	damage_number(_number_pos(who), amount, "crit" if crit else "normal")
-	spawn("hit_crit" if crit else "hit_spark", pos, {"dir": away})
+	if dot:
+		damage_number(_number_pos(who), amount, "dot", ecolor)
+		return
+	damage_number(_number_pos(who), amount, "crit" if crit else "normal", ecolor)
+	var hit_id := "hit_crit" if crit else "hit_spark"
+	if not element.is_empty():
+		var eid := String(ItemEffects.ELEMENTS.get(element, {}).get("hit", ""))
+		if has_effect(eid):
+			hit_id = eid
+			if crit:
+				spawn("hit_crit", pos, {"dir": away})
+	spawn(hit_id, pos, {"dir": away})
 	_knock(who, away)
 	if crit:
 		screen_shake(1.5, 0.12)

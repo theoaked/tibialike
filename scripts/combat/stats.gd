@@ -40,12 +40,16 @@ const MAX_COST_REDUCTION := 0.6
 ##  - hp_regen / mana_regen / stamina_regen (por segundo)
 ##  - cost_reduction_pct (custo de magias e do golpe melee)
 ##  - move_speed_pct (lido pelo player)
+##  - damage_reduction_pct (v7, lendários: 0.1 = -10% do dano recebido,
+##    depois da defesa; teto MAX_DAMAGE_REDUCTION)
 const MODIFIER_KEYS := [
 	"melee_damage_pct", "ranged_damage_pct", "magic_damage_pct", "crit_chance",
 	"defense", "max_hp", "max_mana", "max_stamina",
 	"hp_regen", "mana_regen", "stamina_regen",
-	"cost_reduction_pct", "move_speed_pct",
+	"cost_reduction_pct", "move_speed_pct", "damage_reduction_pct",
 ]
+## Teto da redução de dano por modificador (nunca imortal).
+const MAX_DAMAGE_REDUCTION := 0.6
 
 @export var max_hp: int = 100
 @export var max_mana: float = 50.0
@@ -89,6 +93,9 @@ var _ranged_uses: int = 0
 # (set_modifiers) — nunca acumulado — então load/reset não somam erro.
 # `_timed_mods` são buffs com duração: [{mods: Dictionary, time: float}].
 var _perk_mods: Dictionary = {}
+## v7: passivos dos itens equipados (lendários) — canal separado dos perks
+## (o PerkSystem substitui `_perk_mods` inteiro). Ver ItemEffects.
+var _equip_mods: Dictionary = {}
 var _timed_mods: Array = []
 var _hp_regen_acc: float = 0.0
 ## true se o último compute_damage foi crítico (feedback visual/teste).
@@ -120,7 +127,7 @@ func _process(delta: float) -> void:
 
 ## Valor somado de um modificador (perks + buffs ativos). 0 se ausente.
 func get_mod(key: String) -> float:
-	var total := float(_perk_mods.get(key, 0.0))
+	var total := float(_perk_mods.get(key, 0.0)) + float(_equip_mods.get(key, 0.0))
 	for entry: Dictionary in _timed_mods:
 		total += float(entry["mods"].get(key, 0.0))
 	return total
@@ -133,6 +140,20 @@ func set_modifiers(mods: Dictionary) -> void:
 	var old_stamina := max_stamina
 	_perk_mods = mods.duplicate()
 	_after_mods_changed(old_hp, old_mana, old_stamina)
+
+## Substitui os passivos de equipamento (lendários). Mesmas chaves e mesma
+## regra dos perks (máximo que sobe enche junto).
+func set_equip_modifiers(mods: Dictionary) -> void:
+	if mods == _equip_mods:
+		return
+	var old_hp := max_hp
+	var old_mana := max_mana
+	var old_stamina := max_stamina
+	_equip_mods = mods.duplicate()
+	_after_mods_changed(old_hp, old_mana, old_stamina)
+
+func get_equip_modifiers() -> Dictionary:
+	return _equip_mods.duplicate()
 
 ## Modificadores permanentes atuais (cópia) — pra UI/testes.
 func get_modifiers() -> Dictionary:
@@ -243,9 +264,12 @@ func gain_stamina(amount: float) -> void:
 ## dano final sem aplicar.
 func mitigate(amount: int) -> int:
 	var total_def := get_total_defense()
-	if total_def <= 0:
-		return amount
-	return maxi(1, amount - int(floor(total_def * DEFENSE_REDUCTION_PER_POINT)))
+	if total_def > 0:
+		amount = maxi(1, amount - int(floor(total_def * DEFENSE_REDUCTION_PER_POINT)))
+	var red := clampf(get_mod("damage_reduction_pct"), 0.0, MAX_DAMAGE_REDUCTION)
+	if red > 0.0:
+		amount = maxi(1, int(round(amount * (1.0 - red))))
+	return amount
 
 func spend_stamina(amount: float) -> bool:
 	if stamina < amount:

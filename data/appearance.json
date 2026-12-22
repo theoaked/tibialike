@@ -33,7 +33,22 @@
 		"hunter_longbow": {"pl": ["plb_hunter_longbow"]},
 		"obsidian_plate": {"pl": ["plb_obsidian_plate"]},
 		"shadow_robe": {"pl": ["plb_shadow_robe"]},
-		"ranger_mail": {"pl": ["plb_ranger_mail"]}
+		"ranger_mail": {"pl": ["plb_ranger_mail"]},
+		"legend_thornfang": {"pl": ["plb_legend_thornfang"]},
+		"legend_elderwood_bow": {"pl": ["plb_legend_elderwood_bow"]},
+		"legend_druid_crown": {"pl": ["plb_legend_druid_crown"]},
+		"legend_stormcaller": {"pl": ["plb_legend_stormcaller"]},
+		"legend_dawn_aegis": {"pl": ["plb_legend_dawn_aegis"]},
+		"legend_windrunner_mail": {"pl": ["plb_legend_windrunner_mail"]},
+		"legend_sunscorch": {"pl": ["plb_legend_sunscorch"]},
+		"legend_dune_viper_bow": {"pl": ["plb_legend_dune_viper_bow"]},
+		"legend_sandking_robe": {"pl": ["plb_legend_sandking_robe"]},
+		"legend_frostbite": {"pl": ["plb_legend_frostbite"]},
+		"legend_glacial_heart": {"pl": ["plb_legend_glacial_heart"]},
+		"legend_winter_warden": {"pl": ["plb_legend_winter_warden"]},
+		"legend_starfall": {"pl": ["plb_legend_starfall"]},
+		"legend_void_eye": {"pl": ["plb_legend_void_eye"]},
+		"legend_crater_heart": {"pl": ["plb_legend_crater_heart"]}
 	},
 	"npcs": {
 		"merchant": {"native": true, "layers": ["pl_npc_merchant"]},

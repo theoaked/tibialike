@@ -4,7 +4,8 @@ extends Node2D
 ## sozinho quando a última termina.
 ##
 ## Kinds desenhados aqui (_draw): ring, sigil, cracks, swirl, crystals,
-## pillar, shadow, faller. Kinds com nó filho: flash (Sprite2D aditivo),
+## pillar, shadow, faller, bolt (v7: raio em zigue-zague até `params.to`,
+## na cor `params.color` se vier — corrente dos lendários). Kinds com nó filho: flash (Sprite2D aditivo),
 ## particles (CPUParticles2D one-shot). Kinds de ação: shake (tremor),
 ## spawn (outro efeito, ex. a parte "no chão" de um efeito "por cima").
 ## Formato de cada kind: ver o cabeçalho de data/vfx.json.
@@ -50,7 +51,7 @@ func setup(p_id: String, p_def: Dictionary, p_params: Dictionary, vfx: Node) -> 
 			"faller":
 				dur = float(part.get("window", 0.0)) + float(part.get("time", 0.4)) + 0.05
 				_init_faller(part)
-			"cracks", "crystals":
+			"cracks", "crystals", "bolt":
 				_draw_parts.append(_with_seed(part))
 			_:
 				_draw_parts.append(part)
@@ -208,6 +209,9 @@ func _draw() -> void:
 		if k < 0.0 or k > 1.0:
 			continue
 		var c: Color = _vfx.color_of(part.get("color", [1, 1, 1, 1]))
+		if params.get("color") is Color and bool(part.get("param_color", false)):
+			var pc: Color = params["color"]
+			c = Color(pc.r, pc.g, pc.b, c.a)
 		var ell := float(part.get("ellipse", 1.0))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, ell))
 		match String(part.get("kind", "")):
@@ -226,8 +230,35 @@ func _draw() -> void:
 			"pillar":
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				_draw_pillar(part, k, c)
+			"bolt":
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				_draw_bolt(part, k, c)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_fallers()
+
+## Raio da origem até `params.to` (global): zigue-zague que treme (novo
+## desenho a cada `flicker` s), mais fino e transparente no fim. Chaves:
+## width, segments, jitter, flicker, param_color (usa params.color).
+func _draw_bolt(part: Dictionary, k: float, c: Color) -> void:
+	var to_v = params.get("to")
+	if not (to_v is Vector2):
+		return
+	var end: Vector2 = (to_v as Vector2) - global_position
+	var segs := maxi(2, int(part.get("segments", 6)))
+	var jitter := float(part.get("jitter", 5.0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(part.get("_seed", 0)) + int(_t / maxf(0.01, float(part.get("flicker", 0.05))))
+	var normal := end.orthogonal().normalized()
+	var pts := PackedVector2Array([Vector2.ZERO])
+	for i in range(1, segs):
+		var f := float(i) / float(segs)
+		pts.append(end * f + normal * rng.randf_range(-jitter, jitter))
+	pts.append(end)
+	var a := c.a * (1.0 - k * k)
+	var w := float(part.get("width", 2.0))
+	draw_polyline(pts, Color(c.r, c.g, c.b, a * 0.45), w * 2.5, true)
+	draw_polyline(pts, Color(c.r, c.g, c.b, a), w, true)
+	draw_polyline(pts, Color(1, 1, 1, a), maxf(1.0, w * 0.4), true)
 
 func _ease_out(k: float) -> float:
 	return 1.0 - (1.0 - k) * (1.0 - k)

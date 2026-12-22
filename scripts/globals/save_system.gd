@@ -80,6 +80,8 @@ func save_game() -> bool:
 		"flags": GameState.quest_flags.duplicate(true),
 		# Mapa atual + baús abertos + chefes derrotados (WorldManager).
 		"world": WorldManager.serialize(),
+		# v7: lendários já encontrados (únicos por save).
+		"legendaries": LegendaryRegistry.serialize(),
 	}
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(save_path).get_base_dir())
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
@@ -126,6 +128,9 @@ func load_game() -> bool:
 	if data.has("quests"):
 		QuestLog.deserialize(data["quests"])
 	GameState.quest_flags = data.get("flags", {}).duplicate(true)
+	# v7: save antigo sem `legendaries` = nenhum lendário encontrado.
+	LegendaryRegistry.deserialize(data.get("legendaries", []))
+	LegendaryRegistry.refresh_player_passives()
 	return true
 
 func _get_player() -> Node:

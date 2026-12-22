@@ -56,6 +56,7 @@ func _ready() -> void:
 		collision_mask = 4 | 1
 	body_entered.connect(_on_body_entered)
 	_setup_fx_sprite()
+	_apply_element_tint()
 
 func setup(p_direction: Vector2, p_damage: int, p_speed: float, p_range: float, p_source: Node, color: Color) -> void:
 	direction = p_direction.normalized()
@@ -88,7 +89,10 @@ func _on_body_entered(body: Node) -> void:
 		var src: Node = source if is_instance_valid(source) else null
 		if not hostile:
 			VFX.mark_hit_crit(body, crit)
-		(body.get_node("Stats") as Stats).take_damage(final_damage, src)
+			# v7: dano elemental / efeitos on_hit dos itens do atirador.
+			ItemEffects.deal_hit(src, body, final_damage)
+		else:
+			(body.get_node("Stats") as Stats).take_damage(final_damage, src)
 		if slow_factor < 1.0 and slow_duration > 0.0 and body.has_method("apply_slow"):
 			body.apply_slow(slow_factor, slow_duration)
 			if body is Node2D:
@@ -137,6 +141,24 @@ func _apply_fx_sprite(id: String) -> void:
 	var rect := get_node_or_null("Body") as CanvasItem
 	if rect:
 		rect.visible = false
+
+## v7: projétil do player com arma/item elemental (lendário) sai tingido
+## na cor do elemento (sprite, rastro e brilho, que são filhos).
+func _apply_element_tint() -> void:
+	if hostile or not is_instance_valid(source):
+		return
+	var c := ItemEffects.attack_color(source)
+	if c.a <= 0.0:
+		return
+	modulate = Color.WHITE.lerp(Color(c.r, c.g, c.b), 0.7)
+	var glow := Sprite2D.new()
+	glow.name = "ElementGlow"
+	glow.texture = VFX.texture("glow")
+	glow.modulate = Color(c.r, c.g, c.b, 0.55)
+	glow.scale = Vector2(0.4, 0.4)
+	glow.material = VFX.additive_material()
+	glow.z_index = -1
+	add_child(glow)
 
 # --- Efeitos (VFX) -------------------------------------------------------------
 
