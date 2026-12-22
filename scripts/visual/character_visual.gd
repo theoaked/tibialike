@@ -77,6 +77,7 @@ var _base_layers: Array = []      # nomes de parte da aparência base
 var _equipped: Dictionary = {}    # slot -> item_id (player)
 var _layers: Array = []           # [{sprite, anims}]
 var _has_lpc := false
+var _content_top := NAN           # cache de visual_top() (px do centro do quadro ao topo da arte)
 
 var _rig: Node2D                  # recebe offsets procedurais
 var _static: Sprite2D             # modo procedural
@@ -226,6 +227,19 @@ func set_equipment(equipped: Dictionary) -> void:
 	_equipped = equipped.duplicate()
 	_rebuild()
 
+## Topo visível da arte (y no espaço do pai, < 0 = acima do centro do tile),
+## pela animação walk de todas as camadas. Placa de nome (nameplate.gd) usa
+## isto: o quadro das sheets PixelLab é bem maior que o personagem. NAN se
+## não houver sheet (sprite estático / ColorRect).
+func visual_top() -> float:
+	if not _has_lpc or _layers.is_empty():
+		return NAN
+	if is_nan(_content_top):
+		_content_top = 0.0
+		for l: Dictionary in _layers:
+			_content_top = maxf(_content_top, LpcAppearance.content_top(l, "walk"))
+	return position.y + _rig.position.y - _content_top * _rig.scale.y
+
 ## Vira para a direção sem andar.
 func face(dir: Vector2) -> void:
 	if dir.length() < 0.001 or _dead:
@@ -269,7 +283,14 @@ func _rebuild() -> void:
 	var resolved := LpcAppearance.resolve(names, body_type)
 	if resolved.is_empty():
 		return
-	var foot := float(resolved[0].get("foot", LPC_FOOT))
+	# Pé da PRIMEIRA parte pedida (corpo base), não da de menor z: no paper
+	# doll native a camada de trás da arma (z -1) vem antes do corpo.
+	var foot := LPC_FOOT
+	var first_order := INF
+	for l: Dictionary in resolved:
+		if float(l["order"]) < first_order:
+			first_order = float(l["order"])
+			foot = float(l.get("foot", LPC_FOOT))
 	_clear_rig()
 	for l: Dictionary in resolved:
 		var s := Sprite2D.new()
@@ -278,7 +299,7 @@ func _rebuild() -> void:
 		s.region_enabled = true
 		s.centered = true
 		_rig.add_child(s)
-		_layers.append({"sprite": s, "anims": l["anims"], "part": l["part"]})
+		_layers.append({"sprite": s, "anims": l["anims"], "part": l["part"], "texture": l["texture"]})
 	_has_lpc = true
 	_rig.scale = Vector2(lpc_scale, lpc_scale)
 	_rig.position = Vector2(0, roundf(_foot_y - foot * lpc_scale))
@@ -287,9 +308,14 @@ func _rebuild() -> void:
 	_apply_frame()
 
 func _clear_rig() -> void:
+	# remove_child já: trocar 4 itens no mesmo frame (load do save, classe)
+	# empilhava ~4x as camadas no rig até o fim do frame (placa de nome e
+	# quem varre os Sprite2D viam sprites velhos).
 	for c in _rig.get_children():
+		_rig.remove_child(c)
 		c.queue_free()
 	_layers.clear()
+	_content_top = NAN
 	_static = null
 
 func _setup_static(tex: Texture2D, faces_left: bool, s: float) -> void:

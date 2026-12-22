@@ -129,6 +129,15 @@ func _process(delta: float) -> void:
 ## primeiro Sprite2D visível (sprite estático ou CharacterVisual do Agente A).
 func _update_head_offset() -> void:
 	var top := _body_half_h
+	# v5: sheet PixelLab tem quadro bem maior que a arte (lobo: 76 px de
+	# quadro, ~38 de bicho) — o topo do quadro deixava a placa flutuando.
+	# O CharacterVisual mede o topo real da arte.
+	var visual := enemy.get_node_or_null("Visual")
+	if visual and visual.has_method("visual_top"):
+		var vt := float(visual.call("visual_top"))
+		if not is_nan(vt):
+			_head_offset = maxf(top, -vt) + 3.0
+			return
 	for n in enemy.find_children("*", "Sprite2D", true, false):
 		var sp := n as Sprite2D
 		if sp.texture == null or not sp.is_visible_in_tree():
