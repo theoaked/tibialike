@@ -244,6 +244,13 @@
 				{"kind": "particles", "texture": "soft", "amount": 10, "life": 0.6, "speed": [10, 30], "gravity": [0, 30], "scale": [0.15, 0.25], "color": [0.9, 0.97, 1, 1.0], "additive": true}
 			]
 		},
+		"ice_shatter_small": {
+			"parts": [
+				{"kind": "flash", "size": 26, "color": [0.62, 0.9, 1.0, 0.85], "time": 0.25},
+				{"kind": "particles", "texture": "shard", "amount": 8, "life": 0.35, "speed": [40, 90], "damping": 140, "scale": [0.25, 0.45], "color": [0.62, 0.9, 1.0, 1.0], "additive": false, "spin": 360, "gravity": [0, 120]},
+				{"kind": "ring", "radius": 16, "from": 0.2, "color": [0.62, 0.9, 1.0, 0.9], "width": 2.5, "time": 0.3}
+			]
+		},
 		"holy_impact": {
 			"parts": [
 				{"kind": "flash", "size": 38, "color": [1.0, 0.9, 0.45, 0.85], "time": 0.25},
@@ -697,6 +704,10 @@
 		"fire_bolt": {
 			"trail": "fire_trail",
 			"impact": "fire_explosion_small"
+		},
+		"ice_lance": {
+			"trail": "ice_trail",
+			"impact": "ice_shatter_small"
 		}
 	}
 }
