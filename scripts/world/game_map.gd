@@ -5,12 +5,13 @@ class_name GameMap
 ## player passa por um `MapExit`.
 ##
 ## Contrato (ver docs/roadmap_v3.md → "Mapas"):
-##  - `map_id` estável ("town", "crypt", "cave") — é o que vai no save.
+##  - `map_id` estável ("overworld", "crypt", "cave") — é o que vai no save.
+##    ("town" = mapa antigo, hoje apelido de "overworld" no WorldManager.)
 ##  - um `TileMapLayer` de chão no grupo `"minimap_ground"` (minimapa).
 ##  - spawn points = `Marker2D` no grupo `"spawn_point"` (nome do nó é o id).
 ##  - saídas = `MapExit` no grupo `"map_exit"`.
 
-@export var map_id: String = "town"
+@export var map_id: String = "overworld"
 ## Nome mostrado ao jogador na troca de mapa (toast).
 @export var display_name: String = "Cidade"
 ## Dungeon? (o WorldManager manda o player de volta à cidade ao morrer

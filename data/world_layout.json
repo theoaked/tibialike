@@ -1,0 +1,160 @@
+{
+	"_doc": "Layout do overworld (v7 parte 2). ENTRADA do gerador tools/build_overworld.gd (rode de novo depois de editar). Coordenadas em CÉLULAS globais (célula = 32 px, Grid.world_to_cell); a cidade da Floresta (cidade da v6) fica centrada em 0,0. size/origin: tamanho do mapa e célula do canto superior esquerdo. biomes: nome, faixa de level do bioma e faixas por distância da estrada (bands: road = perto da estrada, wild = longe, deep = muito longe) com o tier de loot de cada faixa. settlements: id, name (aparece na placa e no mapa-múndi), type (city|port|ruin|village), biome, cell (centro). camps: acampamentos tribais hostis (level e tier próprios, mob_pool). dungeons: entradas reservadas para a parte 4 (map_id futuro, fechadas com 'Em breve' até o mapa existir no WorldManager.MAPS). roads: pares de ids de assentamentos ligados por estrada (cidade-cidade = calçada). crater: cratera do Cataclismo (centro, raio interno, espessura do anel de montanhas e direções das passagens). biome_mobs: lista de mobs por bioma/sub-região, chave '<bioma>_<faixa>' (road|wild|deep), '<bioma>_tribe' (acampamentos), 'snow_ruin', 'cataclysm_pass|rim|core'; cada entrada {mob_id, weight}. Só mobs existentes no data/mobs.json. O gerador sorteia o mob de cada spawner por esta lista (seed fixa) e grava o pool no metadata 'mob_pool' do spawner.",
+	"seed": 20261222,
+	"size": [600, 450],
+	"origin": [-110, -230],
+	"world_name": "Reinos Partidos",
+	"biomes": {
+		"forest": {
+			"name": "Floresta Sombria",
+			"level": [1, 20],
+			"bands": {
+				"road": { "level": [1, 6], "tier": 1 },
+				"wild": { "level": [5, 12], "tier": 1 },
+				"deep": { "level": [11, 20], "tier": 2 }
+			}
+		},
+		"plains": {
+			"name": "Planícies de Cinza",
+			"level": [10, 35],
+			"bands": {
+				"road": { "level": [10, 16], "tier": 2 },
+				"wild": { "level": [15, 25], "tier": 2 },
+				"deep": { "level": [24, 35], "tier": 3 }
+			}
+		},
+		"desert": {
+			"name": "Deserto Rubro",
+			"level": [25, 50],
+			"bands": {
+				"road": { "level": [25, 31], "tier": 3 },
+				"wild": { "level": [30, 40], "tier": 3 },
+				"deep": { "level": [39, 50], "tier": 3 }
+			}
+		},
+		"snow": {
+			"name": "Ermos Gelados",
+			"level": [40, 70],
+			"bands": {
+				"road": { "level": [40, 47], "tier": 4 },
+				"wild": { "level": [46, 58], "tier": 4 },
+				"deep": { "level": [57, 70], "tier": 4 }
+			}
+		},
+		"cataclysm": {
+			"name": "Cratera da Estrela Caída",
+			"level": [70, 100],
+			"bands": {
+				"pass": { "level": [70, 76], "tier": 5 },
+				"rim": { "level": [74, 88], "tier": 5 },
+				"core": { "level": [86, 100], "tier": 5 }
+			}
+		}
+	},
+	"band_distance": { "road": 14, "wild": 34 },
+	"settlements": [
+		{ "id": "bastiao", "name": "Bastião do Carvalho", "type": "city", "biome": "forest", "cell": [0, 0], "town_block": true },
+		{ "id": "musgo", "name": "Aldeia do Musgo", "type": "village", "biome": "forest", "cell": [70, -80] },
+		{ "id": "corvos", "name": "Vau dos Corvos", "type": "village", "biome": "forest", "cell": [-75, -70] },
+		{ "id": "lenhafria", "name": "Lenhafria", "type": "village", "biome": "forest", "cell": [-70, 65] },
+
+		{ "id": "altarrubra", "name": "Altarrubra", "type": "city", "biome": "plains", "cell": [220, -5] },
+		{ "id": "porto_bruma", "name": "Porto da Bruma", "type": "port", "biome": "plains", "cell": [415, 70] },
+		{ "id": "trigal", "name": "Trigal Cinzento", "type": "village", "biome": "plains", "cell": [140, -80] },
+		{ "id": "vau_sereno", "name": "Vau Sereno", "type": "village", "biome": "plains", "cell": [255, -80] },
+		{ "id": "moinho", "name": "Moinho do Enforcado", "type": "village", "biome": "plains", "cell": [330, -30] },
+		{ "id": "ponte", "name": "Ponte Quebrada", "type": "village", "biome": "plains", "cell": [155, 60] },
+		{ "id": "cruz", "name": "Cruz das Viúvas", "type": "village", "biome": "plains", "cell": [310, 45] },
+		{ "id": "campo_ossos", "name": "Campo dos Ossos", "type": "village", "biome": "plains", "cell": [370, 150] },
+
+		{ "id": "solmorto", "name": "Solmorto", "type": "city", "biome": "desert", "cell": [105, 150] },
+		{ "id": "poco", "name": "Poço Amargo", "type": "village", "biome": "desert", "cell": [-50, 120] },
+		{ "id": "oasis", "name": "Oásis da Viúva", "type": "village", "biome": "desert", "cell": [15, 175] },
+		{ "id": "duna", "name": "Duna Partida", "type": "village", "biome": "desert", "cell": [190, 175] },
+		{ "id": "escorpiao", "name": "Vila Escorpião", "type": "village", "biome": "desert", "cell": [260, 120] },
+		{ "id": "pedra_sol", "name": "Pedra do Sol", "type": "village", "biome": "desert", "cell": [40, 120] },
+
+		{ "id": "fortefrio", "name": "Fortefrio", "type": "city", "biome": "snow", "cell": [105, -170] },
+		{ "id": "valgelo", "name": "Ruínas de Valgelo", "type": "ruin", "biome": "snow", "cell": [260, -180] },
+		{ "id": "pinhal", "name": "Pinhal Branco", "type": "village", "biome": "snow", "cell": [-50, -190] },
+		{ "id": "nevasca", "name": "Aldeia da Nevasca", "type": "village", "biome": "snow", "cell": [-10, -125] },
+		{ "id": "lareira", "name": "Lareira Velha", "type": "village", "biome": "snow", "cell": [190, -125] }
+	],
+	"camps": [
+		{ "id": "presa_rubra", "name": "Acampamento Presa-Rubra", "biome": "forest", "cell": [-35, -85], "level": [14, 20], "tier": 2, "mob_pool": "forest_tribe" },
+		{ "id": "toco_podre", "name": "Clã do Toco Podre", "biome": "forest", "cell": [60, 70], "level": [14, 20], "tier": 2, "mob_pool": "forest_tribe" },
+		{ "id": "uivos", "name": "Totem dos Uivos", "biome": "forest", "cell": [80, -35], "level": [13, 19], "tier": 2, "mob_pool": "forest_tribe" },
+		{ "id": "chacais", "name": "Acampamento dos Chacais", "biome": "desert", "cell": [-70, 175], "level": [44, 50], "tier": 3, "mob_pool": "desert_tribe" },
+		{ "id": "lua_seca", "name": "Tendas da Lua Seca", "biome": "desert", "cell": [180, 115], "level": [43, 50], "tier": 3, "mob_pool": "desert_tribe" },
+		{ "id": "cranio", "name": "Clã do Crânio Branco", "biome": "desert", "cell": [285, 180], "level": [45, 50], "tier": 3, "mob_pool": "desert_tribe" }
+	],
+	"dungeons": [
+		{ "id": "raizes", "name": "Toca das Raízes", "biome": "forest", "cell": [-90, -40], "map_id": "dg_raizes" },
+		{ "id": "mina", "name": "Mina dos Anões Perdidos", "biome": "forest", "cell": [75, 40], "map_id": "dg_mina" },
+		{ "id": "catacumbas", "name": "Catacumbas de Altarrubra", "biome": "plains", "cell": [190, 32], "map_id": "dg_catacumbas" },
+		{ "id": "forte", "name": "Forte dos Bandidos", "biome": "plains", "cell": [360, 90], "map_id": "dg_forte" },
+		{ "id": "farol", "name": "Farol Afogado", "biome": "plains", "cell": [432, 0], "map_id": "dg_farol" },
+		{ "id": "tumba", "name": "Tumba do Rei Sem Nome", "biome": "desert", "cell": [140, 175], "map_id": "dg_tumba" },
+		{ "id": "ninho", "name": "Ninho das Escorpiãs", "biome": "desert", "cell": [-20, 148], "map_id": "dg_ninho" },
+		{ "id": "cripta_gelo", "name": "Cripta Congelada", "biome": "snow", "cell": [40, -205], "map_id": "dg_cripta_gelo" },
+		{ "id": "wyrm", "name": "Caverna do Wyrm Branco", "biome": "snow", "cell": [180, -200], "map_id": "dg_wyrm" },
+		{ "id": "coracao", "name": "Coração da Cratera", "biome": "cataclysm", "cell": [390, -150], "map_id": "dg_coracao" },
+		{ "id": "abismo", "name": "Abismo de Cinzas", "biome": "cataclysm", "cell": [362, -180], "map_id": "dg_abismo" }
+	],
+	"roads": [
+		["bastiao", "musgo"], ["bastiao", "corvos"], ["bastiao", "lenhafria"], ["bastiao", "altarrubra"],
+		["bastiao", "solmorto"], ["bastiao", "nevasca"],
+		["nevasca", "pinhal"], ["nevasca", "fortefrio"], ["fortefrio", "lareira"], ["lareira", "valgelo"],
+		["musgo", "trigal"], ["trigal", "altarrubra"], ["altarrubra", "vau_sereno"], ["vau_sereno", "lareira"],
+		["altarrubra", "moinho"], ["moinho", "porto_bruma"], ["altarrubra", "ponte"], ["altarrubra", "cruz"],
+		["cruz", "porto_bruma"], ["porto_bruma", "campo_ossos"], ["campo_ossos", "escorpiao"],
+		["solmorto", "pedra_sol"], ["pedra_sol", "poco"], ["lenhafria", "poco"], ["solmorto", "oasis"],
+		["solmorto", "duna"], ["duna", "escorpiao"], ["ponte", "solmorto"]
+	],
+	"rivers": [
+		[[50, -225], [65, -170], [90, -102], [152, -45], [190, -30], [270, -25], [330, 5], [390, 10], [470, 20]]
+	],
+	"lakes": [
+		{ "cell": [-85, 35], "r": 6, "kind": "lake" },
+		{ "cell": [40, -55], "r": 5, "kind": "lake" },
+		{ "cell": [280, 20], "r": 7, "kind": "lake" },
+		{ "cell": [190, 70], "r": 6, "kind": "lake" },
+		{ "cell": [40, -150], "r": 7, "kind": "frozen" },
+		{ "cell": [220, -150], "r": 6, "kind": "frozen" },
+		{ "cell": [-80, -150], "r": 5, "kind": "frozen" },
+		{ "cell": [40, 162], "r": 4, "kind": "oasis" },
+		{ "cell": [220, 145], "r": 3, "kind": "oasis" },
+		{ "cell": [-50, 155], "r": 3, "kind": "oasis" }
+	],
+	"crater": {
+		"name": "Cratera da Estrela Caída",
+		"center": [390, -150],
+		"radius": 56,
+		"ring": 8,
+		"core_radius": 24,
+		"passes": [
+			{ "id": "cinzas", "name": "Passagem das Cinzas", "dir": [-1.0, 0.0] },
+			{ "id": "garganta", "name": "Garganta do Fim", "dir": [-0.7071, 0.7071] }
+		]
+	},
+	"biome_mobs": {
+		"forest_road": [{ "mob_id": "rat", "weight": 3 }, { "mob_id": "slime", "weight": 2 }, { "mob_id": "bat", "weight": 2 }, { "mob_id": "spider", "weight": 2 }, { "mob_id": "wolf", "weight": 1 }],
+		"forest_wild": [{ "mob_id": "wolf", "weight": 3 }, { "mob_id": "spider", "weight": 3 }, { "mob_id": "goblin", "weight": 2 }, { "mob_id": "bat", "weight": 1 }, { "mob_id": "slime", "weight": 1 }],
+		"forest_deep": [{ "mob_id": "wolf", "weight": 2 }, { "mob_id": "goblin", "weight": 2 }, { "mob_id": "goblin_archer", "weight": 2 }, { "mob_id": "skeleton", "weight": 1 }, { "mob_id": "troll", "weight": 1 }],
+		"forest_tribe": [{ "mob_id": "goblin", "weight": 3 }, { "mob_id": "goblin_archer", "weight": 2 }, { "mob_id": "orc", "weight": 1 }, { "mob_id": "orc_shaman", "weight": 1 }],
+		"plains_road": [{ "mob_id": "wolf", "weight": 3 }, { "mob_id": "goblin", "weight": 2 }, { "mob_id": "rat", "weight": 1 }, { "mob_id": "spider", "weight": 1 }],
+		"plains_wild": [{ "mob_id": "goblin", "weight": 2 }, { "mob_id": "goblin_archer", "weight": 2 }, { "mob_id": "orc", "weight": 2 }, { "mob_id": "wolf", "weight": 2 }],
+		"plains_deep": [{ "mob_id": "orc", "weight": 3 }, { "mob_id": "orc_shaman", "weight": 2 }, { "mob_id": "troll", "weight": 1 }],
+		"desert_road": [{ "mob_id": "spider", "weight": 3 }, { "mob_id": "slime", "weight": 2 }, { "mob_id": "bat", "weight": 2 }],
+		"desert_wild": [{ "mob_id": "spider", "weight": 2 }, { "mob_id": "skeleton", "weight": 3 }, { "mob_id": "orc", "weight": 1 }],
+		"desert_deep": [{ "mob_id": "skeleton", "weight": 2 }, { "mob_id": "orc_shaman", "weight": 1 }, { "mob_id": "troll", "weight": 1 }, { "mob_id": "cave_troll", "weight": 1 }],
+		"desert_tribe": [{ "mob_id": "orc", "weight": 3 }, { "mob_id": "orc_shaman", "weight": 2 }, { "mob_id": "goblin_archer", "weight": 2 }],
+		"snow_road": [{ "mob_id": "wolf", "weight": 3 }, { "mob_id": "bat", "weight": 1 }, { "mob_id": "skeleton", "weight": 1 }],
+		"snow_wild": [{ "mob_id": "wolf", "weight": 2 }, { "mob_id": "skeleton", "weight": 2 }, { "mob_id": "troll", "weight": 1 }],
+		"snow_deep": [{ "mob_id": "troll", "weight": 2 }, { "mob_id": "cave_troll", "weight": 2 }, { "mob_id": "skeleton", "weight": 1 }],
+		"snow_ruin": [{ "mob_id": "skeleton", "weight": 4 }, { "mob_id": "bat", "weight": 2 }, { "mob_id": "orc_shaman", "weight": 1 }],
+		"cataclysm_pass": [{ "mob_id": "cave_troll", "weight": 2 }, { "mob_id": "skeleton", "weight": 2 }],
+		"cataclysm_rim": [{ "mob_id": "cave_troll", "weight": 2 }, { "mob_id": "troll", "weight": 2 }, { "mob_id": "orc_shaman", "weight": 1 }, { "mob_id": "skeleton", "weight": 1 }],
+		"cataclysm_core": [{ "mob_id": "cave_troll", "weight": 3 }, { "mob_id": "orc_shaman", "weight": 2 }, { "mob_id": "troll", "weight": 1 }]
+	}
+}

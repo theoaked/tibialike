@@ -214,7 +214,8 @@ func _journey(cls: String) -> void:
 	_check(_same_set(_parts(v), saved_parts), "%s: aparência restaurada pelo save (%s vs %s)" % [cls, _parts(v), saved_parts])
 
 	# --- mapas: cidade → cripta → caverna
-	await _check_map(cls, "town", false)
+	# v7 parte 2: a cidade agora fica no overworld (mapa `town` aposentado).
+	await _check_map(cls, "overworld", false)
 	for m in MAPS:
 		_g("WorldManager").load_map_now(m)
 		await _wait(6)
@@ -238,7 +239,7 @@ func _check_map(cls: String, map_id: String, kill: bool) -> void:
 	var stats: Node = p.get_node("Stats")
 	var nameplates: Node = _hud().nameplates
 	var enemies := get_nodes_in_group("enemy")
-	_check(enemies.size() > 0 or map_id == "town", "%s/%s: tem mobs (%d)" % [cls, map_id, enemies.size()])
+	_check(enemies.size() > 0 or map_id == "overworld", "%s/%s: tem mobs (%d)" % [cls, map_id, enemies.size()])
 	for e: Node2D in enemies:
 		var id := String(e.enemy_id)
 		var ev: Node = e.get_node("Visual")

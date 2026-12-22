@@ -14,6 +14,13 @@ extends SceneTree
 ## é nas clareiras que ficam os spawners de world_town.tscn. A clareira
 ## "graveyard" tem a escada da Cripta e a "cave" a entrada da Caverna.
 ##
+## v7 parte 2: o mapa `town` foi aposentado. town_tiles.tscn agora é só a
+## FONTE da cidade da Floresta, copiada para o overworld (sem deslocamento)
+## por tools/build_overworld.gd — depois de mudar a cidade aqui, rode o
+## build_overworld.gd de novo. Atenção: `--tileset` aqui recria o TileSet só
+## com a source 0; rode depois `build_overworld.gd -- --tileset` para pôr a
+## source 1 (biomas) de volta.
+##
 ## ATENÇÃO: rodar de novo SOBRESCREVE town_tiles.tscn (perde pinturas feitas
 ## à mão no editor). Depois que o mapa for editado no editor, trate a cena
 ## como fonte da verdade e não rode mais este script — ou ajuste o layout

@@ -318,7 +318,8 @@ func _check_game() -> void:
 	# Salvar / carregar
 	_check(save.save_game(), "save_game")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save.save_path))
-	_check(int(raw.get("version", 0)) == 2, "save versão 2")
+	# v7 parte 2: versão 3 (overworld); a aparência entrou na 2.
+	_check(int(raw.get("version", 0)) >= 2, "save versão >= 2 (%s)" % raw.get("version"))
 	_check(raw.get("appearance", {}) == want, "save tem a aparência %s" % raw.get("appearance"))
 	gs.set_appearance({})
 	await process_frame

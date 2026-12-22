@@ -7,8 +7,12 @@ class_name MapExit
 ## O destino é `target_map` + `target_spawn` (nome de um Marker2D no grupo
 ## `spawn_point` do mapa destino). Desenha a própria escada (não depende de
 ## tile no atlas).
+## v7: se `target_map` ainda não existe no WorldManager (entrada de dungeon
+## reservada para a parte 4), a escada aparece fechada por grades e ativar
+## só mostra o aviso "Em breve" — basta registrar o mapa em
+## WorldManager.MAPS para ela abrir.
 
-@export var target_map: String = "town"
+@export var target_map: String = "overworld"
 @export var target_spawn: String = "PlayerSpawn"
 @export var prompt: String = "E para descer"
 @export var auto_trigger: bool = false
@@ -64,6 +68,17 @@ func _draw() -> void:
 		draw_rect(Rect2(r.position.x + inset, y + 1, w - inset * 2.0, h / steps - 2),
 			Color(shade, shade * 0.95, shade * 0.88))
 	draw_rect(r, Color(0.35, 0.3, 0.25), false, 1.0)
+	if not is_open():
+		# Grades de ferro: entrada reservada (ainda sem mapa).
+		for i in 4:
+			var x := r.position.x + 4.0 + i * (w - 8.0) / 3.0
+			draw_line(Vector2(x, r.position.y + 1), Vector2(x, r.end.y - 1), Color(0.55, 0.55, 0.6), 2.0)
+		draw_line(Vector2(r.position.x + 1, 0), Vector2(r.end.x - 1, 0), Color(0.55, 0.55, 0.6), 2.0)
+
+## O mapa de destino existe? (false = entrada reservada, "Em breve".)
+func is_open() -> bool:
+	var wm := get_node_or_null("/root/WorldManager")
+	return wm == null or not wm.has_method("has_map") or wm.has_map(target_map)
 
 func _on_body_entered(body: Node) -> void:
 	if not body.is_in_group("player"):
@@ -92,6 +107,9 @@ func interact(_player: Node = null) -> void:
 ## Dispara a troca de mapa (também usado pelos testes).
 func activate() -> void:
 	if WorldManager.is_changing():
+		return
+	if not is_open():
+		EventBus.toast_requested.emit("Em breve: %s" % prompt.trim_prefix("E: "))
 		return
 	_label.visible = false
 	WorldManager.change_map(target_map, target_spawn)

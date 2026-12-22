@@ -16,16 +16,22 @@ extends Node
 ## `EventBus.boss_defeated`.
 ##
 ## Mapas: `scenes/world/world_<map_id>.tscn` (raiz com `game_map.gd`).
+## v7 parte 2: o mapa principal é o `overworld` (gerado por
+## tools/build_overworld.gd). O antigo `town` foi aposentado — a cidade dele
+## está colada no overworld nas MESMAS coordenadas, então `town` é só um
+## apelido (MAP_ALIASES) para saves antigos e saídas antigas.
 ## Ao trocar, o mapa antigo é liberado inteiro (mobs, corpos, drops e
 ## projéteis de inimigo moram nele) e os projéteis/FX do player soltos no
 ## Main também são removidos. Mapa recarregado = mobs e chefe renascem.
 
 const MAPS := {
-	"town": "res://scenes/world/world_town.tscn",
+	"overworld": "res://scenes/world/world_overworld.tscn",
 	"crypt": "res://scenes/world/world_crypt.tscn",
 	"cave": "res://scenes/world/world_cave.tscn",
 }
-const DEFAULT_MAP := "town"
+## Ids antigos -> id atual (mesmas coordenadas).
+const MAP_ALIASES := {"town": "overworld"}
+const DEFAULT_MAP := "overworld"
 const DEFAULT_SPAWN := "PlayerSpawn"
 const CHESTS_PATH := "res://data/chests.json"
 const FADE_TIME := 0.25
@@ -66,7 +72,11 @@ func is_changing() -> bool:
 	return _changing
 
 func has_map(map_id: String) -> bool:
-	return MAPS.has(map_id)
+	return MAPS.has(resolve_map_id(map_id))
+
+## Id atual de um mapa (aplica MAP_ALIASES: "town" -> "overworld").
+func resolve_map_id(map_id: String) -> String:
+	return String(MAP_ALIASES.get(map_id, map_id))
 
 ## Mapa atual (nó `World` do Main) ou null.
 func get_current_map() -> Node:
@@ -78,6 +88,7 @@ func get_current_map() -> Node:
 func change_map(map_id: String, spawn_point_name: String = DEFAULT_SPAWN) -> void:
 	if _changing:
 		return
+	map_id = resolve_map_id(map_id)
 	if not MAPS.has(map_id):
 		push_error("WorldManager.change_map: mapa desconhecido '%s'." % map_id)
 		return
@@ -101,6 +112,7 @@ func change_map(map_id: String, spawn_point_name: String = DEFAULT_SPAWN) -> voi
 ## `force` recarrega mesmo se já estiver no mapa (load do save: mobs, chefe,
 ## corpos e itens de chão voltam ao estado salvo).
 func load_map_now(map_id: String, spawn_point_name: String = DEFAULT_SPAWN, force: bool = false) -> void:
+	map_id = resolve_map_id(map_id)
 	if not MAPS.has(map_id):
 		push_warning("WorldManager: mapa '%s' desconhecido — usando %s." % [map_id, DEFAULT_MAP])
 		map_id = DEFAULT_MAP
@@ -114,7 +126,7 @@ func attach_initial_map() -> void:
 	if world == null:
 		return
 	if world.get("map_id") != null:
-		current_map_id = String(world.get("map_id"))
+		current_map_id = resolve_map_id(String(world.get("map_id")))
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		_apply_camera_limits(player, world)

@@ -17,7 +17,8 @@ extends SceneTree
 ## filha da raiz do mapa. Sai com código 1 se achar problema.
 
 const WORLDS := [
-	"res://scenes/world/world_town.tscn",
+	# v7 parte 2: overworld (cidade da v6 + mundo grande; ~500 spawners).
+	"res://scenes/world/world_overworld.tscn",
 	"res://scenes/world/world_crypt.tscn",
 	"res://scenes/world/world_cave.tscn",
 ]
@@ -53,6 +54,7 @@ func _check_world(world_path: String) -> int:
 		var interesting := false
 		var is_spawner := false
 		var zone_size := Vector2.ZERO
+		var is_zone := false
 		for p in state.get_node_property_count(i):
 			var prop := state.get_node_property_name(i, p)
 			var val = state.get_node_property_value(i, p)
@@ -66,13 +68,15 @@ func _check_world(world_path: String) -> int:
 				zone_size = val
 			elif prop == &"script" and val is Script and String(val.resource_path).ends_with("safe_zone.gd"):
 				interesting = false
+				is_zone = true
 		if state.get_node_type(i) == &"Marker2D":
 			interesting = true
 		var inst := state.get_node_instance(i)
 		if inst and inst.resource_path.ends_with("_tiles.tscn") and path.count("/") == 1:
 			tiles_root = inst.instantiate()
 			tiles_offset = pos
-		if node_name == "SafeZone" and zone_size != Vector2.ZERO:
+		# Toda SafeZone (v7: uma por cidade/vilarejo, nome SafeZone_<id>).
+		if is_zone and zone_size != Vector2.ZERO:
 			safe_zones.append(Rect2(pos - zone_size / 2.0, zone_size))
 		# Só filhos diretos da raiz (path "./Nome").
 		if interesting and path.count("/") == 1:

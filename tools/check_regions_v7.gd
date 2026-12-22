@@ -76,17 +76,17 @@ func _run() -> void:
 func _check_region_at() -> void:
 	var wr: Node = _g("WorldRegions")
 	var cases := [
-		["town", Vector2i(0, 0), "town_walls"],
-		["town", Vector2i(-1, -1), "town_walls"],
-		["town", Vector2i(0, 24), "town_rat_clearing"],
-		["town", Vector2i(-30, 23), "town_swamp"],
-		["town", Vector2i(-37, 1), "town_west_thicket"],
-		["town", Vector2i(0, -24), "town_north_woods"],
-		["town", Vector2i(26, 23), "town_southeast"],
-		["town", Vector2i(27, -24), "town_goblin_camp"],
-		["town", Vector2i(-33, -24), "town_graveyard"],
-		["town", Vector2i(36, 0), "town_troll_den"],
-		["town", Vector2i(45, 38), "town_outskirts"],
+		["overworld", Vector2i(0, 0), "town_walls"],
+		["overworld", Vector2i(-1, -1), "town_walls"],
+		["overworld", Vector2i(0, 24), "town_rat_clearing"],
+		["overworld", Vector2i(-30, 23), "town_swamp"],
+		["overworld", Vector2i(-37, 1), "town_west_thicket"],
+		["overworld", Vector2i(0, -24), "town_north_woods"],
+		["overworld", Vector2i(26, 23), "town_southeast"],
+		["overworld", Vector2i(27, -24), "town_goblin_camp"],
+		["overworld", Vector2i(-33, -24), "town_graveyard"],
+		["overworld", Vector2i(36, 0), "town_troll_den"],
+		["overworld", Vector2i(45, 38), "town_outskirts"],
 		["crypt", Vector2i(7, 19), "crypt"],
 		["crypt", Vector2i(40, 10), "crypt_depths"],
 		["crypt", Vector2i(53, 30), "crypt_boss"],
@@ -106,9 +106,13 @@ func _check_region_at() -> void:
 	_check(wr.biome(wr.get_region("cave")) == "dungeon" and wr.loot_biome(wr.get_region("cave")) == "forest", "caverna: bioma dungeon, lendários da floresta")
 	_check(wr.tier(wr.get_region("cave_boss")) == 4 and wr.tier(wr.get_region("town_rat_clearing")) == 1, "tiers por região")
 	# Faixas gerais pedidas: floresta 1–8, cripta 5–14, caverna 12–22.
+	# v7 parte 2: as regiões da cidade antiga (`town_*`) estão no overworld;
+	# a faixa 1–8 vale para elas (o resto do overworld vai até 100).
 	var span := {"town": Vector2i(99, 0), "crypt": Vector2i(99, 0), "cave": Vector2i(99, 0)}
 	for r: Dictionary in wr.regions:
 		var m := String(r["map"])
+		if m == "overworld" and String(r["id"]).begins_with("town_"):
+			m = "town"
 		if not span.has(m) or wr.is_safe(r):
 			continue
 		var lr: Vector2i = wr.level_range(r)
@@ -346,8 +350,8 @@ func _check_game() -> void:
 	var wr: Node = _g("WorldRegions")
 	var wm: Node = _g("WorldManager")
 	var nameplates: Node = _main.get_node("HUD").nameplates if _main.has_node("HUD") else null
-	for map_id in ["town", "crypt", "cave"]:
-		if map_id != "town":
+	for map_id in ["overworld", "crypt", "cave"]:
+		if map_id != "overworld":
 			wm.load_map_now(map_id)
 			await _wait(6)
 		var spawners := get_nodes_in_group("enemy_spawner")
@@ -355,6 +359,12 @@ func _check_game() -> void:
 		var n_ok := 0
 		for sp: Node2D in spawners:
 			var mob: Node = sp.get_current()
+			# Overworld (v7 parte 2): spawners longe do player podem estar
+			# dormentes (Agente P) — só confere a região deles.
+			if mob == null and map_id == "overworld":
+				var rd: Dictionary = wr.region_of_node(sp)
+				_check(not rd.is_empty() and not wr.is_safe(rd), "%s: spawner %s numa região de caça (%s)" % [map_id, sp.name, rd.get("id", "-")])
+				continue
 			if mob == null:
 				_check(false, "%s: spawner %s sem mob" % [map_id, sp.name])
 				continue

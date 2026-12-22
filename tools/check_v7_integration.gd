@@ -384,9 +384,11 @@ func _dummy(offset: Vector2, hp: int = 100000) -> Node2D:
 
 func _check_effects() -> void:
 	print("=== efeitos")
-	await _load_map("town")
+	# v7 parte 2: a cidade fica no overworld; célula (12, 42) = estrada que sai
+	# do corredor sul do bloco da cidade (fora das muralhas, longe dos spawns).
+	await _load_map("overworld")
 	var p := _player()
-	_tp(p, Vector2(16, 32 * 40 + 16))  # fora das muralhas, longe dos spawns
+	_tp(p, Vector2(12 * 32 + 16, 32 * 42 + 16))
 	await _wait(2)
 	for e in _mobs():
 		if e.global_position.distance_to(p.global_position) < 400:

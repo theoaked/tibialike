@@ -12,7 +12,7 @@ const CLASS_SELECT_SCENE := preload("res://scenes/ui/class_select.tscn")
 const DEBUG_PATH := "res://data/debug.json"
 
 func _ready() -> void:
-	# Mapa inicial (World = world_town). O WorldManager troca este nó por
+	# Mapa inicial (World = world_overworld). O WorldManager troca este nó por
 	# outro mapa (crypt/cave) via MapExit ou no load do save.
 	WorldManager.attach_initial_map.call_deferred()
 	# Adiado: precisa do Player/Stats/Inventory/HUD já no _ready deles

@@ -2,105 +2,566 @@
 	"_doc": "Regiões do mundo (v7). Cada região: id, name (pt-BR, aparece no aviso de perigo), map (map_id do WorldManager), biome (forest|desert|plains|snow|cataclysm|dungeon), loot_biome (só para biome=dungeon: de qual bioma saem os lendários; padrão forest), level [min,max] (o spawner sorteia o level do mob nesta faixa), loot_tier (1-5, ver data/loot_tiers.json), priority (maior vence quando retângulos se sobrepõem; empate = a que vem antes no arquivo), safe (true = zona segura, sem aviso), rects = lista de retângulos em CÉLULAS [x, y, largura, altura] (célula = 32 px, Grid.world_to_cell). rects vazio ou ausente = o mapa inteiro. Dica: crie uma região 'de fundo' com rects vazio e priority 0 em cada mapa e depois sub-regiões com priority maior.",
 	"regions": [
 		{
-			"id": "town_walls",
-			"name": "Cidade (dentro das muralhas)",
-			"map": "town",
+			"id": "ow_safe_musgo",
+			"name": "Aldeia do Musgo",
+			"map": "overworld",
 			"biome": "forest",
-			"level": [1, 1],
+			"level": [1,1],
 			"loot_tier": 1,
 			"priority": 100,
 			"safe": true,
-			"rects": [[-20, -11, 40, 22]]
+			"rects": [[59,-89,23,19]]
+		},
+		{
+			"id": "ow_safe_corvos",
+			"name": "Vau dos Corvos",
+			"map": "overworld",
+			"biome": "forest",
+			"level": [1,1],
+			"loot_tier": 1,
+			"priority": 100,
+			"safe": true,
+			"rects": [[-86,-79,23,19]]
+		},
+		{
+			"id": "ow_safe_lenhafria",
+			"name": "Lenhafria",
+			"map": "overworld",
+			"biome": "forest",
+			"level": [1,1],
+			"loot_tier": 1,
+			"priority": 100,
+			"safe": true,
+			"rects": [[-81,56,23,19]]
+		},
+		{
+			"id": "ow_safe_altarrubra",
+			"name": "Altarrubra",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [10,10],
+			"loot_tier": 2,
+			"priority": 100,
+			"safe": true,
+			"rects": [[202,-19,37,29]]
+		},
+		{
+			"id": "ow_safe_porto_bruma",
+			"name": "Porto da Bruma",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [10,10],
+			"loot_tier": 2,
+			"priority": 100,
+			"safe": true,
+			"rects": [[397,56,37,29]]
+		},
+		{
+			"id": "ow_safe_trigal",
+			"name": "Trigal Cinzento",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [10,10],
+			"loot_tier": 2,
+			"priority": 100,
+			"safe": true,
+			"rects": [[129,-89,23,19]]
+		},
+		{
+			"id": "ow_safe_vau_sereno",
+			"name": "Vau Sereno",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [10,10],
+			"loot_tier": 2,
+			"priority": 100,
+			"safe": true,
+			"rects": [[244,-89,23,19]]
+		},
+		{
+			"id": "ow_safe_moinho",
+			"name": "Moinho do Enforcado",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [10,10],
+			"loot_tier": 2,
+			"priority": 100,
+			"safe": true,
+			"rects": [[319,-39,23,19]]
+		},
+		{
+			"id": "ow_safe_ponte",
+			"name": "Ponte Quebrada",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [10,10],
+			"loot_tier": 2,
+			"priority": 100,
+			"safe": true,
+			"rects": [[144,51,23,19]]
+		},
+		{
+			"id": "ow_safe_cruz",
+			"name": "Cruz das Viúvas",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [10,10],
+			"loot_tier": 2,
+			"priority": 100,
+			"safe": true,
+			"rects": [[299,36,23,19]]
+		},
+		{
+			"id": "ow_safe_campo_ossos",
+			"name": "Campo dos Ossos",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [10,10],
+			"loot_tier": 2,
+			"priority": 100,
+			"safe": true,
+			"rects": [[359,141,23,19]]
+		},
+		{
+			"id": "ow_safe_solmorto",
+			"name": "Solmorto",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [25,25],
+			"loot_tier": 3,
+			"priority": 100,
+			"safe": true,
+			"rects": [[87,136,37,29]]
+		},
+		{
+			"id": "ow_safe_poco",
+			"name": "Poço Amargo",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [25,25],
+			"loot_tier": 3,
+			"priority": 100,
+			"safe": true,
+			"rects": [[-61,111,23,19]]
+		},
+		{
+			"id": "ow_safe_oasis",
+			"name": "Oásis da Viúva",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [25,25],
+			"loot_tier": 3,
+			"priority": 100,
+			"safe": true,
+			"rects": [[4,166,23,19]]
+		},
+		{
+			"id": "ow_safe_duna",
+			"name": "Duna Partida",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [25,25],
+			"loot_tier": 3,
+			"priority": 100,
+			"safe": true,
+			"rects": [[179,166,23,19]]
+		},
+		{
+			"id": "ow_safe_escorpiao",
+			"name": "Vila Escorpião",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [25,25],
+			"loot_tier": 3,
+			"priority": 100,
+			"safe": true,
+			"rects": [[249,111,23,19]]
+		},
+		{
+			"id": "ow_safe_pedra_sol",
+			"name": "Pedra do Sol",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [25,25],
+			"loot_tier": 3,
+			"priority": 100,
+			"safe": true,
+			"rects": [[29,111,23,19]]
+		},
+		{
+			"id": "ow_safe_fortefrio",
+			"name": "Fortefrio",
+			"map": "overworld",
+			"biome": "snow",
+			"level": [40,40],
+			"loot_tier": 4,
+			"priority": 100,
+			"safe": true,
+			"rects": [[87,-184,37,29]]
+		},
+		{
+			"id": "ow_safe_pinhal",
+			"name": "Pinhal Branco",
+			"map": "overworld",
+			"biome": "snow",
+			"level": [40,40],
+			"loot_tier": 4,
+			"priority": 100,
+			"safe": true,
+			"rects": [[-61,-199,23,19]]
+		},
+		{
+			"id": "ow_safe_nevasca",
+			"name": "Aldeia da Nevasca",
+			"map": "overworld",
+			"biome": "snow",
+			"level": [40,40],
+			"loot_tier": 4,
+			"priority": 100,
+			"safe": true,
+			"rects": [[-21,-134,23,19]]
+		},
+		{
+			"id": "ow_safe_lareira",
+			"name": "Lareira Velha",
+			"map": "overworld",
+			"biome": "snow",
+			"level": [40,40],
+			"loot_tier": 4,
+			"priority": 100,
+			"safe": true,
+			"rects": [[179,-134,23,19]]
+		},
+		{
+			"id": "ow_ruin_valgelo",
+			"name": "Ruínas de Valgelo",
+			"map": "overworld",
+			"biome": "snow",
+			"level": [58,68],
+			"loot_tier": 4,
+			"priority": 50,
+			"rects": [[239,-198,43,37]]
+		},
+		{
+			"id": "ow_camp_presa_rubra",
+			"name": "Acampamento Presa-Rubra",
+			"map": "overworld",
+			"biome": "forest",
+			"level": [14.0,20.0],
+			"loot_tier": 2,
+			"priority": 20,
+			"rects": [[-45,-95,21,21]]
+		},
+		{
+			"id": "ow_camp_toco_podre",
+			"name": "Clã do Toco Podre",
+			"map": "overworld",
+			"biome": "forest",
+			"level": [14.0,20.0],
+			"loot_tier": 2,
+			"priority": 20,
+			"rects": [[50,60,21,21]]
+		},
+		{
+			"id": "ow_camp_uivos",
+			"name": "Totem dos Uivos",
+			"map": "overworld",
+			"biome": "forest",
+			"level": [13.0,19.0],
+			"loot_tier": 2,
+			"priority": 20,
+			"rects": [[70,-45,21,21]]
+		},
+		{
+			"id": "ow_camp_chacais",
+			"name": "Acampamento dos Chacais",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [44.0,50.0],
+			"loot_tier": 3,
+			"priority": 20,
+			"rects": [[-80,165,21,21]]
+		},
+		{
+			"id": "ow_camp_lua_seca",
+			"name": "Tendas da Lua Seca",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [43.0,50.0],
+			"loot_tier": 3,
+			"priority": 20,
+			"rects": [[170,105,21,21]]
+		},
+		{
+			"id": "ow_camp_cranio",
+			"name": "Clã do Crânio Branco",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [45.0,50.0],
+			"loot_tier": 3,
+			"priority": 20,
+			"rects": [[275,170,21,21]]
+		},
+		{
+			"id": "ow_pass_cinzas",
+			"name": "Passagem das Cinzas",
+			"map": "overworld",
+			"biome": "cataclysm",
+			"level": [70.0,76.0],
+			"loot_tier": 5,
+			"priority": 15,
+			"rects": [[320,-153,23,6]]
+		},
+		{
+			"id": "ow_pass_garganta",
+			"name": "Garganta do Fim",
+			"map": "overworld",
+			"biome": "cataclysm",
+			"level": [70.0,76.0],
+			"loot_tier": 5,
+			"priority": 15,
+			"rects": [[340,-118,18,18]]
+		},
+		{
+			"id": "town_walls",
+			"name": "Bastião do Carvalho",
+			"map": "overworld",
+			"biome": "forest",
+			"level": [1.0,1.0],
+			"loot_tier": 1.0,
+			"priority": 100.0,
+			"safe": true,
+			"rects": [[-20.0,-11.0,40.0,22.0]]
 		},
 		{
 			"id": "town_rat_clearing",
 			"name": "Clareira dos Ratos",
-			"map": "town",
+			"map": "overworld",
 			"biome": "forest",
-			"level": [1, 2],
-			"loot_tier": 1,
-			"priority": 10,
-			"rects": [[-8, 19, 17, 14]]
+			"level": [1.0,2.0],
+			"loot_tier": 1.0,
+			"priority": 10.0,
+			"rects": [[-8.0,19.0,17.0,14.0]]
 		},
 		{
 			"id": "town_swamp",
 			"name": "Brejo do Sudoeste",
-			"map": "town",
+			"map": "overworld",
 			"biome": "forest",
-			"level": [2, 3],
-			"loot_tier": 1,
-			"priority": 10,
-			"rects": [[-38, 17, 16, 14]]
+			"level": [2.0,3.0],
+			"loot_tier": 1.0,
+			"priority": 10.0,
+			"rects": [[-38.0,17.0,16.0,14.0]]
 		},
 		{
 			"id": "town_west_thicket",
 			"name": "Matagal do Oeste",
-			"map": "town",
+			"map": "overworld",
 			"biome": "forest",
-			"level": [2, 3],
-			"loot_tier": 1,
-			"priority": 10,
-			"rects": [[-44, -6, 14, 16]]
+			"level": [2.0,3.0],
+			"loot_tier": 1.0,
+			"priority": 10.0,
+			"rects": [[-44.0,-6.0,14.0,16.0]]
 		},
 		{
 			"id": "town_north_woods",
 			"name": "Bosque dos Lobos",
-			"map": "town",
+			"map": "overworld",
 			"biome": "forest",
-			"level": [2, 4],
-			"loot_tier": 1,
-			"priority": 10,
-			"rects": [[-8, -33, 17, 14]]
+			"level": [2.0,4.0],
+			"loot_tier": 1.0,
+			"priority": 10.0,
+			"rects": [[-8.0,-33.0,17.0,14.0]]
 		},
 		{
 			"id": "town_southeast",
 			"name": "Margem do Sudeste",
-			"map": "town",
+			"map": "overworld",
 			"biome": "forest",
-			"level": [3, 5],
-			"loot_tier": 1,
-			"priority": 10,
-			"rects": [[20, 17, 18, 14]]
+			"level": [3.0,5.0],
+			"loot_tier": 1.0,
+			"priority": 10.0,
+			"rects": [[20.0,17.0,18.0,14.0]]
 		},
 		{
 			"id": "town_goblin_camp",
 			"name": "Acampamento Goblin",
-			"map": "town",
+			"map": "overworld",
 			"biome": "forest",
-			"level": [4, 6],
-			"loot_tier": 1,
-			"priority": 10,
-			"rects": [[19, -35, 17, 16]]
+			"level": [4.0,6.0],
+			"loot_tier": 1.0,
+			"priority": 10.0,
+			"rects": [[19.0,-35.0,17.0,16.0]]
 		},
 		{
 			"id": "town_graveyard",
 			"name": "Cemitério Esquecido",
-			"map": "town",
+			"map": "overworld",
 			"biome": "forest",
-			"level": [4, 6],
-			"loot_tier": 1,
-			"priority": 10,
-			"rects": [[-40, -34, 18, 15]]
+			"level": [4.0,6.0],
+			"loot_tier": 1.0,
+			"priority": 10.0,
+			"rects": [[-40.0,-34.0,18.0,15.0]]
 		},
 		{
 			"id": "town_troll_den",
 			"name": "Covil do Troll",
-			"map": "town",
+			"map": "overworld",
 			"biome": "forest",
-			"level": [6, 8],
-			"loot_tier": 2,
-			"priority": 10,
-			"rects": [[29, -8, 16, 16]]
+			"level": [6.0,8.0],
+			"loot_tier": 2.0,
+			"priority": 10.0,
+			"rects": [[29.0,-8.0,16.0,16.0]]
 		},
 		{
 			"id": "town_outskirts",
 			"name": "Arredores da Cidade",
-			"map": "town",
+			"map": "overworld",
 			"biome": "forest",
-			"level": [1, 3],
+			"level": [1.0,3.0],
+			"loot_tier": 1.0,
+			"priority": 5,
+			"rects": [[-50,-40,100,80]]
+		},
+		{
+			"id": "ow_forest_road",
+			"name": "Floresta Sombria — estradas",
+			"map": "overworld",
+			"biome": "forest",
+			"level": [1.0,6.0],
 			"loot_tier": 1,
 			"priority": 0,
-			"rects": []
+			"rects": [[-20,-110,40,10],[50,-100,40,10],[-90,-90,30,10],[40,-90,60,10],[-10,-100,30,30],[30,-80,70,10],[-100,-80,50,20],[-10,-70,110,10],[-90,-60,40,10],[-10,-60,80,10],[-10,-50,50,10],[-80,-50,30,20],[0,-40,20,10],[-80,-30,40,10],[-20,-30,40,10],[-70,-20,30,10],[-30,-20,60,10],[-70,-10,110,10],[100,-10,10,10],[-70,0,30,10],[-30,0,140,10],[-30,10,60,10],[40,10,70,10],[-20,20,40,10],[50,20,60,10],[0,30,40,10],[-80,10,30,40],[0,40,50,10],[-90,50,40,10],[10,50,40,10],[-100,60,60,10],[20,60,30,20],[-90,70,50,10],[-80,80,40,10],[20,80,40,10],[30,90,30,10]]
+		},
+		{
+			"id": "ow_forest_wild",
+			"name": "Floresta Sombria — ermos",
+			"map": "overworld",
+			"biome": "forest",
+			"level": [5.0,12.0],
+			"loot_tier": 1,
+			"priority": 0,
+			"rects": [[-50,-120,20,10],[-80,-110,60,10],[20,-110,50,10],[-100,-100,90,10],[20,-100,30,10],[-110,-90,20,10],[-60,-90,50,10],[20,-90,20,10],[20,-80,10,10],[-110,-80,10,20],[-110,-60,20,10],[70,-60,30,10],[-50,-80,40,40],[40,-50,50,10],[-50,-40,50,10],[20,-40,50,10],[-100,-50,20,30],[-40,-30,20,10],[20,-30,40,10],[-40,-20,10,10],[30,-20,70,10],[40,-10,60,10],[-90,-20,20,30],[-40,0,10,10],[-50,10,20,10],[30,10,10,10],[-50,20,30,10],[20,20,30,10],[-50,30,50,10],[40,30,70,10],[-100,10,20,40],[-20,40,20,10],[50,40,60,10],[-50,40,20,20],[-110,50,20,10],[-10,50,20,10],[-110,60,10,10],[50,50,20,30],[-40,60,20,20],[0,60,20,20],[-110,70,20,10],[-100,80,20,10],[-40,80,10,10],[60,80,20,10],[100,80,10,10],[20,90,10,10],[60,90,10,10],[90,90,10,10]]
+		},
+		{
+			"id": "ow_forest_deep",
+			"name": "Floresta Sombria — profundezas",
+			"map": "overworld",
+			"biome": "forest",
+			"level": [11.0,20.0],
+			"loot_tier": 2,
+			"priority": 0,
+			"rects": [[-110,-100,10,10],[70,-40,20,10],[-110,-50,10,30],[60,-30,30,10],[-110,-20,20,30],[-110,10,10,40],[-30,40,10,10],[-30,50,20,10],[70,50,40,10],[70,60,30,10],[-20,60,20,20],[70,70,40,10],[-110,80,10,10],[80,80,20,10]]
+		},
+		{
+			"id": "ow_plains_road",
+			"name": "Planícies de Cinza — estradas",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [10.0,16.0],
+			"loot_tier": 2,
+			"priority": 0,
+			"rects": [[170,-110,60,10],[120,-100,40,10],[190,-100,80,10],[200,-90,80,10],[100,-90,70,30],[210,-80,70,20],[130,-60,40,10],[210,-60,30,10],[210,-50,70,10],[310,-50,40,10],[210,-40,160,10],[140,-50,30,30],[190,-30,190,10],[140,-20,250,10],[360,-10,40,10],[280,-10,40,20],[370,0,40,10],[110,-10,140,30],[290,10,30,20],[380,10,30,20],[140,20,30,20],[290,30,130,10],[140,40,40,10],[280,40,160,10],[290,50,160,10],[300,60,30,10],[130,50,50,30],[380,60,70,30],[120,80,20,10],[110,90,10,10],[390,90,50,10],[370,100,50,10],[320,110,90,10],[320,120,80,10],[330,130,60,10],[340,140,60,20],[350,160,40,10]]
+		},
+		{
+			"id": "ow_plains_wild",
+			"name": "Planícies de Cinza — ermos",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [15.0,25.0],
+			"loot_tier": 2,
+			"priority": 0,
+			"rects": [[160,-110,10,10],[230,-110,50,10],[90,-100,30,10],[160,-100,30,10],[270,-100,20,10],[170,-90,30,10],[280,-90,20,30],[310,-70,40,10],[100,-60,30,10],[240,-60,130,10],[90,-50,50,10],[280,-50,30,10],[350,-50,30,10],[170,-80,40,50],[120,-40,20,10],[370,-40,20,10],[170,-30,20,10],[380,-30,20,10],[100,-30,40,20],[390,-20,20,10],[320,-10,40,10],[400,-10,20,10],[250,-10,30,20],[320,0,50,10],[410,0,20,20],[250,10,40,10],[320,10,60,20],[170,20,90,10],[410,20,30,10],[270,20,20,20],[170,30,80,10],[420,30,30,10],[110,20,30,30],[260,40,20,10],[440,40,20,10],[270,50,20,10],[270,60,30,10],[330,60,50,10],[180,40,20,40],[110,50,20,30],[280,70,100,10],[450,50,20,40],[110,80,10,10],[160,80,30,10],[240,80,40,10],[290,80,40,10],[360,80,20,10],[100,90,10,10],[260,90,130,10],[440,90,20,10],[290,100,10,10],[320,100,50,10],[420,100,30,10],[410,110,30,10],[400,120,20,10],[390,130,20,10],[330,140,10,20],[400,140,20,20],[330,160,20,10],[390,160,20,10],[340,170,60,10],[350,180,40,10]]
+		},
+		{
+			"id": "ow_plains_deep",
+			"name": "Planícies de Cinza — profundezas",
+			"map": "overworld",
+			"biome": "plains",
+			"level": [24.0,35.0],
+			"loot_tier": 3,
+			"priority": 0,
+			"rects": [[440,-110,30,10],[480,-110,10,10],[290,-100,10,10],[340,-100,20,10],[420,-100,70,10],[300,-90,190,20],[300,-70,10,10],[350,-70,140,10],[370,-60,120,10],[380,-50,110,10],[90,-40,30,10],[390,-40,100,10],[90,-30,10,10],[400,-30,90,10],[410,-20,80,10],[420,-10,70,10],[430,0,60,20],[260,20,10,10],[440,20,50,10],[250,30,20,10],[450,30,40,10],[200,40,60,10],[460,40,30,10],[200,50,70,20],[100,60,10,10],[200,70,80,10],[470,50,20,40],[190,80,50,10],[280,80,10,10],[330,80,30,10],[460,90,30,10],[450,100,40,10],[440,110,50,10],[420,120,70,10],[410,130,80,10],[420,140,70,20],[410,160,80,10],[330,170,10,10],[400,170,90,10],[330,180,20,10],[390,180,100,10],[330,190,160,10],[320,200,170,10],[310,210,180,10]]
+		},
+		{
+			"id": "ow_desert_road",
+			"name": "Deserto Rubro — estradas",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [25.0,31.0],
+			"loot_tier": 3,
+			"priority": 0,
+			"rects": [[140,80,20,10],[-70,90,30,10],[120,90,30,10],[-70,100,40,10],[20,100,50,10],[110,100,30,10],[240,100,40,10],[-80,110,160,10],[100,110,40,10],[220,110,100,10],[-80,120,210,10],[210,120,110,10],[-70,130,210,10],[210,130,120,10],[30,140,110,10],[210,140,30,10],[0,150,140,10],[180,150,60,10],[-10,160,70,10],[70,160,160,10],[80,170,140,10],[-10,170,50,20],[110,180,110,10],[0,190,30,10],[170,190,40,10]]
+		},
+		{
+			"id": "ow_desert_wild",
+			"name": "Deserto Rubro — ermos",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [30.0,40.0],
+			"loot_tier": 3,
+			"priority": 0,
+			"rects": [[-30,80,10,10],[0,80,20,10],[-100,90,30,10],[-40,90,60,10],[70,90,10,10],[150,90,30,10],[220,90,40,10],[-90,100,20,10],[-30,100,50,10],[70,100,40,10],[210,100,30,10],[280,100,10,10],[300,100,20,10],[140,100,20,20],[80,110,20,10],[200,110,20,10],[-100,110,20,20],[130,120,20,10],[190,120,20,10],[-90,130,20,10],[140,130,20,10],[180,130,30,10],[-80,140,110,10],[140,140,70,10],[240,140,90,20],[-70,150,70,10],[140,150,40,10],[60,160,10,10],[230,160,30,10],[40,170,40,10],[-30,160,20,30],[220,170,20,20],[40,180,20,10],[70,180,40,10],[-20,190,20,10],[30,190,20,10],[80,190,90,10],[210,190,20,10],[-10,200,50,10],[110,200,110,10],[0,210,30,10],[170,210,40,10]]
+		},
+		{
+			"id": "ow_desert_deep",
+			"name": "Deserto Rubro — profundezas",
+			"map": "overworld",
+			"biome": "desert",
+			"level": [39.0,50.0],
+			"loot_tier": 3,
+			"priority": 0,
+			"rects": [[-20,80,20,10],[-110,90,10,10],[80,90,10,10],[180,90,40,10],[-110,100,20,10],[160,100,50,10],[160,110,40,10],[-110,110,10,20],[150,120,40,10],[-110,130,20,10],[160,130,20,10],[-110,140,30,10],[-110,150,40,10],[260,160,70,10],[-110,160,80,30],[240,170,90,20],[60,180,10,10],[-110,190,90,10],[50,190,30,10],[230,190,100,10],[-110,200,100,10],[40,200,70,10],[220,200,100,10],[-110,210,110,10],[30,210,140,10],[210,210,100,10]]
+		},
+		{
+			"id": "ow_snow_road",
+			"name": "Ermos Gelados — estradas",
+			"map": "overworld",
+			"biome": "snow",
+			"level": [40.0,47.0],
+			"loot_tier": 4,
+			"priority": 0,
+			"rects": [[-70,-210,40,10],[240,-210,40,10],[80,-200,50,10],[-80,-200,60,20],[230,-200,60,30],[-70,-180,60,10],[-50,-170,40,10],[220,-170,70,10],[70,-190,70,40],[-40,-160,30,10],[220,-160,60,10],[-40,-150,40,10],[80,-150,80,10],[180,-150,70,10],[-30,-140,270,10],[-40,-130,270,10],[-30,-120,250,10]]
+		},
+		{
+			"id": "ow_snow_wild",
+			"name": "Ermos Gelados — ermos",
+			"map": "overworld",
+			"biome": "snow",
+			"level": [46.0,58.0],
+			"loot_tier": 4,
+			"priority": 0,
+			"rects": [[-70,-230,40,10],[240,-230,40,10],[-80,-220,60,10],[80,-220,50,10],[230,-220,60,10],[-90,-210,20,10],[-30,-210,20,10],[70,-210,70,10],[220,-210,20,10],[280,-210,20,10],[60,-200,20,10],[130,-200,20,10],[-100,-200,20,20],[-20,-200,20,20],[210,-200,20,30],[-90,-180,20,10],[290,-200,20,40],[50,-190,20,30],[140,-190,20,30],[-10,-180,20,20],[-80,-170,30,10],[180,-170,40,10],[-70,-160,30,10],[-10,-160,80,10],[140,-160,80,10],[280,-160,20,10],[-60,-150,20,10],[0,-150,80,10],[160,-150,20,10],[250,-150,40,10],[-50,-140,20,10],[240,-140,40,10],[-60,-130,20,10],[230,-130,30,10],[220,-120,50,10],[-90,-110,10,10],[70,-110,90,10]]
+		},
+		{
+			"id": "ow_snow_deep",
+			"name": "Ermos Gelados — profundezas",
+			"map": "overworld",
+			"biome": "snow",
+			"level": [57.0,70.0],
+			"loot_tier": 4,
+			"priority": 0,
+			"rects": [[-110,-230,40,10],[-30,-230,270,10],[280,-230,210,10],[-110,-220,30,10],[-20,-220,100,10],[130,-220,100,10],[290,-220,200,10],[-110,-210,20,10],[-10,-210,80,10],[140,-210,80,10],[300,-210,60,10],[420,-210,70,10],[0,-200,60,10],[150,-200,60,10],[310,-200,40,10],[-110,-200,10,20],[440,-200,50,20],[0,-190,50,10],[310,-190,30,10],[160,-190,50,20],[-110,-180,20,10],[10,-180,40,20],[310,-180,20,20],[-110,-170,30,10],[160,-170,20,10],[-110,-160,40,10],[300,-160,30,10],[-110,-150,50,10],[290,-150,40,10],[-110,-140,60,10],[280,-140,50,10],[450,-180,40,60],[-110,-130,50,10],[260,-130,70,10],[-110,-120,60,10],[270,-120,70,10],[440,-120,50,10],[-110,-110,20,10],[280,-110,60,10],[470,-110,10,10],[300,-100,40,10]]
+		},
+		{
+			"id": "ow_cataclysm_rim",
+			"name": "Cratera da Estrela Caída — bordas",
+			"map": "overworld",
+			"biome": "cataclysm",
+			"level": [74.0,88.0],
+			"loot_tier": 5,
+			"priority": 0,
+			"rects": [[360,-210,60,10],[350,-200,90,10],[340,-190,100,10],[330,-180,120,10],[330,-170,40,40],[410,-170,40,40],[330,-130,120,10],[340,-120,100,20],[360,-100,60,10]]
+		},
+		{
+			"id": "ow_cataclysm_core",
+			"name": "Cratera da Estrela Caída — coração",
+			"map": "overworld",
+			"biome": "cataclysm",
+			"level": [86.0,100.0],
+			"loot_tier": 5,
+			"priority": 0,
+			"rects": [[370,-170,40,40]]
 		},
 		{
 			"id": "crypt_boss",
@@ -108,10 +569,10 @@
 			"map": "crypt",
 			"biome": "dungeon",
 			"loot_biome": "forest",
-			"level": [12, 14],
-			"loot_tier": 3,
-			"priority": 20,
-			"rects": [[44, 26, 20, 16]]
+			"level": [12.0,14.0],
+			"loot_tier": 3.0,
+			"priority": 20.0,
+			"rects": [[44.0,26.0,20.0,16.0]]
 		},
 		{
 			"id": "crypt_depths",
@@ -119,10 +580,10 @@
 			"map": "crypt",
 			"biome": "dungeon",
 			"loot_biome": "forest",
-			"level": [7, 9],
-			"loot_tier": 2,
-			"priority": 10,
-			"rects": [[32, 0, 32, 26]]
+			"level": [7.0,9.0],
+			"loot_tier": 2.0,
+			"priority": 10.0,
+			"rects": [[32.0,0.0,32.0,26.0]]
 		},
 		{
 			"id": "crypt",
@@ -130,9 +591,9 @@
 			"map": "crypt",
 			"biome": "dungeon",
 			"loot_biome": "forest",
-			"level": [5, 7],
-			"loot_tier": 2,
-			"priority": 0,
+			"level": [5.0,7.0],
+			"loot_tier": 2.0,
+			"priority": 0.0,
 			"rects": []
 		},
 		{
@@ -141,10 +602,10 @@
 			"map": "cave",
 			"biome": "dungeon",
 			"loot_biome": "forest",
-			"level": [20, 22],
-			"loot_tier": 4,
-			"priority": 20,
-			"rects": [[66, 15, 16, 18]]
+			"level": [20.0,22.0],
+			"loot_tier": 4.0,
+			"priority": 20.0,
+			"rects": [[66.0,15.0,16.0,18.0]]
 		},
 		{
 			"id": "cave_southeast",
@@ -152,10 +613,10 @@
 			"map": "cave",
 			"biome": "dungeon",
 			"loot_biome": "forest",
-			"level": [15, 16],
-			"loot_tier": 3,
-			"priority": 10,
-			"rects": [[52, 32, 22, 16]]
+			"level": [15.0,16.0],
+			"loot_tier": 3.0,
+			"priority": 10.0,
+			"rects": [[52.0,32.0,22.0,16.0]]
 		},
 		{
 			"id": "cave_northeast",
@@ -163,10 +624,10 @@
 			"map": "cave",
 			"biome": "dungeon",
 			"loot_biome": "forest",
-			"level": [14, 15],
-			"loot_tier": 3,
-			"priority": 10,
-			"rects": [[52, 0, 22, 15]]
+			"level": [14.0,15.0],
+			"loot_tier": 3.0,
+			"priority": 10.0,
+			"rects": [[52.0,0.0,22.0,15.0]]
 		},
 		{
 			"id": "cave_center",
@@ -174,10 +635,10 @@
 			"map": "cave",
 			"biome": "dungeon",
 			"loot_biome": "forest",
-			"level": [13, 15],
-			"loot_tier": 3,
-			"priority": 10,
-			"rects": [[34, 14, 20, 20]]
+			"level": [13.0,15.0],
+			"loot_tier": 3.0,
+			"priority": 10.0,
+			"rects": [[34.0,14.0,20.0,20.0]]
 		},
 		{
 			"id": "cave",
@@ -185,9 +646,9 @@
 			"map": "cave",
 			"biome": "dungeon",
 			"loot_biome": "forest",
-			"level": [12, 13],
-			"loot_tier": 3,
-			"priority": 0,
+			"level": [12.0,13.0],
+			"loot_tier": 3.0,
+			"priority": 0.0,
 			"rects": []
 		}
 	]

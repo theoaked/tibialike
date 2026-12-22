@@ -13,10 +13,10 @@ class_name QuestTarget
 ##                               opcional `marker_map` da quest; se o alvo
 ##                               (NPC etc.) não existe no mapa atual e não há
 ##                               `marker_map`, aponta para a saída rumo à
-##                               cidade ("town").
+##                               cidade (overworld; era "town").
 ## Tudo estático pra poder ser chamado pelo minimapa e por testes.
 
-const HOME_MAP := "town"
+const HOME_MAP := "overworld"
 
 ## Cores por posição no tracker (a 1ª = quest focada).
 const COLORS := [
@@ -85,7 +85,7 @@ static func find_ground(tree: SceneTree) -> TileMapLayer:
 	return null
 
 ## map_id atual: WorldManager (se existir) → ancestral do chão com `map_id`
-## → "town".
+## → "overworld".
 static func current_map_id(tree: SceneTree) -> String:
 	var wm := tree.root.get_node_or_null("WorldManager")
 	if wm:
