@@ -1,6 +1,11 @@
 # Arquitetura
 
-Visão geral de como o código está organizado e por quê. **v7 parte 1**:
+Visão geral de como o código está organizado e por quê. **v7 parte 2**:
+um overworld contínuo de 600 × 450 células gerado por script
+(`tools/build_overworld.gd` + `data/world_layout.json`), regiões em
+escala com índice espacial, spawners dormentes, pré-render de mapa
+(`MapRender`), mapa-múndi com névoa (`MapFog`) e save v3 — ver [Mundo
+grande](#mundo-grande-overworld-v7-parte-2). **v7 parte 1**:
 regiões com faixa de level, mob com level próprio e loot por tier
 (`WorldRegions`), lendários únicos com efeitos (`LegendaryRegistry`,
 `ItemEffects`) — ver [Regiões e level dos mobs](#regiões-e-level-dos-mobs-v7),
@@ -134,7 +139,11 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
 - **`WorldManager`** (`scripts/world/world_manager.gd`) — **novo na v3**.
   Troca o mapa atual (nó `World` dentro de `main.tscn`) mantendo Player,
   HUD e painéis, e guarda o estado do mundo que vai no save.
-  - `MAPS`: `town`, `crypt`, `cave` → `scenes/world/world_<id>.tscn`.
+  - `MAPS`: `overworld`, `crypt`, `cave` → `scenes/world/world_<id>.tscn`.
+    **v7 parte 2**: `MAP_ALIASES = {"town": "overworld"}` —
+    `resolve_map_id()` traduz o id antigo (saves e saídas antigas);
+    `has_map(id)` diz se o mapa existe (o `MapExit` usa para as entradas
+    "Em breve"). `DEFAULT_MAP = "overworld"`.
   - `change_map(map_id, spawn_name)` — com fade (assíncrono, seguro dentro
     de `body_entered`); `load_map_now(map_id, spawn_name)` — sem fade
     (load do save); `attach_initial_map()` (boot); `get_current_map()`,
@@ -143,7 +152,8 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
     `mark_chest_opened` (lê `data/chests.json`).
   - Chefes: `register_boss_kill(mob_id)` (toast + `boss_defeated`),
     `boss_kills(mob_id)`.
-  - Morte do player num mapa com `is_dungeon = true` → volta para `town`.
+  - Morte do player num mapa com `is_dungeon = true` → volta para
+    `DEFAULT_MAP` (`overworld`, spawn `PlayerSpawn` no Bastião).
   - `serialize()` / `deserialize()` / `reset()`.
   - Na troca de mapa também limpa o grupo `vfx` (efeitos soltos no Main).
 
@@ -175,6 +185,10 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
     → `refresh_player_passives()`: recalcula
     `ItemEffects.passive_mods(player)` e chama
     `Stats.set_equip_modifiers`.
+
+- **`MapFog`** (`scripts/globals/map_fog.gd`) — **novo na v7 parte 2**.
+  Névoa do mapa-múndi: lembra quais áreas de cada mapa o jogador já viu.
+  Detalhes em [MapFog](#mapfog-névoa).
 
 - **`WorldRegions`** (`scripts/globals/world_regions.gd`) — **novo na
   v7**, último autoload. Regiões (`data/regions.json`), loot por tier
@@ -232,7 +246,7 @@ de quem emite e quem escuta, e acrescente aqui.
 ## Cenas
 
 - **`scenes/main.tscn`** + `main.gd` — cena raiz: `World` (o mapa atual,
-  começa como `world_town`), `Player`, `HUD`, `InventoryPanel`,
+  começa como `world_overworld` desde a v7 parte 2), `Player`, `HUD`, `InventoryPanel`,
   `DialoguePanel`, `ShopPanel`. O Player instancia em runtime, ao lado dele,
   `LootPanel`, `PerkTreePanel` e `PerkLevelUpPanel` (assim o agente de
   sistemas não precisou editar `main.tscn`). O `main.gd` decide no boot entre
@@ -260,15 +274,24 @@ de quem emite e quem escuta, e acrescente aqui.
 - **`scenes/combat/corpse.tscn`** — `Node2D` com `Sprite` (script `corpse.gd`).
 - **`scenes/combat/projectile.tscn`** — `Area2D` (script `projectile.gd`).
 - **Mapas** (`scenes/world/world_<map_id>.tscn`, raiz com `game_map.gd`):
-  - `world_town.tscn` — `TownTiles`, paredes invisíveis nas bordas,
-    `SafeZone` (dentro dos muros), spawn points `PlayerSpawn`, `FromCrypt`,
-    `FromCave`, saídas `CryptEntrance` e `CaveEntrance`, os 6 NPCs, spawners
-    nas clareiras e 4 ervas no chão.
+  - `world_overworld.tscn` (v7 parte 2, **gerada** por
+    `tools/build_overworld.gd` — não edite à mão) — `OverworldTiles`; os
+    nós da antiga cidade nas mesmas posições (`SafeZone` dos muros,
+    spawn points `PlayerSpawn`, `FromCrypt`, `FromCave`, saídas
+    `CryptEntrance` e `CaveEntrance`, os 6 NPCs, 4 ervas, 21 spawners das
+    clareiras); `SafeZone_<id>` de cada cidade/vilarejo novo;
+    `Dungeon_<id>` (entradas reservadas, `MapExit` fechado); `Placa_<id>`
+    (`Label` no grupo `place_sign`, metadata `place_id`/`place_kind`) e
+    491 spawners `metadata/mob_pool`. O antigo `world_town.tscn` foi
+    **apagado**.
   - `world_crypt.tscn` / `world_cave.tscn` — `CryptTiles`/`CaveTiles`,
-    `PlayerSpawn`, `ExitToTown` (entrada), `ExitBossRoom` (atalho de volta
-    depois do chefe), spawners, `BossSpawn` e `RewardChest`.
-- **TileMaps**: `town_tiles.tscn`, `crypt_tiles.tscn`, `cave_tiles.tscn` —
-  cada um com `Ground` (no grupo `minimap_ground`) e `Objects`.
+    `PlayerSpawn`, `ExitToTown` (entrada; desde a v7 parte 2 aponta para
+    `overworld`/`FromCrypt` ou `FromCave`), `ExitBossRoom` (atalho de
+    volta depois do chefe), spawners, `BossSpawn` e `RewardChest`.
+- **TileMaps**: `overworld_tiles.tscn` (~4,7 MB), `crypt_tiles.tscn`,
+  `cave_tiles.tscn` — cada um com `Ground` (no grupo `minimap_ground`) e
+  `Objects`. `town_tiles.tscn` continua no projeto só como **fonte** da
+  cidade copiada para o overworld.
 - **`scenes/world/chest.tscn`** (`StaticBody2D` + `Sprite2D` + `Label`),
   `enemy_spawner.tscn`, `item_pickup.tscn`.
 - **UI** (`scenes/ui/`): `hud.tscn` (barras, `Nameplates`, `Minimap`,
@@ -447,16 +470,28 @@ de quem emite e quem escuta, e acrescente aqui.
   nome maior. Visível se ferido, a ≤ 180 px, com mouse em cima, ou sempre
   (boss).
 - **`Minimap`** (`scenes/ui/minimap.gd`) — fundo gerado do `TileMapLayer`
-  no grupo `minimap_ground` (1 px por tile, cor pela custom data `name` do
-  TileSet; cache por mapa). Pontos: player, NPCs (`npc`), inimigos (`enemy`,
-  cor por rank), saídas (`map_exit`) e marcadores de quest. Modos MINI →
-  BIG → HIDDEN (`toggle_minimap`).
+  no grupo `minimap_ground` (1 px por tile; desde a v7 parte 2 a **cor
+  média** do tile via [`MapRender`](#maprender-minimapa-e-mapa-múndi), com
+  fallback para a cor pela custom data `name` do TileSet; cache por mapa).
+  Pontos: player, NPCs (`npc`), inimigos (`enemy`, cor por rank), saídas
+  (`map_exit`) e marcadores de quest. Modos MINI → BIG → HIDDEN
+  (`toggle_minimap`, tecla **N** / L3 desde a v7 parte 2); no BIG, névoa
+  do `MapFog`.
+- **`WorldMap`** (`scenes/ui/world_map.gd/.tscn`, instanciado no
+  `hud.tscn`) — mapa-múndi (v7 parte 2, ação `world_map`, tecla M / R3).
+  Ver [MapRender, minimapa e mapa-múndi](#maprender-minimapa-e-mapa-múndi).
+- **`Crosshair`** (`scenes/ui/crosshair.gd`) — `process_mode = ALWAYS`:
+  com o jogo rodando esconde o cursor do sistema e desenha a mira; com a
+  árvore **pausada** (qualquer painel via `UIPause`, mapa-múndi) some e
+  devolve o cursor (`Input.MOUSE_MODE_VISIBLE`) para clicar na UI
+  (`f55d035`).
 - **`QuestTarget`** (`scenes/ui/quest_target.gd`) — resolve para onde aponta
   o marcador de cada quest ativa: `completable` → NPC `giver_npc_id`;
   `talk` → NPC alvo; `kill` → spawner mais próximo do mob (ou mob vivo);
   `collect` → item no chão ou spawner de mob que dropa o item; alvo em
   outro mapa (`marker_map`) → `MapExit` cujo `target_map` leva até lá; alvo
-  inexistente fora da cidade → saída para `town`.
+  inexistente fora da cidade → saída para `overworld` (`HOME_MAP`; era
+  `town`).
 - **HUD** (`scenes/ui/hud.gd`) — barras, tracker (cor de cada quest = cor do
   marcador), toast, barra do chefe (`_update_boss_bar`), alterna o minimapa.
 
@@ -867,7 +902,8 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 | `interact` | `E` | A (0) |
 | `toggle_inventory` | `I` | Back (4) |
 | `toggle_perks` | `P` | Start (6) |
-| `toggle_minimap` | `M` | L3 (7) |
+| `toggle_minimap` | `N` (era `M` até a v7 parte 1) | L3 (7) |
+| `world_map` (v7 parte 2) | `M` | R3 (8) |
 | `cast_1` … `cast_5` | `1` … `5` | X (2), Y (3), LT (eixo 4), LB (9), RB (10) |
 | `save_game` / `load_game` | `F5` / `F9` | — |
 | `ui_accept` | Enter, Espaço | A |
@@ -1015,7 +1051,16 @@ sumindo debaixo de outros mobs.
    (centraliza no tile livre mais próximo do spawn point e reserva).
 4. Fade-in. Como o mapa é recriado, **mobs e chefe renascem** ao entrar de
    novo — é assim que o chefe "respawna ao reentrar".
-5. Player morre numa dungeon → `WorldManager` chama `change_map("town")`.
+5. Player morre numa dungeon → `WorldManager` chama
+   `change_map("overworld", "PlayerSpawn")`.
+6. (v7 parte 2) `MapExit` cujo `target_map` não está em
+   `WorldManager.MAPS` (`has_map` falso) desenha grades e só mostra o
+   toast "Em breve: …" — são as entradas reservadas das dungeons da parte
+   4. Ids antigos passam por `MAP_ALIASES` (`town` → `overworld`).
+7. Custo da troca para o overworld: instanciar o `TileMapLayer` de 600 ×
+   450 leva **~2,8 s a frio** (1º frame) e ~1,85 s ao voltar de dungeon
+   (escondido pelo fade). Pendência: carregar por pedaços (chunks) ou
+   manter o overworld em memória enquanto o player está numa dungeon.
 
 ## Fluxo de diálogo e loja
 
@@ -1047,14 +1092,24 @@ leva até lá. Não altera a lógica do QuestLog.
 Padrão **componentes serializáveis**: cada parte expõe
 `serialize() -> Dictionary` e `deserialize(data)`; o `SaveSystem` só junta.
 
-Schema atual (`SAVE_VERSION = 2` desde a v6). Versão 1 = até a v5; a 2
-acrescentou `appearance`. Os campos novos são opcionais: save v1 carrega
-normalmente (sem `appearance` = aparência padrão). Save de versão **maior**
-que a do jogo dá só um aviso e tenta carregar.
+Schema atual (`SAVE_VERSION = 3` desde a v7 parte 2). Versão 1 = até a
+v5; a 2 (v6) acrescentou `appearance`; a 3 trocou o mapa `town` pelo
+`overworld`. Os campos novos são opcionais: save v1 carrega normalmente
+(sem `appearance` = aparência padrão). Save de versão **maior** que a do
+jogo dá só um aviso e tenta carregar.
+
+**Migração (`SaveSystem.migrate(data)`, estática, sem efeitos
+colaterais)** — chamada no começo do `load_game`. Para `version < 3`:
+`world.map_id` `"town"` (ou ausente) vira `"overworld"`, e as chaves de
+`world.collected_pickups` `"town:<nó>"` viram `"overworld:<nó>"`. A
+posição do player **não muda**: a cidade foi colada no overworld nas
+mesmas coordenadas (célula 0,0 = centro da cidade nos dois mapas). O
+`WorldManager` também aceita `town` em qualquer lugar via `MAP_ALIASES`.
+O arquivo só vira v3 no próximo save.
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "class": "knight",
   "appearance": { "skin": "clara", "hair": "castanho", "outfit": "linho" },
   "player": {
@@ -1074,17 +1129,21 @@ que a do jogo dá só um aviso e tenta carregar.
     "opened_chests": { "crypt_reward": true },
     "bosses_defeated": { "skeleton_warrior": 1 }
   },
-  "legendaries": ["legend_thornfang"]   // v7, LegendaryRegistry
+  "legendaries": ["legend_thornfang"],  // v7, LegendaryRegistry
+  "map_fog": { "v": 1, "cell": 4, "maps": { "overworld": {
+    "origin": [x, y], "size": [w, h], "len": n, "data": "<base64(deflate)>" } } }
+                                        // v7 parte 2, MapFog
 }
 ```
 
-`legendaries` (v7) é opcional e **não** mudou o `SAVE_VERSION`: save sem
-o campo = nenhum lendário encontrado.
+`legendaries` (v7) e `map_fog` (v7 parte 2) são opcionais: save sem o
+campo = nenhum lendário encontrado / nada visitado.
 
 **Ordem do load** (`SaveSystem.load_game`):
 
 1. `WorldManager.deserialize(world)` — carrega o mapa salvo **sem fade**
-   (a posição do player é restaurada dentro dele). Sem `world` = `town`.
+   (a posição do player é restaurada dentro dele). Sem `world` =
+   `overworld` (depois do `migrate`).
 2. aparência → `GameState.set_appearance(data.appearance)` **antes** da
    classe, para o Visual já remontar recolorido (id desconhecido ou campo
    ausente = padrão); depois classe → `apply_class` (máximos certos; zera
@@ -1099,6 +1158,9 @@ o campo = nenhum lendário encontrado.
    para o `Stats`). `Equipment.clear()` também emite
    `equipment_changed` por slot (correção do QA: sem isso os passivos
    ficavam ativos depois de limpar o equipamento).
+6. (v7 parte 2) `MapFog.deserialize(data.map_fog)` — no código fica entre
+   o `LegendaryRegistry.deserialize` e o `refresh_player_passives` (hook
+   do coordenador, `49b10a0`).
 
 Tolerância: save sem `perks` (pré-v3) ganha `level − 1` pontos; perks
 removidos do JSON devolvem o custo como ponto; sempre garante
@@ -1133,7 +1195,7 @@ Lista `regions`, cada uma:
 | Campo | O quê |
 |---|---|
 | `id`, `name` | id e nome pt-BR (aparece no aviso) |
-| `map` | `map_id` do `WorldManager` (`town`, `crypt`, `cave`) |
+| `map` | `map_id` do `WorldManager` (`overworld`, `crypt`, `cave`) |
 | `biome` | `forest`, `desert`, `plains`, `snow`, `cataclysm` ou `dungeon` |
 | `loot_biome` | só para `dungeon`: de qual bioma saem os lendários (padrão `forest`) |
 | `level` | `[min, max]` — o spawner sorteia o level do mob nessa faixa |
@@ -1142,13 +1204,16 @@ Lista `regions`, cada uma:
 | `safe` | `true` = zona segura: sem aviso, mob no level base, sem loot de tier |
 | `rects` | `[[x, y, largura, altura], …]` em **células** (32 px, `Grid.world_to_cell`); vazio/ausente = **o mapa inteiro** (região de fundo) |
 
-Padrão usado: em cada mapa, uma região "de fundo" com `rects: []` e
+Padrão usado nas dungeons: uma região "de fundo" com `rects: []` e
 `priority: 0`, e sub-regiões com `priority` 10 (e 20 para a sala do
-chefe; 100 para as muralhas). Regiões atuais:
+chefe). No **overworld** (v7 parte 2, 54 regiões, **geradas** pelo
+`build_overworld.gd` — ver [Mundo grande](#mundo-grande-overworld-v7-parte-2))
+não há região sem `rects`: o fundo é bioma × faixa em retângulos. Regiões
+atuais:
 
 | Mapa | Fundo | Sub-regiões |
 |---|---|---|
-| `town` (floresta, nv 1–8) | Arredores 1–3 | muralhas (safe), Clareira dos Ratos 1–2, Brejo 2–3, Matagal do Oeste 2–3, Bosque dos Lobos 2–4, Margem do Sudeste 3–5, Acampamento Goblin 4–6, Cemitério 4–6, Covil do Troll 6–8 (tier 2) |
+| `overworld` (54) | 14 regiões `ow_<bioma>_<faixa>` (priority 0): faixa `road`/`wild`/`deep` pela distância da estrada; na cratera `rim`/`core` | priority 100: `town_walls` (Bastião) + 21 `ow_safe_<id>` (safe); 50: `ow_ruin_valgelo` 58–68; 20: 6 `ow_camp_<id>`; 15: 2 `ow_pass_<id>` 70–76; 10: as 8 clareiras do Bastião (`town_*`, iguais às da v7 parte 1); 5: `town_outskirts` 1–3 (bloco da cidade) |
 | `crypt` (dungeon/floresta, nv 5–14) | Cripta 5–7 (tier 2) | Profundezas 7–9 (tier 2), Câmara do Guardião 12–14 (tier 3) |
 | `cave` (dungeon/floresta, nv 12–22) | Caverna 12–13 (tier 3) | Salão dos Orcs 13–15, Galerias do Nordeste 14–15, Toca do Troll 15–16 (tier 3), Santuário do Necromante 20–22 (tier 4) |
 
@@ -1178,8 +1243,17 @@ chefe; 100 para as muralhas). Regiões atuais:
   (`DANGER_COLOR`) num `CanvasLayer` próprio por `WARNING_SHOW_TIME`
   (3,5 s). A mesma região só avisa de novo após `WARNING_COOLDOWN` (60 s).
   `warning_text()` serve para testes.
-- Desempenho: `region_at` percorre todas as regiões (poucas hoje). Na
-  parte 2, com o mapa grande, vale indexar por mapa (sugestão do QA).
+- **Índice espacial (v7 parte 2)**: `region_at` não percorre mais a
+  lista. `rebuild_index()` separa as regiões por mapa e, dentro do mapa,
+  em **baldes de 16 × 16 células** (`BUCKET`); cada balde guarda só os
+  retângulos que encostam nele, já na ordem de prioridade (`rank` =
+  posição em `regions`, ordenada por `priority` desc. e ordem do arquivo).
+  A consulta olha 1 balde + a 1ª região "mapa inteiro" do mapa. Resultado
+  **idêntico** à busca antiga, que ficou como `region_at_linear()` (o
+  `check_perf_v7` compara as duas). `set_regions(list)` troca as regiões
+  (testes, mapa sintético) e reindexa; `reload()` relê o JSON;
+  `rebuild_index()` é chamado sozinho quando a Array muda de tamanho ou é
+  trocada (mexeu dentro dela à mão? chame você).
 
 ### Level do mob (`scripts/enemies/enemy.gd`)
 
@@ -1216,7 +1290,8 @@ Qual level o mob usa (`Enemy._resolve_level`):
 
 1. pré-setado pelo `EnemySpawner` (`last_level = roll_spawn_level()`:
    `fixed_level` > 0, senão sorteio na região; fora de região ou em zona
-   segura = level base);
+   segura = level base). Desde a v7 parte 2 o tempo de respawn
+   (`get_respawn_delay`) usa esse `last_level`, não o level base;
 2. sem level pré-setado (lacaio de chefe, mob posto à mão): o level base
    **puxado para dentro** da faixa da região (clamp);
 3. fora de qualquer região: level base.
@@ -1301,6 +1376,155 @@ com `--script`, o arquivo compila **antes** dos autoloads existirem. Por
 isso as checagens da v7 carregam `ItemEffects`, `Stats` e `enemy.gd` com
 `load("res://…")` em runtime, em vez de usar o `class_name` direto (que
 dá erro de parse por citar autoloads).
+
+## Mundo grande (overworld, v7 parte 2)
+
+### Visão geral
+
+```
+data/world_layout.json ──► tools/build_overworld.gd (headless, ~8 s, seed fixa)
+scenes/world/town_tiles.tscn ─┘   │
+assets/tiles/biome_tiles.json ────┤
+                                  ├─► scenes/world/overworld_tiles.tscn  (Ground + Objects)
+                                  ├─► scenes/world/world_overworld.tscn  (nós: cidade da v6,
+                                  │      zonas seguras, placas, entradas, spawners)
+                                  ├─► data/regions.json  (só as regiões do overworld)
+                                  └─► assets/tiles/world_tileset.tres  (source 1; só se faltar
+                                         ou com --tileset)
+```
+
+- **Mapa**: id `overworld`, 600 × 450 células (32 px), origem na célula
+  `(-110, -230)` (`size`/`origin` do layout). ~2 min e 15 s de ponta a
+  ponta a 140 px/s. Cripta e Caverna continuam mapas à parte.
+- **Determinístico**: o mesmo `world_layout.json` gera exatamente o mesmo
+  mapa (`seed` do layout alimenta o `RandomNumberGenerator` e 4
+  `FastNoiseLite`). Mudar a entrada pode mudar sorteios seguintes
+  (decoração, spawners) — confira o diff.
+- **Cidade da v6 sem deslocamento**: as células de `town_tiles.tscn`
+  (bloco −50..49 × −40..39) são copiadas para as **mesmas** células
+  globais (centro em 0,0), menos uma borda de 3 células que vira floresta
+  do overworld; 4 corredores (`TOWN_CORRIDORS` N/S/L/O) ligam a estrada em
+  anel às estradas novas. Os nós da antiga `world_town.tscn` (NPCs,
+  ervas, escadas, spawn points, `SafeZone`) estão nas constantes
+  `TOWN_NODES` e `TOWN_SPAWNERS` do gerador, nas mesmas posições. Por isso
+  a migração do save é só trocar o `map_id`. A placa do Bastião fica num
+  poste na praça (`TOWN_SIGN_CELL = (-4, -5)`, QA).
+- **Etapas do gerador** (`_run`): tabela de tiles (source 0 = atlas da v6,
+  source 1 = biomas, por nome) → `_compute_terrain` (bioma por posição +
+  ruído: neve no norte, deserto no sul, floresta no oeste, planícies no
+  resto, cratera por distância do centro; mar a leste e sul, montanhas na
+  borda, rios e lagos do layout) → `_plan_structures` (cidade da v6,
+  cidades com muralha/casas/poço/barracas, porto com cais, ruína,
+  vilarejos com cerca, acampamentos com tendas/totem/fogueira, entradas
+  de dungeon) → `_build_roads` (A* com custo por terreno; ponte sobre
+  água) → `_compute_road_distance` (BFS) → pintura → `_decorate` →
+  andabilidade + alcance (BFS a partir do spawn) → `_place_spawners` →
+  regiões → cenas.
+- **Faixas por distância da estrada** (`band_distance`): ≤ 14 células =
+  `road`, ≤ 34 = `wild`, além = `deep`; cada bioma declara level e tier de
+  cada faixa. Cratera: `pass`/`rim`/`core`.
+- **Atlas**: `biome_tiles.png` é a **source 1** do TileSet
+  `world_tileset.tres` (a source 0 continua `world_tiles.png` da v6); a
+  colisão de cada tile vem de `assets/tiles/biome_tiles.json` (`full` =
+  tile inteiro, `obj` = caixa menor). O gerador pinta **por nome**, então
+  trocar a arte não exige gerar de novo. Objetos com fundo transparente
+  (árvores, cactos, tendas…) vão na camada `Objects`, por cima do chão.
+- **Placeholder**: se `biome_tiles.png` não existe, a 1ª execução grava um
+  atlas de cores chapadas no mesmo layout (`PH_COLORS`) e pede
+  `godot --headless --path . --import`; rodando de novo, gera o mapa.
+- **Opções** (depois de `--`): `--tileset` (regrava a source 1),
+  `--placeholder` (regrava o PNG placeholder e sai), `--preview=<pasta>`
+  (PNG do mapa inteiro 1 px/célula + recortes 1:1 de uma cidade e de um
+  vilarejo).
+- **Saída da cena**: os nós da cidade da v6; `SafeZone_<id>` por
+  cidade/vilarejo (ruína não); `Dungeon_<id>` (`MapExit` com
+  `target_map = <map_id>` do layout, `target_spawn = PlayerSpawn`, prompt
+  `E: <nome>`); `Placa_<id>` (`Label`, grupo `place_sign`, z 20, texto
+  claro com contorno, metadata `place_id`/`place_kind`); 491 spawners
+  `Spawn_<pool>_NNN` com `mob_id` sorteado de `biome_mobs` e `metadata/mob_pool` (a
+  chave da lista, para a parte 3 trocar por mobs de bioma).
+- **Pool de mob por lugar** (`_pool_at`): dentro de acampamento = o
+  `mob_pool` dele (`<bioma>_tribe`); na ruína = `snow_ruin`; nas passagens
+  da cratera = `cataclysm_pass`; senão `<bioma>_<faixa>` do chunk.
+- **Regiões geradas** (`_write_regions`): reescreve só as do overworld e
+  migra as do antigo mapa `town` (ids `town_*`, que ficam); Cripta e
+  Caverna são mantidas como estão. Prioridades: cidades/vilarejos `safe`
+  100, ruína 50, acampamentos 20, passagens 15, clareiras do Bastião 10,
+  arredores do Bastião 5, fundo bioma × faixa 0 (retângulos de chunks de
+  10 células fundidos).
+- **Checagem**: `tools/check_overworld_v7.gd` (layout do contrato,
+  tamanho, atlas 8 × 9 e colisões do JSON, BFS do spawn até toda
+  cidade/vilarejo/acampamento/entrada e Cripta/Caverna, cratera com 1–2
+  passagens, regiões cobrindo todo tile andável, spawners em tile livre e
+  da lista certa, placas, "Em breve", descer/voltar das dungeons e save v2
+  migrado).
+
+### Spawners dormentes (`enemy_spawner.gd`)
+
+Em mapa cujo maior lado passa de `DORMANT_MIN_MAP_CELLS` (160 células —
+só o overworld) o spawner só mantém mob vivo com o player a até
+`active_radius` (40) células, distância de Chebyshev. Longe disso fica
+**dormente**: não instancia; se o player passa de `active_radius +
+despawn_margin` (48), o mob **fora de combate** (vida cheia, sem estar
+voltando ao spawn) é recolhido em silêncio (sem loot/XP/timer) e renasce
+na hora quando o player volta. Timer de respawn que vence com o spawner
+dormente fica **pendente** até o player chegar. A checagem roda 2×/s por
+spawner (Timer com fase aleatória). Mapas pequenos (dungeons) ficam
+sempre ativos. `EnemySpawner.dormancy_enabled = false` (estático) desliga
+tudo — usado em testes.
+
+### Grade (`grid.gd`, caminho rápido)
+
+`_build_static` agora tenta `_fast_walk`: quando todas as camadas usam
+tiles de 32 px sem escala/rotação e com deslocamento múltiplo de 32,
+varre só as **células usadas** de cada camada e guarda "tem colisão?"
+por tipo de tile (cache), em vez de consultar N camadas em cada célula do
+retângulo; os sólidos do A* são marcados com `PackedByteArray.find(0)`.
+Mesmo resultado, ~3× mais rápido no 600 × 450. Fora do padrão, volta ao
+laço antigo.
+
+### MapRender, minimapa e mapa-múndi
+
+- **`MapRender`** (`scenes/ui/map_render.gd`, `RefCounted` estático):
+  pré-render do mapa inteiro com **1 pixel por célula** e a **cor média**
+  do tile (média dos pixels do atlas pesada pelo alfa, saturação ×1,25).
+  O `Ground` (grupo `minimap_ground`) pinta a base; as `TileMapLayer`
+  irmãs (`Objects`) misturam por cima pela cobertura do tile. Sem a imagem
+  do atlas, cai nas cores por categoria (`Minimap.classify_tile`). Cache
+  **estático compartilhado** (`get_map(ground, key)`) — o overworld é
+  renderizado uma vez por sessão; `clear_cache()`.
+- **Minimapa**: a cada frame desenha só o recorte visível da imagem
+  (`draw_texture_rect_region`) e só os mobs dentro da moldura. No modo BIG
+  aplica a névoa do `MapFog` e esconde saídas/mobs na névoa (QA).
+- **Mapa-múndi** (`WorldMap`, `CanvasLayer`, pausa via `UIPause`): mapa
+  atual inteiro do `MapRender`, névoa (`MapFog.fog_image`), nomes de bioma
+  (`world_layout.json` → `biomes`; sem o arquivo, calculados das
+  regiões), cidades/vilarejos/acampamentos/entradas do layout **só se já
+  visitados**, saídas, marcadores de quest e player. Zoom 1–16 (×1,5 por
+  passo; roda ×1,2 no ponto do cursor), pan 700 px/s, centralizar,
+  arrastar. Abre/fecha pela ação `world_map` (M / R3); fecha também com
+  `ui_cancel`.
+
+### MapFog (névoa)
+
+Autoload `MapFog` (`scripts/globals/map_fog.gd`). O mapa é dividido em
+quadradinhos de `CELL` = 4 × 4 células; a cada `POLL` (0,2 s), se o
+player mudou de célula, os quadradinhos num raio de `REVEAL_RADIUS` (14
+células) viram "visitados" (1 byte cada; o overworld dá 150 × 113 ≈ 17
+mil bytes, poucas centenas comprimidos). API: `reveal`, `is_revealed`,
+`revealed_ratio`, `fog_image(map_id, origin, size)`, `reset`,
+`serialize`/`deserialize` (formato no [Save](#save--load); deflate +
+base64). Signal `revealed(map_id)`. O `SaveSystem` grava em `map_fog`.
+
+### Números (QA da parte 2)
+
+- Carga a frio do overworld: **~2,8 s** no 1º frame (instanciar o
+  `TileMapLayer` 600 × 450); volta de dungeon ~1,85 s sob o fade.
+- Andando no overworld: ~120 FPS.
+- `check_perf_v7.gd` (mapa sintético 600 × 450, 400 spawners, ~330
+  regiões): 55 ok — **só roda com `--fixed-fps 60`** (cada frame vale
+  1/60 s de jogo, senão a caminhada de ponta a ponta não termina no limite
+  de frames; sem a opção a checagem recusa e sai com código 1).
 
 ## Personagens PixelLab (v5)
 
@@ -1546,8 +1770,19 @@ Arquivo ausente → `null` → quem chama mantém o placeholder. Filtro Nearest
 - Cidade + arredores: `town_tiles.tscn`, gerada por
   `tools/build_town_tiles.gd` (cidade murada no centro — interior x −19..18,
   y −10..9 em células —, portões N/S/L, estrada em anel, floresta com
-  clareiras; mapa total de células −50..49 × −40..39). **Rodar de novo
-  sobrescreve** a cena.
+  clareiras; bloco de células −50..49 × −40..39). **Rodar de novo
+  sobrescreve** a cena. Desde a v7 parte 2 ela não é mais um mapa jogável:
+  é a **fonte** do Bastião, copiada pelo `build_overworld.gd` — mudou a
+  cidade, rode o `build_overworld.gd` depois. `build_town_tiles.gd --
+  --tileset` recria o TileSet **só com a source 0**: rode em seguida
+  `build_overworld.gd -- --tileset` para pôr a source 1 de volta.
+- Overworld: `overworld_tiles.tscn` (~4,7 MB), gerada por
+  `tools/build_overworld.gd` (ver [Mundo
+  grande](#mundo-grande-overworld-v7-parte-2)); usa as duas sources do
+  TileSet. Atlas dos biomas `assets/tiles/biome_tiles.png` (8 × 9, layout
+  fixo em `biome_tiles.json`), montado por `tools/build_biome_tiles.py` a
+  partir de `assets/tiles/src_biomes/` (15 tilesets standard + 1 lote de
+  objetos; mesmo método do `build_tiles_v6.py`).
 - Dungeons: `crypt_tiles.tscn` e `cave_tiles.tscn`, geradas por
   `tools/build_dungeons.gd` (salas + corredores escavados num bloco de
   parede; Cripta com salas retangulares, Caverna com salas elípticas).
@@ -1580,7 +1815,10 @@ Comandos e passo a passo: `docs/adding_content.md`.
   por configuração de projeto.
 - **Validação de IDs** entre JSONs (script que confere referências,
   incluindo os ids de `vfx` das magias).
-- **v7 parte 2+**: overworld grande com 5 biomas (só regiões novas no
-  `regions.json`; indexar `region_at` por mapa), spawners por
-  proximidade, mobs e dungeons por bioma, confirmação ao vender lendário
-  (`scenes/ui/shop_panel.gd`, `_on_sell_pressed`).
+- **v7 partes 3–5**: mobs por bioma (trocar `biome_mobs` e regerar),
+  dungeons por bioma (abrir as entradas `Dungeon_<id>`), NPCs nas cidades
+  novas, confirmação ao vender lendário (`scenes/ui/shop_panel.gd`,
+  `_on_sell_pressed`).
+- **Carga do overworld sem travar**: streaming por chunks do
+  `TileMapLayer` ou manter o overworld em memória durante as dungeons
+  (hoje ~2,8 s a frio).

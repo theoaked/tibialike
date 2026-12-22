@@ -50,6 +50,14 @@ Sumário:
 [Condições de diálogo](#condições-e-ações-de-diálogo) ·
 [Classe](#ajustar-ou-criar-classe) ·
 [Sprite estático](#adicionar-um-sprite-estático) ·
+[Mundo grande: gerador](#mundo-grande-overworld-v7-parte-2) ·
+[Assentamento novo](#novo-assentamento-cidade-vilarejo-porto) ·
+[Estrada/rio/lago](#nova-estrada-rio-ou-lago) ·
+[Mobs de um bioma](#mudar-os-mobs-de-um-bioma-biome_mobs) ·
+[Bioma novo](#novo-bioma) ·
+[Cidade inicial](#mudar-a-cidade-inicial-bastião-do-carvalho) ·
+[Abrir entrada de dungeon](#abrir-uma-entrada-de-dungeon-parte-4) ·
+[Arte dos biomas](#trocar-a-arte-dos-biomas-build_biome_tilespy) ·
 [Mapa/dungeon novo](#novo-mapa-ou-dungeon) ·
 [Baú](#baú-de-recompensa) ·
 [Mapa de tiles](#editar-o-mapa-de-tiles-no-editor) ·
@@ -666,9 +674,16 @@ quest funcionam sozinhos para qualquer mob novo.
 
 ## Colocar o mob no mapa (spawner)
 
-1. No Godot, abra o mapa: `scenes/world/world_town.tscn` (arredores),
-   `world_crypt.tscn` ou `world_cave.tscn`.
-2. No painel **Scene**, selecione o nó raiz (`WorldTown`, `WorldCrypt`…).
+> **No mundo (overworld)** os spawners são **gerados**: não ponha à mão em
+> `world_overworld.tscn` (o gerador apaga). Para mudar quais mobs
+> aparecem num bioma, edite `biome_mobs` ([receita](#mudar-os-mobs-de-um-bioma-biome_mobs));
+> para os 21 spawners das clareiras do Bastião, edite `TOWN_SPAWNERS` no
+> `tools/build_overworld.gd` (`["ZombieSpawn1", Vector2(816, 784),
+> "zombie"]`, posição em px no centro de um tile) e rode o gerador. A
+> receita abaixo vale para as **dungeons** (e mapas feitos à mão).
+
+1. No Godot, abra o mapa: `world_crypt.tscn` ou `world_cave.tscn`.
+2. No painel **Scene**, selecione o nó raiz (`WorldCrypt`, `WorldCave`…).
 3. Arraste `scenes/world/enemy_spawner.tscn` do FileSystem para dentro dele
    (ou botão direito → *Instantiate Child Scene…*).
 4. Renomeie (F2) para algo como `ZombieSpawn1`.
@@ -681,10 +696,12 @@ quest funcionam sozinhos para qualquer mob novo.
    - `Enemy Scene`: pode deixar vazio (usa `enemy.tscn`);
    - `Fixed Level` (v7): **0** = sorteia o level na faixa da região onde o
      spawner está (o normal); > 0 = sempre esse level.
-6. Posicione **no centro de um tile** (ver a próxima seção). **Na
-   cidade, só fora dos muros** — nas clareiras da floresta. Dentro da
-   `SafeZone` o mob nunca fica (e o checador acusa erro). Evite paredes,
-   água funda e árvores.
+   - `Active Radius` (40) / `Despawn Margin` (8) (v7 parte 2): só valem
+     em mapa com lado > 160 células (o overworld) — o spawner dorme com o
+     player mais longe que isso. Em dungeon não mudam nada.
+6. Posicione **no centro de um tile** (ver a próxima seção). Nunca dentro
+   de uma `SafeZone` (o mob não fica lá e o checador acusa erro). Evite
+   paredes, água funda e árvores.
 7. **Ctrl+S** para salvar a cena.
 8. Rode `check_tile_collisions` ([Validações](#rodar-as-validações-headless)).
 9. Confira se o spawner caiu na **região** certa (a faixa de level vem
@@ -700,13 +717,21 @@ lendários e se a área avisa "Região perigosa".
    para baixo). No editor, posicione o mouse no canto do mapa e leia a
    posição no rodapé da viewport 2D, ou selecione um nó e veja `Position`
    no Inspector: `(640, -352)` → célula `(20, -11)`. Os mapas usam as
-   mesmas células do TileMap (a cidade vai de −50..49 × −40..39).
+   mesmas células do TileMap (o bloco do Bastião vai de −50..49 ×
+   −40..39; o mundo inteiro de −110..489 × −230..219). No mundo, o
+   `--preview` do gerador ajuda a achar as células.
+
+   > ⚠️ **Mapa `overworld`**: o `build_overworld.gd` **reescreve** as
+   > regiões desse mapa a cada execução. Só sobrevivem as de id começando
+   > com **`town_`** (as do Bastião, herdadas do mapa antigo). Para uma
+   > região à mão no mundo, use `"id": "town_<algo>"` — ou, melhor, mude o
+   > gerador/`world_layout.json` (faixas de bioma, acampamento).
 2. Acrescente em `regions` (a ordem não importa, a `priority` decide):
    ```json
    {
      "id": "town_bandit_road",
      "name": "Estrada dos Bandidos",
-     "map": "town",
+     "map": "overworld",
      "biome": "forest",
      "level": [5, 7],
      "loot_tier": 2,
@@ -719,7 +744,9 @@ lendários e se a área avisa "Região perigosa".
      `rects: []` = **o mapa inteiro** (use para a região de fundo do mapa,
      com `priority: 0`).
    - `priority`: quando retângulos se sobrepõem, vence o maior (convenção:
-     0 = fundo, 10 = áreas, 20 = sala do chefe, 100 = cidade segura).
+     0 = fundo, 10 = áreas, 20 = sala do chefe / acampamento, 100 = cidade
+     segura; no mundo também 50 = ruína, 15 = passagem da cratera, 5 =
+     arredores do Bastião).
    - `biome`: `forest`, `desert`, `plains`, `snow`, `cataclysm` ou
      `dungeon`. Em `dungeon`, ponha também `"loot_biome": "<bioma>"` (de
      qual bioma saem os lendários; padrão `forest`).
@@ -836,8 +863,8 @@ O que acontece se errar:
   `check_tile_collisions` ([Validações](#rodar-as-validações-headless)).
   Ele imprime, por exemplo:
   ```
-  [res://scenes/world/world_town.tscn] PROBLEMA: Fisher em (330.0, -150.0) fora do centro do tile (sugestão: (336.0, -144.0))
-  [res://scenes/world/world_town.tscn] PROBLEMA: Fisher e Guard no mesmo tile (10, -5)
+  [res://scenes/world/world_overworld.tscn] PROBLEMA: Fisher em (330.0, -150.0) fora do centro do tile (sugestão: (336.0, -144.0))
+  [res://scenes/world/world_overworld.tscn] PROBLEMA: Fisher e Guard no mesmo tile (10, -5)
   ```
   A sugestão já é o centro **andável** mais próximo (sem parede, sem
   casa). Copie para o Inspector e salve.
@@ -1416,17 +1443,28 @@ mapa tem exatamente 1 tile). O pé fica perto da borda de baixo do tile.
      ]
    }
    ```
-3. **No mapa** (`scenes/world/world_town.tscn`):
-   - Arraste `scenes/npcs/npc.tscn` para dentro de `WorldTown`, renomeie
-     (ex.: `Fisher`).
-   - Inspector: `Npc Id` = `fisher`, `Npc Name` = `Pescador` (aparece acima
-     dele), `Dialogue Id` = `fisher_greet`, `Shop Id` = `fisher_shop` (vazio
-     se não vende).
-   - Posicione num lugar livre **dentro dos muros**, **no centro de um
+3. **No mapa**. Desde a v7 parte 2 a cidade está no mundo **gerado**
+   (`world_overworld.tscn`), então o NPC entra **no gerador**, não na
+   cena: em `tools/build_overworld.gd`, constante `TOWN_NODES`, copie o
+   bloco de um NPC e ajuste:
+   ```
+   [node name="Fisher" parent="." instance=ExtResource("2_npc")]
+   position = Vector2(336, -144)
+   npc_id = "fisher"
+   npc_name = "Pescador"
+   dialogue_id = "fisher_greet"
+   shop_id = "fisher_shop"
+   ```
+   - `npc_name` aparece acima dele; sem `shop_id` se não vende.
+   - Posição num lugar livre **dentro dos muros**, **no centro de um
      tile** (`célula × 32 + 16` — ver [Centro do
-     tile](#posicionar-no-centro-do-tile-npc-spawner-baú)), e salve
-     (Ctrl+S). O NPC bloqueia o tile dele: deixe espaço para o player
-     chegar ao lado.
+     tile](#posicionar-no-centro-do-tile-npc-spawner-baú)). O NPC bloqueia
+     o tile dele: deixe espaço para o player chegar ao lado. Acrescente a
+     mesma posição na lista de NPCs de `_compute_walk_and_reach` (o
+     gerador usa essa lista para não pôr nada no tile dele).
+   - Rode o gerador ([Rodar o gerador](#rodar-o-gerador)). Numa dungeon
+     (cena feita à mão), arraste `scenes/npcs/npc.tscn` para a raiz e
+     preencha os mesmos campos no Inspector.
 4. **Aparência**: sheet PixelLab + entrada `native` em `appearance.json`
    → `npcs` → `fisher` ([receita (b)](#receita-b-mob-ou-npc-novo-pixellab));
    sem ela, usa
@@ -1654,6 +1692,249 @@ novo no PixelLab, veja a [receita (c)](#receita-c-ícone-novo-3232).)
 > toca nos ícones (`items/`, `spells/`) nem no atlas do mapa; rodá-lo de
 > novo só regrava esses sprites de reserva.
 
+## Mundo grande (overworld, v7 parte 2)
+
+O mundo (`scenes/world/world_overworld.tscn` + `overworld_tiles.tscn`,
+600 × 450 células) **não é editado à mão**: ele é **gerado** por
+`tools/build_overworld.gd` a partir de `data/world_layout.json`. Para
+mudar o mundo, edite o JSON (ou o gerador) e rode o gerador de novo.
+
+> ⚠️ O gerador **sobrescreve** `world_overworld.tscn`,
+> `overworld_tiles.tscn` e as regiões do mapa `overworld` em
+> `data/regions.json` (as da Cripta e da Caverna ficam). Pintura feita no
+> editor nessas cenas se perde. Faça commit antes de rodar.
+
+### Rodar o gerador
+
+No PowerShell, na pasta do projeto (o `$godot` como em
+[Validações](#rodar-as-validações-headless)):
+
+```powershell
+& $godot --headless --path . --script res://tools/build_overworld.gd
+& $godot --headless --path . --import
+```
+
+- Leva **~8 s**. É **determinístico**: o mesmo `world_layout.json` gera
+  exatamente o mesmo mapa (`seed` no topo do JSON). Mudar a entrada pode
+  mudar sorteios seguintes (decoração, posição de spawners) — veja o
+  `git diff --stat`.
+- 1ª execução sem `assets/tiles/biome_tiles.png`: o script cria um
+  **placeholder** (cores chapadas), pede `--import` e sai; rode de novo.
+- Opções (depois de `--`):
+  - `--tileset` — regrava a source 1 (biomas) do `world_tileset.tres`, com
+    a colisão lida de `assets/tiles/biome_tiles.json`;
+  - `--placeholder` — regrava o PNG placeholder e sai (cuidado: apaga a
+    arte real; volte com `git checkout -- assets/tiles/biome_tiles.png`);
+  - `--preview=<pasta>` — salva um PNG do mapa inteiro (1 px por célula)
+    e recortes 1:1 de uma cidade e de um vilarejo, para conferir sem abrir
+    o jogo. Ex.: `... build_overworld.gd -- --preview=C:/temp/preview`.
+- Depois: `check_overworld_v7.gd`, `check_tile_collisions.gd` e
+  `check_regions_v7.gd` ([Validações](#rodar-as-validações-headless)).
+
+### O `world_layout.json`
+
+Coordenadas em **células globais** (célula = 32 px; o centro do Bastião
+é `0, 0`; x cresce para leste, y para o **sul** — norte é y negativo). O
+mapa vai de x −110..489 e y −230..219 (`origin` + `size`).
+
+| Campo | O que é |
+|---|---|
+| `seed`, `size`, `origin`, `world_name` | semente, tamanho em células, célula do canto superior esquerdo, nome do mapa (toast) |
+| `biomes.<id>` | `name`, `level` do bioma e `bands` (`road`/`wild`/`deep`; na cratera `pass`/`rim`/`core`) com `level [min,max]` e `tier` de cada faixa |
+| `band_distance` | `road`: até N células da estrada (14); `wild`: até N (34); além = `deep` |
+| `settlements` | `id`, `name` (placa e mapa-múndi), `type` (`city`, `port`, `ruin`, `village`), `biome`, `cell` (centro). O Bastião tem `town_block: true` |
+| `camps` | acampamentos tribais: `id`, `name`, `biome`, `cell`, `level`, `tier`, `mob_pool` |
+| `dungeons` | entradas reservadas: `id`, `name`, `biome`, `cell`, `map_id` (`dg_<id>`) |
+| `roads` | pares de ids de assentamentos ligados por estrada (cidade–cidade = calçada) |
+| `rivers` | polilinhas `[[x, y], …]` |
+| `lakes` | `cell`, `r` (raio), `kind` (`lake`, `frozen`, `oasis`) |
+| `crater` | `center`, `radius`, `ring` (espessura das montanhas), `core_radius`, `passes` (`id`, `name`, `dir` = direção a partir do centro) |
+| `biome_mobs` | listas de `{mob_id, weight}` por chave `<bioma>_<faixa>`, `<bioma>_tribe`, `snow_ruin`, `cataclysm_pass/rim/core` |
+
+**Lugares por bioma hoje** (para achar no JSON):
+
+| Bioma | Cidades | Vilarejos | Acampamentos | Entradas |
+|---|---|---|---|---|
+| `forest` | `bastiao` | `musgo`, `corvos`, `lenhafria` | `presa_rubra`, `toco_podre`, `uivos` | `raizes`, `mina` |
+| `plains` | `altarrubra`, `porto_bruma` (port) | `trigal`, `vau_sereno`, `moinho`, `ponte`, `cruz`, `campo_ossos` | — | `catacumbas`, `forte`, `farol` |
+| `desert` | `solmorto` | `poco`, `oasis`, `duna`, `escorpiao`, `pedra_sol` | `chacais`, `lua_seca`, `cranio` | `tumba`, `ninho` |
+| `snow` | `fortefrio`, `valgelo` (ruin) | `pinhal`, `nevasca`, `lareira` | — | `cripta_gelo`, `wyrm` |
+| `cataclysm` | — | — | — | `coracao`, `abismo` |
+
+### Novo assentamento (cidade, vilarejo, porto)
+
+1. Em `settlements`, acrescente (escolha uma `cell` **dentro do bioma**:
+   neve no norte, deserto no sul, floresta no oeste, planícies no
+   centro/leste — veja o `--preview` — e longe de outros lugares; uma
+   cidade ocupa ~37 × 29 células, um vilarejo ~23 × 19):
+   ```json
+   { "id": "brejo_negro", "name": "Brejo Negro", "type": "village", "biome": "forest", "cell": [-60, 20] }
+   ```
+   O gerador força chão firme do bioma declarado em volta, desenha muralha
+   e casas (`city`/`port`/`ruin`) ou cerca e casas (`village`), cria a
+   `SafeZone_<id>` (menos na `ruin`), a região segura `ow_safe_<id>`, a
+   placa `Placa_<id>` e o nome no mapa-múndi.
+2. Ligue-o por estrada em `roads`: `["bastiao", "brejo_negro"]` (sem
+   estrada ele pode ficar inalcançável e a checagem acusa).
+3. **Atualize a contagem esperada** em `tools/check_overworld_v7.gd` →
+   `EXPECTED` (`"forest": [1, 4]` = 1 cidade, 4 vilarejos) — ela confere o
+   número pedido no contrato.
+4. Rode o gerador, o `--import` e as checagens. Teste: F5, `M` e vá até
+   lá.
+
+`type: "port"` põe cais no mar — o lugar precisa estar perto da costa
+(leste ou sul). NPCs nas cidades novas ficam para a parte 5 (hoje é só
+a placa).
+
+### Nova estrada, rio ou lago
+
+- **Estrada**: acrescente um par em `roads` (`["moinho", "trigal"]`). O
+  traçado é calculado (A* que não passa por mar nem montanha e evita
+  água; onde cruza rio/lago vira ponte de madeira). A distância até a estrada decide a faixa de level, então uma
+  estrada nova **baixa o level** dos arredores dela.
+- **Rio**: uma polilinha nova em `rivers`. **Lago**: `{ "cell": [x, y],
+  "r": 5, "kind": "lake" }` (`frozen` = gelo, `oasis` = água do deserto).
+- Rode o gerador e as checagens (alcance a pé e spawners em tile livre).
+
+### Mudar a dificuldade de um bioma
+
+Em `biomes.<id>.bands`, mude `level` e `tier` de cada faixa; em
+`band_distance`, a largura das faixas. Acampamentos têm `level`/`tier`
+próprios em `camps`. A ruína (nv 58–68, tier 4) está no gerador
+(`_write_regions`). Rode o gerador (as regiões são reescritas) e o
+`check_regions_v7.gd`.
+
+### Mudar os mobs de um bioma (`biome_mobs`)
+
+O mob de cada spawner é **sorteado na geração** a partir de
+`biome_mobs` e fica gravado na cena (`mob_id`), junto com a chave da
+lista (`metadata/mob_pool`). Para trocar:
+
+1. Edite a lista, ex. mais lobos nos ermos da floresta:
+   ```json
+   "forest_wild": [{ "mob_id": "wolf", "weight": 5 }, { "mob_id": "spider", "weight": 2 }]
+   ```
+   Só ids que existem em `data/mobs.json` e **não são chefe** (a checagem
+   recusa chefe). O peso é relativo (5 de 7 ≈ 71%).
+2. Rode o gerador — **sem isso nada muda no jogo** (o JSON só é lido na
+   geração).
+3. `check_overworld_v7.gd` confere que todo spawner tem um mob da lista
+   do seu pool.
+
+O **level** não vem daqui: vem da região onde o spawner está (faixa do
+bioma). Mob novo de bioma (parte 3): crie o mob ([Mob novo](#mob-novo)) e
+ponha o id na lista.
+
+### Novo bioma
+
+Bioma **não** é só JSON: a posição de cada bioma está no código do
+gerador. Passos:
+
+1. `tools/build_overworld.gd`: acrescente o id em `BIOMES` e no `enum B`;
+   em `_compute_terrain`, a regra de onde ele fica (hoje: `v < 125 + ruído`
+   = neve, `v > 320` e `u < 430` = deserto, `u < 205` = floresta, resto =
+   planícies, distância da cratera = cataclismo); em `_land_ground` os
+   tiles do chão, em `_road_tile` os da estrada e em `_style` os de
+   muralha/casa/rua.
+2. `data/world_layout.json`: o bloco em `biomes` (nome, level, `bands`) e
+   as listas `<bioma>_road/wild/deep` em `biome_mobs`.
+3. Arte: tiles novos no atlas (ver [Trocar a arte dos
+   biomas](#trocar-a-arte-dos-biomas-build_biome_tilespy)).
+4. `scenes/ui/world_map.gd` → `BIOME_NAMES`; `tools/check_overworld_v7.gd`
+   → `EXPECTED`; lendários do bioma, se houver (`"biome"` em `items.json`).
+5. Rode o gerador e todas as checagens.
+
+### Mudar a cidade inicial (Bastião do Carvalho)
+
+O Bastião é a cidade da v6 copiada célula a célula. A fonte continua em
+`tools/build_town_tiles.gd` → `scenes/world/town_tiles.tscn`:
+
+1. Mude a cidade no `build_town_tiles.gd` (ou pinte `town_tiles.tscn` no
+   editor) e rode `& $godot --headless --path . --script
+   res://tools/build_town_tiles.gd`.
+2. **Depois rode o `build_overworld.gd`** para copiar a cidade nova para
+   o mundo.
+3. Se rodou `build_town_tiles.gd -- --tileset`, o TileSet foi recriado
+   **só com a source 0**: rode `build_overworld.gd -- --tileset` para pôr
+   a source 1 (biomas) de volta.
+
+Os **nós** da cidade (NPCs, ervas, escadas da Cripta/Caverna, spawn
+points, `SafeZone` dos muros) e os 21 spawners das clareiras estão nas
+constantes `TOWN_NODES` e `TOWN_SPAWNERS` do `build_overworld.gd` (texto
+de `.tscn` e lista `[nome, posição px, mob_id]`). Para **mudar/acrescentar
+um NPC** no Bastião, edite `TOWN_NODES` (copie um bloco `[node
+name="..." parent="." instance=ExtResource("2_npc")]`) e, se a posição
+mudar, a lista de NPCs que bloqueiam tile em `_compute_walk_and_reach`.
+A placa com o nome fica em `TOWN_SIGN_CELL`.
+
+### Abrir uma entrada de dungeon (parte 4)
+
+As 11 entradas de `dungeons` já estão no mundo como `MapExit` fechados
+(`Dungeon_<id>`, grades, "Em breve"): o `MapExit` abre sozinho quando o
+`target_map` existe em `WorldManager.MAPS`. Para abrir, ex. `raizes`
+(`map_id: "dg_raizes"`):
+
+1. Crie a dungeon `scenes/world/world_dg_raizes.tscn` como em [Novo mapa
+   ou dungeon](#novo-mapa-ou-dungeon) (`Map Id` = `dg_raizes`, `Is
+   Dungeon` ligado), com um `Marker2D` **`PlayerSpawn`** (grupo
+   `spawn_point`) — a entrada do overworld leva para ele.
+2. Saída de volta: um `MapExit` na dungeon com `Target Map` =
+   `overworld` e `Target Spawn` = o nome do ponto de volta (próximo
+   passo).
+3. Ponto de volta no overworld: um `Marker2D` no grupo `spawn_point` ao
+   lado da escada. Como a cena é gerada, acrescente-o **no gerador**
+   (`_write_world_scene`, no laço das entradas `_exits`), com um nome
+   **diferente** do `Dungeon_<id>` (que já é o nome do `Area2D` da
+   escada), ex. `FromDungeon_raizes`, uma célula ao sul da escada
+   (`_px(e["cell"] + Vector2i(0, 1))`). Sem ele, a volta cai no
+   `PlayerSpawn` do Bastião.
+4. Registre em `scripts/world/world_manager.gd` → `MAPS`:
+   `"dg_raizes": "res://scenes/world/world_dg_raizes.tscn",` e em
+   `tools/check_tile_collisions.gd` → `WORLDS`.
+5. Regiões da dungeon em `data/regions.json` (`map: "dg_raizes"`, bioma
+   `dungeon` com `loot_biome` do bioma) — o gerador do overworld não mexe
+   nelas.
+6. `tools/check_overworld_v7.gd` hoje exige que toda entrada esteja
+   **fechada** ("entrada … reservada") — ajuste essa checagem para aceitar
+   as abertas.
+7. Rode o gerador (se mexeu nele), `--import` e as checagens; no jogo, `E`
+   na escada deve levar à dungeon.
+
+### Trocar a arte dos biomas (`build_biome_tiles.py`)
+
+`assets/tiles/biome_tiles.png` (8 × 9 tiles de 32 px, **source 1** do
+TileSet) é montado por `tools/build_biome_tiles.py` a partir das fontes
+PixelLab em `assets/tiles/src_biomes/` (com `.gdignore`): 15 tilesets
+`ts_<nome>.png/.json` (`create_topdown_tileset` standard; usa só os tiles
+"cheios") e 64 candidatos de objetos `objects/a_NN.png` (1 lote
+`create_1_direction_object`). Mesmo método da v6 — ver [Trocar a arte dos
+tiles](#trocar-a-arte-dos-tiles-pixellab-build_tiles_v6py).
+
+```powershell
+python tools/build_biome_tiles.py
+& $godot --headless --path . --import
+```
+
+- O **layout é fixo** (`assets/tiles/biome_tiles.json`: nome →
+  `[coluna, linha, colisão]`); o script confere que todo nome foi
+  produzido. Trocar a arte **não** exige rodar o gerador do mundo (ele
+  pinta por nome/coordenada).
+- Terreno: gere um tileset standard (1 geração), salve como
+  `src_biomes/ts_<nome>.png` + `.json` e aponte em `TERRAINS`
+  (`"desert_sand": ("desert_cracked", "lower")` — o PixelLab às vezes troca
+  `lower`/`upper`; confira olhando o PNG).
+- Objeto: gere um lote (≈ 10 gerações, até 64 candidatos), salve em
+  `src_biomes/objects/` e aponte o nome para o candidato em `OBJECTS`.
+  Objetos têm fundo **transparente** e vão na camada `Objects` do mapa,
+  por cima do chão.
+- Tile novo (nome que não existe): o atlas 8 × 9 está **cheio** (72
+  nomes do contrato). Aumente `rows` no `biome_tiles.json`, acrescente o
+  nome na linha nova (`[coluna, linha, colisão]`, colisão
+  `full`/`obj`/vazio), produza a imagem no script, rode
+  `build_overworld.gd -- --tileset` (recria a source 1 com a colisão) e
+  use o nome no gerador.
+- Registre os ids PixelLab em `assets/CREDITS.md` → "Tiles de bioma (v7)".
+
 ## Novo mapa ou dungeon
 
 Exemplo: uma dungeon `mine` (Mina). Todo mapa é uma cena
@@ -1686,7 +1967,8 @@ Exemplo: uma dungeon `mine` (Mina). Todo mapa é uma cena
      (Node → Groups). O nome do nó é o id: crie pelo menos `PlayerSpawn`
      (perto da entrada). Centro de uma célula em px = `célula × 32 + 16`.
    - **Saída**: um `Area2D` com o script `res://scripts/world/map_exit.gd`
-     (não precisa de CollisionShape — ele cria). `Target Map` = `town`,
+     (não precisa de CollisionShape — ele cria). `Target Map` = `overworld`
+     (era `town`, que ainda funciona como apelido),
      `Target Spawn` = `FromMine`, `Prompt` = `E para sair`,
      `Stairs Style` = `up`. O grupo `map_exit` é adicionado pelo script.
    - Spawners (seção [Spawner](#colocar-o-mob-no-mapa-spawner)), chefe e
@@ -1696,11 +1978,14 @@ Exemplo: uma dungeon `mine` (Mina). Todo mapa é uma cena
    - `scripts/world/world_manager.gd` → `MAPS`:
      `"mine": "res://scenes/world/world_mine.tscn",`
    - `tools/check_tile_collisions.gd` → `WORLDS`: acrescente o caminho.
-4. **Entrada na cidade** (`world_town.tscn`):
-   - um `Marker2D` `FromMine` (grupo `spawn_point`) ao lado da entrada;
-   - um `Area2D` com `map_exit.gd`: `Target Map` = `mine`,
-     `Target Spawn` = `PlayerSpawn`, `Prompt` = `E para descer à Mina`,
-     `Stairs Style` = `down`. Fora dos muros (e fora da `SafeZone`).
+4. **Entrada no mundo**: o overworld é gerado, então a entrada vai no
+   **`data/world_layout.json`** → `dungeons` (`{ "id": "mine", "name":
+   "Mina", "biome": "forest", "cell": [x, y], "map_id": "mine" }`) e o
+   ponto de volta `FromMine` (`Marker2D`, grupo `spawn_point`) no gerador
+   — passo a passo em [Abrir uma entrada de
+   dungeon](#abrir-uma-entrada-de-dungeon-parte-4). (Entrada dentro do
+   Bastião: acrescente o `Area2D` com `map_exit.gd` e o `Marker2D` em
+   `TOWN_NODES`, como a `CryptEntrance`/`FromCrypt`.) Fora de `SafeZone`.
 5. Rode o checador de colisões e teste: F5 → vá até a escada → `E`.
 6. Quests lá dentro: use `"marker_map": "mine"`.
 
@@ -1731,7 +2016,14 @@ Exemplo: uma dungeon `mine` (Mina). Todo mapa é uma cena
 ## Editar o mapa de tiles no editor
 
 Cada mapa tem uma cena de tiles com 2 camadas (`TileMapLayer`):
-`town_tiles.tscn`, `crypt_tiles.tscn`, `cave_tiles.tscn`.
+`crypt_tiles.tscn`, `cave_tiles.tscn` e (fonte do Bastião)
+`town_tiles.tscn`.
+
+> ⚠️ **Não pinte o `overworld_tiles.tscn`** (o mundo, v7 parte 2): ele é
+> gerado e o próximo `build_overworld.gd` apaga a pintura. Mude o mundo
+> pelo [gerador](#mundo-grande-overworld-v7-parte-2). Pintar o
+> `town_tiles.tscn` funciona, mas só aparece no jogo depois de rodar o
+> `build_overworld.gd` (ele copia a cidade).
 
 - **`Ground`** — chão (grama, terra, pedra, piso de dungeon), água, muralha
   e paredes;
@@ -1761,8 +2053,8 @@ Passo a passo:
    - Não feche a muralha sem saída e não pinte tile sólido em cima de NPC,
      spawner, baú, escada ou spawn point.
    - Os portões da cidade são ao norte, sul e leste; a `SafeZone` cobre o
-     interior dos muros (`size` 1280×704 em `world_town.tscn`). Se mudar a
-     muralha, ajuste o `size` dela.
+     interior dos muros (`size` 1280×704, hoje em `TOWN_NODES` do
+     `build_overworld.gd`). Se mudar a muralha, ajuste o `size` dela lá.
    - **Por onde se anda** (v4) sai destes tiles: tile com colisão (em
      qualquer camada) ou sem chão em `Ground` = bloqueado para player e
      mobs. Uma passagem precisa ter **1 tile inteiro** livre; na
@@ -1839,6 +2131,10 @@ livres na última linha do atlas (colunas 4–7 da linha 5). Precisa:
    ⚠️ Esse comando **também regrava** `scenes/world/town_tiles.tscn`; se
    você editou a cidade à mão, desfaça só a cena depois:
    `git checkout -- scenes/world/town_tiles.tscn`.
+4. (v7 parte 2) Esse TileSet novo sai **só com a source 0**: rode em
+   seguida `& $godot --headless --path . --script res://tools/build_overworld.gd -- --tileset`
+   para recolocar a source 1 (biomas) — sem ela o mundo fica sem chão
+   fora do Bastião.
 
 Ressalvas conhecidas (v6): tiles standard saem em vista **high top-down**
 (os personagens são low top-down); não há transição entre terrenos (as
@@ -2061,12 +2357,30 @@ New-Item -ItemType Directory -Force $qa | Out-Null
 #     aviso, magia de área com efeitos, venda na loja. Recusa o save padrão.
 & $godot --headless --path . --script res://tools/check_v7_integration.gd -- --save-path=$qa/
 "código de saída: $LASTEXITCODE"
+
+# 11) Mundo grande (v7 parte 2): layout do contrato, tamanho, atlas dos
+#     biomas, tudo alcançável a pé a partir do spawn, regiões cobrindo o
+#     mapa, spawners em tile livre e da lista certa, placas, entradas
+#     "Em breve", Cripta/Caverna ida e volta, save v2 migrado.
+& $godot --headless --path . --script res://tools/check_overworld_v7.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 12) Desempenho (v7 parte 2): mapa sintético 600x450 com 400 spawners,
+#     caminhada de ponta a ponta medindo o frame, dormência, índice de
+#     regiões, minimapa, mapa-múndi e névoa.
+#     OBRIGATÓRIO: --fixed-fps 60 ANTES do --script (sem ele a checagem
+#     recusa e sai com código 1).
+& $godot --headless --fixed-fps 60 --path . --script res://tools/check_perf_v7.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
 ```
 
-Os passos 5 a 10 imprimem `FALHOU: <o quê>` para cada problema e saem com
-código 1 se algo falhar (0 = tudo certo). Na entrega da v7 parte 1 todos
-fecharam com **0 falhas**: jornada 1041 ok, aparência 171, regiões 279,
-lendários 406, integração 52, paper doll ok e colisões 0. Rode o 5 sempre
+Os passos 5 a 12 imprimem `FALHOU: <o quê>` para cada problema e saem com
+código 1 se algo falhar (0 = tudo certo). Na entrega da v7 parte 2 todos
+fecharam com **0 falhas**: jornada 1041 ok, aparência 171, regiões 770,
+lendários 406, integração 52, mundo 197, desempenho 55, paper doll ok e
+colisões 0. Rode o 11 (e o 2) sempre que rodar o `build_overworld.gd` ou
+mexer em `world_layout.json`, o 12 ao mexer em `enemy_spawner.gd`,
+`world_regions.gd`, `grid.gd`, minimapa ou mapa-múndi. Rode o 5 sempre
 que mexer em `assets/chars/` ou na seção `items`/`classes` do
 `appearance.json`, o 7 sempre que mexer em `data/character_options.json`,
 no shader ou nas sheets `plb_base`/`plb_hair`/`plb_tunic`/`plb_pants`, o 8
@@ -2087,13 +2401,15 @@ hora, o README → "Modo de teste" (`data/debug.json`, F10; F11 sobe
 `f11_levels` níveis).
 
 Saída do passo 2 quando está tudo certo: uma linha por mapa
-(`[res://scenes/world/world_town.tscn] N pontos checados (M spawners), 0
+(`[res://scenes/world/world_overworld.tscn] N pontos checados (M spawners), 0
 problema(s).`) e no fim `TOTAL: 0 problema(s) em 3 mapa(s).` Cada problema
 aparece como `[<mapa>] PROBLEMA: <Nó> em (x, y) encosta no tile '<tile>'`
 (ou "dentro de uma casa", "fora da área pintada", "spawner … dentro da zona
 segura", "fora do centro do tile (sugestão: …)", "<A> e <B> no mesmo
 tile") — mova o nó na cena `world_<mapa>.tscn` (ver [Centro do
-tile](#posicionar-no-centro-do-tile-npc-spawner-baú)).
+tile](#posicionar-no-centro-do-tile-npc-spawner-baú)); no overworld,
+corrija no gerador (`TOWN_NODES`/`TOWN_SPAWNERS` ou o layout) e gere de
+novo.
 
 Observações:
 - O `$env:APPDATA` vale só para aquele terminal, até fechá-lo. Para
@@ -2127,12 +2443,16 @@ Observações:
   mudou de propósito (`git checkout -- README.md`).
 - Regenerar mapas do zero (perde edições manuais):
   `& $godot --headless --path . --script res://tools/build_town_tiles.gd`
-  (cidade) e `... --script res://tools/build_dungeons.gd` (dungeons; passe
+  (fonte do Bastião), depois `... --script res://tools/build_overworld.gd`
+  (o mundo inteiro, ~8 s — ver [Mundo grande](#mundo-grande-overworld-v7-parte-2))
+  e `... --script res://tools/build_dungeons.gd` (dungeons; passe
   `-- crypt` ou `-- cave` para gerar só uma).
 - Regenerar arte: personagens → [Aparência (PixelLab)](#aparência-dos-personagens-pixellab)
   (`python tools/build_pixellab.py …` e depois `python tools/fix_sheets_v6.py`);
   atlas do mapa → [Arte dos tiles](#trocar-a-arte-dos-tiles-pixellab-build_tiles_v6py)
-  (`python tools/build_tiles_v6.py`); sprites DCSS de reserva e projéteis →
+  (`python tools/build_tiles_v6.py`); atlas dos biomas → [Arte dos
+  biomas](#trocar-a-arte-dos-biomas-build_biome_tilespy)
+  (`python tools/build_biome_tiles.py`); sprites DCSS de reserva e projéteis →
   `assets/CREDITS.md` (`python tools/build_assets.py "<pasta do pack>"`;
   desde a v6 não toca em ícones nem no atlas);
   partículas de VFX → `python tools/build_vfx_textures.py` + `--import`;
