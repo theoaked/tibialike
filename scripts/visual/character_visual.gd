@@ -32,10 +32,12 @@ class_name CharacterVisual
 ## `FOOT_Y` (perto da borda de baixo do tile; o nó pai está no centro).
 ##
 ## Spritesheets do PixelLab (`"native": true` na entrada do appearance.json):
-## mesmo formato de parte do LPC (`assets/chars/sheets.json`), desenhadas em
-## escala 1:1 (ignora `defaults.scale.lpc`). Paper doll: corpo base + uma
-## camada por item equipado (campo `pl` do item no appearance.json); slot
-## vazio usa `slot_defaults` da classe (roupa/cabelo iniciais).
+## mesmo formato de parte do LPC (`assets/chars/<sheet>.json`), desenhadas em
+## escala 1:1 (ignora `defaults.scale.lpc`). Paper doll: corpo base + calça e
+## botas (`layers` da classe) + uma camada por item equipado (campo `pl` do
+## item no appearance.json); slot vazio usa `slot_defaults` da classe
+## (túnica/cabelo). Armas e escudos têm 2 camadas (frente e atrás do corpo).
+## Checagem: tools/check_paperdoll.gd.
 
 signal death_finished
 

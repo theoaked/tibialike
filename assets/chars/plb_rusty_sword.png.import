@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://do27yqa4bswt3"
-path="res://.godot/imported/pl_knight.png-794a040914fe3be29d4b0b4e9e1415e7.ctex"
+uid="uid://bktra52mfc4e3"
+path="res://.godot/imported/plb_rusty_sword.png-d09aa4bfa7b68877148562864f4f82b3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/chars/pl_knight.png"
-dest_files=["res://.godot/imported/pl_knight.png-794a040914fe3be29d4b0b4e9e1415e7.ctex"]
+source_file="res://assets/chars/plb_rusty_sword.png"
+dest_files=["res://.godot/imported/plb_rusty_sword.png-d09aa4bfa7b68877148562864f4f82b3.ctex"]
 
 [params]
 

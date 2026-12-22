@@ -49,6 +49,12 @@ import zipfile
 
 from PIL import Image, ImageOps
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import pixellab_held  # armas/escudos desenhados (camadas de mão)
+except ImportError:
+    pixellab_held = None
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "assets", "chars")
 
@@ -130,7 +136,11 @@ def frame_size(layers: list[tuple[dict, Frames]]) -> int:
 
 
 def write_sheet(sheet_id: str, rotations: dict[str, Image.Image], anims: Frames, fs: int,
-                z: int, foot: float, manifest: dict, shifts: dict | None = None) -> None:
+                z: int, foot: float, manifest: dict, shifts: dict | None = None,
+                layer_of: str | None = None) -> None:
+    """Grava assets/chars/<sheet_id>.png. Com `layer_of`, a sheet vira mais
+    uma camada (outro z) da entrada `layer_of` do manifesto — ex.: a parte da
+    arma que fica atrás do corpo."""
     shifts = shifts or {}
     anims = {k: dict(v) for k, v in anims.items()}
     walk = anims.setdefault("walk", {})
@@ -160,10 +170,11 @@ def write_sheet(sheet_id: str, rotations: dict[str, Image.Image], anims: Frames,
     os.makedirs(OUT_DIR, exist_ok=True)
     png = os.path.join(OUT_DIR, sheet_id + ".png")
     sheet.save(png)
-    manifest[sheet_id] = {
-        "foot": foot,
-        "layers": [{"texture": f"res://assets/chars/{sheet_id}.png", "z": z, "anims": layout}],
-    }
+    layer = {"texture": f"res://assets/chars/{sheet_id}.png", "z": z, "anims": layout}
+    if layer_of:
+        manifest[layer_of]["layers"].append(layer)
+    else:
+        manifest[sheet_id] = {"foot": foot, "layers": [layer]}
     desc = ", ".join(f"{g} {i[3]}x{i[4]}" for g, i in layout.items())
     print(f"{sheet_id}: {sheet.size[0]}x{sheet.size[1]}, quadro {fs}px, pé {foot}, z {z} — {desc}")
 
@@ -218,6 +229,8 @@ def build_outfit(src: str, prefix: str) -> None:
     folder, tmp = unpack(src)
     with open(os.path.join(folder, "outfit.json"), encoding="utf-8") as fh:
         meta = json.load(fh)
+    if pixellab_held is not None:
+        pixellab_held.add_held_items(folder, meta)
     base = read_layer(os.path.join(folder, "bare"))
     items = [(it, read_layer(os.path.join(folder, it["folder"]))) for it in meta.get("items", [])]
     fs = frame_size([base] + [layer for _, layer in items])
@@ -229,11 +242,16 @@ def build_outfit(src: str, prefix: str) -> None:
         print(f"  correção de pé (px): { {f'{g}/{d}': v for (g, d), v in shifts.items() if v} }")
     write_sheet(f"{prefix}_base", base[0], base[1], fs, 0, foot, manifest, shifts)
     for it, (rot, anims) in items:
-        z = 10 + (order.index(it["slot"]) if it["slot"] in order else len(order))
+        z = it.get("z", 10 + (order.index(it["slot"]) if it["slot"] in order else len(order)))
         missing = [g for g in base[1] if g not in anims]
         if missing:
             print(f"  aviso: item '{it['name']}' sem as animações {missing} (rode dress_animation)")
-        write_sheet(f"{prefix}_{slug(it['name'])}", rot, anims, fs, z, foot, manifest, shifts)
+        sheet_id = f"{prefix}_{slug(it['name'])}"
+        write_sheet(sheet_id, rot, anims, fs, z, foot, manifest, shifts)
+        if it.get("back_folder"):  # parte atrás do corpo (arma de mão)
+            brot, banims = read_layer(os.path.join(folder, it["back_folder"]))
+            write_sheet(sheet_id + "_back", brot, banims, fs, it.get("back_z", -1), foot, manifest,
+                        shifts, layer_of=sheet_id)
     save_manifest(manifest)
     if tmp:
         tmp.cleanup()
