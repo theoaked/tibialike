@@ -1967,7 +1967,7 @@ metadata/mob_pool = "cataclysm_rim"
 [node name="Spawn_cataclysm_core_150" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(13008, -4976)
 enemy_scene = ExtResource("1_enemy")
-mob_id = "hellhound"
+mob_id = "ash_skeleton"
 metadata/mob_pool = "cataclysm_core"
 
 [node name="Spawn_cataclysm_rim_151" parent="." instance=ExtResource("3_spawner")]
@@ -2117,19 +2117,19 @@ metadata/mob_pool = "cataclysm_rim"
 [node name="Spawn_cataclysm_core_175" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(11952, -4528)
 enemy_scene = ExtResource("1_enemy")
-mob_id = "hellhound"
+mob_id = "ash_skeleton"
 metadata/mob_pool = "cataclysm_core"
 
 [node name="Spawn_cataclysm_core_176" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(12208, -4176)
 enemy_scene = ExtResource("1_enemy")
-mob_id = "ash_skeleton"
+mob_id = "void_horror"
 metadata/mob_pool = "cataclysm_core"
 
 [node name="Spawn_cataclysm_core_177" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(13104, -4560)
 enemy_scene = ExtResource("1_enemy")
-mob_id = "void_horror"
+mob_id = "ash_skeleton"
 metadata/mob_pool = "cataclysm_core"
 
 [node name="Spawn_cataclysm_rim_178" parent="." instance=ExtResource("3_spawner")]
@@ -2819,7 +2819,7 @@ metadata/mob_pool = "plains_deep"
 [node name="Spawn_forest_deep_292" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(-3376, -496)
 enemy_scene = ExtResource("1_enemy")
-mob_id = "orc"
+mob_id = "blighted_treant"
 metadata/mob_pool = "forest_deep"
 
 [node name="Spawn_forest_road_293" parent="." instance=ExtResource("3_spawner")]
@@ -3323,7 +3323,7 @@ metadata/mob_pool = "desert_wild"
 [node name="Spawn_forest_deep_376" parent="." instance=ExtResource("3_spawner")]
 position = Vector2(2928, 2768)
 enemy_scene = ExtResource("1_enemy")
-mob_id = "goblin"
+mob_id = "goblin_archer"
 metadata/mob_pool = "forest_deep"
 
 [node name="Spawn_desert_deep_377" parent="." instance=ExtResource("3_spawner")]
@@ -4015,3 +4015,87 @@ position = Vector2(14480, 6128)
 enemy_scene = ExtResource("1_enemy")
 mob_id = "bandit"
 metadata/mob_pool = "plains_deep"
+
+[node name="Spawn_cataclysm_core_492" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(12912, -4784)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "void_horror"
+metadata/mob_pool = "cataclysm_core"
+
+[node name="Spawn_cataclysm_core_493" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(12848, -5232)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "magma_golem"
+metadata/mob_pool = "cataclysm_core"
+
+[node name="Spawn_cataclysm_core_494" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(13040, -5200)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ash_troll"
+metadata/mob_pool = "cataclysm_core"
+
+[node name="Spawn_cataclysm_core_495" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(11952, -5264)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "void_horror"
+metadata/mob_pool = "cataclysm_core"
+
+[node name="Spawn_cataclysm_core_496" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(12240, -5136)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "void_horror"
+metadata/mob_pool = "cataclysm_core"
+
+[node name="Spawn_cataclysm_pass_497" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(11408, -3664)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+metadata/mob_pool = "cataclysm_pass"
+
+[node name="Spawn_cataclysm_pass_498" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(11184, -3536)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "lava_slime"
+metadata/mob_pool = "cataclysm_pass"
+
+[node name="Spawn_cataclysm_pass_499" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(11440, -3440)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "lava_slime"
+metadata/mob_pool = "cataclysm_pass"
+
+[node name="Spawn_cataclysm_pass_500" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(10576, -4720)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "lava_slime"
+metadata/mob_pool = "cataclysm_pass"
+
+[node name="Spawn_forest_deep_501" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(2032, -688)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+metadata/mob_pool = "forest_deep"
+
+[node name="Spawn_forest_deep_502" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(-240, 2128)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "blighted_treant"
+metadata/mob_pool = "forest_deep"
+
+[node name="Spawn_forest_deep_503" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(-3088, 80)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+metadata/mob_pool = "forest_deep"
+
+[node name="Spawn_forest_deep_504" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(3504, 1808)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "troll"
+metadata/mob_pool = "forest_deep"
+
+[node name="Spawn_forest_deep_505" parent="." instance=ExtResource("3_spawner")]
+position = Vector2(-3216, -688)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin_archer"
+metadata/mob_pool = "forest_deep"
