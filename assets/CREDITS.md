@@ -36,6 +36,10 @@ O visual do jogo vem de:
   conta, em 2026-12-22 — `tiles/world_tiles.png`, montado por
   `tools/build_tiles_v6.py` a partir de `tiles/src_v6/`. Ver a seção
   "Tiles do mapa (rodada v6)". Mesmos termos de serviço do PixelLab.
+- **Tiles de bioma (v7)**: arte própria gerada com **PixelLab** na mesma
+  conta, em 2026-12-22 — `tiles/biome_tiles.png`, montado por
+  `tools/build_biome_tiles.py` a partir de `tiles/src_biomes/`. Ver a seção
+  "Tiles de bioma (v7)". Mesmos termos de serviço do PixelLab.
 - **Projéteis e sprites estáticos de reserva** (mob/NPC/classe sem sheet
   PixelLab — desde a v6 o retrato da seleção de classe é o próprio paper
   doll): **um pack CC0** (Dungeon Crawl Stone Soup).
@@ -101,6 +105,52 @@ remontar).
 Regenerar: `python tools/build_tiles_v6.py` e depois
 `godot --headless --path . --import`. O `tools/build_assets.py` não mexe
 mais no atlas.
+
+## Tiles de bioma (v7) — PixelLab
+
+`tiles/biome_tiles.png` (atlas 8×9 de tiles 32×32, source id 1 do TileSet;
+nomes e coordenadas fixos em `tiles/biome_tiles.json`) é **arte própria
+gerada com PixelLab** (pixellab.ai) na conta do dono do projeto, em
+2026-12-22. Uso sujeito aos termos de serviço do PixelLab
+(https://pixellab.ai/termsofservice). As fontes baixadas ficam em
+`tiles/src_biomes/` (com `.gdignore`; não precisa de rede para remontar).
+
+- **Terrenos e paredes**: 15 tilesets `create_topdown_tileset` modo standard,
+  32 px, sem transição (`tiles/src_biomes/ts_*.png` + `.json`; usamos só os
+  tiles "cheios"): terra/grama das planícies (`45b834e5-f600-4ce7-a6fb-ee59481904b7`),
+  mar fundo/raso (`421b8bce-bc7c-4d2f-acd1-98f8ef723977`), areia de
+  praia/cais (`6a713ebe-80b5-4b86-ada9-d67cc71f5da6`), areia do
+  deserto/terra rachada (`c9826a93-cd38-43d1-bad4-8e1fb734eb9a`),
+  oásis/piso de arenito (`562819fa-c82a-456a-b059-8ca113b0d7cc`),
+  adobe/parede de arenito (`888afe12-97f7-4e58-96a0-dcd5d969f5c2`),
+  neve/gelo (`b19c45d1-f515-4d26-95e3-70fcf8b0bded`), lago congelado
+  (`f9540465-aab2-4374-b5b8-6487b9185836`), muro de pedra nevado/paliçada
+  (`12a63b88-72ed-47d8-aac1-9a254b550eec`), muro em ruínas/montanha
+  (`88cb679e-d3b9-4b38-9639-d675440a719d`), terra queimada/cinzas
+  (`4ba10240-7e42-4983-a7a8-d3487eafabd0`), muro de obsidiana
+  (`71c5c951-3286-403e-8e82-e8f41b8b7fff`), lava/basalto
+  (`a4e0c7aa-73bc-40d6-967e-d1bb531259d2`), chão da floresta
+  (`80ffda7a-71b2-468d-85e5-23e573b6272d`), telhados de barro/ardósia
+  (`501c50d4-5b99-473d-87d7-8ce4c6b0aaba`). Três tilesets extras foram
+  gerados e descartados (estrada/grama sem textura, neve com manchas,
+  calçamento em fileiras de tijolo) e não estão no repositório.
+- **Objetos** (pedra do deserto, cactos, palmeira, caveira, pedra nevada,
+  cristal de gelo, pinheiros nevados, cristal brilhante, meteorito, árvores
+  altas, tenda e totem tribais, fogueira, poço, banca de mercado, placa,
+  barril): 1 lote `create_1_direction_object` (vista top-down, 32 px, 64
+  candidatos, estilo guiado por 4 objetos da v6), objeto
+  `ecdae9e0-a892-41b5-b7d8-84897f0c3ec2` (`tiles/src_biomes/objects/a_NN.png`).
+- **Pós-processo por código** (`tools/build_biome_tiles.py`, CC0): ajuste de
+  saturação/brilho para o tom sombrio, variações `_1`/`_2` com detalhes no
+  meio do tile (tufos, pedrinhas, rachaduras, musgo, reflexos, flores),
+  crista de duna, neve = textura do gelo recolorida, trilha na neve =
+  textura das cinzas recolorida, piso de obsidiana = basalto recolorido,
+  calçamento = pedras do muro em ruínas recoloridas e reduzidas à metade,
+  neve no topo das pedras do muro nevado, cercas desenhadas por código e
+  sombra elíptica sob os objetos.
+
+Regenerar: `python tools/build_biome_tiles.py` e depois
+`godot --headless --path . --import`.
 
 ## Como regenerar (sprites DCSS de reserva e projéteis)
 
