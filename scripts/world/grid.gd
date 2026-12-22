@@ -177,10 +177,11 @@ func _build_static(m: Node) -> Dictionary:
 	var rect := Rect2i(origin, used.size)
 	var walk := PackedByteArray()
 	walk.resize(rect.size.x * rect.size.y)
-	for y in rect.size.y:
-		for x in rect.size.x:
-			var cell := rect.position + Vector2i(x, y)
-			walk[y * rect.size.x + x] = 1 if _tile_walkable(ground, layers, cell_to_world(cell)) else 0
+	if not _fast_walk(ground, layers, rect, walk):
+		for y in rect.size.y:
+			for x in rect.size.x:
+				var cell := rect.position + Vector2i(x, y)
+				walk[y * rect.size.x + x] = 1 if _tile_walkable(ground, layers, cell_to_world(cell)) else 0
 	# Corpos estáticos da layer World (paredes invisíveis, NPCs, baús).
 	for n in m.find_children("*", "StaticBody2D", true, false):
 		var sb := n as StaticBody2D
@@ -208,11 +209,69 @@ func _build_static(m: Node) -> Dictionary:
 	astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	astar.update()
-	for y in rect.size.y:
-		for x in rect.size.x:
-			if walk[y * rect.size.x + x] == 0:
-				astar.set_point_solid(rect.position + Vector2i(x, y), true)
+	var w := rect.size.x
+	var i := walk.find(0)
+	while i >= 0:
+		astar.set_point_solid(rect.position + Vector2i(i % w, floori(float(i) / w)), true)
+		i = walk.find(0, i + 1)
 	return {"rect": rect, "walk": walk, "astar": astar}
+
+## Caminho rápido (v7 parte 2, mapa grande): quando todas as camadas usam
+## tiles de 32 px e só estão deslocadas por múltiplos de 32 (o normal), varre
+## só as células USADAS de cada camada e guarda "tem colisão?" por tipo de
+## tile — em vez de converter e consultar as N camadas em cada célula do
+## retângulo. Mesmo resultado que `_tile_walkable`. false = caso fora do
+## padrão (escala/rotação/tile de outro tamanho): usa o laço antigo.
+func _fast_walk(ground: TileMapLayer, layers: Array[TileMapLayer], rect: Rect2i, walk: PackedByteArray) -> bool:
+	var offsets: Array[Vector2i] = []
+	for layer in layers:
+		var off: Variant = _layer_offset(layer)
+		if off == null:
+			return false
+		offsets.append(off)
+	var g_off: Variant = _layer_offset(ground)
+	if g_off == null:
+		return false
+	walk.fill(0)
+	var w := rect.size.x
+	for c: Vector2i in ground.get_used_cells():
+		var cell: Vector2i = c + g_off - rect.position
+		if cell.x >= 0 and cell.y >= 0 and cell.x < w and cell.y < rect.size.y:
+			walk[cell.y * w + cell.x] = 1
+	for li in layers.size():
+		var layer := layers[li]
+		var ts := layer.tile_set
+		if ts == null or ts.get_physics_layers_count() == 0:
+			continue
+		var solid_cache := {}
+		for c: Vector2i in layer.get_used_cells():
+			var k := Vector4i(layer.get_cell_source_id(c), layer.get_cell_atlas_coords(c).x, layer.get_cell_atlas_coords(c).y, layer.get_cell_alternative_tile(c))
+			var solid: bool
+			if solid_cache.has(k):
+				solid = solid_cache[k]
+			else:
+				var data := layer.get_cell_tile_data(c)
+				solid = data != null and data.get_collision_polygons_count(0) > 0
+				solid_cache[k] = solid
+			if not solid:
+				continue
+			var cell: Vector2i = c + offsets[li] - rect.position
+			if cell.x >= 0 and cell.y >= 0 and cell.x < w and cell.y < rect.size.y:
+				walk[cell.y * w + cell.x] = 0
+	return true
+
+## Deslocamento (em células da grade) entre a célula da camada e a célula
+## global, ou null se a camada não for "alinhada" (escala, rotação, tile ≠ 32).
+func _layer_offset(layer: TileMapLayer) -> Variant:
+	if layer.tile_set == null or layer.tile_set.tile_size != Vector2i(TILE, TILE):
+		return null
+	var xf := layer.get_global_transform()
+	if not xf.x.is_equal_approx(Vector2.RIGHT) or not xf.y.is_equal_approx(Vector2.DOWN):
+		return null
+	var o := xf.origin / TILE
+	if not o.is_equal_approx(o.round()):
+		return null
+	return Vector2i(o.round())
 
 ## Tile andável no ponto global `p`: tem chão e nenhuma camada tem colisão.
 func _tile_walkable(ground: TileMapLayer, layers: Array[TileMapLayer], p: Vector2) -> bool:

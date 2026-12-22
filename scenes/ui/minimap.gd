@@ -4,19 +4,24 @@ class_name Minimap
 ##
 ## Fundo: o TileMapLayer de chão do mapa atual (grupo "minimap_ground";
 ## fallback: TileMapLayer "Ground" da cena) vira uma Image com 1 pixel por
-## tile, colorida por tipo (chão, estrada, terra, água, parede, árvore...).
-## As outras TileMapLayer irmãs (ex: "Objects") são sobrepostas. O resultado
-## fica em cache por mapa (`_cache`), então trocar de mapa e voltar é grátis.
-## O tipo vem do custom data "name" do tileset (ver tools/build_town_tiles.gd);
-## sem custom data, tile com colisão = parede e o resto = chão.
+## tile (v7 parte 2: cor MÉDIA do tile, via `MapRender` — o mesmo pré-render
+## do mapa-múndi; as camadas irmãs, ex. "Objects", são misturadas por cima).
+## Fica em cache por mapa, então trocar de mapa e voltar é grátis. Sem a
+## imagem do atlas, cai nas cores por tipo (`classify_tile`: custom data
+## "name" do tileset; sem custom data, tile com colisão = parede).
+##
+## Desempenho (mapa grande, ex. overworld 600 × 450): o pré-render é feito
+## uma vez; a cada frame só o pedaço visível da imagem é desenhado
+## (`draw_texture_rect_region`) e só os mobs dentro da moldura viram ponto.
 ##
 ## Pontos: player (seta na direção do movimento), NPCs (grupo "npc"),
 ## inimigos (grupo "enemy", cor por rank), saídas (grupo "map_exit") e os
 ## marcadores de quest (QuestTarget; losango, ou seta presa na borda quando o
 ## alvo está fora da área visível). Quest focada = 1ª do tracker (maior).
 ##
-## Modos (tecla M, ação "toggle_minimap"): MINI (zoom fixo centrado no
+## Modos (tecla N / L3, ação "toggle_minimap"): MINI (zoom fixo centrado no
 ## player) → BIG (mapa inteiro no centro da tela) → HIDDEN → MINI...
+## (v7 parte 2: a tecla M passou para o mapa-múndi, `scenes/ui/world_map.*`.)
 
 enum Mode { MINI, BIG, HIDDEN }
 
@@ -90,7 +95,7 @@ func reload() -> void:
 	_tile_size = Vector2(ground.tile_set.tile_size)
 	map_key = QuestTarget.current_map_id(get_tree()) + "|" + str(ground.get_path())
 	if not _cache.has(map_key):
-		_cache[map_key] = build_map_image(ground)
+		_cache[map_key] = MapRender.get_map(ground, map_key)
 	var entry: Dictionary = _cache[map_key]
 	texture = entry["tex"]
 	_origin = entry["origin"]
@@ -98,36 +103,12 @@ func reload() -> void:
 
 static func clear_cache() -> void:
 	_cache.clear()
+	MapRender.clear_cache()
 
-## Gera {tex, origin} com 1 px por tile a partir do chão + camadas irmãs.
+## Gera {tex, origin} com 1 px por tile a partir do chão + camadas irmãs
+## (ver MapRender).
 static func build_map_image(ground_layer: TileMapLayer) -> Dictionary:
-	var layers: Array[TileMapLayer] = [ground_layer]
-	var parent := ground_layer.get_parent()
-	if parent:
-		for sib in parent.get_children():
-			if sib is TileMapLayer and sib != ground_layer:
-				layers.append(sib)
-	var rect := ground_layer.get_used_rect()
-	for l in layers:
-		rect = rect.merge(l.get_used_rect())
-	var w := maxi(1, rect.size.x)
-	var h := maxi(1, rect.size.y)
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for i in layers.size():
-		var layer := layers[i]
-		for cell: Vector2i in layer.get_used_cells():
-			var td := layer.get_cell_tile_data(cell)
-			if td == null:
-				continue
-			var cat := classify_tile(td, layer.tile_set)
-			# Camadas de objeto só pintam o que não for "chão" (torch etc).
-			if i > 0 and cat in ["grass", "floor", "road", "dirt", ""]:
-				continue
-			if cat.is_empty():
-				continue
-			img.set_pixelv(cell - rect.position, TILE_COLORS[cat])
-	return {"tex": ImageTexture.create_from_image(img), "origin": rect.position}
+	return MapRender.build(ground_layer)
 
 ## Categoria do tile: pelo custom data "name" (se o tileset tiver), senão
 ## pela colisão (sólido = parede).
@@ -255,8 +236,13 @@ func _draw() -> void:
 	draw_rect(r, C_BG)
 	var s := px_per_tile()
 	if texture:
+		# Só o pedaço da imagem que cabe na moldura (mapa grande).
 		var top_left := size / 2.0 - _view_center_img() * s
-		draw_texture_rect(texture, Rect2(top_left, Vector2(texture.get_size()) * s), false)
+		var full := Rect2(top_left, Vector2(texture.get_size()) * s)
+		var vis := full.intersection(r)
+		if vis.size.x > 0.0 and vis.size.y > 0.0:
+			var src := Rect2((vis.position - top_left) / s, vis.size / s)
+			draw_texture_rect_region(texture, vis, src)
 	var dot := 2.5 if mode == Mode.MINI else 3.5
 	for ex in get_tree().get_nodes_in_group("map_exit"):
 		if ex is Node2D:
