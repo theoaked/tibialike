@@ -84,6 +84,8 @@ func save_game() -> bool:
 		"world": WorldManager.serialize(),
 		# v7: lendários já encontrados (únicos por save).
 		"legendaries": LegendaryRegistry.serialize(),
+		# v7 parte 2: névoa do mapa-múndi (áreas visitadas).
+		"map_fog": MapFog.serialize(),
 	}
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(save_path).get_base_dir())
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
@@ -132,6 +134,7 @@ func load_game() -> bool:
 	GameState.quest_flags = data.get("flags", {}).duplicate(true)
 	# v7: save antigo sem `legendaries` = nenhum lendário encontrado.
 	LegendaryRegistry.deserialize(data.get("legendaries", []))
+	MapFog.deserialize(data.get("map_fog", {}))
 	LegendaryRegistry.refresh_player_passives()
 	return true
 
