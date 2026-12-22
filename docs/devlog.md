@@ -898,7 +898,7 @@ Na `main` local, sem push:
 
 1. `fa3ce0b` — A (`370dbca`).
 2. `c32a298` — L (`92f777a`).
-3. QA (`4db19fa`) — merge a definir pelo coordenador.
+3. QA (`4db19fa`) — merge c077484.
 
 ### Gerações gastas
 
