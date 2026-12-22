@@ -18,7 +18,7 @@ editarem o mesmo manifesto):
   assets/chars/<sheet_id>.png    atlas com todas as animações
   assets/chars/<sheet_id>.json   manifesto da sheet
 
-O manifesto usa o MESMO formato de parte do LPC (`assets/lpc/parts.json`),
+O manifesto usa o formato de parte herdado do antigo LPC (removido na v5),
 então o `CharacterVisual` anima igual: `anims[anim] = [x, y, quadro,
 colunas, linhas]`, linhas na ordem cima, esquerda, baixo, direita. A entrada
 também guarda `foot` (px do centro do quadro até a sola do pé).

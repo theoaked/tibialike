@@ -1,21 +1,18 @@
 extends RefCounted
 class_name LpcAppearance
-## Dados de aparência LPC (paper doll), com cache estático.
+## Dados de aparência dos personagens (paper doll), com cache estático.
+## (O nome da classe vem da rodada v3, quando a arte era LPC; o LPC foi
+## removido na v5 e hoje só existem as sheets do PixelLab.)
 ##
-##  - `assets/lpc/parts.json`: manifesto gerado por `tools/build_lpc.py`.
-##    Cada parte tem 1–2 camadas (frente / atrás do corpo), cada uma com
-##    textura, `z` (ordem de desenho do gerador LPC) e onde cada animação
-##    está no atlas: `anims[anim] = [x, y, tamanho_quadro, colunas, linhas]`.
-##  - `data/appearance.json`: classe / item / npc / mob -> lista de partes.
+##  - `assets/chars/<sheet_id>.json`: manifesto de cada sheet, gerado por
+##    `tools/build_pixellab.py`. Cada sheet tem 1 camada com textura, `z`
+##    (ordem de desenho) e onde cada animação está no atlas:
+##    `anims[anim] = [x, y, tamanho_quadro, colunas, linhas]`, mais `foot`.
+##  - `data/appearance.json`: classe / item / npc / mob -> lista de sheets.
 ##
 ## Nome de parte é resolvido como `<nome>_<body>` e, se não existir,
-## `<nome>` (ex: "shirt_blue" + "female" -> "shirt_blue_female"). Parte
-## que não existe é ignorada (nunca quebra o jogo).
+## `<nome>`. Parte que não existe é ignorada (nunca quebra o jogo).
 
-const PARTS_PATH := "res://assets/lpc/parts.json"
-## Spritesheets do PixelLab, no mesmo formato de parte do LPC: um
-## `<sheet_id>.json` por sheet (gerados por `tools/build_pixellab.py`),
-## somados a `_parts` no carregamento com o nome do arquivo como id.
 const SHEETS_DIR := "res://assets/chars"
 const APPEARANCE_PATH := "res://data/appearance.json"
 
@@ -28,7 +25,7 @@ static func _ensure() -> void:
 	if _loaded:
 		return
 	_loaded = true
-	_parts = _read_json(PARTS_PATH)
+	_parts = {}
 	for f in DirAccess.get_files_at(SHEETS_DIR):
 		if f.get_extension() == "json":
 			_parts[f.get_basename()] = _read_json(SHEETS_DIR.path_join(f))

@@ -4,9 +4,9 @@ class_name CharacterVisual
 ## Contrato: docs/roadmap_v3.md ("Visual de personagem").
 ##
 ## Dois modos, escolhidos sozinhos no _ready:
-##  - **LPC** (paper doll): várias camadas `Sprite2D` (corpo, cabeça, cabelo,
-##    roupa, armadura, elmo, arma, escudo...) recortando quadros de atlas
-##    gerados por `tools/build_lpc.py`. Um único relógio (`_frame`) dirige
+##  - **Sheets** (paper doll): várias camadas `Sprite2D` (corpo, roupa,
+##    armadura, elmo, arma, escudo...) recortando quadros de atlas gerados
+##    por `tools/build_pixellab.py`. Um único relógio (`_frame`) dirige
 ##    todas as camadas, então ficam sempre sincronizadas. Aparência vem de
 ##    `data/appearance.json` (ver `LpcAppearance`).
 ##  - **Procedural** (fallback): sprite estático do `SpriteLookup` (DCSS)
@@ -14,7 +14,7 @@ class_name CharacterVisual
 ##    pulso no cast, flash no hit, tombar + escurecer na morte. Sem sprite
 ##    nenhum, o ColorRect `Body` do pai continua sendo o visual.
 ##
-## Animações LPC: walk (parado = quadro 0 do walk), slash (melee), thrust
+## Animações: walk (parado = quadro 0 do walk), slash (melee), thrust
 ## (melee de cajado), spellcast, shoot (arco), hurt (= morte LPC).
 ## 4 direções: linhas 0 cima, 1 esquerda, 2 baixo, 3 direita.
 ##
