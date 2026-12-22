@@ -26,12 +26,16 @@ Sumário:
 [Item comum](#item-comum-ou-poção) ·
 [Item equipável](#item-equipável) ·
 [Descrição e raridade](#descrição-e-raridade-tier-de-item) ·
+[Item lendário](#item-lendário-efeitos--arte-por-código) ·
 [Magia](#magia-nova) ·
 [Efeito visual](#efeito-visual-novo-vfx) ·
 [Talento (perk)](#talento-perk) ·
 [Mob](#mob-novo) ·
 [Chefe](#chefe-boss) ·
 [Spawner](#colocar-o-mob-no-mapa-spawner) ·
+[Região nova](#região-nova-faixa-de-level) ·
+[Tier de loot](#tier-de-loot-novo-ou-ajustado) ·
+[Level base de mob](#ajustar-o-level-base-de-um-mob) ·
 [Centro do tile](#posicionar-no-centro-do-tile-npc-spawner-baú) ·
 [Aparência (PixelLab)](#aparência-dos-personagens-pixellab) ·
 [Armadura/elmo novo](#receita-a1-armadura-ou-elmo-novo-pixellab) ·
@@ -152,14 +156,114 @@ números. O que vem do `items.json`:
   incomum, ≤ 500 raro, acima disso épico; `"type": "quest"` = missão. Hoje
   nenhum item usa `tier` — todos estão no automático. Use o campo só para
   forçar (ex.: item barato mas especial).
+- **Lendário** (v7) **não** usa `tier`: é `"rarity": "legendary"` (ver
+  [Item lendário](#item-lendário-efeitos--arte-por-código)), que sempre
+  ganha a raridade "Lendário" (laranja `#c25400`).
 - Cores e nomes ficam em `TIERS` (`scripts/globals/item_db.gd`). Para uma
-  raridade nova (ex.: `legendary`), acrescente lá `"legendary":
-  ["Lendário", "#b8860b"]` e use no JSON. As cores precisam ser legíveis
-  no pergaminho (escuras).
+  raridade nova, acrescente lá `"<id>": ["Nome", "#rrggbb"]` e use no
+  JSON. As cores precisam ser legíveis no pergaminho (escuras).
 - A comparação (▲ verde / ▼ vermelho) é automática para todo item com
   `equip`: compara com o item equipado **no mesmo slot**.
 
 Teste: F5 → `I` (ou uma loja) → passe o mouse/foco no item.
+
+## Item lendário (efeitos + arte por código)
+
+Lendário = item equipável comum + 3 campos. Ele é **único por save**
+(`LegendaryRegistry`), cai só pelo loot de região do **bioma** dele e não
+exige level.
+
+1. Em `data/items.json` (id começando com `legend_` por convenção):
+   ```json
+   "legend_ember_fang": {
+     "name": "Presa de Brasa",
+     "description": "Uma lâmina que nunca esfria. Para cavaleiros.",
+     "lore": "Encontrada no ninho de um dragão que ninguém viu.",
+     "type": "weapon",
+     "rarity": "legendary",
+     "biome": "desert",
+     "value": 4000,
+     "stack": false,
+     "equip": { "slot": "weapon", "attack": 21, "classes": ["knight"] },
+     "effects": [
+       { "type": "elemental", "element": "fire", "pct": 0.25 },
+       { "type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.4, "dps": 5, "duration": 3.0 }
+     ]
+   }
+   ```
+   - `rarity: "legendary"` — nome/borda laranja, tooltip com efeitos e
+     "Único", brilho no chão.
+   - `biome`: `forest`, `desert`, `plains`, `snow` ou `cataclysm`. O loot
+     de uma região sorteia só os lendários do `loot_biome` dela
+     (`ItemDB.legendaries(biome)`). Hoje só existem regiões de floresta,
+     então lendários de outro bioma ainda não caem no jogo.
+   - `effects`: lista de blocos. **O esquema completo está no topo de
+     `scripts/combat/item_effects.gd`**:
+
+     | Bloco | Exemplo |
+     |---|---|
+     | dano elemental extra + cor | `{"type": "elemental", "element": "ice", "pct": 0.25}` |
+     | queimadura/veneno (ignora defesa) | `{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.35, "dps": 3, "duration": 4}` |
+     | lentidão | `{"type": "on_hit", "kind": "slow", "chance": 0.5, "factor": 0.6, "duration": 2}` |
+     | roubo de vida | `{"type": "on_hit", "kind": "lifesteal", "pct": 0.05}` |
+     | corrente | `{"type": "on_hit", "kind": "chain", "chance": 0.3, "jumps": 2, "pct": 0.5, "radius": 96}` |
+     | chance de crítico | `{"type": "on_hit", "kind": "crit", "chance": 0.06}` |
+     | passivo | `{"type": "passive", "mods": {"hp_regen": 1.0, "damage_reduction_pct": 0.06}, "element": "holy"}` |
+
+     Elementos: `fire`, `ice`, `lightning`, `poison`, `holy`, `shadow`.
+     Chaves de `mods`: as mesmas dos talentos (`hp_regen`, `mana_regen`,
+     `stamina_regen`, `move_speed_pct`, `max_hp`, `max_mana`,
+     `max_stamina`, `crit_chance`, `melee_damage_pct`,
+     `ranged_damage_pct`, `magic_damage_pct`, `defense`,
+     `cost_reduction_pct`) + `damage_reduction_pct` (teto total 60%).
+     `chance` é de 0 a 1; sem `chance` = sempre.
+   - **Equilíbrio**: os lendários atuais ficam acima dos melhores itens
+     comuns, e os do cataclismo no topo (ex.: espadas 18 → 28 de ataque).
+     O `check_legendaries_v7.gd` confere isso.
+2. **Arte por código (0 gerações)**:
+   - **Arma ou escudo**: em `tools/pixellab_held.py`, acrescente em
+     `LEGENDARY_HELD` a base (uma arma de `WEAPONS`) e os grupos de
+     letras da grade com a rampa nova (escuro → claro):
+     ```python
+     "legend_ember_fang": {"base": "iron_sword", "groups": [
+         ("ambwdkp", ["#3a0e08", "#a8340c", "#f07a1a", "#ffc050", "#fff4c8"])]},
+     ```
+     A mesma arte, só com as cores trocadas (letras fora dos grupos, como a
+     empunhadura, ficam iguais à base).
+   - **Armadura ou elmo**: não precisa do passo acima; a camada sai de um
+     mapa de gradiente na sheet da base (campo `ramp` do passo seguinte).
+   - Em `tools/build_legendaries.py`, acrescente em `LEGENDARIES`:
+     ```python
+     "legend_ember_fang": {"base": "iron_sword", "icon": ["#3a0e04", "#a8340c", "#f07a1a", "#ffc050", "#fff4c8"]},
+     ```
+     `base` = item cujo ícone/camada é recolorido; `icon` = rampa do
+     ícone. Para armadura/elmo acrescente também `"ramp": [6 cores]` (e,
+     se quiser, `"keep_dark": 14` — cores mais escuras que isso ficam,
+     para manter contorno/sombra).
+   - Rode (precisa do Pillow):
+     ```powershell
+     python tools/build_legendaries.py --preview C:/temp/prev_lendarios
+     ```
+     Gera `assets/sprites/items/<id>.png` (ícone com contorno laranja),
+     `assets/chars/plb_<id>.png` (+ `_back.png` em armas/escudos) e
+     `plb_<id>.json`. A pasta do `--preview` recebe prévias ampliadas
+     (ícone ao lado da base + um quadro no corpo) — abra e confira. O
+     script recusa rodar se algum lendário do `items.json` não tiver
+     entrada em `LEGENDARIES`. Rodar de novo dá o mesmo resultado.
+   - Em `data/appearance.json` → `items`: `"legend_ember_fang": {"pl":
+     ["plb_legend_ember_fang"]}`.
+   - `& $godot --headless --path . --import` (2× na primeira vez) para
+     gerar os `.import`.
+3. Registre a origem no `assets/CREDITS.md` (seção dos lendários).
+4. Valide: `check_legendaries_v7.gd` (esquema, ícone, camada, efeitos,
+   3 por bioma — se você passar de 3 num bioma, ajuste a checagem) e
+   `check_paperdoll.gd` ([Validações](#rodar-as-validações-headless)).
+5. Teste no jogo: como a chance é baixa, veja a dica de `legendary_chance`
+   temporário no README → "Testar a v7".
+
+> Nenhuma loja vende lendário. Se você colocar um numa loja ou baú, ele
+> funciona, mas o "único por save" só é garantido no loot (o registro
+> marca ao pegar, então ele para de cair depois).
 
 ## Magia nova
 
@@ -476,8 +580,12 @@ entrada em `data/mobs.json`.
    }
    ```
 2. Campos:
-   - `level` (int): aparece na placa e define a **cor** do nome comparada ao
-     level do player; também alonga o respawn (+9 s por level).
+   - `level` (int): **level base** — o level em que os números deste
+     bloco (`max_hp`, `attack_damage`, `xp_reward`, `defense`) valem (v7).
+     No jogo o mob nasce com o level da região e os stats escalam pela
+     fórmula (ver [Level base de mob](#ajustar-o-level-base-de-um-mob)).
+     Também alonga o respawn (+9 s por level base). A placa mostra o level
+     real e a **cor** do nome compara com o level do player.
    - `rank`: `normal`, `elite` (placa prateada, respawn 300 s) ou `boss`
      (placa dourada, barra de chefe no topo, respawn só ao reentrar no mapa).
    - `max_hp`, `move_speed` (px/s; ÷ 32 = tiles por segundo — 64 = 2
@@ -570,13 +678,128 @@ quest funcionam sozinhos para qualquer mob novo.
      segundos fixos;
    - `Leash Range`: distância máxima que o mob persegue antes de voltar
      (padrão 360 px; 0 = sem leash);
-   - `Enemy Scene`: pode deixar vazio (usa `enemy.tscn`).
+   - `Enemy Scene`: pode deixar vazio (usa `enemy.tscn`);
+   - `Fixed Level` (v7): **0** = sorteia o level na faixa da região onde o
+     spawner está (o normal); > 0 = sempre esse level.
 6. Posicione **no centro de um tile** (ver a próxima seção). **Na
    cidade, só fora dos muros** — nas clareiras da floresta. Dentro da
    `SafeZone` o mob nunca fica (e o checador acusa erro). Evite paredes,
    água funda e árvores.
 7. **Ctrl+S** para salvar a cena.
 8. Rode `check_tile_collisions` ([Validações](#rodar-as-validações-headless)).
+9. Confira se o spawner caiu na **região** certa (a faixa de level vem
+   dela) — ver a próxima receita.
+
+## Região nova (faixa de level)
+
+As regiões ficam em `data/regions.json` (autoload `WorldRegions`). Elas
+dizem o level dos mobs que nascem ali, o tier do loot, o bioma dos
+lendários e se a área avisa "Região perigosa".
+
+1. **Ache as células** do retângulo. Célula = posição ÷ 32 (arredondando
+   para baixo). No editor, posicione o mouse no canto do mapa e leia a
+   posição no rodapé da viewport 2D, ou selecione um nó e veja `Position`
+   no Inspector: `(640, -352)` → célula `(20, -11)`. Os mapas usam as
+   mesmas células do TileMap (a cidade vai de −50..49 × −40..39).
+2. Acrescente em `regions` (a ordem não importa, a `priority` decide):
+   ```json
+   {
+     "id": "town_bandit_road",
+     "name": "Estrada dos Bandidos",
+     "map": "town",
+     "biome": "forest",
+     "level": [5, 7],
+     "loot_tier": 2,
+     "priority": 10,
+     "rects": [[10, 20, 12, 8]]
+   }
+   ```
+   - `rects`: lista de `[x, y, largura, altura]` em células (x, y = canto
+     de cima à esquerda). Vários retângulos = uma região em "L" etc.
+     `rects: []` = **o mapa inteiro** (use para a região de fundo do mapa,
+     com `priority: 0`).
+   - `priority`: quando retângulos se sobrepõem, vence o maior (convenção:
+     0 = fundo, 10 = áreas, 20 = sala do chefe, 100 = cidade segura).
+   - `biome`: `forest`, `desert`, `plains`, `snow`, `cataclysm` ou
+     `dungeon`. Em `dungeon`, ponha também `"loot_biome": "<bioma>"` (de
+     qual bioma saem os lendários; padrão `forest`).
+   - `safe: true`: zona segura — sem aviso, mob no level base, sem loot de
+     tier.
+   - `level`: `[min, max]`. O aviso vermelho aparece para quem tem level
+     ≤ `min − 4`.
+3. Mapa novo? O `map` é o `map_id` do `WorldManager`
+   ([Mapa/dungeon novo](#novo-mapa-ou-dungeon)). Dê a ele pelo menos uma
+   região de fundo; sem região, os mobs nascem no level base e não há
+   loot de tier.
+4. Teste: `check_regions_v7.gd` (JSON e ranges) e, no jogo, entre na área
+   com um personagem de level baixo (aviso) e olhe o nível nas placas.
+
+## Tier de loot novo ou ajustado
+
+`data/loot_tiers.json` tem o loot **extra** que cada região soma ao loot
+fixo do mob. Para mudar o que cai numa faixa de áreas:
+
+1. Em `tiers."<n>"` (1 a 5):
+   ```json
+   "2": {
+     "gold": [2, 8],
+     "rolls": 1,
+     "item_chance": 0.15,
+     "legendary_chance": 0.0008,
+     "items": [
+       { "item_id": "health_potion", "weight": 3 },
+       { "item_id": "iron_sword", "weight": 1, "rare": true }
+     ]
+   }
+   ```
+   - `gold`: ouro extra (sempre cai), `[min, max]`.
+   - `rolls` × `item_chance`: quantas tentativas de item e a chance de
+     cada uma dar item; o item sai da lista `items` por **peso**.
+   - `rare: true`: o peso desse item cresce quando o mob tem level acima
+     do player (×`1 + (mult−1) × 3`).
+   - `legendary_chance`: chance base de um lendário do bioma (antes dos
+     multiplicadores de rank e de level).
+2. `rank` (mesmo arquivo): multiplicadores por rank do mob — `gold`,
+   `extra_rolls` e `legendary` (hoje elite ×3 e chefe ×15 no lendário).
+3. `level_bonus`: `per_level` (0,05) e `max` (1,5) definem
+   `mult = 1 + min(0,05 × (mob − player), 1,5)`; `rare_weight_scale` e
+   `legendary_scale` dizem quanto isso pesa nos raros e no lendário.
+4. **Tier novo (6+)**: o código limita a 1–5 (`WorldRegions.tier` e
+   `_tier_cfg` fazem clamp). Para mais tiers, mude o `5` nesses dois
+   lugares de `scripts/globals/world_regions.gd`.
+5. Use o tier numa região (`"loot_tier": n`). Item novo na lista precisa
+   existir no `items.json` (id desconhecido é ignorado sem erro — confira
+   o nome).
+6. Teste: `check_regions_v7.gd` (sorteia o loot milhares de vezes e
+   confere ouro, itens e bônus de level). Se você mudou números que a
+   checagem espera (ex.: chances), ajuste a checagem junto.
+
+## Ajustar o level base de um mob
+
+Regra: **o `level` do `mobs.json` é o level em que aqueles stats valem.**
+O mob que nasce em outro level escala por
+`f(L) = 1 + 0,04(L−1) + 0,002(L−1)²` (HP/dano/XP × `f(level)/f(base)`,
+defesa × raiz disso, velocidade quase igual — detalhes no topo de
+`scripts/enemies/enemy.gd` e em `docs/architecture.md`).
+
+- **Quer o mob mais forte em todo lugar?** Aumente `max_hp`/`attack_damage`
+  (os números), não o `level`.
+- **Mudou o mob de área** (ex.: um mob nv 4 que agora vive numa dungeon
+  nv 12–14)? Suba o `level` para perto do **meio da faixa** onde ele mais
+  aparece — assim os números do JSON continuam sendo o que o jogador vê
+  ali, e nas outras áreas ele escala. Foi o que a v7 fez: Goblin 4 → 6,
+  Goblin Arqueiro 5 → 7, Esqueleto 5 → 6, Orc 7 → 9, Xamã Orc 8 → 14,
+  Troll das Cavernas 9 → 15, Guerreiro Esqueleto 5 → 13, Necromante
+  10 → 21.
+- Subir o `level` sem mexer nos números deixa o mob **mais fraco** nos
+  levels abaixo do novo base (a razão fica < 1). Ex.: o Necromante (base
+  21) num level 10 teria ~59% da vida (820 em vez de 1400).
+- Previsão sem jogar: `Enemy.stats_at_level("orc", 15)` devolve `{hp,
+  damage, xp, defense, speed}` (use num script de teste).
+- O respawn automático usa o level base (+9 s por level).
+- Mudar a **fórmula** (constantes `LEVEL_LINEAR`, `LEVEL_QUAD`,
+  `LEVEL_SPEED_*` no `enemy.gd`) muda todos os mobs: atualize a tabela
+  `TABLE` do `tools/check_regions_v7.gd` e o README.
 
 ## Posicionar no centro do tile (NPC, spawner, baú)
 
@@ -1798,7 +2021,7 @@ New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
 # 4) JSON válido? (não imprime nada se estiver ok; erro aponta o arquivo)
 foreach ($f in Get-ChildItem data\*.json) { try { Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json | Out-Null } catch { "ERRO em $($f.Name): $($_.Exception.Message)" } }
 
-# Pasta descartável para o save dos testes que jogam (5 e 6)
+# Pasta descartável para o save dos testes que jogam (5 a 10)
 $qa = "$env:TEMP\tibialike_qa"
 New-Item -ItemType Directory -Force $qa | Out-Null
 
@@ -1820,19 +2043,48 @@ New-Item -ItemType Directory -Force $qa | Out-Null
 #    de seleção, salvar/carregar e save antigo (v1). Recusa o save padrão.
 & $godot --headless --path . --script res://tools/check_appearance_v6.gd -- --save-path=$qa/
 "código de saída: $LASTEXITCODE"
+
+# 8) Regiões e level (v7): regiões/faixas, escala dos mobs (tabela da
+#    fórmula), loot por tier, bônus de level, aviso vermelho, F11, mobs
+#    dos 3 mapas com o level da região. Recusa o save padrão.
+& $godot --headless --path . --script res://tools/check_regions_v7.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 9) Lendários (v7): esquema dos 15, ícone e camada, cada efeito num mob
+#    de verdade (elemental, queimar, lentidão, roubo de vida, corrente,
+#    passivos), único por save e save/load. Recusa o save padrão.
+& $godot --headless --path . --script res://tools/check_legendaries_v7.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 10) Integração v7 (QA): lendário caindo de chefe/mob real, corpo que
+#     some devolve o lendário, save com lendário no corpo, save antigo,
+#     aviso, magia de área com efeitos, venda na loja. Recusa o save padrão.
+& $godot --headless --path . --script res://tools/check_v7_integration.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
 ```
 
-Os passos 5 e 6 imprimem `FALHOU: <o quê>` para cada problema e saem com
-código 1 se algo falhar (0 = tudo certo). Na entrega da v5 a jornada
-fechou com **1026 checagens ok** e nenhuma falha. Rode o 5 sempre que mexer
-em `assets/chars/` ou na seção `items`/`classes` do `appearance.json`, o 7
-sempre que mexer em `data/character_options.json`, no shader ou nas sheets
-`plb_base`/`plb_hair`/`plb_tunic`/`plb_pants`, e o 6 antes de dar uma
-rodada por terminada (com o 7).
+Os passos 5 a 10 imprimem `FALHOU: <o quê>` para cada problema e saem com
+código 1 se algo falhar (0 = tudo certo). Na entrega da v7 parte 1 todos
+fecharam com **0 falhas**: jornada 1041 ok, aparência 171, regiões 279,
+lendários 406, integração 52, paper doll ok e colisões 0. Rode o 5 sempre
+que mexer em `assets/chars/` ou na seção `items`/`classes` do
+`appearance.json`, o 7 sempre que mexer em `data/character_options.json`,
+no shader ou nas sheets `plb_base`/`plb_hair`/`plb_tunic`/`plb_pants`, o 8
+ao mexer em `regions.json`, `loot_tiers.json`, `mobs.json` (level) ou no
+`enemy.gd`, o 9 ao mexer em lendários/`item_effects.gd`, e o 6 + 10 antes
+de dar uma rodada por terminada (com o 7).
+
+> **Escrevendo uma checagem nova (`extends SceneTree`, `--script`)?** O
+> arquivo compila **antes** dos autoloads existirem, então citar
+> diretamente uma classe com `class_name` que usa autoloads (ex.:
+> `ItemEffects`, `Stats`, `Enemy`) dá erro de parse. Carregue em runtime:
+> `var IE: Script = load("res://scripts/combat/item_effects.gd")` e chame
+> `IE.deal_hit(...)` — é o que as checagens da v7 fazem.
 
 Para testar **jogando** (não headless) sem mexer no seu save, ver o README
 → "Testar sem mexer no seu save"; para ganhar ouro e pontos de talento na
-hora, o README → "Modo de teste" (`data/debug.json`, F10).
+hora, o README → "Modo de teste" (`data/debug.json`, F10; F11 sobe
+`f11_levels` níveis).
 
 Saída do passo 2 quando está tudo certo: uma linha por mapa
 (`[res://scenes/world/world_town.tscn] N pontos checados (M spawners), 0
@@ -1884,4 +2136,6 @@ Observações:
   `assets/CREDITS.md` (`python tools/build_assets.py "<pasta do pack>"`;
   desde a v6 não toca em ícones nem no atlas);
   partículas de VFX → `python tools/build_vfx_textures.py` + `--import`;
+  ícones e camadas dos lendários → `python tools/build_legendaries.py`
+  (+ `--import`; ver [Item lendário](#item-lendário-efeitos--arte-por-código));
   tema da UI → [Mudar o tema da UI](#mudar-o-tema-da-ui-cores-bordas-fonte).

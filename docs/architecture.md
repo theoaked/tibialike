@@ -1,6 +1,11 @@
 # Arquitetura
 
-Visão geral de como o código está organizado e por quê. Atualizado na
+Visão geral de como o código está organizado e por quê. **v7 parte 1**:
+regiões com faixa de level, mob com level próprio e loot por tier
+(`WorldRegions`), lendários únicos com efeitos (`LegendaryRegistry`,
+`ItemEffects`) — ver [Regiões e level dos mobs](#regiões-e-level-dos-mobs-v7),
+[Loot por tier](#loot-por-tier-e-lendários-v7) e [Efeitos de
+itens](#efeitos-de-itens-itemeffects-v7). Atualizado antes na
 rodada v5 (arte própria do PixelLab: paper doll do player em sheets
 `native`, NPCs/mobs em sheets inteiras, placa de nome no topo real da arte;
 LPC removido — ver [Personagens PixelLab](#personagens-pixellab-v5)). A v4
@@ -75,6 +80,13 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
     `▲ +N` verde / `▼ -N` vermelho / `= (igual)`; "Equipado." se for o
     próprio item.
   - `sell_price(item_id, ratio)`, `describe_use_effect(effect)`.
+  **Novo na v7** — lendários: `is_legendary(id)` (`"rarity":
+  "legendary"`), `legendaries(biome = "")` (ids do bioma na ordem do
+  `items.json`; `""` = todos — é daqui que o loot sorteia), `get_effects(id)`
+  (lista `effects`, vazia se não tiver), `BIOMES`, `BIOME_NAMES`,
+  `LEGENDARY_COLOR` (laranja da borda/brilho). `tier()` devolve
+  `"legendary"` para eles (entrada nova em `TIERS`), e o `describe` acrescenta
+  o bioma, as linhas de efeito (`ItemEffects.describe_lines`) e "Único".
 
 - **`MobDB`** (`scripts/globals/mob_db.gd`) — carrega `data/mobs.json`.
   `get_mob(id)` devolve **tudo** do mob (stats, `level`, `rank`, `ranged`,
@@ -142,10 +154,35 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
 
 - **`VFX`** (`scripts/vfx/vfx.gd`) — **novo na v4**. Efeitos visuais
   data-driven (`data/vfx.json`), números de dano e tremor de tela
-  (detalhes em [Efeitos visuais](#efeitos-visuais-v4)). É o último
-  autoload: depende do `EventBus`, `SpellDB` e `MobDB`.
+  (detalhes em [Efeitos visuais](#efeitos-visuais-v4)). Depende do
+  `EventBus`, `SpellDB` e `MobDB`. **v7**: `mark_hit_element(alvo,
+  elemento)` pinta o próximo número/faísca com a cor do elemento e
+  `mark_hit_dot(alvo)` marca o tique de queimadura.
 
-`SpriteLookup` (`scripts/globals/sprite_lookup.gd`), `LpcAppearance`
+- **`LegendaryRegistry`** (`scripts/globals/legendary_registry.gd`) —
+  **novo na v7**. Lendários são **únicos por save**.
+  - `is_found(id)`, `mark_found(id)` (idempotente; só aceita lendário do
+    `items.json`; emite o signal local `legendary_found(id)`),
+    `release(id)` (devolve ao sorteio — não faz nada se o player tem o
+    item no inventário ou equipado), `available(biome)` (do bioma, ainda
+    não encontrados), `found_ids()`, `reset()`.
+  - `serialize()` → `[ids]`, **sem** os lendários que ainda estão num
+    corpo não saqueado (grupo `corpse`, `Corpse.legendary_ids()`), salvo se
+    o player também tiver um; `deserialize(data)` — `null`/ausente = nenhum,
+    ids que sumiram do `items.json` são descartados.
+  - Ouve `EventBus.item_picked_up` (pegar um lendário marca, por garantia,
+    e mostra o toast "Item lendário: X!") e `EventBus.equipment_changed`
+    → `refresh_player_passives()`: recalcula
+    `ItemEffects.passive_mods(player)` e chama
+    `Stats.set_equip_modifiers`.
+
+- **`WorldRegions`** (`scripts/globals/world_regions.gd`) — **novo na
+  v7**, último autoload. Regiões (`data/regions.json`), loot por tier
+  (`data/loot_tiers.json`) e aviso de região perigosa. Ver [Regiões e level
+  dos mobs](#regiões-e-level-dos-mobs-v7).
+
+`ItemEffects` (`scripts/combat/item_effects.gd`, v7), `SpriteLookup`
+(`scripts/globals/sprite_lookup.gd`), `LpcAppearance`
 (`scripts/visual/lpc_appearance.gd`), `QuestTarget`
 (`scenes/ui/quest_target.gd`), `UIFocus` (`scenes/ui/ui_focus.gd`),
 `UIPause` (`scenes/ui/ui_pause.gd`), `ItemInfo` (`scenes/ui/item_info.gd`)
@@ -836,6 +873,7 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 | `ui_accept` | Enter, Espaço | A |
 | `ui_cancel` | `Esc` | B |
 | (sem ação) modo de teste | `F10` (tecla física, lida direto em `main.gd`) | — |
+| (sem ação) modo de teste, +níveis (v7) | `F11` (tecla física, `main.gd` → `debug_add_levels(player, f11_levels)`) | — |
 
 - **Mira** (`Player.get_aim_direction()`): analógico direito se estiver
   inclinado; senão o mouse, se foi o último dispositivo usado; senão a
@@ -862,13 +900,18 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 | Custo (magia e golpe) | `cost × (1 − min(cost_reduction_pct, 0,6))` | `Stats.cost_multiplier` |
 | `bonus_vs` | dano do projétil × multiplicador do `enemy_id` atingido | `Projectile` |
 | Defesa | `defense` (equipamento/mob) + `mod[defense]` (perks/buffs); dano = `max(1, dano − floor(defesa × 0,5))` | `Stats.mitigate` |
+| Resistência (v7) | depois da defesa: `max(1, round(dano × (1 − clamp(mod[damage_reduction_pct], 0, 0,6))))` (`MAX_DAMAGE_REDUCTION`) | `Stats.mitigate` |
+| Dano elemental (v7) | `dano + round(dano × soma dos pct elementais equipados)` | `ItemEffects.deal_hit` |
+| Queimadura/veneno (v7) | a cada 1 s: `max(1, round(dps)) + floor(defesa do alvo × 0,5)` (compensa a defesa = ignora armadura) | `ItemEffects.Burn.tick` |
+| Level do mob (v7) | `f(L) = 1 + 0,04(L−1) + 0,002(L−1)²`; razão = `f(level)/f(base)`; HP/dano/XP × razão, defesa × √razão, velocidade × `clamp(1 + 0,003(level − base), 0,9, 1,15)` | `Enemy.level_ratio` / `_apply_mob_config` |
+| Bônus de level no loot (v7) | `1 + min(0,05 × max(0, mob − player), 1,5)` | `WorldRegions.level_bonus_mult` |
 | Velocidade do player | `speed × (1 + mod[move_speed_pct])` px/s (mín. 10%); ÷ 32 = tiles/s | `Player.get_move_speed` |
 | Duração de um passo | `32 ÷ velocidade` (× 1,4 na diagonal) | `GridMover.try_step` |
 | Alcance melee | tile mirado + 2 vizinhos (mobs: 8 vizinhos) | `Player.melee_cells`, `Enemy._think` |
 | Skill-up | +1 nível a cada 10 usos da trilha | `Stats.register_skill_use` |
 | XP para subir | `level × 100` | `Stats.xp_to_next_level` |
 | Máximos | base da classe + crescimento por level + `mod[max_*]` | `Stats._recompute_max_stats` |
-| Respawn automático | normal `clamp(90 + 9 × (level − 1), 90, 180)`; elite 300; boss 600 | `EnemySpawner.get_respawn_delay` |
+| Respawn automático | normal `clamp(90 + 9 × (level − 1), 90, 180)` (level **base** do `mobs.json`); elite 300; boss 600 | `EnemySpawner.get_respawn_delay` |
 | Reset da árvore | `max(100, level × 40)` de ouro | `PerkSystem.reset_cost` |
 
 ## Fluxo de classe (partida nova e load)
@@ -900,15 +943,21 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 
 1. `attack` (segurado) → `_try_attack()` respeitando o cooldown (ignora se o
    mouse está sobre UI). Gasta stamina × `cost_multiplier`, toca `MeleeFX` e
-   `Visual.play_attack(mira)`, `take_damage` em cada `enemy` cujo tile está
-   em `melee_cells(mira)` (v4; antes era a `MeleeArea`).
+   `Visual.play_attack(mira)`, e acerta cada `enemy` cujo tile está
+   em `melee_cells(mira)` (v4; antes era a `MeleeArea`). **v7**: o acerto
+   passa por `ItemEffects.deal_hit(player, alvo, dano)` em vez de
+   `Stats.take_damage` direto (ver [Efeitos de
+   itens](#efeitos-de-itens-itemeffects-v7)); o arco do `MeleeFX` pega a
+   cor do elemento (`ItemEffects.attack_color`).
 2. `cast_N` → `SpellCaster.cast(N−1)`: valida slot/cooldown/recurso, registra
    skill, despacha por `type`:
    - `projectile`: `count` projéteis espalhados em `spread_deg`, sprite `fx`
      (ou o id da magia), `slow`, `bonus_vs`;
    - `self_heal`: `heal(amount + magic_power)`;
    - `area`: centro no player ou, com `at_aim`, no ponto mirado (até
-     `range`); dano em todos os `enemy` a ≤ `radius` + `slow` opcional + `AreaFX`;
+     `range`); dano em todos os `enemy` a ≤ `radius` + `slow` opcional + `AreaFX`
+     (v7: crítico sorteado e marcado **por alvo** e dano via
+     `ItemEffects.deal_hit`, então lendários valem nas magias de área);
    - `buff`: `Stats.add_timed_modifier(buff sem duration, duration)` + toast.
 3. Anima o `Visual` com a direção da mira, `VFX.spawn(vfx.cast)` no
    conjurador e emite `spell_cast`. Os outros efeitos (rastro, impacto,
@@ -921,6 +970,11 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 1. `Stats` do mob zera → `died` → `Enemy._on_died()`.
 2. **Rola o loot primeiro** (`roll_loot`: `chance`, `only_during_quest`) —
    precisa ver a quest ainda `active`, porque o próprio abate pode completá-la.
+   **v7**: `_add_region_loot` soma o loot do tier da região
+   (`WorldRegions.roll_tier_loot`) e talvez um lendário
+   (`roll_legendary`); se cair, chama `mark_legendary_found` **na hora**
+   (o lendário já está "fora do sorteio" enquanto espera no corpo). Fora
+   de região ou em zona segura não soma nada.
 3. Emite `enemy_killed` (XP, quests `kill`, chefe no spawner).
 4. Sai do grupo `enemy`, **libera o tile** (corpo no chão não bloqueia),
    desliga colisão, `Visual.play_death()` (o VFX solta `death_puff`); termina
@@ -931,7 +985,14 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 6. Player interage (E/A/clique) → `Corpse.interact()` →
    `EventBus.loot_requested(corpse)` → `LootPanel` (pausa) → `take`/`take_all`
    → ouro na carteira, resto na mochila; o que não cabe fica no corpo.
-7. Corpo vazio escurece e some em 10 s; cheio some em 60 s.
+7. Corpo vazio escurece e some em 10 s; cheio some em 60 s; com lendário
+   (v7) em **300 s** (`LEGENDARY_LIFETIME`).
+8. **Ciclo de vida do lendário** (v7, QA): `mark_found` ao cair no corpo →
+   o player pega (`item_picked_up` marca de novo, idempotente) **ou** o
+   corpo sai da árvore (tempo, troca de mapa) com o lendário dentro →
+   `Corpse._exit_tree` → `LegendaryRegistry.release(id)` → volta ao
+   sorteio. O save ignora lendário que ainda está num corpo. Vendido na
+   loja continua `found` (não volta).
 
 **Por quê corpos?** Pedido do usuário (estilo Tibia) e resolve dois
 problemas da v2: itens espalhados no chão sendo pegos sem querer e loot
@@ -1012,9 +1073,13 @@ que a do jogo dá só um aviso e tenta carregar.
     "map_id": "crypt",
     "opened_chests": { "crypt_reward": true },
     "bosses_defeated": { "skeleton_warrior": 1 }
-  }
+  },
+  "legendaries": ["legend_thornfang"]   // v7, LegendaryRegistry
 }
 ```
+
+`legendaries` (v7) é opcional e **não** mudou o `SAVE_VERSION`: save sem
+o campo = nenhum lendário encontrado.
 
 **Ordem do load** (`SaveSystem.load_game`):
 
@@ -1029,6 +1094,11 @@ que a do jogo dá só um aviso e tenta carregar.
    inventário → equipamento → loadout → `PerkSystem.sanitize_loadout()`
    (tira da barra magias que não vêm da classe nem de perk).
 4. `QuestLog.deserialize` (precisa do inventário para `collect`) → flags.
+5. (v7) `LegendaryRegistry.deserialize(data.legendaries)` →
+   `refresh_player_passives()` (os passivos dos lendários equipados voltam
+   para o `Stats`). `Equipment.clear()` também emite
+   `equipment_changed` por slot (correção do QA: sem isso os passivos
+   ficavam ativos depois de limpar o equipamento).
 
 Tolerância: save sem `perks` (pré-v3) ganha `level − 1` pontos; perks
 removidos do JSON devolvem o custo como ponto; sempre garante
@@ -1050,7 +1120,187 @@ variável `APPDATA` apontando para uma pasta descartável (ver
 `docs/adding_content.md` → Validações e o devlog da v4).
 
 **Não é salvo**: mobs vivos, corpos, buffs, cooldowns, itens no chão,
-estado de UI. Max HP/mana/stamina também não (vêm de classe + level + perks).
+estado de UI. Max HP/mana/stamina também não (vêm de classe + level + perks
++ passivos de equipamento). Level dos mobs também não (sorteado de novo a
+cada spawn).
+
+## Regiões e level dos mobs (v7)
+
+### `data/regions.json`
+
+Lista `regions`, cada uma:
+
+| Campo | O quê |
+|---|---|
+| `id`, `name` | id e nome pt-BR (aparece no aviso) |
+| `map` | `map_id` do `WorldManager` (`town`, `crypt`, `cave`) |
+| `biome` | `forest`, `desert`, `plains`, `snow`, `cataclysm` ou `dungeon` |
+| `loot_biome` | só para `dungeon`: de qual bioma saem os lendários (padrão `forest`) |
+| `level` | `[min, max]` — o spawner sorteia o level do mob nessa faixa |
+| `loot_tier` | 1–5 (ver `data/loot_tiers.json`) |
+| `priority` | maior vence quando retângulos se sobrepõem; empate = a que vem antes no arquivo |
+| `safe` | `true` = zona segura: sem aviso, mob no level base, sem loot de tier |
+| `rects` | `[[x, y, largura, altura], …]` em **células** (32 px, `Grid.world_to_cell`); vazio/ausente = **o mapa inteiro** (região de fundo) |
+
+Padrão usado: em cada mapa, uma região "de fundo" com `rects: []` e
+`priority: 0`, e sub-regiões com `priority` 10 (e 20 para a sala do
+chefe; 100 para as muralhas). Regiões atuais:
+
+| Mapa | Fundo | Sub-regiões |
+|---|---|---|
+| `town` (floresta, nv 1–8) | Arredores 1–3 | muralhas (safe), Clareira dos Ratos 1–2, Brejo 2–3, Matagal do Oeste 2–3, Bosque dos Lobos 2–4, Margem do Sudeste 3–5, Acampamento Goblin 4–6, Cemitério 4–6, Covil do Troll 6–8 (tier 2) |
+| `crypt` (dungeon/floresta, nv 5–14) | Cripta 5–7 (tier 2) | Profundezas 7–9 (tier 2), Câmara do Guardião 12–14 (tier 3) |
+| `cave` (dungeon/floresta, nv 12–22) | Caverna 12–13 (tier 3) | Salão dos Orcs 13–15, Galerias do Nordeste 14–15, Toca do Troll 15–16 (tier 3), Santuário do Necromante 20–22 (tier 4) |
+
+### Autoload `WorldRegions`
+
+- Consulta: `region_at(map_id, cell)` (`{}` = nenhuma),
+  `region_at_world(map_id, pos)`, `region_of_node(node)` (usa o mapa do
+  nó), `current_region()`, `get_region(id)`.
+- Leitura de uma região: `level_range(r) -> Vector2i` (x = min, y = max),
+  `biome(r)`, `loot_biome(r)` (em `dungeon`, o declarado), `tier(r)`
+  (clamp 1–5), `is_safe(r)`.
+- Sorteios: `roll_level(r, rng)` (uniforme na faixa),
+  `roll_tier_loot(tier, rank, mob_level, player_level, rng)` →
+  `[{item_id, count}]` (ouro como `gold_coin`),
+  `legendary_chance(...)`, `roll_legendary(r, rank, mob_level,
+  player_level, rng)` → id ou `""`, `legendary_pool(biome)` (do bioma,
+  sem os já encontrados), `mark_legendary_found(id)`,
+  `level_bonus_mult(mob_level, player_level)`.
+- O contrato com o `LegendaryRegistry`/`ItemDB` é feito por
+  `has_method`/`get_node_or_null`: sem eles, nada cai e nada quebra.
+- Signals: `region_entered(region)`, `danger_warning(region,
+  player_level)`.
+- **Aviso de perigo**: `_process` checa a região do player a cada
+  `POLL_INTERVAL` (0,25 s); ao **mudar** de região emite
+  `region_entered` e `check_danger`: se não é `safe` e `min − level do
+  player ≥ DANGER_LEVEL_GAP` (4), mostra o texto vermelho
+  (`DANGER_COLOR`) num `CanvasLayer` próprio por `WARNING_SHOW_TIME`
+  (3,5 s). A mesma região só avisa de novo após `WARNING_COOLDOWN` (60 s).
+  `warning_text()` serve para testes.
+- Desempenho: `region_at` percorre todas as regiões (poucas hoje). Na
+  parte 2, com o mapa grande, vale indexar por mapa (sugestão do QA).
+
+### Level do mob (`scripts/enemies/enemy.gd`)
+
+A fórmula e a explicação estão no **topo do `enemy.gd`**:
+
+```
+f(L)   = 1 + 0,04·(L−1) + 0,002·(L−1)²      (f(1) = 1)
+razão  = f(level) / f(level_base)
+HP, dano, XP × razão      defesa × √razão
+velocidade × clamp(1 + 0,003·(level − base), 0,9, 1,15)
+cooldown de ataque, alcance e aggro não mudam
+```
+
+`f(L)`: 1 → 1,00 · 5 → 1,19 · 10 → 1,52 · 20 → 2,48 · 30 → 3,84 · 60 →
+10,32 · 100 → 24,56. Nos níveis baixos cresce ~5%/level (parecido com o HP
+do player, que sobe linear), então luta "do mesmo level" fica parelha; o
+termo quadrático faz um mob nv 60 matar um player nv 10 em poucos golpes.
+
+Exemplo (HP / dano / XP; valores conferidos pelo `check_regions_v7.gd`):
+
+| Mob (level base) | nv 1 | nv 10 | nv 30 | nv 60 | nv 100 |
+|---|---|---|---|---|---|
+| Rato (1) | 30 / 4 / 25 | 46 / 6 / 38 | 115 / 15 / 96 | 310 / 41 / 258 | 737 / 98 / 614 |
+| Troll (8) | 181 / 13 / 160 | 276 / 20 / 243 | 697 / 50 / 613 | 1873 / 135 / 1648 | 4456 / 321 / 3921 |
+| Necromante (21) | 538 / 8 / 769 | 820 / 12 / 1171 | 2069 / 30 / 2955 | 5558 / 79 / 7940 | 13226 / 189 / 18894 |
+
+**Regra**: o `level` do `mobs.json` é **o level em que aqueles stats
+valem**. Para os stats antigos continuarem valendo no meio da faixa nova
+das dungeons, a v7 subiu o level base de: Goblin 4 → 6, Goblin Arqueiro
+5 → 7, Esqueleto 5 → 6, Orc 7 → 9, Xamã Orc 8 → 14, Troll das Cavernas
+9 → 15, Guerreiro Esqueleto 5 → 13, Necromante 10 → 21.
+
+Qual level o mob usa (`Enemy._resolve_level`):
+
+1. pré-setado pelo `EnemySpawner` (`last_level = roll_spawn_level()`:
+   `fixed_level` > 0, senão sorteio na região; fora de região ou em zona
+   segura = level base);
+2. sem level pré-setado (lacaio de chefe, mob posto à mão): o level base
+   **puxado para dentro** da faixa da região (clamp);
+3. fora de qualquer região: level base.
+
+Helpers estáticos: `Enemy.level_factor(lv)`, `level_ratio(lv, base)`,
+`speed_mult(lv, base)`, `stats_at_level(mob_id, lv)` (previsão para
+UI/testes). A placa (`nameplate.gd`) mostra o `level` real do nó.
+
+**Itens sem level requerido**: nada no código exige level para equipar
+(só a classe, `ItemDB.class_can_equip`) — conferido pelas checagens.
+
+## Loot por tier e lendários (v7)
+
+`data/loot_tiers.json`, **somado** ao loot fixo do mob:
+
+- `tiers."1".."5"`: `gold [min,max]` (sempre cai), `rolls` (tentativas
+  de item), `item_chance` (por tentativa), `legendary_chance` (base) e
+  `items` (`{item_id, weight, rare?, count?}`, sorteio por peso).
+  Base de lendário: 0,0003 · 0,0008 · 0,002 · 0,004 · 0,012.
+- `rank`: multiplicadores por rank — `normal` 1/+0/×1, `elite` ouro ×2,5,
+  +1 sorteio, lendário ×3; `boss` ouro ×6, +2 sorteios, lendário ×15.
+- `level_bonus`: `mult = 1 + min(0,05 × diferença, 1,5)` (diferença =
+  level do mob − do player, só positiva). Ouro e `item_chance` × `mult`
+  (`item_chance` no máximo 0,95); peso dos `rare` × `1 + (mult−1) × 3`;
+  chance de lendário × `1 + (mult−1) × 2`.
+
+Chance final de lendário = `base do tier × rank × bônus de lendário`
+(clamp 0–1), sorteado só da lista `legendary_pool(loot_biome)`.
+
+## Efeitos de itens (ItemEffects, v7)
+
+`scripts/combat/item_effects.gd` (`class_name ItemEffects`, só funções
+estáticas). O **esquema completo** do campo `effects` está documentado no
+topo do arquivo. Resumo:
+
+| Bloco | Faz |
+|---|---|
+| `{"type": "elemental", "element", "pct"}` | dano extra (% do acerto) + cor do golpe/projétil/número |
+| `{"type": "on_hit", "kind": "burn", "element", "chance", "dps", "duration"}` | queimadura/veneno (nó filho `ItemBurn` no alvo; renova; ignora defesa) |
+| `{"type": "on_hit", "kind": "slow", "chance", "factor", "duration"}` | lentidão (`apply_slow` do alvo) |
+| `{"type": "on_hit", "kind": "lifesteal", "pct"}` | cura o atacante em % do dano causado (com HP cheio não cura) |
+| `{"type": "on_hit", "kind": "chain", "chance", "jumps", "pct", "radius"}` | corrente para até `jumps` inimigos vivos no raio, `pct` do dano, sem novos efeitos |
+| `{"type": "on_hit", "kind": "crit", "chance"}` | vira o modificador `crit_chance` (passivo) |
+| `{"type": "passive", "mods": {...}, "element"?}` | modificadores do `Stats` enquanto equipado (mesmas chaves dos perks + `damage_reduction_pct`); `element` = só a cor |
+
+Elementos (`ELEMENTS`): `fire`, `ice`, `lightning`, `poison`, `holy`,
+`shadow` — cada um com nome, cor no mundo, cor na UI, faísca (`hit_*`) e
+status (`burn_*`, `frost_slow`, `shock`) em `data/vfx.json`.
+
+**Fluxo de dano com ItemEffects**:
+
+```
+melee (player.gd) ─┐
+Projectile (player)├─► ItemEffects.deal_hit(atacante, alvo, dano)
+SpellCaster (área) ┘      ├─ efeitos = equipped_effects(atacante) (Equipment)
+                          ├─ total = dano + dano × pct elemental
+                          ├─ VFX.mark_hit_element(alvo, elemento)
+                          ├─ alvo.Stats.take_damage(total)  ← defesa/resistência
+                          └─ on_hit: burn / slow (não em alvo já morto),
+                             lifesteal, chain
+```
+
+Projéteis **hostis** continuam com `take_damage` direto. Passivos não
+passam por aqui: `LegendaryRegistry` → `ItemEffects.passive_mods(player)`
+→ `Stats.set_equip_modifiers(mods)` — um canal **separado** dos perks
+(`_perk_mods`, que o `PerkSystem` substitui inteiro); `get_mod` soma perks
++ equipamento + buffs. `damage_reduction_pct` entra no `Stats.mitigate`
+depois da defesa, com teto `MAX_DAMAGE_REDUCTION` (0,6).
+`ItemEffects.force_procs = true` (testes) faz todo efeito com `chance`
+acontecer.
+
+Visual: `MeleeFX` e `Projectile` usam `attack_color(atacante)`;
+`item_button.gd` desenha nome e borda laranja; `item_pickup.gd` põe
+brilho e faíscas no lendário do chão. Arte por código:
+`tools/build_legendaries.py` (ícone = ícone da base com mapa de
+gradiente + contorno laranja; camada do paper doll = sheet da base com
+troca exata de paleta, paletas em `pixellab_held.LEGENDARY_HELD`, ou
+rampa por luminância para armaduras/elmos).
+
+**Testes com `--script` e `class_name`**: num `extends SceneTree` rodado
+com `--script`, o arquivo compila **antes** dos autoloads existirem. Por
+isso as checagens da v7 carregam `ItemEffects`, `Stats` e `enemy.gd` com
+`load("res://…")` em runtime, em vez de usar o `class_name` direto (que
+dá erro de parse por citar autoloads).
 
 ## Personagens PixelLab (v5)
 
@@ -1330,3 +1580,7 @@ Comandos e passo a passo: `docs/adding_content.md`.
   por configuração de projeto.
 - **Validação de IDs** entre JSONs (script que confere referências,
   incluindo os ids de `vfx` das magias).
+- **v7 parte 2+**: overworld grande com 5 biomas (só regiões novas no
+  `regions.json`; indexar `region_at` por mapa), spawners por
+  proximidade, mobs e dungeons por bioma, confirmação ao vender lendário
+  (`scenes/ui/shop_panel.gd`, `_on_sell_pressed`).

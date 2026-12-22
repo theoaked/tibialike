@@ -128,3 +128,48 @@ Testes nunca tocam no save real (`APPDATA=<scratch>` e
 `-- --save-path=<scratch>/`). `--import` 2×, `--quit-after 600`,
 `check_tile_collisions`, `check_paperdoll`, `check_journey_v5`,
 `check_appearance_v6` e a checagem nova do agente.
+
+## Status da parte 1 (2026-12-22)
+
+Parte 1 concluída. Merges na `main` local, sem push: `fa3ce0b` (A,
+`370dbca`) e `c32a298` (L, `92f777a`); QA `4db19fa` (merge a definir pelo
+coordenador). Documentação: README (testar a v7, F11, regiões, lendários,
+checagens), `docs/architecture.md`, `docs/adding_content.md` (receitas de
+região, tier de loot, lendário e level base) e a seção "Rodada v7 — parte
+1" do `docs/devlog.md`.
+
+Gerações: **0** (A, L, QA e docs só código).
+
+Checagens finais (todas 0 falhas, save isolado): jornada 1041, aparência
+171, regiões 279, lendários 406, integração 52, paper doll ok, colisões 0.
+
+| Pedido / item do contrato | Status | Onde |
+|---|---|---|
+| A1. Regiões com bioma, faixa de level, tier e área por mapa | ✅ (cidade 1–8 com 9 sub-regiões + muralhas seguras, Cripta 5–14, Caverna 12–22) | `data/regions.json`, autoload `WorldRegions` (`region_at`, `level_range`, `biome`, `loot_biome`, `tier`, `is_safe`) |
+| A2. Mob com level próprio; fórmula única 1–100 | ✅ | `scripts/enemies/enemy.gd` (topo: `f(L)`, `level_ratio`, `stats_at_level`), `enemy_spawner.gd` (`fixed_level`, `roll_spawn_level`); level base reajustado em `data/mobs.json` |
+| A2. Placa com o level real | ✅ | `scenes/ui/nameplate.gd` |
+| A3. Loot por tier somado ao fixo; bônus por level acima | ✅ | `data/loot_tiers.json`, `WorldRegions.roll_tier_loot` / `level_bonus_mult`, `Enemy._add_region_loot` |
+| A3. Lendário sorteado do bioma (chefe/elite maior) | ✅ (só floresta tem regiões por enquanto) | `WorldRegions.roll_legendary` / `legendary_pool`; rank `boss` ×15, `elite` ×3 |
+| A4. Aviso de região perigosa, sem bloquear | ✅ | `WorldRegions.check_danger` (`DANGER_LEVEL_GAP` 4, 60 s por região) |
+| A5. F11 sobe N levels; itens sem level requerido | ✅ | `data/debug.json` (`f11_levels`), `scenes/main.gd` (`debug_add_levels`); nenhum requisito de level no código |
+| L1. Esquema `effects` (elemental, on_hit, passivo) | ✅ | `scripts/combat/item_effects.gd` (esquema no topo), `Stats.set_equip_modifiers`, `damage_reduction_pct` (teto 60%) |
+| L2. ~15 lendários, 3 por bioma, 3 classes, sem level | ✅ 15 | `data/items.json` (`legend_*`) |
+| L3. Únicos por save (save antigo = nenhum) | ✅ | autoload `LegendaryRegistry`, campo `legendaries` do save |
+| L4. Visual laranja; ícones e paper doll por código | ✅ 0 gerações | `item_button.gd`, `item_pickup.gd`, `tools/build_legendaries.py`, `pixellab_held.LEGENDARY_HELD` |
+| L5. Efeitos no fluxo de dano (melee, projétil) | ✅ | `ItemEffects.deal_hit` em `player.gd` e `projectile.gd`; `enemy.gd` sem hook do L |
+| Contrato A ↔ L | ✅ | `ItemDB.legendaries(biome)`, `LegendaryRegistry.is_found` / `mark_found` / `release` / `available` |
+| QA: magia de área com efeitos de lendário | ✅ | `spell_caster.gd` (`_apply_area_damage` → `deal_hit`) |
+| QA: lendário não se perde no corpo | ✅ | `corpse.gd` (300 s, `_exit_tree` → `release`), `LegendaryRegistry.serialize` |
+| QA: passivos somem após `Equipment.clear()` | ✅ | `scripts/inventory/equipment.gd` |
+| QA: checagem de integração | ✅ 52 ok | `tools/check_v7_integration.gd` |
+| Documentação | ✅ | README, `architecture.md`, `adding_content.md`, devlog |
+
+Pendências para a parte 2:
+
+- **Loja vende lendário sem confirmação** (`scenes/ui/shop_panel.gd:198`,
+  `_on_sell_pressed`) — o item é único; pedir confirmação.
+- **Indexar `region_at` por mapa** (hoje percorre todas as regiões; com o
+  mapa grande e spawners por proximidade isso pesa).
+- Regiões dos outros biomas (deserto, planícies, neve, cataclismo) — só
+  então os lendários desses biomas passam a cair.
+- Respawn usa o level base do mob, não o sorteado.

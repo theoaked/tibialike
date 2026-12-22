@@ -25,6 +25,15 @@ próprias. Na rodada v6 os **tiles do mapa** também passaram a ser PixelLab,
 e a tela de seleção ganhou um **criador de personagem** (cor de pele, de
 cabelo e da roupa inicial). Créditos em [`assets/CREDITS.md`](assets/CREDITS.md).
 
+Na rodada v7 (parte 1) o mundo ganhou **regiões com faixa de level**: cada
+mob nasce com um level sorteado na faixa da área (e fica mais forte ou mais
+fraco por uma fórmula única), cada área tem um **tier de loot** e entrar
+numa área muito acima do seu level mostra um **aviso vermelho**. Vieram
+também **15 itens lendários únicos** (um de cada por save), com dano
+elemental, queimadura, lentidão, corrente, roubo de vida e passivos — ver
+[Regiões e level dos mobs](#regiões-e-level-dos-mobs-v7) e [Itens
+lendários](#itens-lendários-v7).
+
 Funciona com **teclado + mouse** ou **controle (gamepad)**.
 
 ## Pré-requisitos
@@ -144,7 +153,8 @@ teste** em `data/debug.json`:
     "start_gold": 100000,
     "start_perk_points": 50,
     "f10_gold": 10000,
-    "f10_perk_points": 10
+    "f10_perk_points": 10,
+    "f11_levels": 5
 }
 ```
 
@@ -153,9 +163,47 @@ teste** em `data/debug.json`:
 - **F10** (durante o jogo) dá mais `f10_gold` de ouro e `f10_perk_points`
   pontos, a qualquer momento — inclusive num save que já existia. Aparece
   um aviso "Modo de teste: +… ouro, +… pontos de talento".
+- **F11** (v7) sobe **`f11_levels` níveis** do player de uma vez (dá
+  exatamente o XP que falta, então é igual a upar caçando: máximos sobem,
+  barras enchem e cada nível dá 1 ponto de talento). Aviso: "Modo de
+  teste: +5 níveis — agora você é nível N". Serve para testar áreas de
+  level alto (Caverna nv 12–22) sem farmar.
 - ⚠️ **Antes de distribuir o jogo, troque para `"enabled": false`** (ou
   apague o arquivo: sem ele o modo fica desligado). O ouro e os pontos
   dados vão para o save como se fossem ganhos jogando.
+
+### Testar a v7 (regiões, aviso e lendários)
+
+Use um [save alternativo](#testar-sem-mexer-no-seu-save) e o modo de teste
+ligado. Roteiro rápido:
+
+1. **Level dos mobs**: saia da cidade e passe o mouse nos mobs das
+   clareiras — a placa mostra o **level real** (ex.: lobos do Bosque dos
+   Lobos entre nv 2 e 4). O mesmo mob tem mais/menos vida e dano conforme
+   o level.
+2. **Aviso vermelho**: com um personagem nv 1, desça na Cripta e vá até a
+   **Câmara do Guardião** (sala final, nv 12–14): aparece no topo
+   "Região perigosa: Câmara do Guardião (Nv 12–14)". Nada bloqueia a
+   passagem. A mesma região só avisa de novo depois de 60 s.
+3. **F11**: aperte algumas vezes até passar do nv 10 e volte à sala: o
+   aviso não aparece mais (ele só aparece se o level mínimo da região
+   estiver **4 ou mais** acima do seu).
+4. **Loot por tier**: mate mobs na Cripta/Caverna; o corpo traz, além do
+   loot fixo do mob, ouro e às vezes poções/itens extras do tier da região.
+   Matar mob acima do seu level rende mais.
+5. **Lendários**: a chance é bem pequena de propósito (ex.: tier 3 = 0,2%
+   por mob normal; chefe ×15) e nenhuma loja vende lendário. Para ver um
+   no jogo sem farmar: em `data/loot_tiers.json`, troque
+   **temporariamente** o `"legendary_chance"` do tier `"2"` para `1.0`,
+   rode com save de teste e mate um mob da Cripta — o corpo traz um
+   lendário de floresta. **Volte o valor depois** (`git checkout --
+   data/loot_tiers.json`). As checagens `check_legendaries_v7.gd` e
+   `check_v7_integration.gd` também forçam o drop. Com um lendário
+   equipado: o arco do golpe, o projétil e o número de dano saem **na cor
+   do elemento**; no inventário o nome e a borda do slot ficam
+   **laranja**; o tooltip lista os efeitos (◆) e "Único"; no chão ele
+   brilha. Como cada lendário é único por save, depois de cair os 3 da
+   floresta não cai mais nenhum de floresta naquele save.
 
 ## Controles
 
@@ -175,6 +223,7 @@ teste** em `data/debug.json`:
 | `F5` | Quick save |
 | `F9` | Quick load |
 | `F10` | Só com o [modo de teste](#modo-de-teste-ouro-e-talentos) ligado: +ouro e +pontos de talento |
+| `F11` | Só com o modo de teste ligado: sobe `f11_levels` níveis (padrão 5) |
 
 O cursor do sistema é trocado por uma **mira** (crosshair): projéteis,
 golpes e magias de área "no ponto mirado" saem na direção dela.
@@ -390,6 +439,13 @@ grande com tremor).
   **crítico** (talentos), o golpe causa ×1,5.
 - **Defesa**: cada 2 pontos de defesa reduzem 1 de dano recebido; o dano
   mínimo é sempre 1. A defesa do player = equipamento + talentos + buffs.
+  Depois da defesa entra a **resistência a dano** de alguns lendários
+  (ex.: −6%), com **teto de 60%**.
+- **Efeitos de lendário** (v7): golpe corpo a corpo, projéteis e magias de
+  área do player passam pelos efeitos dos itens equipados — dano elemental
+  extra, queimadura/veneno (dano por segundo que **ignora a defesa**),
+  lentidão, corrente para inimigos próximos e roubo de vida (ver [Itens
+  lendários](#itens-lendários-v7)).
 - **Skill-up por uso**: cada 10 golpes que acertam, 10 magias da trilha
   `magic` ou 10 da trilha `ranged` sobem 1 nível naquela trilha (+2% de dano
   por nível). Aparece um aviso no topo ("Skill de magia subiu para 3").
@@ -446,7 +502,14 @@ morte e deixam um **corpo** com o loot já sorteado.
 3. Se a mochila estiver cheia, o que não couber **fica no corpo** (aparece
    um aviso).
 4. O corpo some **60 s** depois da morte, ou **10 s** depois de esvaziado.
-   Corpo vazio fica mais apagado.
+   Corpo vazio fica mais apagado. Corpo com **item lendário** dura
+   **300 s**; se ele sumir sem você pegar o lendário (tempo ou troca de
+   mapa), o lendário volta ao sorteio — não se perde.
+5. **Loot por região** (v7): além do loot fixo do mob (`mobs.json`), o
+   corpo recebe o loot extra do **tier** da região (ouro, poções, às vezes
+   um equipamento raro e, bem raramente, um lendário do bioma). Matar mob
+   **acima do seu level** aumenta ouro, chance de item e chance de raro/
+   lendário (até +150%).
 
 ## Equipamento e aparência
 
@@ -461,6 +524,8 @@ mágico".
   e a **comparação** com o que está equipado (ver abaixo).
 - Itens de outra classe podem ser comprados/vendidos, mas não equipados (na
   loja aparecem em cinza com "(outra classe)").
+- **Nenhum item exige level** para equipar (só a classe). Quem sobrevive
+  numa área alta pode sair com um item muito acima do próprio level.
 - **O equipamento aparece no personagem**: o player é desenhado em camadas
   (paper doll PixelLab: corpo base + calça/botas + uma camada por peça) —
   trocar de arma, armadura, elmo ou escudo muda o visual na hora. Sem
@@ -510,7 +575,9 @@ foco do controle) aparece em dois lugares com o mesmo texto:
 O texto mostra, nesta ordem:
 
 1. **Nome na cor da raridade**: Comum (marrom-escuro), Incomum (verde),
-   Raro (azul), Épico (roxo), Missão (dourado). A raridade vem do campo
+   Raro (azul), Épico (roxo), Missão (dourado), **Lendário (laranja**, v7 —
+   também a borda do slot e o bioma de origem; o tooltip lista os efeitos
+   com ◆ e termina com "Único"). A raridade vem do campo
    opcional `tier` do `items.json`; sem ele, sai do valor (`value` ≤ 50
    comum, ≤ 200 incomum, ≤ 500 raro, acima disso épico; itens de quest =
    Missão).
@@ -546,6 +613,9 @@ O texto mostra, nesta ordem:
 
 - **Venda**: qualquer loja compra seus itens por **50% do valor** (`value`
   em `items.json`). Itens de quest e ouro não podem ser vendidos.
+  ⚠️ **Lendários podem ser vendidos e a loja ainda não pede
+  confirmação**: um clique em "Vender" e ele se vai — e, como é único,
+  **não cai de novo** naquele save.
 
 ## O mapa
 
@@ -580,9 +650,10 @@ O texto mostra, nesta ordem:
 |---|---|---|
 | Entrada | Cemitério, noroeste da cidade | Nordeste, além da floresta |
 | Mobs | Esqueleto, Morcego, Slime | Goblin, Goblin Arqueiro, Orc, Xamã Orc, Troll das Cavernas (elite) |
-| Chefe | **Guerreiro Esqueleto** (Nv 5) | **Necromante** (Nv 10) |
+| Chefe | **Guerreiro Esqueleto** (Nv 12–14) | **Necromante** (Nv 20–22) |
 | Recompensa | Baú da Cripta | Tesouro da Caverna |
-| Level sugerido | ~5 | ~9–10 |
+| Faixa de level (v7) | 5–7 na entrada, 7–9 no fundo, 12–14 na sala do chefe | 12–13 na entrada, 13–16 nas galerias, 20–22 no santuário |
+| Level sugerido | ~7–10 (chefe: ~12) | ~14–16 (chefe: ~20) |
 
 - Cada dungeon tem salas ligadas por corredores; o chefe fica na **última
   sala**, com o baú ao lado e uma **escada de saída** direto para a cidade.
@@ -668,7 +739,7 @@ Dicas:
 |---|---|
 | Superior esquerdo | HP, Mana, Stamina, Level/XP e Ouro (sobre um painel de madeira escura) |
 | Superior direito | **Minimapa** e, abaixo dele, o **tracker de quests** |
-| Topo central | **Barra do chefe** (nome, nível e vida) quando você está lutando com um chefe; avisos curtos ("toasts") logo abaixo |
+| Topo central | **Barra do chefe** (nome, nível e vida) quando você está lutando com um chefe; avisos curtos ("toasts") logo abaixo; **aviso vermelho** "Região perigosa: … (Nv X–Y)" ao entrar numa região muito acima do seu level (v7) |
 | Parte inferior | Barra de magias com 5 slots: tecla e botão do controle, ícone, nome, custo e recarga. Slot vazio = "—" |
 | Sobre os inimigos | **Placa** com nome, nível e vida |
 | Sobre os NPCs | "!" (quest disponível) ou "?" (entregar/falar) |
@@ -685,6 +756,8 @@ oculto):
 
 - Aparecem quando o mob está ferido, perto de você (~180 px) ou com o mouse
   em cima. Chefes mostram a placa sempre.
+- O **nível** da placa é o level real do mob (v7: sorteado na faixa da
+  região), não o level base do `mobs.json`.
 - **Cor do nome** = dificuldade comparando o level do mob com o seu:
 
   | Diferença (mob − você) | Cor |
@@ -703,22 +776,98 @@ oculto):
 Definidos em `data/mobs.json`; os spawners ficam nas cenas
 `scenes/world/world_<mapa>.tscn`. Respawn em [Dungeons e chefes](#dungeons-e-chefes).
 
-| Mob | Nv | Rank | HP | Dano | XP | Onde | Observação | Loot |
+**v7**: HP, dano e XP da tabela valem **no level base** (coluna "Nv
+base"). No jogo cada mob nasce com o level da região onde está (ver
+[Regiões e level dos mobs](#regiões-e-level-dos-mobs-v7)) e esses números
+sobem ou descem pela fórmula. Ex.: um Goblin (base 6) no Acampamento
+Goblin (nv 4–6) nasce entre nv 4 e 6; um Esqueleto na sala do chefe da
+Cripta (nv 12–14) é bem mais forte que o da entrada (nv 5–7).
+
+| Mob | Nv base | Rank | HP | Dano | XP | Onde | Observação | Loot fixo |
 |---|---|---|---|---|---|---|---|---|
 | Rato | 1 | normal | 30 | 4 | 25 | clareira sul | — | Cauda de Rato, 5 ouro |
 | Morcego | 2 | normal | 22 | 3 | 18 | sudoeste, cemitério; Cripta | rápido | Asa de Morcego (60%), 3 ouro |
 | Slime | 2 | normal | 45 | 5 | 30 | sudoeste; Cripta | lento | Gel de Slime (70%), Erva Curativa (50%), 4 ouro |
 | Aranha | 2 | normal | 40 | 5 | 35 | norte, oeste, sudeste | — | Seda de Aranha, 6 ouro |
 | Lobo | 3 | normal | 80 | 9 | 70 | clareira norte | — | Pele de Lobo, 12 ouro |
-| Goblin | 4 | normal | 60 | 7 | 50 | nordeste, sudeste; Caverna | — | Orelha de Goblin, 10 ouro, Gorro de Couro (5%) |
-| Goblin Arqueiro | 5 | normal | 45 | 6 | 60 | nordeste; Caverna | **atira à distância** | Orelha de Goblin, 12 ouro, Arco Curto (5%) |
-| Esqueleto | 5 | normal | 110 | 8 | 90 | cemitério (noroeste); Cripta | morto-vivo (Flecha Sagrada ×2) | Osso, 15 ouro, Escudo de Ferro (4%) |
-| Orc | 7 | normal | 160 | 13 | 150 | clareira leste; Caverna | defesa 4 | Presa de Orc, 30 ouro, Elmo de Ferro (5%), Machado de Batalha (2%) |
+| Goblin | 6 | normal | 60 | 7 | 50 | nordeste, sudeste; Caverna | — | Orelha de Goblin, 10 ouro, Gorro de Couro (5%) |
+| Goblin Arqueiro | 7 | normal | 45 | 6 | 60 | nordeste; Caverna | **atira à distância** | Orelha de Goblin, 12 ouro, Arco Curto (5%) |
+| Esqueleto | 6 | normal | 110 | 8 | 90 | cemitério (noroeste); Cripta | morto-vivo (Flecha Sagrada ×2) | Osso, 15 ouro, Escudo de Ferro (4%) |
+| Orc | 9 | normal | 160 | 13 | 150 | clareira leste; Caverna | defesa 4 | Presa de Orc, 30 ouro, Elmo de Ferro (5%), Machado de Batalha (2%) |
 | Troll | 8 | **elite** | 250 | 18 | 220 | clareira leste | — | Couro de Troll, 50 ouro, Amuleto Perdido (só durante a quest) |
-| Xamã Orc | 8 | normal | 140 | 14 | 180 | Caverna | **atira bolas de fogo**, defesa 2 | Presa de Orc, 35 ouro, Poção de Mana (15%) |
-| Troll das Cavernas | 9 | **elite** | 520 | 24 | 450 | Caverna | defesa 6 | 2 Couro de Troll, 80 ouro, Poção de Cura (30%), Armadura de Placas (3%) |
-| Guerreiro Esqueleto | 5 | **chefe** | 480 | 12 | 700 | Cripta (sala final) | defesa 5, fúria < 50%, invoca esqueletos | 3 Osso, 90 ouro, Escudo de Ferro (25%), Cota de Malha (15%) |
-| Necromante | 10 | **chefe** | 1400 | 20 | 2000 | Caverna (sala final) | **atira à distância**, defesa 5, fúria < 40%, invoca esqueletos | 3 Essência Sombria, 250 ouro, Cajado Arcano (25%), Arco Élfico (20%) |
+| Xamã Orc | 14 | normal | 140 | 14 | 180 | Caverna | **atira bolas de fogo**, defesa 2 | Presa de Orc, 35 ouro, Poção de Mana (15%) |
+| Troll das Cavernas | 15 | **elite** | 520 | 24 | 450 | Caverna | defesa 6 | 2 Couro de Troll, 80 ouro, Poção de Cura (30%), Armadura de Placas (3%) |
+| Guerreiro Esqueleto | 13 | **chefe** | 480 | 12 | 700 | Cripta (sala final) | defesa 5, fúria < 50%, invoca esqueletos | 3 Osso, 90 ouro, Escudo de Ferro (25%), Cota de Malha (15%) |
+| Necromante | 21 | **chefe** | 1400 | 20 | 2000 | Caverna (sala final) | **atira à distância**, defesa 5, fúria < 40%, invoca esqueletos | 3 Essência Sombria, 250 ouro, Cajado Arcano (25%), Arco Élfico (20%) |
+
+O respawn automático ainda usa o **level base** (não o sorteado).
+
+## Regiões e level dos mobs (v7)
+
+O mundo é dividido em **regiões** (`data/regions.json`): retângulos de
+tiles em cada mapa, cada um com nome, bioma, **faixa de level** e **tier
+de loot** (1–5). Hoje existem só os 3 mapas atuais (o mundo grande vem na
+parte 2):
+
+| Mapa | Regiões (faixa de level · tier) |
+|---|---|
+| Cidade/floresta | Dentro das muralhas (**zona segura**, sem aviso) · Clareira dos Ratos 1–2 · Brejo do Sudoeste 2–3 · Matagal do Oeste 2–3 · Bosque dos Lobos 2–4 · Margem do Sudeste 3–5 · Acampamento Goblin 4–6 · Cemitério Esquecido 4–6 · Covil do Troll 6–8 (tier 2) · resto do mapa (Arredores) 1–3 — tier 1 salvo indicado |
+| Cripta | Cripta 5–7 · Profundezas 7–9 (tier 2) · Câmara do Guardião 12–14 (tier 3) |
+| Caverna | Caverna 12–13 · Salão dos Orcs 13–15 · Galerias do Nordeste 14–15 · Toca do Troll das Cavernas 15–16 (tier 3) · Santuário do Necromante 20–22 (tier 4) |
+
+- **Level do mob**: ao nascer, o spawner sorteia um level na faixa da
+  região onde ele está. HP, dano e XP crescem ~5% por level nos níveis
+  baixos e bem mais rápido nos altos (um mob nv 60 mata um nv 10 em poucos
+  golpes); a velocidade quase não muda. Detalhes da fórmula em
+  [`docs/architecture.md`](docs/architecture.md#regiões-e-level-dos-mobs-v7).
+- **Aviso vermelho**: entrar numa região cujo level **mínimo** está **4
+  ou mais** acima do seu mostra "Região perigosa: <nome> (Nv X–Y)" no
+  topo. Não bloqueia — passar correndo por uma área alta é permitido (e
+  pode render um item muito forte). A mesma região só avisa de novo após
+  60 s.
+- **Tier de loot**: cada tier soma ao corpo ouro e uma tabela própria de
+  itens (tier 1 = poções e peças simples; tier 4–5 = armaduras/armas das
+  dungeons; tier 5 = cataclismo, para a parte 2). No loot do tier, mob
+  **elite** dá ×2,5 de ouro, +1 sorteio de item e ×3 de chance de
+  lendário; **chefe** ×6, +2 sorteios e ×15.
+
+## Itens lendários (v7)
+
+15 itens **únicos** (3 por bioma), com nome e borda **laranja**. Cada um
+só existe **uma vez por save**: depois que caiu, não cai de novo (salvo se
+o corpo sumir sem você pegar — aí ele volta ao sorteio). Nenhum exige
+level. Hoje só os **de floresta** podem cair (os arredores da cidade são
+bioma floresta e a Cripta e a Caverna usam `loot_biome` floresta); os
+outros biomas chegam com o mundo grande (parte 2).
+
+| Lendário | Bioma | Slot | Classe | Bônus | Efeitos |
+|---|---|---|---|---|---|
+| Presa-de-Espinho | Floresta | Arma | Cav., Pal. | Ataque 18 | +20% dano de veneno; 35%: envenena (3/s por 4 s) |
+| Arco do Ancião do Bosque | Floresta | Arma | Pal. | Ataque 15 (dist.), Poder mágico 4 | +15% dano de veneno; 30%: lentidão −30% por 2 s |
+| Coroa do Druida Esquecido | Floresta | Elmo | Mago | Defesa 3, Poder mágico 5 | Regeneração +1 HP/s e +1 mana/s |
+| Cajado do Chamador de Tempestades | Planícies | Arma | Mago | Ataque 3, Poder mágico 17 | +25% dano de raio; 35%: corrente salta para 2 inimigos (50% do dano) |
+| Égide da Aurora | Planícies | Escudo | Cav., Pal. | Defesa 8 | Resistência a dano +6%, +0,5 HP/s (cor sagrada) |
+| Cota do Corredor do Vento | Planícies | Armadura | Pal. | Defesa 12, Poder mágico 3 | Velocidade +12%, vigor +3/s |
+| Cimitarra do Sol Escaldante | Deserto | Arma | Cav. | Ataque 20 | +25% dano de fogo; 40%: queima (5/s por 3 s) |
+| Arco da Víbora das Dunas | Deserto | Arma | Pal. | Ataque 17 (dist.), Poder mágico 3 | +20% dano de veneno; 35%: envenena (4/s por 4 s); rouba 4% como vida |
+| Manto do Rei das Areias | Deserto | Armadura | Mago | Defesa 7, Poder mágico 9 | +10% dano de fogo; +1,5 mana/s; dano mágico +8% |
+| Machado Mordida-de-Gelo | Neve | Arma | Cav. | Ataque 22 | +25% dano de gelo; 50%: lentidão −45% por 2,5 s |
+| Cajado do Coração Glacial | Neve | Arma | Mago | Ataque 3, Poder mágico 20 | +25% dano de gelo; 40%: lentidão −40% por 2 s |
+| Elmo do Guardião do Inverno | Neve | Elmo | Cav., Pal. | Defesa 6 | Vida máxima +30, resistência a dano +6% |
+| Espadão da Queda Estelar | Cataclismo | Arma | Cav. | Ataque 28 | +30% dano de fogo; 50%: queima (8/s por 3 s); rouba 6% como vida; crítico +6% |
+| Cajado do Olho do Vazio | Cataclismo | Arma | Mago | Ataque 4, Poder mágico 25 | +30% dano de sombra; 30%: corrente para 3 inimigos (40%); rouba 5% como vida |
+| Couraça do Coração da Cratera | Cataclismo | Armadura | todas | Defesa 18, Poder mágico 4 | Resistência a dano +12%, +2 HP/s, vida máxima +40 |
+
+- **Elemental**: dano extra (% do golpe) e cor do elemento no golpe, no
+  projétil, na faísca e no número de dano.
+- **Queimadura/veneno**: dano por segundo que **ignora a defesa** do alvo.
+- **Passivos** (regeneração, velocidade, resistência, vida máxima…) valem
+  enquanto o item está equipado. A resistência a dano somada tem teto de
+  60%.
+- Os efeitos valem no golpe corpo a corpo, nos projéteis (magias e
+  flechas) e nas **magias de área** do player.
+- A arte (ícone e camada no boneco) foi feita **por código** a partir das
+  armas/armaduras existentes, sem gastar gerações.
 
 ## Save / Load
 
@@ -729,8 +878,10 @@ Definidos em `data/mobs.json`; os spawners ficam nas cenas
   legível.
 - O save guarda: classe, **aparência** (pele/cabelo/roupa), **mapa atual** e posição (sempre o centro do tile), HP/mana/stamina, XP/level,
   skills, inventário + ouro, equipamento, barra de magias, **talentos e
-  pontos livres**, estado de todas as quests, flags, **baús abertos** e
-  **chefes derrotados**.
+  pontos livres**, estado de todas as quests, flags, **baús abertos**,
+  **chefes derrotados** e (v7) os **lendários já encontrados**. Save
+  antigo sem esse campo = nenhum lendário encontrado. Lendário que ainda
+  está num corpo (não pego) não conta como encontrado no save.
 - **Não** guarda: mobs vivos e corpos (renascem/somem), cooldowns e buffs, e
   itens que estavam no chão (as ervas voltam ao reabrir o jogo).
 - Saves antigos (de antes dos talentos) carregam normalmente: você recebe
@@ -785,6 +936,24 @@ Definidos em `data/mobs.json`; os spawners ficam nas cenas
 - Se faltar o PNG de algo (ex.: mob novo), o jogo usa um retângulo colorido
   no lugar — nada quebra.
 
+## Checagens automáticas
+
+Scripts headless em `tools/` que jogam/inspecionam o jogo sem abrir janela
+e saem com código 0 (ok) ou 1 (falhou). Comandos completos, com o
+`APPDATA` isolado para **não tocar no seu save**, em
+[`docs/adding_content.md`](docs/adding_content.md#rodar-as-validações-headless).
+Resultado na entrega da v7 parte 1 (todas com **0 falhas**):
+
+| Checagem | O que confere | Resultado |
+|---|---|---|
+| `check_tile_collisions.gd` | NPCs, spawners, baús e escadas no centro de tile livre, fora da zona segura | 0 problemas |
+| `check_paperdoll.gd` | camadas do paper doll de todo item (inclusive lendários) | ok |
+| `check_journey_v5.gd` | as 3 classes jogam cidade → Cripta → Caverna, save/load, chefes | 1041 ok |
+| `check_appearance_v6.gd` | criador de personagem e save antigo v1 | 171 ok |
+| `check_regions_v7.gd` | regiões, level/escala dos mobs, loot por tier, aviso, F11 | 279 ok |
+| `check_legendaries_v7.gd` | os 15 lendários: esquema, arte, efeitos, único por save | 406 ok |
+| `check_v7_integration.gd` | regiões × lendários no jogo real (drop, corpo, save, magia de área, loja) | 52 ok |
+
 ## Estrutura do projeto
 
 ```
@@ -798,8 +967,9 @@ scenes/          Cenas .tscn (+ scripts de cena: player.gd, main.gd, UI)
                  loot, árvore de talentos, level-up, seleção de classe; helpers
                  UIPause, UIFocus, ItemInfo/ItemDetails/ItemButton/ItemLabel
 scripts/
-  globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem) + SpriteLookup
-  combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse
+  globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem,
+                 LegendaryRegistry, WorldRegions) + SpriteLookup
+  combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse, ItemEffects
   inventory/     Inventory, Equipment, ItemPickup
   enemies/       Enemy (IA)
   npcs/          NPC
@@ -808,8 +978,8 @@ scripts/
   visual/        CharacterVisual (paper doll das sheets PixelLab + fallback) e LpcAppearance
   vfx/           VFX (autoload): efeitos, auras, números de dano, tremor
 data/            JSON de conteúdo (items, mobs, spells, perks, quests, dialogues,
-                 shops, classes, chests, appearance, vfx, character_options)
-                 + debug.json (modo de teste)
+                 shops, classes, chests, appearance, vfx, character_options,
+                 regions, loot_tiers) + debug.json (modo de teste)
 assets/          chars/ (sheets PixelLab dos personagens), sprites/ (ícones,
                  projéteis, fallbacks), tiles/ (atlas + fontes PixelLab em src_v6/),
                  shaders/ (troca de paleta), ui/ (tema, texturas, fontes),
@@ -826,8 +996,10 @@ Documentação:
   (itens, mobs, magias, talentos, aparência, mapas/dungeons, baús, quests,
   input, validações).
 - [`docs/devlog.md`](docs/devlog.md) — histórico do desenvolvimento e decisões.
-- [`docs/roadmap_v6.md`](docs/roadmap_v6.md) — contrato e status da rodada v6
-  (rodadas anteriores: [`roadmap_v5.md`](docs/roadmap_v5.md),
+- [`docs/roadmap_v7.md`](docs/roadmap_v7.md) — plano da v7 (mundo grande,
+  biomas, level por área, lendários) e status da parte 1
+  (rodadas anteriores: [`roadmap_v6.md`](docs/roadmap_v6.md),
+  [`roadmap_v5.md`](docs/roadmap_v5.md),
   [`roadmap_v4.md`](docs/roadmap_v4.md),
   [`roadmap_v3.md`](docs/roadmap_v3.md), [`roadmap_v2.md`](docs/roadmap_v2.md)).
 - [`assets/CREDITS.md`](assets/CREDITS.md) — origem e licença de cada asset.
@@ -862,6 +1034,11 @@ Documentação:
       troca de paleta), tiles do mapa PixelLab, armas com ângulo suave,
       escudo de perfil e corda do arco, mobs e ícones corrigidos por código,
       números de dano acima da cabeça, modo de teste (F10)
+    - ✅ 10h — Rodada v7, parte 1 (fundação): regiões com faixa de level,
+      mob com level próprio e escala por fórmula, loot por tier, aviso de
+      região perigosa, F11, 15 lendários únicos com efeitos elementais
+    - ⏳ 10i — Rodada v7, partes 2–5: mundo grande com 5 biomas, mobs e
+      dungeons por bioma, vida nas cidades (ver `docs/roadmap_v7.md`)
 
 ## Solução de problemas
 
@@ -871,7 +1048,8 @@ Documentação:
 - **Erro de autoload**: confirme em *Project Settings → Globals → Autoload*
   que `GameState`, `EventBus`, `ItemDB`, `MobDB`, `DialogueDB`, `ShopDB`,
   `QuestDB`, `QuestLog`, `SpellDB`, `PlayerClassDB`, `SaveSystem`,
-  `PerkSystem`, `WorldManager`, `Grid` e `VFX` estão registrados.
+  `PerkSystem`, `WorldManager`, `Grid`, `VFX`, `LegendaryRegistry` e
+  `WorldRegions` estão registrados.
 - **Erros do tema na primeira importação** (`medieval_theme.tres` sem
   textura/fonte) logo depois de clonar: o tema foi lido antes de as
   texturas serem importadas. Rode o import (ou abra o editor) **de novo** —
@@ -895,8 +1073,16 @@ Documentação:
 - **Escolhi uma cor e ela quase não aparece**: a armadura inicial cobre a
   túnica e o elmo/gorro cobre o cabelo; tire a peça no inventário para ver.
   Peças equipadas nunca mudam de cor.
-- **Começou com 100000 de ouro / F10 dá ouro**: é o modo de teste
-  (`data/debug.json`, `"enabled": true`). Troque para `false`.
+- **Começou com 100000 de ouro / F10 dá ouro / F11 sobe level**: é o
+  modo de teste (`data/debug.json`, `"enabled": true`). Troque para
+  `false`.
+- **Mob com o mesmo nome muito mais forte que o normal**: é o level da
+  região (v7). Veja o nível na placa; a sala do chefe e as partes fundas
+  das dungeons têm faixa bem mais alta.
+- **Nunca cai lendário**: é raro de propósito (0,03% a 1,2% por mob,
+  conforme o tier) e cada um só cai uma vez por save. Hoje só caem os de
+  floresta. Para testar, ver [Testar a
+  v7](#testar-a-v7-regiões-aviso-e-lendários).
 - **Save sumiu depois de rodar testes**: os testes/validações headless usam
   a mesma pasta `user://` do jogo. Rode-os sempre com `APPDATA` isolado
   (ver [`docs/adding_content.md`](docs/adding_content.md#rodar-as-validações-headless))
