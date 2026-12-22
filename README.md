@@ -126,6 +126,10 @@ $godot = "C:\Users\eduar\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-st
   $env:TIBIA_SAVE_PATH = "C:/temp/teste_v6/"
   & $godot --path . -e
   ```
+- Alternativa sem terminal: no editor, Projeto → Configurações do Projeto →
+  ligue "Avançado" → Editor → Run → **Main Run Args** e escreva
+  `-- --save-path=C:/temp/teste_v6/`. Vale para todo F5 até você apagar o
+  campo (lembre de apagar para voltar a usar o save normal).
 - Detalhes (prioridade argumento → variável → padrão) em
   [`docs/adding_content.md`](docs/adding_content.md#rodar-as-validações-headless).
 

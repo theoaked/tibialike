@@ -811,10 +811,10 @@ Todos na `main` local, sem push:
 ### QA
 
 Checagem visual de cada classe (criador, retratos, paper doll), do mapa
-novo e dos mobs corrigidos. Checagens previstas no contrato, sempre com
+novo e dos mobs corrigidos. Checagens (todas passaram na `main`), sempre com
 save isolado: `--import` 2×, `--quit-after 600`,
 `check_tile_collisions.gd`, `check_paperdoll.gd`, `check_journey_v5.gd`,
-mais o `check_appearance_v6.gd` do agente C. Correções do QA: retratos dos cards
+mais o `check_appearance_v6.gd` do agente C — jornada 1026 ok, aparência 171 ok, paper doll ok, colisões 0, todas com 0 falhas. Correções do QA: retratos dos cards
 com o paper doll (`6d6686d`), cabelo sem os 53 pixels brancos soltos
 (`50946ee`, nova correção `hair` no `fix_sheets_v6.py`), nicho com caveira
 raro na Cripta (`115fd4f`) e número de dano acima da placa + nomes de NPC
