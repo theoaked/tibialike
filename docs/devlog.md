@@ -381,7 +381,7 @@ agentes:
 | **U — UI** | tema medieval (texturas, fontes, `.tres` gerados), `UIPause`, foco/scroll da loja, `ItemDB.describe`/comparação, tooltip rico e painel de detalhes, descrições dos itens | `scenes/ui/**` (HUD/minimapa/placas só recebem o tema), `assets/ui/**`, `[gui]` do `project.godot`, texto do `item_db.gd`, `description` do `items.json` | `85aba29`, `85574bd`, `142a612`, `e66621d` |
 | **V — Efeitos visuais** | autoload `VFX`, `data/vfx.json`, texturas de partícula, efeitos em todas as magias/projéteis/golpe/chefes, números de dano, tremor | `scripts/vfx/**`, `assets/vfx/**`, partes visuais de `spell_caster.gd`/`projectile.gd`/`melee_fx.gd`, campo `vfx` do `spells.json` | `d86645c`, `7b64295`, `eaa000c`, `97e0483`, `661412b` |
 
-Depois: **QA** (em andamento enquanto este texto era escrito) e
+Depois: **QA** (commits `9371544`, `c34690f`, `868ebea`) e
 **Documentação** (este texto e os commits `docs: ...`).
 
 ### Ordem de merge
@@ -471,9 +471,9 @@ Do menos para o mais dependente: **U → G → V**.
   recuperar. **Daqui em diante**: todo teste roda com a variável
   `APPDATA` apontando para uma pasta descartável (receita em
   `docs/adding_content.md` → Validações), cada agente com a sua; e o QA
-  está adicionando um **caminho de save alternativo por
-  argumento/variável**, para o jogo nunca precisar tocar o save real
-  durante testes.
+  adicionou um **caminho de save alternativo** (`--save-path=` ou
+  `TIBIA_SAVE_PATH`): as suítes se recusam a rodar se estiverem no save
+  padrão.
 - **A primeira `--import` depois de clonar mostra erros do tema.** O
   `medieval_theme.tres` aponta para PNGs/fontes que ainda não foram
   importados quando ele é lido. Rodar a importação de novo resolve; não é
@@ -509,14 +509,21 @@ Do menos para o mais dependente: **U → G → V**.
 - **Nenhum item usa `tier`** ainda: toda raridade vem do `value`.
 - **Teto de 140 efeitos**: em lutas muito grandes, efeitos novos podem
   não aparecer (proposital).
-- **QA pós-merge em andamento** enquanto este devlog era escrito
-  (inclusive o caminho de save alternativo).
+- **QA pós-merge**: nenhum bug real de integração. Entregou o save
+  alternativo, o dano atrasado do Meteoro/Chuva de Flechas
+  (`impact_delay`), removeu o `MeleeArea`, declarou
+  `game/vfx/screen_shake` no projeto e criou a `journey_v4` (102
+  checagens). Todas as suítes passaram (grade 58, integração 109,
+  jornada v3 152, sistemas 109, mundo 49, UI 63, VFX 60, HUD 25,
+  jornada v4 102). Pequenas pendências: a barra de magias não se
+  atualiza se o código chamar `SpellCaster.set_loadout` direto (pelo
+  jogo funciona); nome de NPC parcialmente atrás da barra de magias;
+  lacaio logo acima do chefe fica meio escondido pelo sprite dele.
 
 ## Próximos passos
 
-1. **Save seguro para testes** — caminho de save por argumento/variável
-   (em andamento no QA da v4) e **múltiplos saves** com slot picker na
-   tela inicial.
+1. **Múltiplos saves** com slot picker na tela inicial (o save
+   alternativo para testes já existe).
 2. **Penalidade de morte** — perder parte do XP/ouro ou deixar um corpo do
    player para recuperar (estilo Tibia).
 3. **Feedback** — ícones de buff/lentidão na HUD, painel de skills, sons.

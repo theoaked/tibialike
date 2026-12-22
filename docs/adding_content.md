@@ -1262,9 +1262,18 @@ Observações:
   `Get-ChildItem "$env:APPDATA\Godot\app_userdata\TibiaLikeRPG"`. Para
   começar do zero, apague essa pasta (é descartável).
 - Agentes/scripts automáticos devem **sempre** isolar o `APPDATA` (cada
-  um com a sua pasta). O QA da v4 está adicionando também um caminho de
-  save alternativo por argumento/variável; quando entrar, ele será
-  documentado aqui.
+  um com a sua pasta) **e** usar o save alternativo:
+  - Argumento (depois do `--`): `--save-path=<caminho>`. Ex.:
+    `& $godot --path . -- --save-path=C:/temp/qa/save.json`, ou numa
+    suíte: `& $godot --headless --path . --script res://_tmp/x.gd -- --save-path=C:/temp/qa/`
+  - Variável de ambiente: `$env:TIBIA_SAVE_PATH = "C:/temp/qa/"`.
+  - Prioridade: argumento → variável → padrão `user://save_slot_1.json`.
+    O caminho pode ser um arquivo `.json` ou uma pasta (aí o save fica em
+    `save_slot_1.json` dentro dela); caminho relativo é relativo a
+    `user://`. Com ele ativo, o jogo imprime
+    `SaveSystem: usando save alternativo em …`.
+  - Em testes, confira `SaveSystem.is_default_path()` e aborte se for
+    `true` (as suítes da QA fazem isso).
 - O passo 1 pode marcar vários `*.png.import` como modificados no
   `git status` só por fim de linha (CRLF/LF). Se `git diff` não mostrar
   mudança real, descarte com `git checkout -- assets`.

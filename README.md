@@ -319,9 +319,11 @@ Tudo aqui é **só visual** (não muda dano, alcance nem tempo de nada).
 - **Tremor de tela**: em críticos, Pisão, Meteoro, Nova de Gelo, Grito de
   Guerra, fúria e morte de chefe. **Para desligar**: em *Project → Project
   Settings*, ligue **Advanced Settings**, digite `game/vfx/screen_shake` no
-  campo de nova propriedade, tipo **bool**, clique **Add** e deixe
-  **desmarcado** (ou acrescente no `project.godot` a seção `[game]` com a
-  linha `vfx/screen_shake=false`). Ainda não há opção dentro do jogo.
+  filtro e **desmarque** a opção (ou, no `project.godot`, troque
+  `vfx/screen_shake=true` por `false` na seção `[game]`). Ainda não há
+  opção dentro do jogo.
+- **Meteoro e Chuva de Flechas** aplicam o dano no instante do impacto
+  visual (campo `impact_delay` em `data/spells.json`: 0,35 s e 0,3 s).
 
 ## Corpos e loot
 

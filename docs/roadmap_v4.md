@@ -3,7 +3,7 @@
 Contrato da rodada v4 (iniciada 2026-12-21). Mesmo modelo da v3: cada
 agente é dono de arquivos; fora deles, só mudanças mínimas e localizadas.
 
-**Status: ✅ entregue** (QA pós-merge em andamento) — ver [Status da
+**Status: ✅ entregue e validado pelo QA** — ver [Status da
 entrega](#status-da-entrega-2026-12-21) no fim.
 
 ## Pedidos do usuário
@@ -68,7 +68,7 @@ Depois: **QA** e **Documentação**.
 
 Rodada concluída e mesclada na `main` (merges `7dec4da` U, `bc1500d` G,
 `bf6bc6b` V — sem conflito no coordenador; o V trouxe a `main` para a
-branch dele em `97e0483`). QA pós-merge em andamento. Documentação:
+branch dele em `97e0483`). QA pós-merge: `9371544`, `c34690f`, `868ebea`. Documentação:
 README, `docs/architecture.md`, `docs/adding_content.md` e a seção
 "Rodada v4" do `docs/devlog.md`.
 
@@ -96,6 +96,6 @@ que recuam e só atiram com linha de visão, leash com tempo proporcional à
 distância.
 
 Pendências/ressalvas (detalhes no devlog): tremor sem opção dentro do
-jogo; `MeleeArea` do player sem uso; nenhum item com `tier` explícito;
-caminho de save alternativo para testes sendo feito pelo QA (lição do
-save compartilhado entre worktrees).
+jogo (só em Configurações do Projeto); nenhum item com `tier` explícito.
+Resolvidos pelo QA: `MeleeArea` removido; save alternativo para testes
+(`--save-path=` / `TIBIA_SAVE_PATH`); `impact_delay` no Meteoro/Chuva.
