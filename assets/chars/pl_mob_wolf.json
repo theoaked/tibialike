@@ -1,26 +1,26 @@
 {
-	"foot": 18.0,
+	"foot": 14.0,
 	"layers": [
 		{
 			"anims": {
 				"hurt": [
 					0,
-					608,
-					76,
+					480,
+					60,
 					8,
 					1
 				],
 				"slash": [
 					0,
-					304,
-					76,
+					240,
+					60,
 					8,
 					4
 				],
 				"walk": [
 					0,
 					0,
-					76,
+					60,
 					9,
 					4
 				]
@@ -28,5 +28,6 @@
 			"texture": "res://assets/chars/pl_mob_wolf.png",
 			"z": 0
 		}
-	]
+	],
+	"v6_fix": "v6: reduzido offline 76->60 px (porte ~40 px)"
 }

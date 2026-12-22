@@ -16,6 +16,10 @@ O visual do jogo vem de:
   mesma conta, em 2026-12-22 — `chars/pl_npc_*.png` (6 NPCs) e
   `chars/pl_mob_*.png` (14 mobs/chefes), montadas por
   `tools/build_pixellab.py`. Mesmos termos de serviço do PixelLab.
+  Na rodada v6, lobo, esqueleto, Guerreiro Esqueleto, aranha e morcego, os
+  4 ícones de arco e o ícone do Escudo Arcano foram **editados por código**
+  (`tools/fix_sheets_v6.py`: redução, troca de paleta, quadros ajustados; o
+  Escudo Arcano é desenhado do zero, CC0) — mesma origem, sem gerar nada.
 - **Mapa, projéteis e sprites estáticos de reserva** (mob/NPC sem sheet
   PixelLab, retratos da seleção de classe): **um pack CC0** (Dungeon Crawl
   Stone Soup) + alguns desenhos **procedurais**.
@@ -117,9 +121,9 @@ PixelLab (https://pixellab.ai/termsofservice).
   `4f7c2f5c-8db1-44e4-b3b5-ae8b895714f9` (lote C: arcos e escudo arcano).
 - Pós-processo: só o alfa foi binarizado (≥128 opaco, senão transparente);
   nenhum redimensionamento.
-- Os ícones antigos (DCSS / procedurais / `tools/build_item_icons_v3.py` e
-  `tools/build_spell_icons_v3.py`) foram substituídos. Rodar de novo
-  `tools/build_assets.py` ou esses scripts **sobrescreve** os ícones PixelLab.
+- Os ícones antigos (DCSS / procedurais) foram substituídos; os scripts de
+  ícones da v3 foram apagados na v6. Rodar de novo `tools/build_assets.py`
+  **sobrescreve** os ícones PixelLab.
 
 ## Interface — tema medieval (rodada v4)
 
