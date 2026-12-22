@@ -20,6 +20,12 @@ class_name EnemySpawner
 ##
 ## Grade (v4): o spawner se centraliza no tile em que está e o mob nasce no
 ## tile livre mais próximo dele (reservado pelo GridMover do mob).
+##
+## Level (v7): a cada spawn sorteia o level do mob na faixa da região onde
+## o spawner está (`WorldRegions.region_at`, data/regions.json) e pré-seta
+## `Enemy.level` (os stats escalam pela fórmula do enemy.gd). `fixed_level`
+## > 0 ignora a região. Fora de qualquer região (ou em zona segura) o mob
+## nasce no level base do mobs.json.
 
 const DEFAULT_ENEMY := preload("res://scenes/enemies/enemy.tscn")
 const BossBehavior := preload("res://scripts/world/boss_behavior.gd")
@@ -44,6 +50,11 @@ const RETURN_STUCK_TIME := 4.0
 @export var spawn_on_ready: bool = true
 ## Distância máxima (px) que o mob persegue a partir do spawner. 0 = sem leash.
 @export var leash_range: float = 360.0
+## Level fixo do mob (> 0). 0 = sorteia na faixa da região (v7).
+@export var fixed_level: int = 0
+
+## Level do último mob criado (0 = ainda nenhum).
+var last_level: int = 0
 
 var _current: Node = null
 var _timer: Timer
@@ -68,8 +79,22 @@ func _ready() -> void:
 func get_rank() -> String:
 	return String(MobDB.get_mob(mob_id).get("rank", "normal")) if not mob_id.is_empty() else "normal"
 
+## Level BASE do mob (mobs.json) — usado no tempo de respawn.
 func get_level() -> int:
 	return int(MobDB.get_mob(mob_id).get("level", 1)) if not mob_id.is_empty() else 1
+
+## Região onde o spawner está ({} = nenhuma).
+func get_region() -> Dictionary:
+	return WorldRegions.region_of_node(self)
+
+## Level para o próximo spawn: fixo, sorteado na região ou base.
+func roll_spawn_level() -> int:
+	if fixed_level > 0:
+		return fixed_level
+	var r := get_region()
+	if r.is_empty() or WorldRegions.is_safe(r):
+		return get_level()
+	return WorldRegions.roll_level(r)
 
 ## Delay efetivo de respawn (export ou automático).
 func get_respawn_delay() -> float:
@@ -96,6 +121,8 @@ func _spawn() -> void:
 	# enemy chame _apply_mob_config com o mob certo.
 	if not mob_id.is_empty():
 		_current.set("enemy_id", mob_id)
+	last_level = roll_spawn_level()
+	_current.set("level", last_level)
 	var parent := get_parent()
 	if parent == null:
 		push_error("[Spawner %s] sem parent." % name)

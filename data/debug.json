@@ -1,8 +1,9 @@
 {
-	"_doc": "Modo de teste. enabled=true: partida nova começa com start_gold de ouro e start_perk_points pontos de talento, e a tecla F10 dá mais f10_gold/f10_perk_points a qualquer momento (vale também para save já existente). Antes de distribuir o jogo, troque enabled para false.",
+	"_doc": "Modo de teste. enabled=true: partida nova começa com start_gold de ouro e start_perk_points pontos de talento, a tecla F10 dá mais f10_gold/f10_perk_points a qualquer momento (vale também para save já existente) e a tecla F11 sobe f11_levels níveis do player (para testar áreas de level alto; cada nível ganho dá o ponto de talento normal). Antes de distribuir o jogo, troque enabled para false.",
 	"enabled": true,
 	"start_gold": 100000,
 	"start_perk_points": 50,
 	"f10_gold": 10000,
-	"f10_perk_points": 10
+	"f10_perk_points": 10,
+	"f11_levels": 5
 }

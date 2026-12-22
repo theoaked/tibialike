@@ -23,6 +23,26 @@ class_name Enemy
 ## Hooks visuais (opcionais, via nó filho "Visual"): set_motion(velocity),
 ## play_attack(dir), play_shoot(dir), play_hurt(), play_death() →
 ## signal death_finished.
+##
+## LEVEL DO MOB (v7). Cada mob tem um `level` próprio. O EnemySpawner sorteia
+## o level na faixa da região (`WorldRegions`, data/regions.json) ou usa o
+## `fixed_level` dele; mob sem level pré-setado (lacaio de chefe, mob posto à
+## mão) usa o level base do mobs.json "puxado" para dentro da faixa da região
+## (clamp); fora de qualquer região = level base. Os números do mobs.json são
+## os stats NO level base (`level` do mobs.json). A escala é uma fórmula única:
+##
+##   f(L)   = 1 + 0.04·(L−1) + 0.002·(L−1)²          (f(1) = 1)
+##   razão  = f(level) / f(level_base)
+##   HP     = max_hp × razão          dano = attack_damage × razão
+##   XP     = xp_reward × razão       defesa = defense × √razão
+##   velocidade = move_speed × clamp(1 + 0.003·(level − base), 0.9, 1.15)
+##   cooldown de ataque, alcance e aggro não mudam.
+##
+## f(L): 1→1,00 | 5→1,19 | 10→1,52 | 20→2,48 | 30→3,84 | 60→10,32 | 100→24,56
+## Nos níveis baixos cresce ~5%/level (parecido com o HP do player, que sobe
+## linear por level), então luta "do mesmo level" fica parecida; o termo
+## quadrático faz um mob nv 60 matar um player nv 10 em poucos golpes.
+## Tabela de exemplo no relatório da v7 e em tools/check_regions_v7.gd.
 
 const CORPSE_SCENE := preload("res://scenes/combat/corpse.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/combat/projectile.tscn")
@@ -50,6 +70,23 @@ signal stepped(cell: Vector2i)
 @export var attack_damage: int = 4
 @export var attack_cooldown: float = 1.4
 @export var xp_reward: int = 25
+## Level real do mob (v7). 0 = automático (região/base; ver topo do script).
+## O EnemySpawner pré-seta antes do _ready.
+@export var level: int = 0
+
+## Coeficientes da fórmula de escala (ver topo do script).
+const LEVEL_LINEAR := 0.04
+const LEVEL_QUAD := 0.002
+const LEVEL_SPEED_PER := 0.003
+const LEVEL_SPEED_MIN := 0.9
+const LEVEL_SPEED_MAX := 1.15
+
+## Level base do mobs.json (onde os stats do JSON valem).
+var base_level: int = 1
+## Rank do mobs.json ("normal" | "elite" | "boss").
+var rank: String = "normal"
+## Região (WorldRegions) onde o mob nasceu ({} = nenhuma).
+var region: Dictionary = {}
 
 @onready var stats: Stats = $Stats
 @onready var hp_bar: ProgressBar = $HPBar
@@ -104,20 +141,31 @@ func _ready() -> void:
 func _apply_mob_config() -> void:
 	var mob := MobDB.get_mob(enemy_id)
 	if mob.is_empty():
+		if level <= 0:
+			level = 1
+		base_level = level
+		stats.level = level
 		return
-	move_speed = float(mob.get("move_speed", move_speed))
+	base_level = maxi(1, int(mob.get("level", 1)))
+	rank = String(mob.get("rank", "normal"))
+	_resolve_level()
+	var ratio := level_ratio(level, base_level)
+	move_speed = float(mob.get("move_speed", move_speed)) * speed_mult(level, base_level)
 	aggro_range = float(mob.get("aggro_range", aggro_range))
 	attack_range = float(mob.get("attack_range", attack_range))
-	attack_damage = int(mob.get("attack_damage", attack_damage))
+	attack_damage = maxi(1, int(round(float(mob.get("attack_damage", attack_damage)) * ratio)))
 	attack_cooldown = float(mob.get("attack_cooldown", attack_cooldown))
-	xp_reward = int(mob.get("xp_reward", xp_reward))
+	xp_reward = maxi(1, int(round(float(mob.get("xp_reward", xp_reward)) * ratio)))
 	_ranged = mob.get("ranged", {})
-	stats.defense = int(mob.get("defense", 0))
-	var max_hp_override := int(mob.get("max_hp", 0))
-	if max_hp_override > 0:
-		stats.max_hp = max_hp_override
-		stats.hp = max_hp_override
-		stats.refresh()
+	stats.defense = int(round(float(mob.get("defense", 0)) * sqrt(ratio)))
+	stats.level = level
+	var max_hp_base := int(mob.get("max_hp", 0))
+	if max_hp_base <= 0:
+		max_hp_base = stats.max_hp
+	var scaled_hp := maxi(1, int(round(max_hp_base * ratio)))
+	stats.max_hp = scaled_hp
+	stats.hp = scaled_hp
+	stats.refresh()
 	var visual: Dictionary = mob.get("visual", {})
 	if visual.has("body_color") and body:
 		var c: Array = visual["body_color"]
@@ -149,6 +197,45 @@ func _apply_mob_config() -> void:
 		hp_bar.offset_right = bar_w / 2.0
 		hp_bar.offset_top = bar_y - 4.0
 		hp_bar.offset_bottom = bar_y
+
+## Decide o level real: pré-setado (spawner) > base puxado para a faixa da
+## região > base.
+func _resolve_level() -> void:
+	region = _region_here()
+	if level > 0:
+		return
+	level = base_level
+	if not region.is_empty() and not WorldRegions.is_safe(region):
+		var r := WorldRegions.level_range(region)
+		level = clampi(base_level, r.x, r.y)
+
+func _region_here() -> Dictionary:
+	return WorldRegions.region_of_node(self)
+
+## f(L) da fórmula de escala (ver topo do script).
+static func level_factor(lv: int) -> float:
+	var n := float(maxi(1, lv) - 1)
+	return 1.0 + LEVEL_LINEAR * n + LEVEL_QUAD * n * n
+
+## Multiplicador de HP/dano/XP de um mob de level base `base` no level `lv`.
+static func level_ratio(lv: int, base: int) -> float:
+	return level_factor(lv) / level_factor(base)
+
+static func speed_mult(lv: int, base: int) -> float:
+	return clampf(1.0 + LEVEL_SPEED_PER * (lv - base), LEVEL_SPEED_MIN, LEVEL_SPEED_MAX)
+
+## Stats previstos de `mob_id` no level `lv` (UI/testes): {hp, damage, xp, defense, speed}.
+static func stats_at_level(mob_id: String, lv: int) -> Dictionary:
+	var mob := MobDB.get_mob(mob_id)
+	var base := maxi(1, int(mob.get("level", 1)))
+	var ratio := level_ratio(lv, base)
+	return {
+		"hp": maxi(1, int(round(float(mob.get("max_hp", 100)) * ratio))),
+		"damage": maxi(1, int(round(float(mob.get("attack_damage", 4)) * ratio))),
+		"xp": maxi(1, int(round(float(mob.get("xp_reward", 25)) * ratio))),
+		"defense": int(round(float(mob.get("defense", 0)) * sqrt(ratio))),
+		"speed": float(mob.get("move_speed", 60.0)) * speed_mult(lv, base),
+	}
 
 func _physics_process(delta: float) -> void:
 	if _dying:
@@ -426,7 +513,8 @@ func _finish_death(loot: Array) -> void:
 	queue_free()
 
 ## Loot do mob rolado agora: [{item_id, count}], respeitando `chance` e
-## `only_during_quest`. Entradas iguais são somadas.
+## `only_during_quest`, mais o loot do tier da região (v7). Entradas iguais
+## são somadas.
 func roll_loot() -> Array:
 	var out: Array = []
 	for entry: Dictionary in MobDB.get_loot(enemy_id):
@@ -450,4 +538,32 @@ func roll_loot() -> Array:
 				break
 		if not merged:
 			out.append({"item_id": item_id, "count": count})
+	_add_region_loot(out)
 	return out
+
+## v7: loot extra do tier da região (data/loot_tiers.json) + chance de
+## lendário do bioma (contrato com o Agente L). Bônus se o mob tem level
+## acima do player. Fora de região (ou zona segura) não soma nada.
+func _add_region_loot(out: Array) -> void:
+	if region.is_empty() or WorldRegions.is_safe(region):
+		return
+	var plv := _player_level()
+	var extra := WorldRegions.roll_tier_loot(WorldRegions.tier(region), rank, level, plv)
+	var leg := WorldRegions.roll_legendary(region, rank, level, plv)
+	if not leg.is_empty():
+		extra.append({"item_id": leg, "count": 1})
+		WorldRegions.mark_legendary_found(leg)
+	for e: Dictionary in extra:
+		var merged := false
+		for ex: Dictionary in out:
+			if ex["item_id"] == e["item_id"]:
+				ex["count"] = int(ex["count"]) + int(e["count"])
+				merged = true
+				break
+		if not merged:
+			out.append(e)
+
+func _player_level() -> int:
+	var p: Node = get_tree().get_first_node_in_group("player") if is_inside_tree() else null
+	var st: Node = p.get_node_or_null("Stats") if p else null
+	return int(st.get("level")) if st else 1
