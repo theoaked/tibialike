@@ -31,10 +31,11 @@ class_name CharacterVisual
 ## `static_scale_for_mob` (pelo `body_size` do mobs.json). O pé fica em
 ## `FOOT_Y` (perto da borda de baixo do tile; o nó pai está no centro).
 ##
-## Spritesheet pronta (`"native": true` na entrada do appearance.json, ex.
-## o cavaleiro do PixelLab): uma camada só, no mesmo formato de parte do
-## LPC (`assets/chars/sheets.json`), desenhada em escala 1:1 (ignora
-## `defaults.scale.lpc`) e sem camadas de equipamento por cima.
+## Spritesheets do PixelLab (`"native": true` na entrada do appearance.json):
+## mesmo formato de parte do LPC (`assets/chars/sheets.json`), desenhadas em
+## escala 1:1 (ignora `defaults.scale.lpc`). Paper doll: corpo base + uma
+## camada por item equipado (campo `pl` do item no appearance.json); slot
+## vazio usa `slot_defaults` da classe (roupa/cabelo iniciais).
 
 signal death_finished
 
@@ -67,7 +68,8 @@ const FLASH_TIME := 0.16
 var kind := "player"  # "player" | "enemy" | "npc"
 var body_type := "male"
 var lpc_scale := 1.0
-var native := false               # spritesheet pronta: 1:1, sem equipamento
+var native := false               # spritesheet PixelLab: 1:1, itens pelo campo "pl"
+var _slot_defaults: Dictionary = {}  # slot -> camadas quando o slot está vazio (native)
 
 var _base_layers: Array = []      # nomes de parte da aparência base
 var _equipped: Dictionary = {}    # slot -> item_id (player)
@@ -245,6 +247,7 @@ func _apply_class_entry(class_id: String) -> void:
 func _set_base(e: Dictionary) -> void:
 	body_type = String(e.get("body", "male"))
 	native = bool(e.get("native", false))
+	_slot_defaults = e.get("slot_defaults", {})
 	lpc_scale = (1.0 if native else base_scale()) * float(e.get("scale", 1.0))
 	_base_layers = e.get("layers", [])
 	_rebuild()
@@ -255,11 +258,12 @@ func _rebuild() -> void:
 	if _rig == null or _base_layers.is_empty():
 		return
 	var names: Array = _base_layers.duplicate()
-	if not native:
-		for slot in EQUIP_ORDER:
-			var item_id := String(_equipped.get(slot, ""))
-			if not item_id.is_empty():
-				names.append_array(LpcAppearance.item_layers(item_id, body_type))
+	for slot in EQUIP_ORDER:
+		var item_id := String(_equipped.get(slot, ""))
+		if native:
+			names.append_array(LpcAppearance.native_slot_layers(item_id, slot, _slot_defaults))
+		elif not item_id.is_empty():
+			names.append_array(LpcAppearance.item_layers(item_id, body_type))
 	var resolved := LpcAppearance.resolve(names, body_type)
 	if resolved.is_empty():
 		return
@@ -340,9 +344,9 @@ func _on_equipment_node_changed(eq: Node) -> void:
 # ---------------------------------------------------------------------------
 
 func _attack_anim() -> String:
-	if native:
-		return "slash"
 	var weapon := String(_equipped.get("weapon", ""))
+	if native:
+		return "slash"  # PixelLab: sem thrust (cajado também usa slash)
 	if not weapon.is_empty():
 		var a := String(LpcAppearance.entry("items", weapon).get("attack_anim", ""))
 		if not a.is_empty():
@@ -351,6 +355,9 @@ func _attack_anim() -> String:
 
 ## Alguma camada que não seja o corpo tem esta animação? (arco -> shoot)
 func _has_weapon_anim(anim: String) -> bool:
+	if native:
+		# PixelLab: precisa de arco equipado e da animação na sheet do corpo.
+		return String(_equipped.get("weapon", "")).contains("bow") and _frame_count(anim) > 1
 	for l: Dictionary in _layers:
 		var part := String(l["part"])
 		if (part.begins_with("bow") or part.begins_with("staff") or part.begins_with("sword")

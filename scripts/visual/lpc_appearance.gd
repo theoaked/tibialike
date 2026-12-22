@@ -13,9 +13,10 @@ class_name LpcAppearance
 ## que não existe é ignorada (nunca quebra o jogo).
 
 const PARTS_PATH := "res://assets/lpc/parts.json"
-## Spritesheets prontas (PixelLab), no mesmo formato de parte do LPC.
-## Geradas por `tools/build_pixellab.py`; somadas a `_parts` no carregamento.
-const SHEETS_PATH := "res://assets/chars/sheets.json"
+## Spritesheets do PixelLab, no mesmo formato de parte do LPC: um
+## `<sheet_id>.json` por sheet (gerados por `tools/build_pixellab.py`),
+## somados a `_parts` no carregamento com o nome do arquivo como id.
+const SHEETS_DIR := "res://assets/chars"
 const APPEARANCE_PATH := "res://data/appearance.json"
 
 static var _parts: Dictionary = {}
@@ -28,7 +29,9 @@ static func _ensure() -> void:
 		return
 	_loaded = true
 	_parts = _read_json(PARTS_PATH)
-	_parts.merge(_read_json(SHEETS_PATH))
+	for f in DirAccess.get_files_at(SHEETS_DIR):
+		if f.get_extension() == "json":
+			_parts[f.get_basename()] = _read_json(SHEETS_DIR.path_join(f))
 	_app = _read_json(APPEARANCE_PATH)
 
 static func _read_json(path: String) -> Dictionary:
@@ -70,6 +73,16 @@ static func item_layers(item_id: String, body: String) -> Array:
 	if e.has("layers_" + body):
 		return e["layers_" + body]
 	return e.get("layers", [])
+
+## Camadas PixelLab de um slot (personagem `native`): o campo `pl` do item
+## equipado; slot vazio (ou item sem `pl`) usa `defaults[slot]` da classe.
+static func native_slot_layers(item_id: String, slot: String, defaults: Dictionary) -> Array:
+	if not item_id.is_empty():
+		var pl: Variant = entry("items", item_id).get("pl")
+		if pl is Array and not (pl as Array).is_empty():
+			return pl
+	var d: Variant = defaults.get(slot, [])
+	return d if d is Array else []
 
 ## Converte nomes de parte em camadas renderizáveis, ordenadas por z.
 ## Cada item: {"part", "texture", "z", "anims", "foot"} — `foot` = distância
