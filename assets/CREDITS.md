@@ -16,6 +16,10 @@ O visual do jogo vem de:
   mesma conta, em 2026-12-22 — `chars/pl_npc_*.png` (6 NPCs) e
   `chars/pl_mob_*.png` (14 mobs/chefes), montadas por
   `tools/build_pixellab.py`. Mesmos termos de serviço do PixelLab.
+  Na rodada v6, lobo, esqueleto, Guerreiro Esqueleto, aranha e morcego, os
+  4 ícones de arco e o ícone do Escudo Arcano foram **editados por código**
+  (`tools/fix_sheets_v6.py`: redução, troca de paleta, quadros ajustados; o
+  Escudo Arcano é desenhado do zero, CC0) — mesma origem, sem gerar nada.
 - **Mapa, projéteis e sprites estáticos de reserva** (mob/NPC sem sheet
   PixelLab, retratos da seleção de classe): **um pack CC0** (Dungeon Crawl
   Stone Soup) + alguns desenhos **procedurais**.

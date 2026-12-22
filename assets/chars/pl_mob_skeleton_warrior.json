@@ -28,5 +28,6 @@
 			"texture": "res://assets/chars/pl_mob_skeleton_warrior.png",
 			"z": 0
 		}
-	]
+	],
+	"v6_fix": "v6: capa dessaturada; walk sul com passo e balan\u00e7o"
 }

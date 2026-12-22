@@ -865,6 +865,13 @@ Exemplo: mob `ghoul`. Custo ≈ 5–15 gerações.
 6. Importe e teste (F5 / `check_journey_v5.gd`). Registre em
    `assets/CREDITS.md`.
 
+> **Ajustes por código (v6):** `tools/fix_sheets_v6.py` corrige sheets e
+> ícones sem gerar no PixelLab (reduzir o lobo, trocar paleta, bote da
+> aranha, perfil do morcego, arcos mais grossos). Ele lê sempre a versão
+> original do git (`SRC_REV`) — rodar de novo dá o mesmo resultado. Se
+> regenerar um desses mobs no PixelLab, tire o id do `FIXES` do script
+> (senão ele volta a sobrescrever com a versão antiga corrigida).
+
 Ids compostos herdam do "parente": `skeleton_archer` sem entrada usa a de
 `skeleton`. Sem entrada nenhuma, o mob cai no sprite estático ou no
 retângulo colorido — nada quebra.
