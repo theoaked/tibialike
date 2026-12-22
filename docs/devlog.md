@@ -1030,7 +1030,7 @@ Na `main` local, sem push:
 4. `49b10a0` — hook do `MapFog` no save (coordenador); `f05b713` uid.
 5. `f55d035` — cursor do mouse visível com o jogo pausado (coordenador,
    direto na `main`).
-6. QA (`b1baed5`) + esta documentação — merge a definir pelo coordenador.
+6. QA (`b1baed5`) + esta documentação — merge merge `0f23407`.
 
 ### Gerações gastas
 
