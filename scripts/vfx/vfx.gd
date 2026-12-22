@@ -47,6 +47,11 @@ const Z_NUMBERS := 20
 ## ficavam com o número no meio do corpo.
 const NUMBER_HEIGHT := 20.0
 const NUMBER_HEAD_GAP := 4.0
+## QA v6: inimigo tem placa de nome (HUD, por cima do mundo) logo acima da
+## cabeça — ~11 px de mundo (barra + nome; chefe ~16). O número nasce acima
+## dela para não ficar escondido atrás da placa.
+const NUMBER_PLATE_GAP := 18.0
+const NUMBER_BOSS_PLATE_GAP := 23.0
 const NUMBER_STACK_TIME := 0.35
 ## "Tranco" visual do alvo atingido (px / s). Só mexe no nó `Visual`.
 const KNOCK_DIST := 3.0
@@ -516,7 +521,10 @@ func _number_height(who: Node2D) -> float:
 		if not is_nan(vt):
 			var base: Vector2 = visual.get_meta("_vfx_knock_base", visual.position)
 			vt -= visual.position.y - base.y
-			h = maxf(h, -vt + NUMBER_HEAD_GAP)
+			var gap := NUMBER_HEAD_GAP
+			if who.is_in_group("enemy"):
+				gap = NUMBER_BOSS_PLATE_GAP if who.has_node("BossBehavior") else NUMBER_PLATE_GAP
+			h = maxf(h, -vt + gap)
 	return h
 
 ## Tranco visual: empurra só o nó `Visual` alguns px pra longe da origem do

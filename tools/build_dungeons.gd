@@ -43,7 +43,10 @@ const DUNGEONS := {
 		"seed": 1301,
 		"room_shape": "rect",
 		"floor": [["crypt_floor_0", "crypt_floor_1"], [3, 1]],
-		"wall": [["crypt_wall_0", "brick_gray_0", "brick_gray_1"], [6, 1, 1]],
+		# brick_gray_1 = nicho com caveira: raro (~3% das paredes; v6 QA).
+		# Só os pesos mudam: o _pick sorteia 1 randf por célula do mesmo
+		# jeito, então chão, tochas e colisão saem idênticos.
+		"wall": [["crypt_wall_0", "brick_gray_0", "brick_gray_1"], [6, 1.75, 0.25]],
 		"torch_chance": 0.18,
 		"corner_decor": "statue",
 		# [min, max] inclusivos (células). 0 = entrada, último = chefe.

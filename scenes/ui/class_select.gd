@@ -9,7 +9,9 @@ extends CanvasLayer
 ## de cor (data/character_options.json) e uma prévia animada do boneco
 ## (andando e girando as 4 direções). A prévia segue o card em foco/sob o
 ## mouse e pode mostrar o equipamento inicial da classe. Ao escolher a
-## classe, grava a aparência em GameState (e daí no save).
+## classe, grava a aparência em GameState (e daí no save). O retrato de cada
+## card é o próprio paper doll da classe (equipamento inicial, cores
+## escolhidas), parado de frente, em 2x inteiro.
 ## Teclado/gamepad: setas/d-pad/analógico navegam (foco do Godot), Enter/
 ## Espaço/A escolhe a cor ou a classe.
 
@@ -31,6 +33,9 @@ const PREVIEW_ART_CENTER_Y := -12.0
 ## Ordem das direções da prévia (gira a cada PREVIEW_TURN s).
 const PREVIEW_DIRS := [Vector2.DOWN, Vector2.LEFT, Vector2.UP, Vector2.RIGHT]
 const PREVIEW_TURN := 1.4
+## Retrato do card: paper doll da classe em 2x (inteiro, nearest).
+const PORTRAIT_SIZE := Vector2(96, 84)
+const PORTRAIT_SCALE := 2.0
 const SWATCH_SIZE := Vector2(30, 30)
 const SWATCH_BORDER := Color("2a1d10")
 const SWATCH_SELECTED := Color("f2c14e")
@@ -45,6 +50,7 @@ var _preview_label: Label
 var _show_gear := false
 var _swatches: Dictionary = {}       # grupo -> Array[Button]
 var _value_labels: Dictionary = {}   # grupo -> Label
+var _portraits: Array[CharacterVisual] = []
 var _dir_i := 0
 var _dir_time := 0.0
 
@@ -127,14 +133,14 @@ func _build_card(class_id: String) -> Control:
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(name_l)
 
-	var portrait_tex := SpriteLookup.for_class(class_id)
-	if portrait_tex != null:
-		var portrait := TextureRect.new()
-		portrait.texture = portrait_tex
-		portrait.custom_minimum_size = Vector2(64, 64)
-		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		v.add_child(portrait)
+	# Retrato (v6): o próprio paper doll PixelLab da classe, com o
+	# equipamento inicial e a aparência escolhida, parado de frente,
+	# ampliado por inteiro (nearest global do projeto).
+	var portrait := _make_visual_holder(PORTRAIT_SIZE, PORTRAIT_SCALE)
+	v.add_child(portrait["holder"])
+	var pv: CharacterVisual = portrait["visual"]
+	_portraits.append(pv)
+	_setup_portrait.call_deferred(pv, portrait["anchor"], class_id)
 
 	var desc := Label.new()
 	desc.text = String(def.get("description", ""))
@@ -226,21 +232,11 @@ func _build_appearance_panel() -> Control:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 
-	# Prévia: Node2D dentro de um Control (a CanvasLayer desenha os dois).
-	var holder := Control.new()
-	holder.custom_minimum_size = PREVIEW_SIZE
-	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.clip_contents = true
-	v.add_child(holder)
-	_preview_anchor = Node2D.new()
-	_preview_anchor.scale = Vector2(PREVIEW_SCALE, PREVIEW_SCALE)
-	_preview_anchor.position = Vector2(PREVIEW_SIZE.x * 0.5, PREVIEW_SIZE.y * 0.5 - PREVIEW_ART_CENTER_Y * PREVIEW_SCALE)
-	holder.add_child(_preview_anchor)
-	_preview = (load("res://scripts/visual/character_visual.gd") as GDScript).new() as CharacterVisual
+	var pv := _make_visual_holder(PREVIEW_SIZE, PREVIEW_SCALE)
+	v.add_child(pv["holder"])
+	_preview_anchor = pv["anchor"]
+	_preview = pv["visual"]
 	_preview.name = "PreviewVisual"
-	_preview.auto_motion = false
-	_preview_anchor.add_child(_preview)
 	_preview_label = Label.new()
 	_preview_label.theme_type_variation = &"MutedLabel"
 	_preview_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -283,6 +279,42 @@ func _build_appearance_panel() -> Control:
 	_refresh_preview.call_deferred()  # Visual precisa do _ready antes
 	return panel
 
+## Node2D dentro de um Control (a CanvasLayer desenha os dois), com um
+## CharacterVisual parado (auto_motion off). Usado pela prévia e pelos
+## retratos dos cards. Retorna {holder, anchor, visual}.
+func _make_visual_holder(box: Vector2, zoom: float) -> Dictionary:
+	var holder := Control.new()
+	holder.custom_minimum_size = box
+	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.clip_contents = true
+	var anchor := Node2D.new()
+	anchor.scale = Vector2(zoom, zoom)
+	anchor.position = Vector2(box.x * 0.5, box.y * 0.5 - PREVIEW_ART_CENTER_Y * zoom)
+	holder.add_child(anchor)
+	var vis := (load("res://scripts/visual/character_visual.gd") as GDScript).new() as CharacterVisual
+	vis.auto_motion = false
+	anchor.add_child(vis)
+	return {"holder": holder, "anchor": anchor, "visual": vis}
+
+## Monta o retrato (depois do _ready do Visual) e centraliza a arte real
+## (topo medido por visual_top() até o pé) no quadro, em pixel inteiro.
+func _setup_portrait(pv: CharacterVisual, anchor: Node2D, class_id: String) -> void:
+	if not is_instance_valid(pv):
+		return
+	pv.set_appearance(_app)
+	pv.set_class(class_id)
+	var gear: Dictionary = {"weapon": "", "armor": "", "helmet": "", "shield": ""}
+	var start: Dictionary = PlayerClassDB.get_class_def(class_id).get("starting_equipment", {})
+	for slot in start:
+		gear[slot] = String(start[slot])
+	pv.set_equipment(gear)
+	pv.face(Vector2.DOWN)
+	var top := pv.visual_top()
+	if not is_nan(top):
+		var mid := (top + CharacterVisual.FOOT_Y) * 0.5
+		anchor.position.y = roundf(PORTRAIT_SIZE.y * 0.5 - mid * PORTRAIT_SCALE)
+
 func _on_gear_toggled(on: bool) -> void:
 	_show_gear = on
 	_refresh_preview()
@@ -293,6 +325,9 @@ func _pick(group: String, id: String) -> void:
 	_refresh_swatches()
 	if _preview:
 		_preview.set_appearance(_app)
+	for pv: CharacterVisual in _portraits:
+		if is_instance_valid(pv):
+			pv.set_appearance(_app)
 
 func _set_preview_class(class_id: String) -> void:
 	if class_id == _preview_class:

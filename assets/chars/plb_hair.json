@@ -42,5 +42,6 @@
 			"texture": "res://assets/chars/plb_hair.png",
 			"z": 13
 		}
-	]
+	],
+	"v6_fix": "v6 QA: 53 pixels quase brancos soltos removidos"
 }
