@@ -1,0 +1,33 @@
+{
+	"foot": 22.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					544,
+					68,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					272,
+					68,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					68,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_ash_troll.png",
+			"z": 0
+		}
+	],
+	"v7_variant": "v7: variante por c\u00f3digo de pl_mob_cave_troll (tools/build_variants_v7.py)"
+}

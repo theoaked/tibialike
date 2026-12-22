@@ -1,0 +1,33 @@
+{
+	"foot": 14.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					480,
+					60,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					240,
+					60,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					60,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_plains_wolf.png",
+			"z": 0
+		}
+	],
+	"v7_variant": "v7: variante por c\u00f3digo de pl_mob_wolf (tools/build_variants_v7.py)"
+}

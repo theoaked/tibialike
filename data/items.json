@@ -560,5 +560,117 @@
 		"effects": [
 			{"type": "passive", "element": "fire", "mods": {"damage_reduction_pct": 0.12, "hp_regen": 2.0, "max_hp": 40}}
 		]
+	},
+	"snow_wolf_pelt": {
+		"name": "Pele de Lobo da Neve",
+		"description": "Pelagem branca e espessa dos lobos do norte. Os peleiros das cidades geladas pagam caro por ela.",
+		"type": "misc",
+		"value": 55,
+		"stack": true
+	},
+	"jackal_pelt": {
+		"name": "Pele de Chacal",
+		"description": "Couro curto cor de areia. Os nômades fazem odres e capuzes com ele.",
+		"type": "misc",
+		"value": 35,
+		"stack": true
+	},
+	"plains_wolf_pelt": {
+		"name": "Pele de Lobo Pardo",
+		"description": "Pele parda dos lobos das planícies. Mais macia que a dos lobos da floresta.",
+		"type": "misc",
+		"value": 25,
+		"stack": true
+	},
+	"hellhound_hide": {
+		"name": "Couro Infernal",
+		"description": "Couro chamuscado que continua morno muito depois da caçada.",
+		"type": "misc",
+		"value": 85,
+		"stack": true
+	},
+	"frost_bone": {
+		"name": "Osso Gélido",
+		"description": "Osso coberto de geada que não derrete. Alquimistas do norte usam em poções de frio.",
+		"type": "misc",
+		"value": 20,
+		"stack": true
+	},
+	"sand_bone": {
+		"name": "Osso Ressecado",
+		"description": "Osso amarelado e quebradiço, polido pela areia do deserto.",
+		"type": "misc",
+		"value": 15,
+		"stack": true
+	},
+	"ash_bone": {
+		"name": "Osso Carbonizado",
+		"description": "Osso negro com veios que ainda brilham como brasa. Ferreiros da cratera disputam cada pedaço.",
+		"type": "misc",
+		"value": 35,
+		"stack": true
+	},
+	"ice_troll_hide": {
+		"name": "Couro de Troll do Gelo",
+		"description": "Couro azulado e duro como gelo velho. Vale uma fortuna nas cidades do norte.",
+		"type": "misc",
+		"value": 110,
+		"stack": true
+	},
+	"ash_troll_hide": {
+		"name": "Couro de Troll de Cinzas",
+		"description": "Couro cinzento rachado, com brasas presas nas fendas. Quente ao toque.",
+		"type": "misc",
+		"value": 145,
+		"stack": true
+	},
+	"sand_spider_silk": {
+		"name": "Seda das Areias",
+		"description": "Fios dourados e ásperos, trançados entre as dunas. Tecelões do deserto compram tudo.",
+		"type": "misc",
+		"value": 20,
+		"stack": true
+	},
+	"frost_spider_silk": {
+		"name": "Seda Gélida",
+		"description": "Teia translúcida que estala de frio. Usada em mantos que nunca encharcam.",
+		"type": "misc",
+		"value": 25,
+		"stack": true
+	},
+	"ember_bat_wing": {
+		"name": "Asa de Brasa",
+		"description": "Membrana fina que brilha em vermelho por dentro. Ótima para poções de fogo.",
+		"type": "misc",
+		"value": 30,
+		"stack": true
+	},
+	"lava_gel": {
+		"name": "Gel de Lava",
+		"description": "Gosma incandescente que queima o frasco devagar. Combustível disputado na cratera.",
+		"type": "misc",
+		"value": 35,
+		"stack": true
+	},
+	"ice_gel": {
+		"name": "Gel Congelado",
+		"description": "Gosma azulada que nunca derrete por completo. Conserva comida por semanas.",
+		"type": "misc",
+		"value": 25,
+		"stack": true
+	},
+	"desert_orc_tusk": {
+		"name": "Presa de Orc do Deserto",
+		"description": "Presa amarelada e rachada pelo sol. Os ferreiros do sul usam como cabo de adaga.",
+		"type": "misc",
+		"value": 50,
+		"stack": true
+	},
+	"plains_goblin_ear": {
+		"name": "Orelha de Goblin Pardo",
+		"description": "Orelha curtida pelo sol das planícies. Os guardas das estradas pagam por ela.",
+		"type": "misc",
+		"value": 15,
+		"stack": true
 	}
 }
