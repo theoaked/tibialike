@@ -38,6 +38,13 @@ class_name CharacterVisual
 ## item no appearance.json); slot vazio usa `slot_defaults` da classe
 ## (túnica/cabelo). Armas e escudos têm 2 camadas (frente e atrás do corpo).
 ## Checagem: tools/check_paperdoll.gd.
+##
+## Aparência (v6, criador de personagem): `appearance` = {skin, hair, outfit}
+## (ids de data/character_options.json). As camadas plb_base / plb_hair /
+## plb_tunic / plb_pants recebem o ShaderMaterial de troca de paleta
+## (`LpcAppearance.palette_material`); itens equipados nunca mudam de cor.
+## O player lê `GameState.appearance` e escuta `GameState.appearance_changed`.
+## Checagem: tools/check_appearance_v6.gd.
 
 signal death_finished
 
@@ -72,6 +79,7 @@ var body_type := "male"
 var lpc_scale := 1.0
 var native := false               # spritesheet PixelLab: 1:1, itens pelo campo "pl"
 var _slot_defaults: Dictionary = {}  # slot -> camadas quando o slot está vazio (native)
+var appearance: Dictionary = {}   # {skin, hair, outfit}; vazio = cores originais (mobs/NPCs)
 
 var _base_layers: Array = []      # nomes de parte da aparência base
 var _equipped: Dictionary = {}    # slot -> item_id (player)
@@ -116,6 +124,8 @@ func _ready() -> void:
 	_flash_color = PLAYER_FLASH if kind == "player" else MOB_FLASH
 	match kind:
 		"player":
+			appearance = GameState.appearance.duplicate()
+			GameState.appearance_changed.connect(set_appearance)
 			var cls := GameState.player_class if not GameState.player_class.is_empty() else "knight"
 			_apply_class_entry(cls)
 			EventBus.class_applied.connect(set_class)
@@ -222,6 +232,13 @@ func set_class(class_id: String) -> void:
 	if eq and eq.get("slots") is Dictionary:
 		set_equipment(eq.slots)
 
+## Cores de pele/cabelo/roupa (ver cabeçalho). Só troca o material das
+## camadas — não remonta o rig nem reinicia a animação.
+func set_appearance(app: Dictionary) -> void:
+	appearance = LpcAppearance.normalize_appearance(app)
+	for l: Dictionary in _layers:
+		(l["sprite"] as Sprite2D).material = LpcAppearance.palette_material(String(l["part"]), appearance)
+
 ## Equipamento (slot -> item_id). Camadas vêm de appearance.json/items.
 func set_equipment(equipped: Dictionary) -> void:
 	_equipped = equipped.duplicate()
@@ -298,6 +315,7 @@ func _rebuild() -> void:
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		s.region_enabled = true
 		s.centered = true
+		s.material = LpcAppearance.palette_material(String(l["part"]), appearance)
 		_rig.add_child(s)
 		_layers.append({"sprite": s, "anims": l["anims"], "part": l["part"], "texture": l["texture"]})
 	_has_lpc = true

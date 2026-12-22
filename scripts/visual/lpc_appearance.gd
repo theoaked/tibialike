@@ -144,6 +144,129 @@ static func content_top(layer: Dictionary, anim: String = "walk") -> float:
 	_top_cache[key] = top
 	return top
 
+# ---------------------------------------------------------------------------
+# Criador de personagem (v6): cores de pele/cabelo/roupa por troca de paleta
+# ---------------------------------------------------------------------------
+# Aparência = {"skin": id, "hair": id, "outfit": id} (ids de
+# data/character_options.json). Guardada em GameState.appearance e no save.
+# O CharacterVisual aplica `palette_material(part, aparência)` nas camadas
+# com regra (plb_base, plb_hair, plb_tunic, plb_pants); itens equipados não
+# têm regra, então nunca mudam de cor.
+
+const OPTIONS_PATH := "res://data/character_options.json"
+const PALETTE_SHADER_PATH := "res://assets/shaders/palette_swap.gdshader"
+## Grupos de opção, na ordem da tela de seleção.
+const APPEARANCE_GROUPS := ["skin", "hair", "outfit"]
+const MAX_STOPS := 8
+
+static var _options: Dictionary = {}
+static var _options_loaded := false
+static var _material_cache: Dictionary = {}
+static var _palette_shader: Shader
+
+static func _ensure_options() -> void:
+	if _options_loaded:
+		return
+	_options_loaded = true
+	_options = _read_json(OPTIONS_PATH)
+
+## Lista de opções de um grupo: [{id, name, swatch, ramps}], na ordem do JSON.
+static func appearance_options(group: String) -> Array:
+	_ensure_options()
+	var v: Variant = _options.get("options", {}).get(group, [])
+	return v if v is Array else []
+
+## Aparência padrão (defaults do JSON; se faltar, 1ª opção de cada grupo).
+static func default_appearance() -> Dictionary:
+	_ensure_options()
+	var d: Dictionary = _options.get("defaults", {})
+	var out := {}
+	for g in APPEARANCE_GROUPS:
+		var id := String(d.get(g, ""))
+		if appearance_option(g, id).is_empty():
+			var opts := appearance_options(g)
+			id = String(opts[0].get("id", "")) if not opts.is_empty() else ""
+		out[g] = id
+	return out
+
+## Completa/corrige uma aparência (save antigo, id removido do JSON, lixo):
+## grupo ausente ou id desconhecido vira o padrão. Nunca falha.
+static func normalize_appearance(app: Variant) -> Dictionary:
+	var out := default_appearance()
+	if app is Dictionary:
+		for g in APPEARANCE_GROUPS:
+			var id := String((app as Dictionary).get(g, ""))
+			if not appearance_option(g, id).is_empty():
+				out[g] = id
+	return out
+
+static func appearance_option(group: String, id: String) -> Dictionary:
+	if id.is_empty():
+		return {}
+	for o: Variant in appearance_options(group):
+		if o is Dictionary and String(o.get("id", "")) == id:
+			return o
+	return {}
+
+## A sheet `part` tem regra de troca de paleta?
+static func has_palette_rule(part: String) -> bool:
+	_ensure_options()
+	return (_options.get("rules", {}) as Dictionary).has(part)
+
+## Rampa de destino (cores) da sheet `part` para a aparência; [] = original.
+static func palette_ramp(part: String, app: Dictionary) -> Array:
+	for g in APPEARANCE_GROUPS:
+		var o := appearance_option(g, String(app.get(g, "")))
+		var r: Variant = o.get("ramps", {}).get(part)
+		if r is Array and not (r as Array).is_empty():
+			return r
+	return []
+
+## ShaderMaterial da troca de paleta para a sheet `part`, ou null se a sheet
+## não tem regra ou a aparência usa a cor original nela. Cacheado (um
+## material compartilhado por sheet+cor).
+static func palette_material(part: String, app: Dictionary) -> ShaderMaterial:
+	if not has_palette_rule(part):
+		return null
+	var ramp := palette_ramp(part, app)
+	var rule: Dictionary = _options["rules"][part]
+	var src: Array = rule.get("src", [])
+	if ramp.size() < 2 or ramp.size() != src.size() or src.size() > MAX_STOPS:
+		if not ramp.is_empty():
+			push_warning("character_options: rampa de %s com %d cores (src tem %d)" % [part, ramp.size(), src.size()])
+		return null
+	var key := "%s#%s" % [part, ",".join(PackedStringArray(ramp))]
+	if _material_cache.has(key):
+		return _material_cache[key]
+	if _palette_shader == null:
+		_palette_shader = load(PALETTE_SHADER_PATH) as Shader
+	if _palette_shader == null:
+		return null
+	var lums := PackedFloat32Array()
+	var dst := PackedVector3Array()
+	for i in MAX_STOPS:
+		var j := mini(i, src.size() - 1)
+		lums.append(color_luma(Color(String(src[j]))))
+		var c := Color(String(ramp[j]))
+		dst.append(Vector3(c.r, c.g, c.b))
+	var sat: Array = rule.get("sat", [0.0, 1.0])
+	var val: Array = rule.get("val", [0.0, 1.0])
+	var m := ShaderMaterial.new()
+	m.shader = _palette_shader
+	m.set_shader_parameter("hue_center", float(rule.get("hue", 0.0)))
+	m.set_shader_parameter("hue_width", float(rule.get("hue_width", 0.5)))
+	m.set_shader_parameter("sat_range", Vector2(float(sat[0]), float(sat[1])))
+	m.set_shader_parameter("val_range", Vector2(float(val[0]), float(val[1])))
+	m.set_shader_parameter("stop_count", src.size())
+	m.set_shader_parameter("src_lum", lums)
+	m.set_shader_parameter("dst", dst)
+	_material_cache[key] = m
+	return m
+
+## Luminância usada pelo shader (mesmos pesos).
+static func color_luma(c: Color) -> float:
+	return c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+
 ## Textura de cadáver: último quadro da animação "hurt" (personagem caído)
 ## de todas as camadas, já na escala do mob. Cacheado por mob_id.
 static func corpse_texture(mob_id: String) -> Texture2D:

@@ -22,7 +22,9 @@ extends Node
 
 const SAVE_PATH := "user://save_slot_1.json"
 const SAVE_FILE_NAME := "save_slot_1.json"
-const SAVE_VERSION := 1
+## Versões: 1 = até a v5; 2 = v6, com `appearance` (criador de personagem).
+## Save mais antigo carrega normalmente (sem `appearance` = aparência padrão).
+const SAVE_VERSION := 2
 const CMDLINE_ARG := "--save-path="
 const ENV_VAR := "TIBIA_SAVE_PATH"
 
@@ -71,6 +73,8 @@ func save_game() -> bool:
 	var data := {
 		"version": SAVE_VERSION,
 		"class": GameState.player_class,
+		# Cores de pele/cabelo/roupa (ids de data/character_options.json).
+		"appearance": GameState.appearance.duplicate(),
 		"player": player.serialize(),
 		"quests": QuestLog.serialize(),
 		"flags": GameState.quest_flags.duplicate(true),
@@ -97,8 +101,8 @@ func load_game() -> bool:
 		push_error("SaveSystem.load_game: JSON inválido em %s." % save_path)
 		return false
 	var data: Dictionary = parsed
-	if int(data.get("version", 0)) != SAVE_VERSION:
-		push_warning("SaveSystem.load_game: versão diferente (%s vs %s) — tentando carregar mesmo assim." % [data.get("version"), SAVE_VERSION])
+	if int(data.get("version", 0)) > SAVE_VERSION:
+		push_warning("SaveSystem.load_game: save de versão mais nova (%s vs %s) — tentando carregar mesmo assim." % [data.get("version"), SAVE_VERSION])
 	var player := _get_player()
 	if player == null:
 		push_error("SaveSystem.load_game: player não encontrado.")
@@ -110,6 +114,9 @@ func load_game() -> bool:
 	# mana/stamina cheios e ajusta max_*; em seguida deserialize sobrescreve
 	# os valores correntes (hp, mana etc) com o que foi salvo. A ordem
 	# importa porque max_hp precisa estar correto quando hp é restaurado.
+	# Aparência antes da classe: o Visual do player já remonta recolorido.
+	# Save antigo (v1) sem `appearance` = aparência padrão.
+	GameState.set_appearance(data.get("appearance", {}))
 	if data.has("class"):
 		GameState.player_class = String(data["class"])
 		if not GameState.player_class.is_empty() and player.has_method("apply_class"):
