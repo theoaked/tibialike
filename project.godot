@@ -43,6 +43,10 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 
+[game]
+
+vfx/screen_shake=true
+
 [gui]
 
 theme/custom="res://assets/ui/medieval_theme.tres"

@@ -1,9 +1,9 @@
 extends CharacterBody2D
-## Player top-down. Stats filho mantém HP/Mana/Stamina/XP. MeleeArea
-## detecta inimigos próximos para o swing. Segurar `attack` (botão esquerdo
-## / RT) mantém golpeando em cooldown enquanto houver stamina. `cast_1..5`
-## lançam as magias do SpellCaster. Equipment filho soma ataque no melee e
-## defesa no Stats. Modificadores de perks/buffs vêm do Stats (get_mod).
+## Player top-down. Stats filho mantém HP/Mana/Stamina/XP. O golpe melee
+## acerta os 3 tiles da frente (`melee_cells`, grade v4). Segurar `attack`
+## (botão esquerdo / RT) mantém golpeando em cooldown enquanto houver
+## stamina. `cast_1..5` lançam as magias do SpellCaster. Equipment filho
+## soma ataque no melee e defesa no Stats. Modificadores de perks/buffs vêm do Stats (get_mod).
 ##
 ## Mira (`get_aim_direction`): mouse se foi usado por último; senão o
 ## analógico direito (ações aim_*); senão a última direção de movimento.
@@ -61,7 +61,6 @@ signal stepped(cell: Vector2i)
 
 @onready var stats: Stats = $Stats
 @onready var inventory: Inventory = $Inventory
-@onready var melee_area: Area2D = $MeleeArea
 @onready var spell_caster: SpellCaster = $SpellCaster
 @onready var equipment: Equipment = $Equipment
 @onready var melee_fx: Node2D = $MeleeFX
@@ -193,8 +192,9 @@ func grid_sync() -> void:
 		_mover.sync()
 		velocity = Vector2.ZERO
 
-## Gamepad navegando numa UI com foco (ex: inventário aberto, que não
-## pausa): o d-pad/analógico move o foco, não o personagem.
+## Gamepad navegando numa UI com foco (ex: um botão que ficou focado fora
+## de um painel modal): o d-pad/analógico move o foco, não o personagem.
+## (Desde a v4 inventário, loja, saque etc. pausam o jogo.)
 func _pad_navigating_ui() -> bool:
 	return _aim_source == AimSource.PAD and get_viewport().gui_get_focus_owner() != null
 
