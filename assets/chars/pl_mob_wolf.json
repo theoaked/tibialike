@@ -1,0 +1,32 @@
+{
+	"foot": 18.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					608,
+					76,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					304,
+					76,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					76,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_wolf.png",
+			"z": 0
+		}
+	]
+}

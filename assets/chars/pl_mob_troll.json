@@ -1,0 +1,32 @@
+{
+	"foot": 19.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					448,
+					56,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					224,
+					56,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					56,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_troll.png",
+			"z": 0
+		}
+	]
+}

@@ -10,6 +10,10 @@ O visual do jogo vem de:
   (pixellab.ai) na conta do dono do projeto, em 2026-12-22 —
   `chars/pl_knight.png`, montada por `tools/build_pixellab.py`. Uso sujeito
   aos termos de serviço do PixelLab (https://pixellab.ai/termsofservice).
+- **NPCs, mobs e chefes (v5)**: arte própria gerada com **PixelLab** na
+  mesma conta, em 2026-12-22 — `chars/pl_npc_*.png` (6 NPCs) e
+  `chars/pl_mob_*.png` (14 mobs/chefes), montadas por
+  `tools/build_pixellab.py`. Mesmos termos de serviço do PixelLab.
 - **Mapa, ícones de item, magias, projéteis e mobs sem LPC**: **um pack CC0**
   (Dungeon Crawl Stone Soup) + alguns desenhos **procedurais**.
 - **Interface (tema medieval)**: fontes **SIL OFL 1.1** (Jersey 10 e
