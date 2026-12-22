@@ -358,8 +358,11 @@ func _attack_anim() -> String:
 ## Alguma camada que não seja o corpo tem esta animação? (arco -> shoot)
 func _has_weapon_anim(anim: String) -> bool:
 	if native:
-		# PixelLab: precisa de arco equipado e da animação na sheet do corpo.
-		return String(_equipped.get("weapon", "")).contains("bow") and _frame_count(anim) > 1
+		# PixelLab: a sheet precisa ter a animação; o player ainda precisa de
+		# arco equipado (o corpo base tem shoot, mas espada não "atira").
+		if _frame_count(anim) <= 1:
+			return false
+		return kind != "player" or String(_equipped.get("weapon", "")).contains("bow")
 	for l: Dictionary in _layers:
 		var part := String(l["part"])
 		if (part.begins_with("bow") or part.begins_with("staff") or part.begins_with("sword")
