@@ -173,3 +173,126 @@ Pendências para a parte 2:
 - Regiões dos outros biomas (deserto, planícies, neve, cataclismo) — só
   então os lendários desses biomas passam a cair.
 - Respawn usa o level base do mob, não o sorteado.
+
+---
+
+## Parte 2 — Mundo grande (contrato)
+
+Iniciada em 2026-12-22. Teto de gerações PixelLab da parte: **60** (só
+agente B). Base: `main` em `b0d1c72`.
+
+### Decisões do coordenador
+
+- **Um overworld contínuo** novo (`scenes/world/world_overworld.tscn`, id de
+  mapa `overworld`), ~**600 × 450 células** (32 px; ~2 min e 15 s para
+  atravessar de ponta a ponta a 140 px/s). Cripta e Caverna continuam mapas
+  separados ligados por `MapExit`. Dungeons novas = parte 4 (aqui só ficam
+  as **entradas reservadas**, marcadas e fechadas: "Em breve").
+- A **cidade atual vira a cidade grande da Floresta** (mesmo layout de
+  `build_town_tiles.gd`, colado no overworld com deslocamento), com as
+  entradas da Cripta e da Caverna preservadas.
+- Biomas e levels (faixa da região; sub-regiões variam dentro dela):
+
+  | Bioma | Onde | Levels | Tier | Assentamentos |
+  |---|---|---|---|---|
+  | Floresta | oeste (início) | 1–20 | 1–2 | 1 cidade grande (a atual), 3 vilarejos, 2–3 acampamentos tribais (hostis) |
+  | Planícies | centro/leste, costa leste | 10–35 | 2–3 | 2 cidades grandes (uma **portuária** na costa), 6 vilarejos |
+  | Deserto | sul | 25–50 | 3 | 1 cidade grande, 5 vilarejos, 2–3 acampamentos tribais (hostis) |
+  | Neve | norte | 40–70 | 4 | 2 cidades grandes (uma **ruína abandonada**, com mobs e sem NPCs), 3 vilarejos |
+  | Cataclismo | extremo nordeste, cratera cercada por montanhas com 1–2 passagens | 70–100 | 5 | nenhum |
+
+- Estradas ligam as cidades/vilarejos; perto das estradas o level é o mínimo
+  da faixa, longe delas sobe (explorar fora da estrada é mais perigoso).
+  Zona segura (`safe`) dentro das muralhas das cidades e no centro dos
+  vilarejos. Cidade-ruína **não** é segura.
+- Mobs desta parte: só os **existentes**, escalados pelo level da região.
+  A parte 3 troca por mobs de bioma — então cada spawner tem `mob_id` e a
+  lista de mobs por bioma/sub-região fica em **dados**
+  (`data/world_layout.json` → `biome_mobs`), não no gerador.
+- NPCs nas cidades novas = parte 5. Aqui: placa com o nome do lugar.
+
+### Tiles novos — atlas `assets/tiles/biome_tiles.png` (source id 1 do TileSet)
+
+8 colunas × 9 linhas de 32 px. **Nomes e coordenadas fixos** em
+`assets/tiles/biome_tiles.json` (criado pelo coordenador; B e G só leem):
+o agente G pinta por nome antes da arte existir; o agente B entrega a arte
+nesse layout. Colisão: `full` = tile inteiro, `obj` = caixa menor, vazio =
+livre.
+
+| Linha | Col 0–7 |
+|---|---|
+| 0 | plains_grass_0, plains_grass_1, plains_grass_2, plains_flowers, road_cobble_0, road_cobble_1, road_dirt_0, road_dirt_1 |
+| 1 | sand_0, sand_1, beach_sand, sea_shallow, sea_deep_0 (full), sea_deep_1 (full), dock_wood_0, dock_wood_1 |
+| 2 | desert_sand_0, desert_sand_1, desert_sand_2, dune_ridge, desert_rock (obj), cracked_earth, oasis_water (full), sandstone_floor |
+| 3 | sandstone_wall_0 (full), sandstone_wall_1 (full), adobe_wall_0 (full), adobe_wall_1 (full), cactus_0 (obj), cactus_1 (obj), palm_tree (obj), desert_skull |
+| 4 | snow_0, snow_1, snow_2, ice_0, frozen_water (full), snow_path, snow_rock (obj), ice_crystal (obj) |
+| 5 | snow_stone_wall_0 (full), snow_stone_wall_1 (full), timber_wall_0 (full), timber_wall_1 (full), pine_snow_0 (obj), pine_snow_1 (obj), ruin_wall_0 (full), ruin_wall_1 (full) |
+| 6 | scorched_earth_0, scorched_earth_1, ash_0, obsidian_0, obsidian_wall (full), lava (full), crystal_glow (obj), meteor_rock (obj) |
+| 7 | forest_floor_0, forest_floor_1, tall_tree_0 (obj), tall_tree_1 (obj), tribal_tent (obj), tribal_totem (obj), campfire (obj), mountain_wall (full) |
+| 8 | well (obj), market_stall (obj), signpost (obj), barrel (obj), fence_h (full), fence_v (full), house_roof_0 (full), house_roof_1 (full) |
+
+### Agente G — gerador do overworld
+
+Dono de: novo `tools/build_overworld.gd`, `scenes/world/world_overworld.tscn`
+(+ cena de tiles), `data/world_layout.json` (novo: biomas, assentamentos com
+nome/posição/tipo, estradas, entradas reservadas, `biome_mobs`),
+`data/regions.json` (regiões do overworld; manter Cripta/Caverna; migrar as
+do mapa `town`), `scripts/world/world_manager.gd`,
+`scripts/globals/save_system.gd` (migração), `scenes/world/world_town.tscn`
+(aposentar), `tools/check_tile_collisions.gd` (incluir o overworld),
+`assets/tiles/world_tileset.tres` (adicionar a source 1 com colisões lidas do
+JSON), placeholder do atlas, nova checagem `tools/check_overworld_v7.gd`.
+
+- G1. Gerador por script, determinístico (seed fixa): bordas orgânicas entre
+  biomas (ruído), estradas, rios/lagos, costa com mar a leste e sul,
+  montanhas em volta da cratera, cidades com muralha e casas, vilarejos com
+  cerca/casas, acampamentos tribais (tendas, totem, fogueira, mobs mais
+  fortes), entradas reservadas de dungeon (2–3 por bioma, marcadas).
+- G2. Se `biome_tiles.png` ainda não existir, gerar um **placeholder** por
+  código (cores chapadas por nome) no mesmo layout — B substitui depois.
+- G3. Regiões do overworld (bioma + sub-regiões: estrada, mata fechada,
+  acampamentos, ruína, cratera), `safe` nas cidades/vilarejos.
+- G4. Spawners espalhados (várias centenas), `mob_id` vindo de
+  `biome_mobs`, level pela região.
+- G5. Migração de save: mapa `town` → `overworld` na posição equivalente.
+  Player novo nasce na cidade da Floresta.
+- G6. Checagem: tamanho, toda cidade/vilarejo alcançável a pé a partir do
+  spawn (BFS), Cripta/Caverna funcionando, regiões cobrindo o mapa, nenhum
+  spawner em tile bloqueado, save antigo migrado.
+
+### Agente B — arte dos biomas (teto: 60 gerações)
+
+Dono de: `assets/tiles/biome_tiles.png`, `assets/tiles/src_biomes/`, novo
+`tools/build_biome_tiles.py`, `assets/CREDITS.md` (seção de tiles de bioma).
+
+- B1. Mesmo método do agente T da v6: `create_topdown_tileset` standard (1
+  geração) para terrenos, tiles "cheios" recortados, variações por código;
+  objetos por `create_1_direction_object` em lote (~10 gerações por lote de
+  até 64). Estilo medieval sombrio, coerente com `world_tiles.png`.
+- B2. Entregar exatamente o layout acima. Prévia: atlas ampliado e mosaico
+  por bioma com um personagem por cima.
+
+### Agente P — desempenho e mapa
+
+Dono de: `scripts/world/enemy_spawner.gd`, `scripts/globals/world_regions.gd`,
+`scenes/ui/minimap.*`, nova tela de mapa-múndi (`scenes/ui/world_map.*`,
+tecla **M**; ação no `project.godot`), `scripts/world/grid.gd` (só se
+preciso), nova checagem `tools/check_perf_v7.gd`.
+
+- P1. Spawners **dormentes** longe do player (ex.: > 40 células): não
+  instanciam mob; ao se afastar, mob fora de combate é recolhido. Respawn
+  usa o level real (pendência da parte 1).
+- P2. `WorldRegions.region_at` indexado por mapa (e grade espacial se
+  preciso) — centenas de regiões sem custo por frame.
+- P3. Minimapa num mapa de 600 × 450 (pré-render por chunk ou só a
+  vizinhança), com marcador de quest.
+- P4. Mapa-múndi (M): overworld inteiro com nomes de cidades/vilarejos,
+  biomas, posição do player e névoa de áreas visitadas (salva no save).
+  Teclado/gamepad.
+- P5. Checagem de desempenho headless: overworld com todos os spawners,
+  tempo de frame médio/máximo andando de ponta a ponta; mobs vivos limitados.
+
+### Validação (todos)
+
+Save real nunca tocado (`APPDATA=<scratch>`, `-- --save-path=<scratch>/`).
+`--import` 2×, `--quit-after 600`, todas as checagens existentes + as novas.
