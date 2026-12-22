@@ -8,7 +8,8 @@
 		"  window, time, height, drift, glow, trail, impact, shake}, shake {strength, time}, spawn {id, offset}.",
 		"radius_mult multiplica params.radius (raio da magia de area). Cores [r,g,b,a].",
 		"type trail: rastro de projetil (bloco de particulas + glow {size,color}). type aura/status: preso ao alvo (ver scripts/vfx/vfx_aura.gd).",
-		"projectiles.<fx_id>: trail/impact padrao de projeteis de inimigo (sem magia)."
+		"projectiles.<fx_id>: trail/impact padrao de projeteis de inimigo (sem magia).",
+		"v7 (lendarios, ItemEffects): hit_<elemento> = faisca do acerto elemental; burn_* = status de queimadura/veneno/sombra; chain_bolt = raio da corrente (kind bolt {width, segments, jitter, flicker, param_color}, cor em params.color); lifesteal = brilho no atacante."
 	],
 	"effects": {
 		"arcane_sigil": {
@@ -604,6 +605,83 @@
 				{"kind": "ring", "radius": 50, "from": 0.2, "color": [1.0, 0.35, 0.2, 1.0], "width": 4, "fill": 0.15, "time": 0.45},
 				{"kind": "flash", "size": 70, "color": [1.0, 0.35, 0.2, 0.7], "time": 0.4},
 				{"kind": "shake", "strength": 3.0, "time": 0.3}
+			]
+		},
+		"hit_fire": {
+			"parts": [
+				{"kind": "particles", "texture": "spark", "amount": 9, "life": 0.25, "direction": "param", "spread": 65, "speed": [60, 140], "damping": 280, "align": true, "scale": [0.3, 0.55], "color": [1, 0.6, 0.15, 1.0], "additive": true},
+				{"kind": "particles", "texture": "soft", "amount": 5, "life": 0.35, "speed": [10, 30], "gravity": [0, -30], "scale": [0.15, 0.3], "color": [1, 0.45, 0.1, 1.0], "additive": true},
+				{"kind": "flash", "size": 22, "color": [1, 0.45, 0.1,0.7], "time": 0.14}
+			]
+		},
+		"hit_ice": {
+			"parts": [
+				{"kind": "particles", "texture": "shard", "amount": 9, "life": 0.25, "direction": "param", "spread": 65, "speed": [60, 140], "damping": 280, "align": true, "scale": [0.3, 0.55], "color": [0.7, 0.95, 1, 1.0], "additive": true},
+				{"kind": "particles", "texture": "soft", "amount": 5, "life": 0.35, "speed": [10, 30], "gravity": [0, -30], "scale": [0.15, 0.3], "color": [0.55, 0.9, 1, 1.0], "additive": true},
+				{"kind": "flash", "size": 22, "color": [0.55, 0.9, 1,0.7], "time": 0.14}
+			]
+		},
+		"hit_lightning": {
+			"parts": [
+				{"kind": "particles", "texture": "spark", "amount": 9, "life": 0.25, "direction": "param", "spread": 65, "speed": [60, 140], "damping": 280, "align": true, "scale": [0.3, 0.55], "color": [0.8, 0.85, 1, 1.0], "additive": true},
+				{"kind": "particles", "texture": "soft", "amount": 5, "life": 0.35, "speed": [10, 30], "gravity": [0, -30], "scale": [0.15, 0.3], "color": [0.6, 0.7, 1, 1.0], "additive": true},
+				{"kind": "flash", "size": 22, "color": [0.6, 0.7, 1,0.7], "time": 0.14}
+			]
+		},
+		"hit_poison": {
+			"parts": [
+				{"kind": "particles", "texture": "soft", "amount": 9, "life": 0.25, "direction": "param", "spread": 65, "speed": [60, 140], "damping": 280, "align": true, "scale": [0.3, 0.55], "color": [0.6, 1, 0.3, 1.0], "additive": true},
+				{"kind": "particles", "texture": "soft", "amount": 5, "life": 0.35, "speed": [10, 30], "gravity": [0, -30], "scale": [0.15, 0.3], "color": [0.45, 0.9, 0.2, 1.0], "additive": true},
+				{"kind": "flash", "size": 22, "color": [0.45, 0.9, 0.2,0.7], "time": 0.14}
+			]
+		},
+		"hit_holy": {
+			"parts": [
+				{"kind": "particles", "texture": "star", "amount": 9, "life": 0.25, "direction": "param", "spread": 65, "speed": [60, 140], "damping": 280, "align": true, "scale": [0.3, 0.55], "color": [1, 0.92, 0.55, 1.0], "additive": true},
+				{"kind": "particles", "texture": "soft", "amount": 5, "life": 0.35, "speed": [10, 30], "gravity": [0, -30], "scale": [0.15, 0.3], "color": [1, 0.85, 0.45, 1.0], "additive": true},
+				{"kind": "flash", "size": 22, "color": [1, 0.85, 0.45,0.7], "time": 0.14}
+			]
+		},
+		"hit_shadow": {
+			"parts": [
+				{"kind": "particles", "texture": "soft", "amount": 9, "life": 0.25, "direction": "param", "spread": 65, "speed": [60, 140], "damping": 280, "align": true, "scale": [0.3, 0.55], "color": [0.75, 0.45, 1, 1.0], "additive": true},
+				{"kind": "particles", "texture": "soft", "amount": 5, "life": 0.35, "speed": [10, 30], "gravity": [0, -30], "scale": [0.15, 0.3], "color": [0.55, 0.25, 0.9, 1.0], "additive": true},
+				{"kind": "flash", "size": 22, "color": [0.55, 0.25, 0.9,0.7], "time": 0.14}
+			]
+		},
+		"burn_fire": {
+			"type": "status",
+			"color": [1, 0.55, 0.15, 0.95],
+			"tint": [1.35, 0.85, 0.6],
+			"particles": {"texture": "soft", "amount": 10, "life": 0.7, "emission": "rect", "rect": [16, 10], "offset": [0, -4], "direction": "up", "spread": 20, "speed": [10, 24], "gravity": [0, -25], "scale": [0.15, 0.3], "color": [1, 0.55, 0.15, 0.95], "additive": true}
+		},
+		"burn_poison": {
+			"type": "status",
+			"color": [0.55, 0.95, 0.3, 0.95],
+			"tint": [0.8, 1.3, 0.7],
+			"particles": {"texture": "soft", "amount": 10, "life": 0.7, "emission": "rect", "rect": [16, 10], "offset": [0, -4], "direction": "up", "spread": 20, "speed": [10, 24], "gravity": [0, -10], "scale": [0.15, 0.3], "color": [0.55, 0.95, 0.3, 0.95], "additive": true}
+		},
+		"burn_shadow": {
+			"type": "status",
+			"color": [0.7, 0.4, 1, 0.95],
+			"tint": [0.9, 0.7, 1.3],
+			"particles": {"texture": "smoke", "amount": 10, "life": 0.7, "emission": "rect", "rect": [16, 10], "offset": [0, -4], "direction": "up", "spread": 20, "speed": [10, 24], "gravity": [0, -15], "scale": [0.15, 0.3], "color": [0.7, 0.4, 1, 0.95], "additive": true}
+		},
+		"shock": {
+			"type": "status",
+			"color": [0.72, 0.78, 1, 0.95],
+			"orbit": {"count": 2, "radius": 8, "y": -14, "texture": "spark", "size": 6, "speed": 9.0}
+		},
+		"chain_bolt": {
+			"parts": [
+				{"kind": "bolt", "param_color": true, "color": [0.72, 0.78, 1, 1.0], "width": 2, "segments": 7, "jitter": 5, "flicker": 0.05, "time": 0.28},
+				{"kind": "flash", "size": 16, "color": [0.8, 0.85, 1, 0.6], "time": 0.12}
+			]
+		},
+		"lifesteal": {
+			"follow": true,
+			"parts": [
+				{"kind": "particles", "texture": "soft", "amount": 6, "life": 0.5, "emission": "circle", "emission_radius": 10, "direction": "up", "spread": 30, "speed": [8, 20], "scale": [0.15, 0.3], "color": [1, 0.25, 0.3, 1.0], "additive": true}
 			]
 		}
 	},

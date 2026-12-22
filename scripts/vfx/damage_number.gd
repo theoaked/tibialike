@@ -2,7 +2,9 @@ extends Node2D
 ## Número flutuante de dano/cura (criado por `VFX.damage_number`). Sobe,
 ## dá um "pop" e some. Estilos por `kind`:
 ##  - normal: branco · crit: maior, amarelo, com "!" · heal: verde "+N" ·
-##  - player_hit: vermelho (dano recebido pelo player).
+##  - player_hit: vermelho (dano recebido pelo player) ·
+##  - dot: menor (tique de queimadura/veneno dos lendários).
+## v7: `color` opcional (dano elemental) troca a cor do estilo.
 ## A fonte é rasterizada no dobro e o nó usa escala 0,5: com o zoom 2 da
 ## câmera o texto sai nítido (1:1 na tela) mesmo com filtro nearest.
 
@@ -11,17 +13,20 @@ const STYLES := {
 	"crit": {"color": Color(1, 0.86, 0.2), "size": 22, "rise": 24.0, "time": 0.95},
 	"heal": {"color": Color(0.45, 1, 0.45), "size": 16, "rise": 20.0, "time": 0.9},
 	"player_hit": {"color": Color(1, 0.3, 0.25), "size": 16, "rise": 16.0, "time": 0.8},
+	"dot": {"color": Color(1, 0.7, 0.4), "size": 13, "rise": 14.0, "time": 0.7},
 }
 const RENDER_SCALE := 0.5
 
 var amount: int = 0
 var kind: String = "normal"
+var color: Color = Color(0, 0, 0, 0)
 
 var _label: Label
 
-func setup(p_amount: int, p_kind: String) -> void:
+func setup(p_amount: int, p_kind: String, p_color: Color = Color(0, 0, 0, 0)) -> void:
 	amount = p_amount
 	kind = p_kind if STYLES.has(p_kind) else "normal"
+	color = p_color
 
 func _ready() -> void:
 	var st: Dictionary = STYLES[kind]
@@ -30,7 +35,7 @@ func _ready() -> void:
 	# Fonte padrão do engine (não a do tema medieval da UI): números limpos.
 	settings.font = ThemeDB.fallback_font
 	settings.font_size = int(st["size"])
-	settings.font_color = st["color"]
+	settings.font_color = color if color.a > 0.0 else st["color"]
 	settings.outline_size = 5
 	settings.outline_color = Color(0, 0, 0, 0.9)
 	settings.shadow_size = 0

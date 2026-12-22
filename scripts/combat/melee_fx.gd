@@ -4,6 +4,8 @@ extends Node2D
 ## desenha um corte em crescente que VARRE o arco (a ponta anda de um lado
 ## ao outro deixando um rastro que afina e some). Os golpes alternam o
 ## sentido da varredura. A faísca no alvo atingido vem do VFX (Stats.damaged).
+## v7: se o dono tem item elemental equipado (lendário), o arco sai na cor
+## do elemento (ItemEffects.attack_color) — ex. espada de fogo = laranja.
 
 @export var duration: float = 0.15
 @export var arc_radius: float = 38.0
@@ -22,10 +24,12 @@ var _alpha: float = 0.0
 var _progress: float = 0.0
 var _flip: bool = false
 var _tween: Tween
+var _base_color: Color
 
 func _ready() -> void:
 	visible = false
 	z_index = 1
+	_base_color = arc_color
 
 func play(direction: Vector2) -> void:
 	if direction.length() < 0.001:
@@ -36,6 +40,8 @@ func play(direction: Vector2) -> void:
 	if get_parent() and get_parent().has_method("melee_cells"):
 		direction = Vector2.from_angle(snappedf(direction.angle(), PI / 4.0))
 	rotation = direction.angle()
+	var el := ItemEffects.attack_color(get_parent())
+	arc_color = Color(el.r, el.g, el.b, 0.95) if el.a > 0.0 else _base_color
 	_flip = not _flip
 	visible = true
 	_alpha = 1.0

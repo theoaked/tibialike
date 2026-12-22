@@ -18,6 +18,12 @@ O visual do jogo vem de:
   CC0) — os PNGs não mudam.
 - **Ícones de itens e de magias** (44 + 17): arte própria gerada com
   **PixelLab** em 2026-12-22 (rodada v5) — ver a seção "Ícones (rodada v5)".
+- **Itens lendários (v7, 15)**: sem gerar nada — derivados por código
+  (`tools/build_legendaries.py`, CC0) da arte PixelLab acima: ícones
+  `sprites/items/legend_*.png` = ícone do item base com mapa de gradiente,
+  brilho laranja e faíscas; camadas `chars/plb_legend_*` = sheet da arma /
+  escudo base com troca exata de paleta (`pixellab_held.LEGENDARY_HELD`) ou
+  da armadura / elmo base com mapa de gradiente. Mesmos termos do PixelLab.
 - **NPCs, mobs e chefes (v5)**: arte própria gerada com **PixelLab** na
   mesma conta, em 2026-12-22 — `chars/pl_npc_*.png` (6 NPCs) e
   `chars/pl_mob_*.png` (14 mobs/chefes), montadas por

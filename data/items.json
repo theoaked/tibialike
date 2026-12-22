@@ -336,5 +336,229 @@
 		"type": "quest",
 		"value": 0,
 		"stack": false
+	},
+	"legend_thornfang": {
+		"name": "Presa-de-Espinho",
+		"description": "Lâmina curva cravada de espinhos que nunca secam. Cada corte deixa veneno do bosque correndo nas veias do inimigo.",
+		"lore": "Arrancada do coração de uma árvore que comia os lenhadores.",
+		"type": "weapon",
+		"rarity": "legendary",
+		"biome": "forest",
+		"value": 2500,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 18, "classes": ["knight", "paladin"] },
+		"effects": [
+			{"type": "elemental", "element": "poison", "pct": 0.2},
+			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.35, "dps": 3, "duration": 4.0}
+		]
+	},
+	"legend_elderwood_bow": {
+		"name": "Arco do Ancião do Bosque",
+		"description": "Madeira viva que ainda brota folhas. As flechas carregam seiva peçonhenta e raízes que prendem os pés de quem foge.",
+		"lore": "Os anciãos da floresta só o emprestavam a quem jurava não cortar árvore alguma.",
+		"type": "weapon",
+		"rarity": "legendary",
+		"biome": "forest",
+		"value": 2500,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 15, "magic_power": 4, "ranged": true, "classes": ["paladin"] },
+		"effects": [
+			{"type": "elemental", "element": "poison", "pct": 0.15},
+			{"type": "on_hit", "kind": "slow", "chance": 0.3, "factor": 0.7, "duration": 2.0}
+		]
+	},
+	"legend_druid_crown": {
+		"name": "Coroa do Druida Esquecido",
+		"description": "Galhos trançados em forma de coroa, ainda verdes. Quem a usa sente a vida da mata fechando as próprias feridas.",
+		"lore": "O druida que a fez foi enterrado sob o carvalho mais velho. A coroa voltou à superfície sozinha.",
+		"type": "helmet",
+		"rarity": "legendary",
+		"biome": "forest",
+		"value": 2200,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 3, "magic_power": 5, "classes": ["mage"] },
+		"effects": [
+			{"type": "passive", "mods": {"hp_regen": 1.0, "mana_regen": 1.0}}
+		]
+	},
+	"legend_stormcaller": {
+		"name": "Cajado do Chamador de Tempestades",
+		"description": "Um para-raios de ferro negro coroado por um cristal que zumbe antes da chuva. Os raios saltam de inimigo em inimigo.",
+		"lore": "Nas planícies dizem que quem o ergue durante a tempestade nunca mais ouve o trovão.",
+		"type": "weapon",
+		"rarity": "legendary",
+		"biome": "plains",
+		"value": 3200,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 3, "magic_power": 17, "classes": ["mage"] },
+		"effects": [
+			{"type": "elemental", "element": "lightning", "pct": 0.25},
+			{"type": "on_hit", "kind": "chain", "chance": 0.35, "jumps": 2, "pct": 0.5, "radius": 96}
+		]
+	},
+	"legend_dawn_aegis": {
+		"name": "Égide da Aurora",
+		"description": "Escudo dourado que brilha com a primeira luz do dia. Amortece os golpes e devolve o fôlego a quem o segura.",
+		"lore": "Forjado para a guarda do último rei das planícies — que morreu mesmo assim, de velhice.",
+		"type": "shield",
+		"rarity": "legendary",
+		"biome": "plains",
+		"value": 3000,
+		"stack": false,
+		"equip": { "slot": "shield", "defense": 8, "classes": ["knight", "paladin"] },
+		"effects": [
+			{"type": "passive", "element": "holy", "mods": {"damage_reduction_pct": 0.06, "hp_regen": 0.5}}
+		]
+	},
+	"legend_windrunner_mail": {
+		"name": "Cota do Corredor do Vento",
+		"description": "Malha leve como pena, costurada com crina de cavalos selvagens. Os pés de quem a veste quase não tocam o chão.",
+		"lore": "Os mensageiros do reino a passavam de mão em mão; o último a vesti-la nunca chegou ao destino.",
+		"type": "armor",
+		"rarity": "legendary",
+		"biome": "plains",
+		"value": 3000,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 12, "magic_power": 3, "classes": ["paladin"] },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.12, "stamina_regen": 3.0}}
+		]
+	},
+	"legend_sunscorch": {
+		"name": "Cimitarra do Sol Escaldante",
+		"description": "A lâmina guarda o calor do meio-dia do deserto: o golpe sai em chamas laranja e deixa o alvo queimando.",
+		"lore": "Temperada na areia ardente por um ferreiro que trocou os próprios olhos pelo segredo do fogo.",
+		"type": "weapon",
+		"rarity": "legendary",
+		"biome": "desert",
+		"value": 4000,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 20, "classes": ["knight"] },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.25},
+			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.4, "dps": 5, "duration": 3.0}
+		]
+	},
+	"legend_dune_viper_bow": {
+		"name": "Arco da Víbora das Dunas",
+		"description": "Corda feita de tendão de serpente gigante. Cada flecha pica como presa e devolve um pouco de vida ao atirador.",
+		"lore": "As tribos do deserto contam que a víbora ainda sussurra para quem a empunha.",
+		"type": "weapon",
+		"rarity": "legendary",
+		"biome": "desert",
+		"value": 4000,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 17, "magic_power": 3, "ranged": true, "classes": ["paladin"] },
+		"effects": [
+			{"type": "elemental", "element": "poison", "pct": 0.2},
+			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.35, "dps": 4, "duration": 4.0},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.04}
+		]
+	},
+	"legend_sandking_robe": {
+		"name": "Manto do Rei das Areias",
+		"description": "Seda cor de brasa bordada com fios de ouro. Aquece as magias de quem a veste e enche a mente de mana.",
+		"lore": "Tirado da tumba de um rei que se dizia dono do sol. O sol não comentou.",
+		"type": "armor",
+		"rarity": "legendary",
+		"biome": "desert",
+		"value": 3800,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 7, "magic_power": 9, "classes": ["mage"] },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.1},
+			{"type": "passive", "mods": {"mana_regen": 1.5, "magic_damage_pct": 0.08}}
+		]
+	},
+	"legend_frostbite": {
+		"name": "Machado Mordida-de-Gelo",
+		"description": "Gume coberto de geada eterna. Quem é atingido sente o sangue engrossar e os passos pesarem.",
+		"lore": "Achado preso no gelo, ainda na mão de um guerreiro que ninguém conseguiu identificar.",
+		"type": "weapon",
+		"rarity": "legendary",
+		"biome": "snow",
+		"value": 5000,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 22, "classes": ["knight"] },
+		"effects": [
+			{"type": "elemental", "element": "ice", "pct": 0.25},
+			{"type": "on_hit", "kind": "slow", "chance": 0.5, "factor": 0.55, "duration": 2.5}
+		]
+	},
+	"legend_glacial_heart": {
+		"name": "Cajado do Coração Glacial",
+		"description": "Um coração de gelo azul pulsa na ponta do cajado. As magias saem frias como a noite do norte.",
+		"lore": "Dizem que o coração ainda bate — devagar, uma vez por inverno.",
+		"type": "weapon",
+		"rarity": "legendary",
+		"biome": "snow",
+		"value": 5000,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 3, "magic_power": 20, "classes": ["mage"] },
+		"effects": [
+			{"type": "elemental", "element": "ice", "pct": 0.25},
+			{"type": "on_hit", "kind": "slow", "chance": 0.4, "factor": 0.6, "duration": 2.0}
+		]
+	},
+	"legend_winter_warden": {
+		"name": "Elmo do Guardião do Inverno",
+		"description": "Elmo de aço gelado com chifres de alce branco. Endurece o corpo de quem o usa contra o frio e contra o aço.",
+		"lore": "O guardião da cidade em ruínas o usou até o fim. A cidade caiu; o elmo, não.",
+		"type": "helmet",
+		"rarity": "legendary",
+		"biome": "snow",
+		"value": 4500,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 6, "classes": ["knight", "paladin"] },
+		"effects": [
+			{"type": "passive", "element": "ice", "mods": {"max_hp": 30, "damage_reduction_pct": 0.06}}
+		]
+	},
+	"legend_starfall": {
+		"name": "Espadão da Queda Estelar",
+		"description": "Forjado do ferro do próprio meteoro. Cada golpe cai como uma estrela: fogo, cinza e a vida do inimigo passando para você.",
+		"lore": "A cratera ainda está quente mil anos depois. Algo lá embaixo quer esta espada de volta.",
+		"type": "weapon",
+		"rarity": "legendary",
+		"biome": "cataclysm",
+		"value": 8000,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 28, "classes": ["knight"] },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.3},
+			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.5, "dps": 8, "duration": 3.0},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.06},
+			{"type": "on_hit", "kind": "crit", "chance": 0.06}
+		]
+	},
+	"legend_void_eye": {
+		"name": "Cajado do Olho do Vazio",
+		"description": "Um olho de pedra negra que não pisca. As magias saem tingidas de sombra e saltam entre as vítimas, bebendo a vida delas.",
+		"lore": "Ninguém sabe se o olho estava no meteoro ou se foi ele que chamou o meteoro.",
+		"type": "weapon",
+		"rarity": "legendary",
+		"biome": "cataclysm",
+		"value": 8000,
+		"stack": false,
+		"equip": { "slot": "weapon", "attack": 4, "magic_power": 25, "classes": ["mage"] },
+		"effects": [
+			{"type": "elemental", "element": "shadow", "pct": 0.3},
+			{"type": "on_hit", "kind": "chain", "chance": 0.3, "jumps": 3, "pct": 0.4, "radius": 96},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.05}
+		]
+	},
+	"legend_crater_heart": {
+		"name": "Couraça do Coração da Cratera",
+		"description": "Placas de rocha derretida ainda incandescentes por dentro. Qualquer classe pode vestir — se aguentar o calor.",
+		"lore": "Arrancada do centro da cratera, onde o chão ainda pulsa como um coração.",
+		"type": "armor",
+		"rarity": "legendary",
+		"biome": "cataclysm",
+		"value": 8000,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 18, "magic_power": 4 },
+		"effects": [
+			{"type": "passive", "element": "fire", "mods": {"damage_reduction_pct": 0.12, "hp_regen": 2.0, "max_hp": 40}}
+		]
 	}
 }

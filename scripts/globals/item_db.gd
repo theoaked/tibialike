@@ -30,6 +30,34 @@ func has_item(item_id: String) -> bool:
 func all_ids() -> Array:
 	return _items.keys()
 
+# --- Lendários (v7) ------------------------------------------------------------
+# Item com `"rarity": "legendary"`, `"biome"` e `"effects"` (ver
+# scripts/combat/item_effects.gd e docs/adding_content.md). Únicos por save:
+# quem já caiu fica no LegendaryRegistry.
+
+const BIOMES: Array[String] = ["forest", "desert", "plains", "snow", "cataclysm"]
+const BIOME_NAMES := {
+	"forest": "Floresta", "desert": "Deserto", "plains": "Planícies",
+	"snow": "Neve", "cataclysm": "Cataclismo", "dungeon": "Masmorra",
+}
+
+func is_legendary(item_id: String) -> bool:
+	return String(_items.get(item_id, {}).get("rarity", "")) == "legendary"
+
+## Ids dos lendários do bioma (`""` = todos), na ordem do items.json.
+## Contrato A ↔ L: o loot sorteia daqui, excluindo `LegendaryRegistry.is_found`.
+func legendaries(biome: String = "") -> Array[String]:
+	var out: Array[String] = []
+	for id: String in _items.keys():
+		if is_legendary(id) and (biome.is_empty() or String(_items[id].get("biome", "")) == biome):
+			out.append(id)
+	return out
+
+## Lista `effects` do item (vazia se não tiver).
+func get_effects(item_id: String) -> Array:
+	var e = _items.get(item_id, {}).get("effects", [])
+	return e if e is Array else []
+
 ## Bloco `equip` do item (`{slot, attack?, defense?, magic_power?,
 ## ranged?, classes?}`) ou {} se o item não é equipável.
 func get_equip(item_id: String) -> Dictionary:
@@ -85,13 +113,18 @@ const TIERS := {
 	"rare": ["Raro", "#1f4f9a"],
 	"epic": ["Épico", "#6b2a8a"],
 	"quest": ["Missão", "#8a5a00"],
+	"legendary": ["Lendário", "#c25400"],
 }
+## Laranja dos lendários fora do pergaminho (borda do slot, brilho no chão).
+const LEGENDARY_COLOR := Color(1.0, 0.55, 0.1)
 
 ## Raridade do item: campo opcional `tier` no items.json; senão, itens de
 ## missão = "quest" e o resto pelo valor (≤50 comum, ≤200 incomum, ≤500
 ## raro, acima épico).
 func tier(item_id: String) -> String:
 	var item: Dictionary = _items.get(item_id, {})
+	if String(item.get("rarity", "")) == "legendary":
+		return "legendary"
 	if item.has("tier"):
 		return String(item["tier"])
 	if item.get("type") == "quest":
@@ -151,7 +184,12 @@ func describe(item_id: String, class_id: String = "", sell_ratio: float = 0.5) -
 		lines.append("[color=%s]%s[/color]" % [COLOR_MUTED, kind])
 	else:
 		var tier_name := String(TIERS.get(tier(item_id), TIERS["common"])[0])
-		lines.append("[color=%s]%s · %s[/color]" % [COLOR_MUTED, kind, tier_name])
+		if is_legendary(item_id):
+			var biome := String(item.get("biome", ""))
+			lines.append("[color=%s]%s · [b][color=%s]%s[/color][/b] · %s[/color]" % [COLOR_MUTED, kind,
+				tier_color(item_id), tier_name, String(BIOME_NAMES.get(biome, biome.capitalize()))])
+		else:
+			lines.append("[color=%s]%s · %s[/color]" % [COLOR_MUTED, kind, tier_name])
 	if not eq.is_empty():
 		var st := equip_stats(item_id)
 		for label in st.keys():
@@ -168,6 +206,10 @@ func describe(item_id: String, class_id: String = "", sell_ratio: float = 0.5) -
 				lines.append("Classes: " + ", ".join(names))
 			else:
 				lines.append("[color=%s]Classes: %s (não é a sua)[/color]" % [COLOR_BAD, ", ".join(names)])
+	for line: String in ItemEffects.describe_lines(get_effects(item_id)):
+		lines.append(line)
+	if is_legendary(item_id):
+		lines.append("[color=%s]Único: só existe um destes no mundo.[/color]" % tier_color(item_id))
 	var effect: Dictionary = item.get("use_effect", {})
 	if not effect.is_empty():
 		lines.append("[color=%s]Uso: %s[/color]" % [COLOR_EFFECT, describe_use_effect(effect)])
