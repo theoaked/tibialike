@@ -6,10 +6,14 @@ O visual do jogo vem de:
   CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 (licença aprovada pelo usuário na
   rodada v3). **Atribuição obrigatória**: ver a seção "LPC" abaixo e a lista
   completa por arquivo em [`lpc/CREDITS_LPC.md`](lpc/CREDITS_LPC.md).
-- **Cavaleiro (classe do player)**: arte própria gerada com **PixelLab**
-  (pixellab.ai) na conta do dono do projeto, em 2026-12-22 —
-  `chars/pl_knight.png`, montada por `tools/build_pixellab.py`. Uso sujeito
-  aos termos de serviço do PixelLab (https://pixellab.ai/termsofservice).
+- **Player (paper doll das 3 classes)**: arte própria gerada com **PixelLab**
+  (pixellab.ai) na conta do dono do projeto, em 2026-12-22 — corpo base,
+  roupas, cabelo, armaduras e elmos (`chars/plb_*.png`, personagem
+  `5c623572-6924-4f41-8df4-4c3e10168332`), montados por
+  `tools/build_pixellab.py`. Uso sujeito aos termos de serviço do PixelLab
+  (https://pixellab.ai/termsofservice). Armas, arcos e escudos dessas sheets
+  são pixel art desenhada à mão no próprio projeto (`tools/pixellab_held.py`,
+  CC0), posicionada pela mão medida com o `estimate_skeleton` do PixelLab.
 - **Mapa, ícones de item, magias, projéteis e mobs sem LPC**: **um pack CC0**
   (Dungeon Crawl Stone Soup) + alguns desenhos **procedurais**.
 - **Interface (tema medieval)**: fontes **SIL OFL 1.1** (Jersey 10 e

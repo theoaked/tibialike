@@ -5,35 +5,42 @@
 			"anims": {
 				"hurt": [
 					0,
-					528,
-					44,
+					1024,
+					64,
 					8,
 					1
 				],
+				"shoot": [
+					0,
+					768,
+					64,
+					8,
+					4
+				],
 				"slash": [
 					0,
-					176,
-					44,
+					256,
+					64,
 					8,
 					4
 				],
 				"spellcast": [
 					0,
-					352,
-					44,
+					512,
+					64,
 					8,
 					4
 				],
 				"walk": [
 					0,
 					0,
-					44,
+					64,
 					9,
 					4
 				]
 			},
-			"texture": "res://assets/chars/pl_knight.png",
-			"z": 0
+			"texture": "res://assets/chars/plb_tunic.png",
+			"z": 12
 		}
 	]
 }
