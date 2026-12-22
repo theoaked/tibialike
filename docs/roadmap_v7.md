@@ -132,8 +132,8 @@ Testes nunca tocam no save real (`APPDATA=<scratch>` e
 ## Status da parte 1 (2026-12-22)
 
 Parte 1 concluída. Merges na `main` local, sem push: `fa3ce0b` (A,
-`370dbca`) e `c32a298` (L, `92f777a`); QA `4db19fa` (merge a definir pelo
-coordenador). Documentação: README (testar a v7, F11, regiões, lendários,
+`370dbca`) e `c32a298` (L, `92f777a`); QA `4db19fa` (merge
+`c077484`). Documentação: README (testar a v7, F11, regiões, lendários,
 checagens), `docs/architecture.md`, `docs/adding_content.md` (receitas de
 região, tier de loot, lendário e level base) e a seção "Rodada v7 — parte
 1" do `docs/devlog.md`.
