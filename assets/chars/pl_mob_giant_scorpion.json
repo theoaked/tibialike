@@ -1,0 +1,33 @@
+{
+	"foot": 21.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					512,
+					64,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					256,
+					64,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					64,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_giant_scorpion.png",
+			"z": 0
+		}
+	],
+	"v7_n2_fix": "v7 N2: quadros remapeados nenhum; manchas soltas removidas"
+}

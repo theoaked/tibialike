@@ -560,5 +560,47 @@
 		"effects": [
 			{"type": "passive", "element": "fire", "mods": {"damage_reduction_pct": 0.12, "hp_regen": 2.0, "max_hp": 40}}
 		]
+	},
+	"mummy_wrappings": {
+		"name": "Bandagens de Múmia",
+		"description": "Faixas de linho encardidas e embebidas em resinas antigas. Embalsamadores e alquimistas do deserto pagam bem por elas.",
+		"type": "misc",
+		"value": 45,
+		"stack": true
+	},
+	"scorpion_stinger": {
+		"name": "Ferrão de Escorpião",
+		"description": "Ferrão escuro de um escorpião gigante, ainda com veneno seco na ponta. Boticários fazem antídotos com ele.",
+		"type": "misc",
+		"value": 50,
+		"stack": true
+	},
+	"yeti_fur": {
+		"name": "Pelo de Yeti",
+		"description": "Tufo de pelo branco, grosso e quente como nenhum outro. Curtidores das montanhas disputam cada peça.",
+		"type": "misc",
+		"value": 90,
+		"stack": true
+	},
+	"frost_essence": {
+		"name": "Essência Gélida",
+		"description": "Névoa azulada presa num cristal que nunca derrete. Resto de um espectro das neves; magos pagam caro.",
+		"type": "misc",
+		"value": 100,
+		"stack": true
+	},
+	"magma_core": {
+		"name": "Núcleo de Magma",
+		"description": "Pedra ainda quente que pulsa com brilho alaranjado, tirada do peito de um golem de magma.",
+		"type": "misc",
+		"value": 160,
+		"stack": true
+	},
+	"void_tendril": {
+		"name": "Tentáculo do Vazio",
+		"description": "Pedaço de carne arroxeada que se contorce sozinho. Ninguém sabe para que serve, mas colecionadores pagam fortunas.",
+		"type": "misc",
+		"value": 180,
+		"stack": true
 	}
 }
