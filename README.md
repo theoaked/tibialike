@@ -16,6 +16,14 @@ madeira), os itens mostram **descrição e comparação** com o que você tem
 equipado, e as magias têm **efeitos visuais** próprios, números de dano
 flutuantes e tremor de tela.
 
+Desde a rodada v5 a **arte de personagens e ícones é própria**, gerada no
+[PixelLab](https://pixellab.ai) num estilo **medieval sombrio** retrô
+(32 px, 1:1, sem distorcer os pixels): o player é um **paper doll** (um
+corpo base + uma camada por peça — cada arma, armadura, elmo e escudo
+aparece no boneco), e os 6 NPCs, os 12 mobs e os 2 chefes têm sheets
+próprias. Os tiles do mapa continuam do pack CC0 Dungeon Crawl Stone Soup.
+Créditos em [`assets/CREDITS.md`](assets/CREDITS.md).
+
 Funciona com **teclado + mouse** ou **controle (gamepad)**.
 
 ## Pré-requisitos
@@ -48,6 +56,22 @@ Funciona com **teclado + mouse** ou **controle (gamepad)**.
   no mapa onde você salvou (cidade, Cripta ou Caverna).
 - Para **recomeçar do zero** (e ver a tela de classe de novo), apague o save
   (caminho na seção [Save / Load](#save--load)).
+
+**O que você vê ao apertar F5** (partida nova):
+1. A tela de seleção com os 3 cards (Cavaleiro, Mago, Paladino).
+2. Escolhida a classe, o personagem aparece na cidade: o mesmo corpo base
+   para as 3 classes (de calça e botas), vestindo o equipamento inicial —
+   Cavaleiro com espada enferrujada, armadura de couro e escudo de
+   madeira; Mago com cajado de carvalho e gorro de couro (sem armadura:
+   túnica simples); Paladino com arco curto e armadura de couro (sem elmo:
+   aparece o cabelo).
+3. Os 6 NPCs da cidade (Vendedor, Aldeã, Ferreiro, Curandeira, Guarda,
+   Mestre Arcano), cada um com arte própria.
+4. Saindo pelos portões: ratos, aranhas, lobos, morcegos, slimes, goblins,
+   orcs e trolls animados (andar, atacar, morrer) e, nas dungeons, os
+   chefes maiores (~1,5 tile).
+5. No inventário (`I`), na loja e na barra de magias, ícones 32×32 novos
+   para todos os itens e magias. Equipar uma peça troca o visual na hora.
 
 ## Controles
 
@@ -166,11 +190,11 @@ ramos (colunas) de 5 talentos cada.
 3. A árvore completa abre com **`P`** (teclado) ou **`Start`** (controle).
 4. Tipos de talento:
    - **Ativo** (azul no modal): ensina uma magia/técnica. Ela vai para o
-	 primeiro slot vazio da barra; se a barra (5 slots) estiver cheia, a
-	 árvore abre pedindo para você escolher qual slot substituir.
+     primeiro slot vazio da barra; se a barra (5 slots) estiver cheia, a
+     árvore abre pedindo para você escolher qual slot substituir.
    - **Passivo** (verde): bônus permanente (+% de dano, crítico, defesa,
-	 HP/mana/stamina máximos, regeneração, velocidade, desconto no custo).
-	 Muitos têm vários **ranks** (ex.: 0/3) — cada rank soma o bônus de novo.
+     HP/mana/stamina máximos, regeneração, velocidade, desconto no custo).
+     Muitos têm vários **ranks** (ex.: 0/3) — cada rank soma o bônus de novo.
 5. Para comprar, o talento precisa: ter os **requisitos** (talentos acima dele
    ligados por linhas), o **level mínimo** e pontos suficientes (alguns custam 2).
 6. Cores na árvore: **dourado** = no máximo, **amarelo-claro** = comprado
@@ -353,9 +377,11 @@ mágico".
 - Itens de outra classe podem ser comprados/vendidos, mas não equipados (na
   loja aparecem em cinza com "(outra classe)").
 - **O equipamento aparece no personagem**: o player é desenhado em camadas
-  (paper doll LPC) — trocar de arma, armadura, elmo ou escudo muda o visual
-  na hora. A animação de ataque também depende da arma (espada golpeia,
-  cajado estoca, arco atira).
+  (paper doll PixelLab: corpo base + calça/botas + uma camada por peça) —
+  trocar de arma, armadura, elmo ou escudo muda o visual na hora. Sem
+  armadura ele usa uma túnica simples; sem elmo, aparece o cabelo. Espadas,
+  machado e cajados golpeiam; com arco equipado o tiro tem animação
+  própria.
 
 | Item | Slot | Bônus | Classes | Onde conseguir |
 |---|---|---|---|---|
@@ -437,12 +463,12 @@ O texto mostra, nesta ordem:
 ## O mapa
 
 ```
-					[Caverna] (bem ao nordeste, trilha a partir da clareira NE)
-						|
+                    [Caverna] (bem ao nordeste, trilha a partir da clareira NE)
+                        |
  [Cemitério/Cripta]  [Norte]   [Nordeste]
-		  \            |           /
+          \            |           /
  [Oeste] -- estrada em anel em volta da muralha -- [Leste]
-		  /     ( CIDADE murada — zona segura )      \
+          /     ( CIDADE murada — zona segura )      \
  [Sudoeste]          [Sul]                     [Sudeste]
 ```
 
@@ -477,14 +503,14 @@ O texto mostra, nesta ordem:
 - **Chefes** têm placa dourada, nome maior e uma **barra de vida grande no
   topo da tela** enquanto você luta com eles. Eles:
   - **entram em fúria** com pouca vida (ficam mais rápidos e atacam mais
-	rápido — Guerreiro abaixo de 50%, Necromante abaixo de 40%);
+    rápido — Guerreiro abaixo de 50%, Necromante abaixo de 40%);
   - **invocam esqueletos** de tempos em tempos enquanto você está perto
-	(Guerreiro: 1 por vez, até 2; Necromante: 2 por vez, até 4).
+    (Guerreiro: 1 por vez, até 2; Necromante: 2 por vez, até 4).
 - **Respawn**:
   - mobs normais: 90 s + 9 s por level acima do 1 (máximo 180 s);
   - elites (Troll, Troll das Cavernas): 300 s;
   - chefes: só **ao sair e entrar de novo na dungeon** (o mapa é recriado) —
-	ou depois de ~10 min se você ficar lá dentro.
+    ou depois de ~10 min se você ficar lá dentro.
 - Morrer dentro de uma dungeon leva você de volta à cidade.
 
 ## Baús
@@ -526,7 +552,7 @@ Cadeia completa (a seta indica pré-requisito):
 
 ```
 O problema dos ratos (Aldeã) ──► Carta urgente (Guarda) ──► Caçada de lobos (Guarda) ──┬──► O Guerreiro da Cripta (Guarda) ──┐
-																						│                                    │
+                                                                                        │                                    │
 Remédio de ervas (Curandeira, livre desde o início) ──────────────────────────────────┴──► O amuleto roubado (Curandeira) ──┴──► A sombra na caverna (Curandeira)
 ```
 
@@ -642,16 +668,18 @@ Definidos em `data/mobs.json`; os spawners ficam nas cenas
 
 ## Visual e créditos
 
-- **Personagens animados** (player, NPCs e vários mobs: esqueletos, goblins,
-  orcs, trolls, Necromante): camadas do **LPC — Liberated Pixel Cup**
-  (Universal LPC Spritesheet Character Generator), licença **CC-BY-SA 3.0 /
-  GPL 3.0** (algumas também OGA-BY). Andam, atacam, conjuram, atiram, sofrem
-  dano e morrem nas 4 direções. **Atribuição obrigatória**: os autores de
-  cada camada estão em [`assets/lpc/CREDITS_LPC.md`](assets/lpc/CREDITS_LPC.md).
-- **Mapa, ícones de item/magia, projéteis e mobs sem LPC** (rato, morcego,
-  slime, aranha, lobo): pack **Dungeon Crawl Stone Soup (CC0, domínio
-  público)** + alguns desenhos procedurais. Mobs sem LPC são animados por
-  código (balanço ao andar, investida, flash, tombar na morte).
+- **Personagens animados** (player, 6 NPCs, 14 mobs e chefes): **arte
+  própria gerada no PixelLab** (rodada v5), sheets em `assets/chars/`
+  montadas por `tools/build_pixellab.py`. Andam, atacam, conjuram, atiram e
+  morrem nas 4 direções. Armas, arcos e escudos do player são pixel art
+  desenhada no próprio projeto (`tools/pixellab_held.py`).
+- **Ícones de itens e magias** (44 + 17, 32×32): arte própria do PixelLab.
+- **Mapa e projéteis**: pack **Dungeon Crawl Stone Soup (CC0, domínio
+  público)** + alguns desenhos procedurais. Mob novo sem sheet usa um
+  sprite estático animado por código (balanço ao andar, investida, flash,
+  tombar na morte).
+- O antigo LPC (CC-BY-SA) foi **removido** na v5: não há mais assets
+  CC-BY-SA no projeto.
 - **Efeitos visuais** (`assets/vfx/`) e **texturas da UI**
   (`assets/ui/textures/`): desenhados por script (`tools/build_vfx_textures.py`,
   `tools/build_ui_textures.py`), CC0. **Fontes da UI**: SIL OFL 1.1 (licença
@@ -673,8 +701,8 @@ scenes/          Cenas .tscn (+ scripts de cena: player.gd, main.gd, UI)
   combat/        projectile.tscn, corpse.tscn
   world/         mapas world_town/crypt/cave, TileMaps (*_tiles.tscn), spawner, baú, item no chão
   ui/            HUD, minimapa, placas, barra de magias, inventário, diálogo, loja,
-				 loot, árvore de talentos, level-up, seleção de classe; helpers
-				 UIPause, UIFocus, ItemInfo/ItemDetails/ItemButton/ItemLabel
+                 loot, árvore de talentos, level-up, seleção de classe; helpers
+                 UIPause, UIFocus, ItemInfo/ItemDetails/ItemButton/ItemLabel
 scripts/
   globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem) + SpriteLookup
   combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse
@@ -682,15 +710,17 @@ scripts/
   enemies/       Enemy (IA)
   npcs/          NPC
   world/         WorldManager e Grid (autoloads), GridMover, GameMap, MapExit, SafeZone,
-				 EnemySpawner, BossBehavior, Chest
-  visual/        CharacterVisual (animação LPC + fallback) e LpcAppearance
+                 EnemySpawner, BossBehavior, Chest
+  visual/        CharacterVisual (paper doll das sheets PixelLab + fallback) e LpcAppearance
   vfx/           VFX (autoload): efeitos, auras, números de dano, tremor
 data/            JSON de conteúdo (items, mobs, spells, perks, quests, dialogues,
-				 shops, classes, chests, appearance, vfx)
-assets/          sprites/, tiles/, lpc/ (camadas animadas), ui/ (tema, texturas,
-				 fontes), vfx/ (texturas de partícula) e CREDITS.md
-tools/           Scripts de geração/validação (assets, LPC, TileMaps, dungeons,
-				 colisões/alinhamento, tema da UI, texturas de VFX)
+                 shops, classes, chests, appearance, vfx)
+assets/          chars/ (sheets PixelLab dos personagens), sprites/ (ícones,
+                 projéteis, fallbacks), tiles/, ui/ (tema, texturas, fontes),
+                 vfx/ (texturas de partícula) e CREDITS.md
+tools/           Scripts de geração/validação (sheets PixelLab, assets, TileMaps,
+                 dungeons, colisões/alinhamento, tema da UI, texturas de VFX,
+                 paper doll e jornada headless)
 docs/            Documentação
 ```
 
@@ -700,9 +730,10 @@ Documentação:
   (itens, mobs, magias, talentos, aparência, mapas/dungeons, baús, quests,
   input, validações).
 - [`docs/devlog.md`](docs/devlog.md) — histórico do desenvolvimento e decisões.
-- [`docs/roadmap_v4.md`](docs/roadmap_v4.md) — contrato e status da rodada v4
-  (rodadas anteriores: [`roadmap_v3.md`](docs/roadmap_v3.md),
-  [`roadmap_v2.md`](docs/roadmap_v2.md)).
+- [`docs/roadmap_v5.md`](docs/roadmap_v5.md) — contrato e status da rodada v5
+  (rodadas anteriores: [`roadmap_v4.md`](docs/roadmap_v4.md),
+  [`roadmap_v3.md`](docs/roadmap_v3.md), [`roadmap_v2.md`](docs/roadmap_v2.md)).
+- [`assets/CREDITS.md`](assets/CREDITS.md) — origem e licença de cada asset.
 
 ## Roadmap
 
@@ -716,17 +747,20 @@ Documentação:
 8. ✅ Magias, ranged, skill-up + respawn de mobs
 9. ✅ Save/load JSON completo
 10. Mais conteúdo
-	- ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
-	- ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
-	- ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
-	  4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
-	- ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
-	  arredores da cidade, árvore de talentos, corpos lootáveis, animação
-	  LPC com paper doll, minimapa/placas/barra de chefe, gamepad
-	- ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
-	  personagens ~1 tile, inventário pausa, foco/scroll da loja no
-	  controle, tema medieval, descrição e comparação de itens, efeitos
-	  visuais nas magias, números de dano e tremor de tela
+    - ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
+    - ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
+    - ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
+      4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
+    - ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
+      arredores da cidade, árvore de talentos, corpos lootáveis, animação
+      LPC com paper doll, minimapa/placas/barra de chefe, gamepad
+    - ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
+      personagens ~1 tile, inventário pausa, foco/scroll da loja no
+      controle, tema medieval, descrição e comparação de itens, efeitos
+      visuais nas magias, números de dano e tremor de tela
+    - ✅ 10f — Rodada v5: arte própria do PixelLab (paper doll do player
+      com os 25 equipáveis visíveis, 6 NPCs, 14 mobs/chefes, 61 ícones),
+      LPC removido
 
 ## Solução de problemas
 

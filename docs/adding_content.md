@@ -33,7 +33,11 @@ Sumário:
 [Chefe](#chefe-boss) ·
 [Spawner](#colocar-o-mob-no-mapa-spawner) ·
 [Centro do tile](#posicionar-no-centro-do-tile-npc-spawner-baú) ·
-[Aparência LPC](#aparência-lpc-paper-doll) ·
+[Aparência (PixelLab)](#aparência-dos-personagens-pixellab) ·
+[Armadura/elmo novo](#receita-a1-armadura-ou-elmo-novo-pixellab) ·
+[Arma/escudo novo](#receita-a2-arma-ou-escudo-novo-pixellab_heldpy) ·
+[Mob/NPC novo (arte)](#receita-b-mob-ou-npc-novo-pixellab) ·
+[Ícone novo](#receita-c-ícone-novo-3232) ·
 [Escala](#ajustar-a-escala-de-um-mob-ou-personagem) ·
 [NPC com loja](#npc-com-loja) ·
 [Quests](#quests) ·
@@ -102,9 +106,12 @@ Sumário:
      ou com lista vazia = todas.
 3. Use `"stack": false` (equipamento não empilha — a troca de equipamento
    conta com isso).
-4. **Aparência no personagem**: adicione o item em `data/appearance.json` →
-   `items` (ver [Aparência LPC](#aparência-lpc-paper-doll)). Sem isso o item
-   funciona, só não aparece desenhado no player.
+4. **Aparência no personagem**: gere a camada do item e ligue em
+   `data/appearance.json` → `items` → `"pl"` (ver as receitas
+   [armadura/elmo](#receita-a1-armadura-ou-elmo-novo-pixellab) e
+   [arma/escudo](#receita-a2-arma-ou-escudo-novo-pixellab_heldpy)). Sem
+   isso o item funciona, só não aparece desenhado no player (o slot mostra
+   a roupa padrão da classe: túnica ou cabelo).
 5. Coloque à venda (ex.: `blacksmith_shop` em `data/shops.json`), no loot de
    um mob ou num baú.
 6. Teste: F5 → compre/pegue → `I` → passe o mouse (ou o foco) no item: o
@@ -481,8 +488,8 @@ entrada em `data/mobs.json`.
    - `visual.body_color` `[r,g,b,a]`: cor do retângulo quando não há arte.
    - `visual.body_size` `[largura, altura]`: tamanho da colisão (limitada a
      26 px para caber no tile; só serve para projéteis e áreas — o
-     movimento é pela grade). Sem LPC, também define a **escala do sprite**
-     estático: maior lado ÷ 28, entre 0,7× e 1,4× (ver
+     movimento é pela grade). Sem sheet PixelLab, também define a
+     **escala do sprite** estático: maior lado ÷ 28, entre 0,7× e 1,4× (ver
      [Escala](#ajustar-a-escala-de-um-mob-ou-personagem)).
 3. **Loot** (vai para o **corpo**): cada entrada tem `item_id` e `count`.
    Opcionais:
@@ -506,10 +513,11 @@ entrada em `data/mobs.json`.
    impacto desse projétil vêm de `data/vfx.json` → `projectiles.<fx>` (ver
    [Efeito visual](#efeito-visual-novo-vfx)); `fx` sem entrada lá = sem
    rastro.
-5. **Visual**: se o mob for humanoide, dê uma aparência LPC
-   ([Aparência LPC](#aparência-lpc-paper-doll) → `mobs`). Senão, um sprite
-   estático `assets/sprites/mobs/<mob_id>.png` olhando para a **esquerda**
-   (animado por código). Ids compostos herdam a arte do "parente": um
+5. **Visual**: gere a arte no PixelLab e dê uma entrada `native` em
+   `appearance.json` → `mobs` ([receita (b)](#receita-b-mob-ou-npc-novo-pixellab)).
+   Sem isso, cai num sprite estático `assets/sprites/mobs/<mob_id>.png`
+   olhando para a **esquerda** (animado por código) ou no retângulo
+   colorido. Ids compostos herdam a arte do "parente": um
    `cave_spider` sem arte própria usa a da `spider`.
 6. Ponha o mob no mapa com um [spawner](#colocar-o-mob-no-mapa-spawner).
 
@@ -611,150 +619,312 @@ NPCs e baús são corpos sólidos: o tile deles fica **bloqueado** para
 andar. Deixe pelo menos um tile livre na frente (o player interage nos 8
 tiles em volta).
 
-## Aparência LPC (paper doll)
+## Aparência dos personagens (PixelLab)
 
-Os personagens animados são montados em camadas do **LPC (Liberated Pixel
-Cup)**. Três peças:
+Desde a rodada v5, **toda a arte de personagem é própria**, gerada no
+[PixelLab](https://pixellab.ai) (estilo medieval sombrio, vista "low
+top-down", desenhada em escala **1:1** — nunca reduza nem amplie um sprite,
+isso distorce os pixels). Três peças:
 
-- `assets/lpc/parts/<parte>.png` (+ `<parte>_bg.png`): atlas de cada parte
-  (corpo, cabeça, cabelo, roupa, arma…), com as animações walk, slash,
-  thrust, spellcast, shoot e hurt nas 4 direções.
-- `assets/lpc/parts.json`: manifesto (onde cada animação está no atlas).
-  **Gerado** — não edite à mão.
-- `data/appearance.json`: quem usa quais partes. **É aqui que você mexe.**
+- `assets/chars/<sheet_id>.png`: atlas com as animações de uma sheet.
+- `assets/chars/<sheet_id>.json`: manifesto da sheet (onde cada animação
+  está no atlas, `z` de cada camada e `foot`). **Gerado** pelo
+  `tools/build_pixellab.py` — não edite à mão. Um arquivo por sheet: o jogo
+  lê todos os `.json` da pasta e usa o nome do arquivo como id.
+- `data/appearance.json`: quem usa quais sheets. **É aqui que você mexe.**
+  Toda entrada tem `"native": true`.
 
-### Usar partes que já existem
+Dois tipos de sheet:
 
-Os nomes disponíveis são as chaves de `PARTS` em `tools/build_lpc.py`
-(ex.: `body_human`, `head_male`, `hair_long_red`, `shirt_blue`,
-`armor_plate`, `helmet_nasal`, `sword_iron`, `staff_arcane`, `bow_long`,
-`shield_iron`, `hood_black`…). O jogo procura `<parte>_<body>` e depois
-`<parte>` — então escreva só `shirt_blue`, sem o sufixo do corpo.
+| Prefixo | O que é | Como é feita |
+|---|---|---|
+| `plb_base` | corpo base único do player (nu, careca, roupa de baixo) | `build_pixellab.py --outfit` |
+| `plb_pants`, `plb_boots` | calça e botas, sempre por baixo (`layers` da classe) | idem |
+| `plb_tunic`, `plb_hair` | roupa padrão do slot vazio (`slot_defaults`: armadura → túnica, elmo → cabelo) | idem |
+| `plb_<item_id>` | uma camada por item equipável (7 armaduras, 3 elmos do PixelLab; 12 armas e 2 escudos desenhados em código) | idem |
+| `pl_npc_<npc_id>` | NPC inteiro numa sheet (só `walk`) | `build_pixellab.py <zip> <id>` |
+| `pl_mob_<mob_id>` | mob/chefe inteiro numa sheet | idem |
 
-- **Item equipável** (`items`):
-  ```json
-  "steel_sword": { "layers": ["sword_iron"] },
-  "oak_staff": { "layers": ["staff_oak"], "attack_anim": "thrust" },
-  "mage_robe": { "layers": ["robe_purple"], "layers_male": ["shirt_purple"] }
-  ```
-  `attack_anim` troca a animação do golpe (padrão `slash`; cajados usam
-  `thrust`). `layers_<body>` (ex.: `layers_male`) substitui `layers` para
-  aquele tipo de corpo — útil quando a peça só existe para um corpo.
-- **NPC** (`npcs`, chave = `npc_id`) e **classe** (`classes`): corpo completo.
-  ```json
-  "fisher": { "body": "male", "layers": ["body_human", "head_male", "hair_plain_brown", "shirt_navy", "pants_tan", "boots_brown"] }
-  ```
-- **Mob** (`mobs`, chave = `mob_id`):
-  ```json
-  "zombie": { "body": "male", "scale": 1.1, "layers": ["body_zombie", "head_zombie", "pants_brown"] }
-  ```
-  `body`: `male`, `female`, `teen` ou `muscular` (precisa existir a variante
-  da parte para esse corpo). `scale`: tamanho **relativo** — multiplica a
-  escala base de todos os personagens (0,7; ver
-  [Escala](#ajustar-a-escala-de-um-mob-ou-personagem)). Goblin 0,85,
-  orc 1,1, troll 1,3, chefes 1,35–1,4.
-- A ordem de desenho vem do `z` de cada parte (do gerador LPC), não da
-  ordem na lista. Parte com nome errado é **ignorada** (o resto aparece).
+Exemplos no `data/appearance.json`:
+
+```json
+"classes": {
+  "knight": {"body": "male", "native": true,
+             "layers": ["plb_base", "plb_pants", "plb_boots"],
+             "slot_defaults": {"armor": ["plb_tunic"], "helmet": ["plb_hair"]}}
+},
+"items": {
+  "iron_sword": {"pl": ["plb_iron_sword"]}
+},
+"mobs": {
+  "wolf": {"native": true, "layers": ["pl_mob_wolf"]}
+}
+```
+
+- `layers` (classe, NPC, mob): sheets sempre desenhadas.
+- `pl` (item): sheets que entram no slot quando o item está equipado.
+- `slot_defaults` (classe): sheets do slot quando ele está **vazio** (ou o
+  item não tem `pl`). Slot sem nada aqui fica sem camada.
+- A ordem de desenho vem do `z` de cada camada (no manifesto), não da ordem
+  na lista: corpo 0, calça 10, botas 11, armadura 12, cabelo 13, elmo 14,
+  arma/escudo 40 na frente e −1 atrás do corpo. Sheet com nome errado é
+  **ignorada** (o resto aparece).
 - Teste: F5 e olhe o personagem; para equipamento, equipe pelo inventário.
+  Headless: `check_paperdoll.gd` ([Validações](#rodar-as-validações-headless)).
 
-### Adicionar uma parte nova (com licença e créditos)
+### O personagem base no PixelLab
 
-Requer Python 3 + Pillow (`pip install pillow`) e git.
+| O quê | ID no PixelLab |
+|---|---|
+| Corpo base 32 px (todas as classes) | `5c623572-6924-4f41-8df4-4c3e10168332` |
+| Animação `walk` (S/N/L) | grupo `d69236a4-6dd0-4588-a79c-3ba0b73cf775` |
+| Animação `slash2` (skeleton-v3, S/N/L) | grupo `00381b23-9ea5-4801-84da-b8f72c63dc4e` |
+| Animação `cast2` (skeleton-v3, S/N/L) | grupo `d62d3870-42bf-4d1b-a5d7-79aa164ea665` |
+| Animação `death` (só S) | grupo `c8181920-0763-4d5e-a8b2-f2502715432f` |
+| Animação `shoot` (skeleton-v3 `shoot_bow`, S/N/L) | veja o grupo com `get_character` |
 
-1. Clone o gerador (esparso, sem baixar tudo):
+O mesmo corpo serve às 3 classes; elas se diferenciam pelo equipamento
+inicial (`data/classes.json`).
+
+### Custos e lições (leia antes de gastar)
+
+A conta tem **2000 gerações por mês** (Tier 1, 8 jobs simultâneos). Custos
+aproximados observados na v5:
+
+| Operação | Gerações |
+|---|---|
+| `make_item` (armadura/elmo nas rotações) | ≈ 6 |
+| `dress_animation` (vestir 1 item em 1 animação) | ≈ 6–10 |
+| Armadura/elmo completo (`make_item` + 5 animações) | ≈ 36–56 |
+| Mob/NPC inteiro (personagem + animações) | ≈ 5–15 |
+| Lote de 64 candidatos de ícone | ≈ 10 |
+| `take_apart` (arma "de mão" pelo PixelLab) | ≈ 26 + ≈ 10 do estado — por isso as armas são desenhadas em código |
+
+Lições:
+- **Sempre `estimate=true` antes** de algo caro: a ferramenta só diz o
+  preço, não gera. Depois rode de verdade.
+- Ataque/magia no **corpo nu** (paper doll): use **skeleton-v3 com `move`**
+  (`slash`, `cast`, `shoot_bow`…). O pixminimax "inventa" uma espada grudada
+  no corpo, que aparece embaixo de qualquer arma — inaceitável para camadas.
+- O oeste é sempre o **espelho do leste**: gere só sul, norte e leste.
+- `wait_for_jobs` libera os slots; o limite de 8 jobs é da conta inteira.
+- Inspecione cada resultado (`pixelart_workbench inspect`) e refaça o que
+  ficou ruim (apague antes com `delete_animation` / `delete_character`).
+- Prompts descrevem o **estilo**, nunca pedem para copiar personagem de
+  outro jogo. Registre o que gerou em `assets/CREDITS.md` (seção PixelLab).
+
+### Nomes das animações
+
+O `build_pixellab.py` reconhece a animação pelo **nome** que você deu no
+PixelLab (dígitos e `_skel` no fim são ignorados — `slash2` vale como
+`slash`):
+
+| Nome no PixelLab | Vira no jogo | Uso |
+|---|---|---|
+| `walk` | `walk` | andar; o quadro 0 é a pose parada (rotação) |
+| `slash` | `slash` | golpe corpo a corpo (todo ataque native, cajado inclusive) |
+| `cast` | `spellcast` | magia |
+| `shoot` | `shoot` | tiro (arco equipado no player; mob atirador usa sempre) |
+| `death` | `hurt` | morte; pode ter só o sul (vale para todas as direções) |
+
+Outros nomes são ignorados (o script avisa). Camada sem uma animação mostra
+a pose parada do `walk` durante ela.
+
+### Receita (a1): armadura ou elmo novo (PixelLab)
+
+Exemplo: item `steel_helmet` (já criado em `data/items.json`, ver
+[Item equipável](#item-equipável)). Custo ≈ 36–56 gerações.
+
+1. No PixelLab, crie o item no corpo base (troque a descrição):
+   ```
+   character_equipment(character_id="5c623572-6924-4f41-8df4-4c3e10168332",
+       action="make_item", slot="head", name="steel_helmet",
+       description="dark steel knight helmet with a narrow visor",
+       estimate=true)
+   ```
+   - `slot`: `head` (elmo), `top` (armadura/manto), `bottoms`, `shoes`,
+     `hair`…
+   - `name` **igual ao `item_id`**: o nome da sheet sai dele
+     (`plb_steel_helmet`).
+   - Confira o preço, repita sem `estimate=true` e espere com
+     `wait_for_jobs`.
+2. Vista o item em **todas** as animações do corpo (os IDs de grupo estão
+   na tabela acima; `get_character` lista todos):
+   ```
+   character_equipment(character_id="5c623572-…", action="dress_animation",
+       animation_group_id="<grupo>", item_ids=["<id do item>"], estimate=true)
+   ```
+   Uma chamada por animação: `walk`, `slash2`, `cast2`, `death` e `shoot`
+   (o `shoot` só é obrigatório em item que o Paladino usa — sem ele a
+   camada fica parada durante o tiro).
+3. Confira no site/`action="show"` se o item ficou bom em cada direção.
+4. Baixe o ZIP do outfit (traz o corpo e **todos** os itens):
+   `https://api.pixellab.ai/mcp/characters/5c623572-6924-4f41-8df4-4c3e10168332/outfit`
+   (sem login).
+5. Monte as sheets:
    ```powershell
-   git clone --depth 1 --filter=blob:none --sparse https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator C:\lpc-gen
+   python tools/build_pixellab.py --outfit outfit.zip plb
    ```
-2. Ache a peça em `C:\lpc-gen\sheet_definitions\` (JSON por peça; o site
-   do gerador ajuda a ver como ela fica). **Confira a licença** no campo
-   `credits` do JSON: só servem as aprovadas — CC0, CC-BY, CC-BY-SA,
-   GPL 2/3, OGA-BY. **NC/ND nunca.**
-3. Em `tools/build_lpc.py`, acrescente em `PARTS`:
-   ```python
-   "cape_red": {"def": "cape/cape_solid.json", "bodies": HUMAN,
-                "recolor": [("cloth", "white", "red")]},
-   ```
-   - `def`: caminho dentro de `sheet_definitions/`;
-   - `bodies`: corpos a gerar (`male`, `female`, `teen`, `muscular`; com
-     mais de um, o id vira `cape_red_male`, `cape_red_female`…);
-   - `variant` (opcional): nome do arquivo da variante de cor que já vem
-     pronta no gerador;
-   - `recolor` (opcional): `(material, cor_base, cor_alvo)` com material
-     `body`, `cloth`, `hair` ou `metal` e cores das paletas do gerador.
-4. Liste e baixe só os PNGs necessários:
-   ```powershell
-   python tools/build_lpc.py C:\lpc-gen --plan > lpc_files.txt
-   Get-Content lpc_files.txt | git -C C:\lpc-gen sparse-checkout set --no-cone --stdin
-   ```
-5. Gere: `python tools/build_lpc.py C:\lpc-gen`. Ele recria
-   `assets/lpc/parts/`, `parts.json` e **`assets/lpc/CREDITS_LPC.md`**
-   (autores e licenças por arquivo). O script **aborta** se a camada não
-   tiver crédito ou tiver licença fora da lista — não contorne isso.
-6. Importe no Godot (abra o editor ou `--import`, ver Validações).
-7. Use a parte em `data/appearance.json`.
-8. Se for uma fonte nova (não o gerador LPC), registre em `assets/CREDITS.md`.
-9. Commit incluindo os PNGs, os `.png.import`, `parts.json` e
-   `CREDITS_LPC.md`. **A atribuição é obrigatória** pela licença
-   CC-BY-SA/GPL — nunca apague linhas de crédito.
-
-## Personagem gerado no PixelLab (spritesheet pronta)
-
-Desde 2026-12-22 o **cavaleiro** usa arte própria gerada no
-[PixelLab](https://pixellab.ai) (32 px, estilo medieval sombrio), no lugar
-das camadas LPC. Em vez do paper doll, é **uma spritesheet só**, desenhada
-em escala 1:1 (sem a redução de 0,7 que distorce os pixels do LPC) e
-**sem camadas de equipamento** por cima.
-
-1. No PixelLab, crie o personagem (32 px, vista "low top-down") e as
-   animações com estes nomes: `walk`, `slash`, `cast`, `death`. Basta gerar
-   sul, norte e leste: o oeste é o espelho do leste. `death` pode ter só o
-   sul (vale para todas as direções).
-2. Baixe o ZIP do personagem (no site: "Download"; ou
-   `https://api.pixellab.ai/mcp/characters/<id>/download`).
-3. Gere a sheet:
-   ```
-   python tools/build_pixellab.py personagem.zip pl_<nome>
-   ```
-   Isso cria `assets/chars/pl_<nome>.png` e atualiza
-   `assets/chars/sheets.json` (mesmo formato do `parts.json` do LPC, mais o
-   campo `foot`, que alinha o pé no tile).
-4. No `data/appearance.json`, aponte a entrada para a sheet com
-   `"native": true`:
+   Recria `plb_base` e **todas** as `plb_*` (incluindo as armas desenhadas
+   em código) com o mesmo quadro e o pé alinhado. Se aparecer
+   `aviso: item '...' sem as animações [...]`, falta um `dress_animation`.
+6. Em `data/appearance.json` → `items`:
    ```json
-   "knight": {"body": "male", "native": true, "layers": ["pl_knight"]}
+   "steel_helmet": {"pl": ["plb_steel_helmet"]}
    ```
-   Funciona igual em `classes`, `npcs` e `mobs`.
-5. Abra o projeto no Godot (para importar o PNG) e teste com F5.
+7. Importe (abra o editor ou `--import`), rode o `check_paperdoll.gd` e
+   teste: F5 → equipe o elmo → ande, ataque, use magia e morra.
+8. Commit com os PNGs, os `.png.import` e os `.json` de `assets/chars/`.
 
-Ressalva: com `native`, os itens equipados **não aparecem** no boneco
-(continuam funcionando nos stats). Itens visíveis voltam quando houver
-camadas de equipamento do PixelLab (ferramenta `character_equipment`, que
-exige plano pago).
+### Receita (a2): arma ou escudo novo (`pixellab_held.py`)
+
+O PixelLab não faz item "de mão" com `make_item` (só com `take_apart`, caro
+demais). Por isso armas, arcos, cajados e escudos são **pixel art escrita
+em texto** dentro de `tools/pixellab_held.py` e colados na mão do corpo
+quadro a quadro. Custo: **0 gerações**.
+
+1. Em `tools/pixellab_held.py`, no dicionário `WEAPONS`, copie uma entrada
+   parecida (a chave é o `item_id`):
+   ```python
+   "steel_sword": {
+       "kind": "sword",
+       "pal": {"o": OUTLINE, "a": "#d0d4da", "b": "#7a818c", "d": "#4f545c",
+               "G": "#4a3426", "e": "#4a3426", "p": "#6b7078"},
+       "art": [
+           "..o..",
+           ".oao.",
+           ".oab.",
+           # ... lâmina ...
+           "odddo",
+           "..G..",
+           "..e..",
+           "..p..",
+       ],
+   },
+   ```
+   - `kind`: `sword`, `axe`, `staff`, `bow` ou `shield` (define a mão e o
+     ângulo; tabela `KINDS`).
+   - `art`: a arma **apontando para cima**, um caractere por pixel. `.` =
+     vazio; `G` = **empunhadura** (onde fica a mão); as outras letras são
+     cores de `pal`.
+   - Escudo tem três desenhos: `art` (de frente), `back` (de costas) e
+     `side` (de lado).
+2. Monte de novo as sheets com o mesmo ZIP do outfit (passo 4 da receita
+   anterior; não precisa baixar outro se o corpo não mudou):
+   ```powershell
+   python tools/build_pixellab.py --outfit outfit.zip plb
+   ```
+   Cada arma vira **uma sheet com duas camadas**: a da frente (z 40) e a
+   `_back` (z −1, atrás do corpo: olhando para o norte, e no leste para a
+   mão esquerda).
+3. `data/appearance.json` → `items` → `"steel_sword": {"pl": ["plb_steel_sword"]}`.
+4. Importe, rode o `check_paperdoll.gd` e teste olhando nas 4 direções e no
+   golpe.
+
+A posição da mão vem de `tools/pixellab_hands.json` (ombro, cotovelo e
+pulso de cada braço em cada quadro, medidos com `estimate_skeleton` no
+corpo nu). Só precisa medir de novo se o **corpo base** ganhar ou trocar
+animações.
+
+### Receita (b): mob ou NPC novo (PixelLab)
+
+Exemplo: mob `ghoul`. Custo ≈ 5–15 gerações.
+
+1. No PixelLab, crie o personagem (`create_character`) com o tamanho pelo
+   **porte** — o quadro final fica maior que isso, mas a arte ocupa ~o
+   tamanho pedido:
+
+   | Porte | Tamanho | Exemplos atuais |
+   |---|---|---|
+   | pequeno / humano | 32 px | rato, aranha, morcego, slime, goblin, esqueleto, NPCs |
+   | grande | ~40 px | orc, xamã orc, troll |
+   | chefe / enorme | até 48 px (≤ 1,5 tile) | Troll das Cavernas, Guerreiro Esqueleto, Necromante |
+
+   - **Quadrúpede** (lobo, rato): `body_type="quadruped"` + um template de
+     animal.
+   - Corpo nada humano (aranha, morcego, slime): siga as dicas do
+     `create_character` (desenhar e rotacionar com `mode="pro"`/Pro Flash,
+     usando um personagem pronto como referência de estilo).
+2. Crie as animações com os [nomes certos](#nomes-das-animações), só sul,
+   norte e leste:
+   - mob: `walk`, um ataque — `slash` (corpo a corpo), `shoot` (arqueiro)
+     ou `cast` (conjurador) — e `death` (só sul basta);
+   - NPC: só `walk` (eles quase não andam).
+3. Baixe o ZIP: `https://api.pixellab.ai/mcp/characters/<id>/download`.
+4. Gere a sheet:
+   ```powershell
+   python tools/build_pixellab.py ghoul.zip pl_mob_ghoul
+   ```
+   (NPC: `pl_npc_<npc_id>`.) Cria `assets/chars/pl_mob_ghoul.png` e `.json`.
+5. Em `data/appearance.json` → `mobs` (ou `npcs`):
+   ```json
+   "ghoul": {"native": true, "layers": ["pl_mob_ghoul"]}
+   ```
+   O cadáver (último quadro da `death`), a placa de nome no topo da arte e
+   o pé no tile saem sozinhos do manifesto.
+6. Importe e teste (F5 / `check_journey_v5.gd`). Registre em
+   `assets/CREDITS.md`.
+
+Ids compostos herdam do "parente": `skeleton_archer` sem entrada usa a de
+`skeleton`. Sem entrada nenhuma, o mob cai no sprite estático ou no
+retângulo colorido — nada quebra.
+
+### Receita (c): ícone novo (32×32)
+
+Exemplo: ícone do item `steel_helmet` (ou da magia `chain_lightning`).
+Custo ≈ 10 gerações por lote de até 64 candidatos — junte vários ícones
+num lote só.
+
+1. No PixelLab, use `create_1_direction_object` com vista `sidescroller`,
+   tamanho **32 px**, uma descrição por item. Comece a descrição pela mesma
+   base usada nos ícones atuais (estilo medieval sombrio, fundo
+   transparente, contorno escuro) para manter paleta e estilo.
+2. Escolha o melhor candidato e salve o PNG **32×32, fundo transparente**,
+   sem redimensionar:
+   - item: `assets/sprites/items/<item_id>.png`
+   - magia: `assets/sprites/spells/<spell_id>.png`
+   O `SpriteLookup` acha pelo id; não precisa editar JSON.
+3. Itens da mesma família (ex.: cajado de carvalho × arcano) precisam ser
+   distinguíveis à primeira vista (cor/forma).
+4. Importe (editor ou `--import`) e registre em `assets/CREDITS.md`
+   (seção "Ícones (rodada v5)").
+
+> ⚠️ **Os scripts antigos de ícones sobrescrevem os ícones novos.**
+> `tools/build_assets.py`, `tools/build_item_icons_v3.py` e
+> `tools/build_spell_icons_v3.py` regravam `assets/sprites/items/` e
+> `assets/sprites/spells/` com a arte antiga (DCSS/procedural). Não rode
+> esses scripts; se rodou, desfaça com `git checkout -- assets/sprites`.
+
+### Histórico: LPC (removido na v5)
+
+Da v3 até o início da v5 os personagens eram montados com camadas do LPC (Liberated
+Pixel Cup, CC-BY-SA/GPL) geradas por `tools/build_lpc.py` em
+`assets/lpc/`. Na v5 toda a arte virou PixelLab e, por decisão do usuário,
+o LPC foi **removido** do projeto (assets, script e campos `layers` dos
+itens). Se precisar consultar, está no histórico do git (antes da rodada v5).
 
 ## Ajustar a escala de um mob ou personagem
 
-Desde a v4 os personagens cabem em **~1 tile** (32 px). Três botões, do
-mais específico ao mais geral — todos em JSON:
+Desde a v4 os personagens cabem em **~1 tile** (32 px); chefes e trolls
+chegam a ~1,5 tile.
 
-1. **Um mob/NPC/classe com LPC**: `data/appearance.json` → a entrada dele
-   → `"scale"`. É **relativo**: escala final = `0,7 × scale`.
-   ```json
-   "troll": {"body": "muscular", "scale": 1.3, "layers": [...]}
-   ```
-   - 1,0 = tamanho padrão (~1 tile); 1,3 ≈ troll; 1,4 = chefes.
-   - **Não passe de ~1,5 tile** (`scale` ≈ 1,45): o corpo invade os tiles
+1. **Personagem PixelLab (`native`)**: é desenhado **1:1**, então o tamanho
+   é o da arte. Para mudar, **gere de novo no tamanho certo** (32 px
+   pequeno/humano, ~40 px grande, até 48 px chefe — ver
+   [receita (b)](#receita-b-mob-ou-npc-novo-pixellab)). O campo `"scale"` da
+   entrada no `appearance.json` ainda multiplica o tamanho, mas qualquer
+   valor diferente de 1 **distorce os pixels** — evite.
+   - **Não passe de ~1,5 tile** (48 px de arte): o corpo invade os tiles
      vizinhos, a placa de nome fica longe e o golpe parece "errar".
-   - O corpo no chão (loot) usa a mesma escala sozinho.
-2. **Um mob sem LPC** (sprite DCSS: rato, morcego, slime, aranha, lobo):
+   - O pé vem do `foot` do manifesto; a placa de nome, do topo real da arte;
+     o corpo no chão (loot), do último quadro da `death`. Tudo sozinho.
+2. **Mob sem sheet PixelLab** (sprite estático em `assets/sprites/mobs/`):
    `data/mobs.json` → `visual.body_size`. Escala do sprite = maior lado
    ÷ 28, limitada entre 0,7 e 1,4. Ex.: `[22, 28]` → 28 ÷ 28 = 1,0.
-   (O `body_size` também é a colisão, limitada a 26 px.)
-3. **Todos de uma vez**: `data/appearance.json` → `defaults.scale`:
-   ```json
-   "defaults": {"scale": {"lpc": 0.7, "static_div": 28.0}}
-   ```
-   `lpc` = escala base de todo personagem LPC (player, NPCs, mobs
-   humanoides). `static_div` = divisor dos sprites DCSS (maior = menores).
+   (O `body_size` também é a colisão, limitada a 26 px.) O divisor geral
+   fica em `data/appearance.json` → `defaults.scale.static_div` (maior =
+   menores). O `defaults.scale.lpc` que está ali é resto do LPC e não
+   afeta mais nenhum personagem.
 
 Teste: F5 e compare o personagem com um tile do chão (a grama/pedra do
 mapa tem exatamente 1 tile). O pé fica perto da borda de baixo do tile.
@@ -794,8 +964,9 @@ mapa tem exatamente 1 tile). O pé fica perto da borda de baixo do tile.
      tile](#posicionar-no-centro-do-tile-npc-spawner-baú)), e salve
      (Ctrl+S). O NPC bloqueia o tile dele: deixe espaço para o player
      chegar ao lado.
-4. **Aparência**: entrada em `appearance.json` → `npcs` → `fisher`
-   ([Aparência LPC](#aparência-lpc-paper-doll)); sem ela, usa
+4. **Aparência**: sheet PixelLab + entrada `native` em `appearance.json`
+   → `npcs` → `fisher` ([receita (b)](#receita-b-mob-ou-npc-novo-pixellab));
+   sem ela, usa
    `assets/sprites/npcs/fisher.png` ou o retângulo colorido.
 5. Rode o `check_tile_collisions` e teste: F5, chegue perto, `E`.
 
@@ -985,23 +1156,25 @@ Para uma classe nova, também:
 - uma árvore em `data/perks.json` com a mesma chave;
 - o id nos `classes` dos itens e magias que ela deve usar;
 - a aparência em `data/appearance.json` → `classes` (sem ela, usa a do
-  cavaleiro);
+  cavaleiro). Para o mesmo boneco das outras classes, copie a entrada do
+  `knight` (`plb_base` + calça/botas + `slot_defaults`);
 - o retrato `assets/sprites/player/<class_id>.png` (tela de seleção).
 
 ## Adicionar um sprite estático
 
-Para ícones, projéteis e mobs/NPCs **sem** LPC. O jogo procura o PNG pelo
-**id**; não precisa editar JSON nem cena.
+Para ícones, projéteis e mobs/NPCs **sem** sheet PixelLab. O jogo procura
+o PNG pelo **id**; não precisa editar JSON nem cena. (Para gerar um ícone
+novo no PixelLab, veja a [receita (c)](#receita-c-ícone-novo-3232).)
 
 1. PNG **32×32 px** com fundo transparente (pixel art).
 2. Salve com o nome **exatamente igual ao id**:
 
    | Para… | Salve em |
    |---|---|
-   | mob sem LPC | `assets/sprites/mobs/<mob_id>.png` (olhando para a esquerda) |
+   | mob sem sheet PixelLab | `assets/sprites/mobs/<mob_id>.png` (olhando para a esquerda) |
    | ícone de item | `assets/sprites/items/<item_id>.png` |
    | retrato de classe | `assets/sprites/player/<class_id>.png` |
-   | NPC sem LPC | `assets/sprites/npcs/<npc_id>.png` |
+   | NPC sem sheet PixelLab | `assets/sprites/npcs/<npc_id>.png` |
    | projétil | `assets/sprites/fx/<spell_id ou fx>.png` (apontando para a direita) |
    | ícone de magia | `assets/sprites/spells/<spell_id>.png` |
 
@@ -1011,9 +1184,11 @@ Para ícones, projéteis e mobs/NPCs **sem** LPC. O jogo procura o PNG pelo
    CC-BY-SA/GPL com créditos). Registre a origem em `assets/CREDITS.md`.
    Não use sprites do Tibia nem de outros jogos comerciais.
 
-> Os sprites DCSS foram gerados por `tools/build_assets.py` (e os ícones v3
-> por `tools/build_item_icons_v3.py`). Rodar esses scripts de novo
-> **sobrescreve** os PNGs que eles geram.
+> ⚠️ Os sprites DCSS foram gerados por `tools/build_assets.py` (e os ícones
+> v3 por `tools/build_item_icons_v3.py` / `tools/build_spell_icons_v3.py`).
+> Rodar esses scripts de novo **sobrescreve os ícones PixelLab da v5** em
+> `assets/sprites/items/` e `assets/sprites/spells/` (desfaça com
+> `git checkout -- assets/sprites`).
 
 ## Novo mapa ou dungeon
 
@@ -1260,7 +1435,7 @@ $appdataReal = $env:APPDATA   # guarda o original pra voltar depois
 $env:APPDATA = "$env:TEMP\tibialike_test_appdata"
 New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
 
-# 1) Importar assets (PNGs novos, primeira vez após clonar, depois de trocar sprites/LPC)
+# 1) Importar assets (PNGs novos, primeira vez após clonar, depois de trocar sprites/sheets)
 #    Na 1ª vez depois de clonar podem sair erros do tema (texturas ainda não
 #    importadas): rode de novo — na segunda eles somem.
 & $godot --headless --path . --import
@@ -1276,7 +1451,30 @@ New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
 
 # 4) JSON válido? (não imprime nada se estiver ok; erro aponta o arquivo)
 foreach ($f in Get-ChildItem data\*.json) { try { Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json | Out-Null } catch { "ERRO em $($f.Name): $($_.Exception.Message)" } }
+
+# Pasta descartável para o save dos testes que jogam (5 e 6)
+$qa = "$env:TEMP\tibialike_qa"
+New-Item -ItemType Directory -Force $qa | Out-Null
+
+# 5) Paper doll do player (v5): todo item tem "pl" e as sheets existem, slot
+#    vazio usa a roupa padrão, trocar equipamento troca as camadas e todas
+#    as camadas tocam o mesmo quadro. Rápido (segundos).
+& $godot --headless --path . --script res://tools/check_paperdoll.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 6) Jornada completa v5 (alguns minutos): as 3 classes jogam — andar,
+#    atacar, magia, trocar equipamento, morrer, salvar/carregar, cidade →
+#    cripta → caverna, placas de nome, cadáveres, saque, chefes e lacaios,
+#    ícones nas telas. Recusa rodar no save padrão.
+& $godot --headless --path . --script res://tools/check_journey_v5.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
 ```
+
+Os passos 5 e 6 imprimem `FALHOU: <o quê>` para cada problema e saem com
+código 1 se algo falhar (0 = tudo certo). Na entrega da v5 a jornada
+fechou com **1026 checagens ok** e nenhuma falha. Rode o 5 sempre que mexer
+em `assets/chars/` ou na seção `items`/`classes` do `appearance.json`, e o
+6 antes de dar uma rodada por terminada.
 
 Saída do passo 2 quando está tudo certo: uma linha por mapa
 (`[res://scenes/world/world_town.tscn] N pontos checados (M spawners), 0
@@ -1321,7 +1519,9 @@ Observações:
   `& $godot --headless --path . --script res://tools/build_town_tiles.gd`
   (cidade) e `... --script res://tools/build_dungeons.gd` (dungeons; passe
   `-- crypt` ou `-- cave` para gerar só uma).
-- Regenerar arte: DCSS → `assets/CREDITS.md` (`python tools/build_assets.py
-  "<pasta do pack>"`); LPC → [Adicionar uma parte nova](#adicionar-uma-parte-nova-com-licença-e-créditos);
+- Regenerar arte: personagens → [Aparência (PixelLab)](#aparência-dos-personagens-pixellab)
+  (`python tools/build_pixellab.py …`); DCSS → `assets/CREDITS.md`
+  (`python tools/build_assets.py "<pasta do pack>"` — **sobrescreve os
+  ícones PixelLab**, ver [Sprite estático](#adicionar-um-sprite-estático));
   partículas de VFX → `python tools/build_vfx_textures.py` + `--import`;
   tema da UI → [Mudar o tema da UI](#mudar-o-tema-da-ui-cores-bordas-fonte).

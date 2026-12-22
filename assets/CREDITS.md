@@ -2,10 +2,6 @@
 
 O visual do jogo vem de:
 
-- **Personagens animados**: camadas **LPC (Liberated Pixel Cup)** —
-  CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 (licença aprovada pelo usuário na
-  rodada v3). **Atribuição obrigatória**: ver a seção "LPC" abaixo e a lista
-  completa por arquivo em [`lpc/CREDITS_LPC.md`](lpc/CREDITS_LPC.md).
 - **Player (paper doll das 3 classes)**: arte própria gerada com **PixelLab**
   (pixellab.ai) na conta do dono do projeto, em 2026-12-22 — corpo base,
   roupas, cabelo, armaduras e elmos (`chars/plb_*.png`, personagem
@@ -20,13 +16,22 @@ O visual do jogo vem de:
   mesma conta, em 2026-12-22 — `chars/pl_npc_*.png` (6 NPCs) e
   `chars/pl_mob_*.png` (14 mobs/chefes), montadas por
   `tools/build_pixellab.py`. Mesmos termos de serviço do PixelLab.
-- **Mapa, projéteis e mobs sem LPC**: **um pack CC0**
-  (Dungeon Crawl Stone Soup) + alguns desenhos **procedurais**.
+- **Mapa, projéteis e sprites estáticos de reserva** (mob/NPC sem sheet
+  PixelLab, retratos da seleção de classe): **um pack CC0** (Dungeon Crawl
+  Stone Soup) + alguns desenhos **procedurais**.
 - **Interface (tema medieval)**: fontes **SIL OFL 1.1** (Jersey 10 e
   Jacquard 24) + texturas **procedurais** (CC0). Ver a seção "Interface".
 
 Nenhum asset de Tibia/CipSoft ou de outro jogo comercial é usado, e nada
 com cláusula NC (não comercial) ou ND.
+
+**Não há mais assets CC-BY-SA/GPL no projeto.** As camadas LPC (Liberated
+Pixel Cup, CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0), usadas nos personagens da
+rodada v3 até o início da v5, foram **removidas** na rodada v5 por decisão
+do usuário (`assets/lpc/`, `assets/lpc/CREDITS_LPC.md` e
+`tools/build_lpc.py` apagados), depois que toda a arte de personagem passou
+a ser própria (PixelLab). Elas continuam só no histórico do git, com os
+créditos por arquivo.
 
 ## Pack usado
 
@@ -84,24 +89,6 @@ Sprite ausente = placeholder colorido antigo (o jogo não quebra). Para
 adicionar arte nova basta salvar um PNG 32x32 com o nome do id e rodar o
 import (ou abrir o editor). Sprites de criatura do DCSS olham para a
 esquerda; o `CharacterVisual` espelha quando o mob anda para a direita.
-
-## LPC — personagens animados (paper doll)
-
-| Fonte | Autores | Licenças | URL |
-|---|---|---|---|
-| Universal LPC Spritesheet Character Generator (camadas em `spritesheets/`, créditos por arquivo em `sheet_definitions/*.json` e `CREDITS.csv`) | Vários artistas LPC — lista **por arquivo** em `lpc/CREDITS_LPC.md` (todos: AntumDeluge, Benjamin K. Smith (BenCreating), bluecarrot16, Carlo Enrico Victoria (Nemisys), dalonedrau, Daniel Eddeland (daneeklu), DarkwallLKE, Dr. Jamgo, Durrani, Eliza Wyatt (ElizaWy), Evert, gr3yh47, JaidynReiman, Joe White, Johannes Sjölund (wulax), laetissima, Lanea Zimmerman (Sharm), Luke Mehl, Manuel Riecke (MrBeast), Matthew Krohn (makrohn), Michael Whitlock (bigbeargames), MuffinElZangano, Napsio (Vitruvian Studio), Nila122, Pierre Vigier (pvigier), Sander Frenken (castelonia), Stephen Challener (Redshrike), Thane Brimhall (pennomi), TheraHedwig, Tuomo Untinen (reemax), William.Thomsponj, Zi Ye) | CC-BY-SA 3.0, GPL 3.0, OGA-BY 3.0 (por camada; algumas também CC-BY 3.0/4.0 ou CC0) | https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator |
-
-- Arquivos: `lpc/parts/<parte>.png` (+ `_bg.png` = pedaço desenhado atrás do
-  corpo) e o manifesto `lpc/parts.json`. São **derivados**: subcamadas
-  combinadas em atlas e recoloridas por paleta (pele, tecido, cabelo, metal).
-  Obras derivadas de CC-BY-SA seguem CC-BY-SA 3.0.
-- `tools/build_lpc.py` aborta se uma camada não tiver crédito ou tiver
-  licença fora da lista aprovada (NC/ND sempre recusadas).
-- Regenerar: clone esparso do gerador (`git clone --depth 1 --filter=blob:none
-  --sparse <url>`), `python tools/build_lpc.py <clone> --plan` lista os PNGs
-  necessários (`git sparse-checkout set --no-cone --stdin`), depois
-  `python tools/build_lpc.py <clone>`.
-- Quais partes cada classe/item/NPC/mob usa: `data/appearance.json`.
 
 ## Efeitos visuais (rodada v4)
 
