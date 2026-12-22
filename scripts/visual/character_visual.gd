@@ -14,8 +14,8 @@ class_name CharacterVisual
 ##    pulso no cast, flash no hit, tombar + escurecer na morte. Sem sprite
 ##    nenhum, o ColorRect `Body` do pai continua sendo o visual.
 ##
-## Animações: walk (parado = quadro 0 do walk), slash (melee), thrust
-## (melee de cajado), spellcast, shoot (arco), hurt (= morte LPC).
+## Animações: walk (parado = quadro 0 do walk), slash (melee, inclusive
+## cajado), spellcast, shoot (arco), hurt (= morte).
 ## 4 direções: linhas 0 cima, 1 esquerda, 2 baixo, 3 direita.
 ##
 ## O pai não precisa chamar quase nada: o Visual lê `velocity` do pai

@@ -35,7 +35,8 @@ parada casar com as animações. Animação com número ímpar de quadros (o
 PixelLab guarda o quadro de referência como quadro 0) perde o primeiro.
 
 Depois, no data/appearance.json (ver docs/adding_content.md):
-  "knight": {"native": true, "layers": ["pl_knight"]}
+  "goblin": {"native": true, "layers": ["pl_mob_goblin"]}          (sheet inteira)
+  "iron_helmet": {"pl": ["plb_iron_helmet"]}                       (item do paper doll)
 Requer Pillow.
 """
 from __future__ import annotations
