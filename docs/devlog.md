@@ -18,6 +18,7 @@ inteiro.
 | 2026-12-21 | rodada v4 (10e) | Movimento em grade de tiles (player e mobs, A*, 1 criatura por tile), personagens ~1 tile; inventário pausa (`UIPause`), foco da loja no controle, loja sem scroll horizontal; tema medieval global; descrição e comparação de itens; VFX data-driven nas magias, números de dano, tremor de tela | `1b14268` … `bf6bc6b` |
 | 2026-12-22 | rodada v5 (10f) | Arte própria do PixelLab: paper doll do player (corpo base único + 25 equipáveis como camadas, armas/escudos desenhados em código), 6 NPCs, 14 mobs/chefes, 61 ícones 32×32; placa de nome no topo real da arte; jornada headless v5 (1026 checagens); LPC removido | `f02e5e9` … `f75072a` |
 | 2026-12-22 | rodada v6 (10g) | Acabamento da arte com 17 gerações: criador de personagem por troca de paleta (pele, cabelo, roupa; save v2), tiles do mapa PixelLab (mesmo layout), armas com ângulo suave e contorno, escudo 3/4, corda do arco, gorro/manto retocados, mobs e ícones corrigidos por código, números de dano acima da cabeça/placa, retratos = paper doll, modo de teste (F10) | `3c14878` … `0c1aae4` |
+| 2026-12-22 | rodada v7 parte 1 (10h) | Fundação do mundo grande, 0 gerações: regiões com faixa de level/bioma/tier (`WorldRegions`), mob com level próprio e escala por fórmula, loot por tier com bônus de level, aviso de região perigosa, F11; 15 lendários únicos com efeitos (`ItemEffects`, `LegendaryRegistry`), arte por código | `ec3218f` … `4db19fa` |
 
 As etapas 1–9 seguiram o roadmap original do README: cada uma adicionou um
 sistema mínimo jogável, sempre com conteúdo em JSON e comunicação por
@@ -870,7 +871,133 @@ e baú legíveis (`ef55a58`).
   a túnica e o gorro (do Mago) cobre o cabelo.
 - **NPCs só com `walk`** (herdado da v5).
 
+## Rodada v7 — parte 1 — 2026-12-22
+
+### O que o usuário pediu
+
+Plano grande da v7 (`docs/roadmap_v7.md`): mapa bem maior com 5 biomas
+(floresta, deserto, planícies, neve e a cratera do **Cataclismo**), cada
+um com cidades, vilarejos, tribos e dungeons; **mobs com level orientado
+à área**; **itens lendários únicos** com habilidades próprias; **itens sem
+level requerido** (quem sobrevive numa área alta pode sair com item muito
+forte). Orçamento PixelLab do plano inteiro: até ~300 gerações. A **parte
+1** é a fundação, testada nos 3 mapas atuais, com **0 gerações**.
+
+### Agentes e donos
+
+| Agente | Responsabilidade | Dono de | Gerações |
+|---|---|---|---|
+| **A — Regiões, level e loot** | regiões com faixa de level/bioma/tier, mob com level próprio e escala por fórmula, loot por tier com bônus de level, aviso de região perigosa, F11 | `data/regions.json`, `data/loot_tiers.json`, `data/mobs.json`, `enemy.gd`, `enemy_spawner.gd`, autoload `WorldRegions`, `data/debug.json` + F11 no `main.gd`, `tools/check_regions_v7.gd` | 0 |
+| **L — Lendários** | 15 lendários (3 por bioma), esquema `effects`, `ItemEffects`, `LegendaryRegistry`, visual (cor do elemento, borda/brilho laranja), arte por código | `data/items.json`, `item_effects.gd`, `melee_fx.gd`, `projectile.gd`, `scripts/vfx/*`, `data/vfx.json`, UI de item, autoload `LegendaryRegistry`, ícones e `plb_legend_*`, `pixellab_held.py`, `tools/build_legendaries.py`, `tools/check_legendaries_v7.gd` | 0 |
+
+Depois: **QA** (`4db19fa`) e esta documentação.
+
+### Ordem de merge
+
+Na `main` local, sem push:
+
+1. `fa3ce0b` — A (`370dbca`).
+2. `c32a298` — L (`92f777a`).
+3. QA (`4db19fa`) — merge a definir pelo coordenador.
+
+### Gerações gastas
+
+**0.** Ícones dos lendários = ícone do item base com mapa de gradiente +
+contorno laranja; camadas do paper doll = sheet da arma base com troca
+exata de paleta (armaduras/elmos: mapa de gradiente por luminância), tudo
+em `tools/build_legendaries.py`.
+
+### Decisões e porquês
+
+- **Uma fórmula só para o level** (`enemy.gd`):
+  `f(L) = 1 + 0,04(L−1) + 0,002(L−1)²`, HP/dano/XP × `f(level)/f(base)`,
+  defesa × √, velocidade quase fixa (clamp 0,9–1,15). Linear nos níveis
+  baixos (~5%/level, parecido com o crescimento do player: luta do mesmo
+  level fica parelha) e quadrática nos altos (nv 60 mata nv 10 em poucos
+  golpes, pedido do usuário). Velocidade quase fixa para um nv 10 bem
+  equipado ainda conseguir **fugir**.
+- **"O level do `mobs.json` é o level em que os stats valem."** Com isso
+  ninguém precisa reescrever os números: os mobs de dungeon tiveram o
+  level base subido para o meio da faixa nova (Goblin 4→6, Arqueiro 5→7,
+  Esqueleto 5→6, Orc 7→9, Xamã 8→14, Troll das Cavernas 9→15, Guerreiro
+  Esqueleto 5→13, Necromante 10→21) e lá eles ficam iguais ao que eram.
+- **Regiões por retângulos em células + prioridade**, com região de fundo
+  (`rects: []`) por mapa. Simples de editar à mão e serve sem mudança de
+  código para o mapa grande da parte 2.
+- **Loot por tier somado ao fixo**, não substituindo: os drops de quest e
+  de mob continuam. Bônus por matar acima do level
+  (`1 + min(0,05 × diferença, 1,5)`) premia exploração arriscada.
+- **Aviso, não bloqueio**: região com min ≥ level + 4 mostra texto
+  vermelho (60 s de intervalo por região). Passar correndo é permitido.
+- **Lendário único por save** no `LegendaryRegistry` (save antigo =
+  nenhum), marcado **ao cair no corpo** — assim não cai duas vezes
+  enquanto o primeiro está lá.
+- **Efeitos data-driven** (`effects` no `items.json`) e um ponto único de
+  dano, `ItemEffects.deal_hit`, chamado por melee, projétil e (após o QA)
+  magia de área. Passivos num **canal separado** do `Stats`
+  (`set_equip_modifiers`), porque o `PerkSystem` substitui o canal dos
+  perks inteiro. `damage_reduction_pct` com teto de 60% (nunca imortal);
+  DoT ignora defesa (senão 3/s contra defesa 6 viraria 1/s).
+- **`enemy.gd` intocado pelo L**: queimadura é um nó filho (`ItemBurn`)
+  no alvo; lentidão usa o `apply_slow` que já existia. Contrato A ↔ L por
+  `has_method`, então cada agente rodava sem o outro mesclado.
+- **Itens sem level requerido**: conferido que nada no código exige level
+  (só classe).
+
+### QA
+
+Checagem nova `tools/check_v7_integration.gd` (52 ok) com drops reais de
+chefe/mobs da Cripta. Correções (`4db19fa`):
+
+- **Magia de área sem efeitos de lendário**: o `SpellCaster` chamava
+  `take_damage` direto; agora passa por `ItemEffects.deal_hit` e marca o
+  crítico por alvo.
+- **Lendário se perdia no corpo**: marcado ao cair, se o corpo sumisse
+  sem ninguém pegar o item ele nunca mais caía. Agora corpo com lendário
+  dura 300 s, o corpo que sai da árvore com o lendário dentro chama
+  `LegendaryRegistry.release`, e o save ignora lendário em corpo. Vendido
+  na loja continua "encontrado".
+- Queimar/lentidão não se aplicam a alvo morto pelo próprio acerto;
+  roubo de vida com HP cheio não cura nem solta efeito.
+- `Equipment.clear()` agora emite `equipment_changed` (os passivos dos
+  lendários ficavam ativos).
+- Continuação de linha do F11 no `main.gd`.
+
+Checagens finais (todas 0 falhas, save isolado): jornada 1041, aparência
+171, regiões 279, lendários 406, integração 52, paper doll ok, colisões 0.
+
+### Lições aprendidas
+
+- **Contrato por `has_method` deixa agentes em paralelo de verdade**: A
+  sorteava lendário antes de L existir e nada quebrava; ao mesclar L, o
+  drop "ligou" sozinho.
+- **Marcar algo único cedo exige caminho de volta**: `mark_found` ao cair
+  no corpo evita duplicata, mas criou o caso "corpo sumiu = item perdido
+  para sempre". Todo estado "reservado" precisa de um `release`.
+- **Um ponto único de dano** (`deal_hit`) só vale se *todos* os caminhos
+  usarem: a magia de área ficou de fora até o QA. Ao criar um hook, liste
+  todas as chamadas de `take_damage` do player.
+- **`--script` compila antes dos autoloads**: checagens que citam
+  `class_name` que usa autoload quebram no parse; carregue com `load()`.
+- **Sinal "por slot" também no `clear()`**: quem escuta mudança de
+  equipamento (passivos) não percebe um reset que só emite `changed`.
+
+### Pendências (v7 parte 1)
+
+- **Loja vende lendário sem confirmação** (`scenes/ui/shop_panel.gd:198`,
+  `_on_sell_pressed`): um clique e o item único se vai para sempre.
+- **`region_at` percorre todas as regiões**: ok com 18, mas na parte 2
+  (mapa grande, centenas de regiões, consultado a cada spawn e a cada
+  0,25 s) vale indexar por mapa.
+- Só lendários de **floresta** caem hoje (não há regiões dos outros
+  biomas até a parte 2).
+- Respawn ainda usa o level base, não o sorteado.
+
 ## Próximos passos
+
+0. **v7 partes 2–5** (`docs/roadmap_v7.md`): mundo grande com 5 biomas,
+   mobs e dungeons por bioma, vida nas cidades; confirmação ao vender
+   lendário.
 
 1. **Múltiplos saves** com slot picker na tela inicial (o save
    alternativo para testes já existe).

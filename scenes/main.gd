@@ -60,7 +60,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var player := get_tree().get_first_node_in_group("player")
 		if dbg.get("enabled", false) and player:
 			_grant_debug(player, int(dbg.get("f10_gold", 0)), int(dbg.get("f10_perk_points", 0)))
-	elif event is InputEventKey and event.pressed and not event.echo 			and event.physical_keycode == KEY_F11:
+	elif event is InputEventKey and event.pressed and not event.echo \
+			and event.physical_keycode == KEY_F11:
 		var dbg := _debug_config()
 		var player := get_tree().get_first_node_in_group("player")
 		if dbg.get("enabled", false) and player:

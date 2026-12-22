@@ -286,7 +286,12 @@ func _apply_area_damage(spell: Dictionary, owner_node: Node, stats: Stats, origi
 		if est.is_dead:
 			continue
 		if (enemy as Node2D).global_position.distance_to(origin) <= radius:
-			est.take_damage(_spell_damage(spell, stats), owner_node)
+			var dmg := _spell_damage(spell, stats)
+			# Crítico sorteado por alvo (o número usa o desta conta, não o
+			# do último alvo da corrente). v7: efeitos dos itens equipados
+			# (elemental/on_hit dos lendários), igual ao melee e ao projétil.
+			VFX.mark_hit_crit(enemy, stats.last_hit_crit)
+			ItemEffects.deal_hit(owner_node, enemy, dmg)
 			if not slow.is_empty() and enemy.has_method("apply_slow"):
 				enemy.apply_slow(float(slow.get("factor", 1.0)), float(slow.get("duration", 0.0)))
 				VFX.spawn(status_fx, (enemy as Node2D).global_position, {"target": enemy, "duration": float(slow.get("duration", 0.0))})
