@@ -358,8 +358,8 @@ func _cast_projectile(spell: Dictionary, owner_node: Node, stats: Stats, directi
 
 func _cast_self_heal(spell: Dictionary, stats: Stats) -> void:
 	# Poder mágico do equipamento também fortalece curas; v9: × skill da
-	# magia (Sagrada na Cura).
-	var mult := stats.skill_mult(stats.resolve_skill(spell_skill(spell), "holy"))
+	# magia (Sagrada na Cura) — Stats.heal_mult (curas escalam metade do dano).
+	var mult := stats.heal_mult(stats.resolve_skill(spell_skill(spell), "holy"))
 	stats.heal(int(round((int(spell.get("amount", 0)) + _magic_power()) * mult)))
 	var who := stats.get_parent() as Node2D
 	if who:

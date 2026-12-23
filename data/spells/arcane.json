@@ -334,7 +334,7 @@
   "skill": "shadow",
   "resource": "mana",
   "cost": 20,
-  "cooldown": 2.5,
+  "cooldown": 4,
   "skill_track": "magic",
   "color": [
    0.6,
@@ -342,10 +342,10 @@
    0.4
   ],
   "range": 240,
-  "description": "Feixe sombrio que fere o alvo e devolve metade do dano como vida.",
+  "description": "Feixe sombrio que fere o alvo e devolve 30% do dano como vida.",
   "drain": {
    "damage": 22,
-   "heal_pct": 0.5,
+   "heal_pct": 0.3,
    "element": "shadow",
    "color": [
     0.75,
@@ -413,7 +413,7 @@
   "skill": "shadow",
   "resource": "mana",
   "cost": 25,
-  "cooldown": 8,
+  "cooldown": 12,
   "skill_track": "magic",
   "color": [
    0.55,
@@ -855,7 +855,7 @@
   "skill": "holy",
   "resource": "mana",
   "cost": 35,
-  "cooldown": 6,
+  "cooldown": 9,
   "skill_track": "magic",
   "color": [
    0.5,
@@ -864,7 +864,7 @@
   ],
   "description": "Cura você e seus aliados num raio de 3 tiles.",
   "heal": {
-   "amount": 40,
+   "amount": 35,
    "radius": 96,
    "fx": "heal_circle"
   },
@@ -890,7 +890,7 @@
   "heal": {
    "amount": 0,
    "radius": 96,
-   "hot": 4.0,
+   "hot": 3.0,
    "hot_duration": 10,
    "fx": "renew_burst"
   },

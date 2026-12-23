@@ -12,9 +12,6 @@ signal xp_changed(current: int, level: int)
 signal damaged(amount: int, source: Node)
 signal healed(amount: int)
 signal died
-## OBSOLETO (v9): skills não sobem mais pelo uso — nunca é emitido. Mantido
-## só para quem ainda conecta (EventBus.skill_changed). Use `skills_changed`.
-signal skill_changed(track: String, level: int)
 ## v9: alguma skill ou os pontos de skill livres mudaram (criação, ponto
 ## gasto, level up, load). A UI (aba Skills) e o arquétipo escutam.
 signal skills_changed
@@ -59,10 +56,18 @@ const SKILL_POINTS_PER_LEVEL := 1
 ## Multiplica o dano das armas/magias da skill, a cura (Sagrada) e, na
 ## Defesa, a defesa do equipamento (get_total_defense).
 const SKILL_DAMAGE_PER_POINT := 0.05
+## QA v9 (balanceamento): a Defesa multiplica a defesa do EQUIPAMENTO por
+## 1 + pontos × 0,02 (5% por ponto deixava armadura pesada imune aos mobs do
+## mesmo nível — ver tools/sim_balance_v9.gd) e as curas (Sagrada/qualquer
+## skill de cura) escalam por 1 + pontos × 0,025 (`heal_mult`), metade do
+## dano: com 5%/ponto uma build de cura curava mais que 3 mobs batendo.
+const SKILL_DEFENSE_PER_POINT := 0.02
+const SKILL_HEAL_PER_POINT := 0.025
 ## Crescimento de atributos por PONTO na skill (somado ao base + nível da
 ## `adventurer` em classes.json): {hp, mana, stamina}.
 ## max_hp = base + (nível-1)×por_nível + Σ pontos×hp (+ modificadores);
-## idem mana e stamina. Ex.: 5 em Defesa = +45 HP.
+## idem mana e stamina. Ex.: 5 em Defesa = +45 HP. (QA v9: Elemental 1 → 2
+## de vida por ponto — o mago puro era o único que caía para 1 mob a mais.)
 const SKILL_GROWTH := {
 	"blades": {"hp": 6, "mana": 1, "stamina": 6},
 	"heavy": {"hp": 7, "mana": 0, "stamina": 8},
@@ -70,15 +75,17 @@ const SKILL_GROWTH := {
 	"unarmed": {"hp": 6, "mana": 2, "stamina": 6},
 	"defense": {"hp": 9, "mana": 0, "stamina": 5},
 	"stealth": {"hp": 3, "mana": 1, "stamina": 6},
-	"elemental": {"hp": 1, "mana": 10, "stamina": 1},
+	"elemental": {"hp": 2, "mana": 10, "stamina": 1},
 	"shadow": {"hp": 2, "mana": 10, "stamina": 1},
 	"holy": {"hp": 2, "mana": 8, "stamina": 1},
 	"nature": {"hp": 3, "mana": 8, "stamina": 1},
 }
 ## Regeneração: base da classe + por ponto nas skills mágicas (mana) ou
 ## físicas (stamina), com teto do bônus.
-const MANA_REGEN_PER_MAGIC_POINT := 0.35
-const MANA_REGEN_SKILL_CAP := 12.0
+## QA v9: era 0,35/ponto (teto 12) — custos fixos viravam de graça no meio
+## do jogo.
+const MANA_REGEN_PER_MAGIC_POINT := 0.15
+const MANA_REGEN_SKILL_CAP := 8.0
 const STAMINA_REGEN_PER_PHYSICAL_POINT := 0.8
 const STAMINA_REGEN_SKILL_CAP := 24.0
 ## Passivos das skills (somados em get_mod, com teto):
@@ -273,7 +280,7 @@ func _after_mods_changed(old_hp: int, old_mana: float, old_stamina: float) -> vo
 ## Defesa efetiva: equipamento/mob + modificadores.
 ## v9: a defesa do equipamento escala com a skill Defesa (skill_mult).
 func get_total_defense() -> int:
-	return int(round(defense * skill_mult("defense"))) + int(get_mod("defense"))
+	return int(round(defense * defense_mult())) + int(get_mod("defense"))
 
 ## Fator de custo de magias/golpe (1.0 = sem desconto).
 func cost_multiplier() -> float:
@@ -454,6 +461,16 @@ func get_skill(id: String) -> int:
 ## Skill desconhecida = 1.0.
 func skill_mult(id: String) -> float:
 	return 1.0 + get_skill(id) * SKILL_DAMAGE_PER_POINT
+
+## Multiplicador da defesa do equipamento pela skill Defesa
+## (1 + pontos × SKILL_DEFENSE_PER_POINT).
+func defense_mult() -> float:
+	return 1.0 + get_skill("defense") * SKILL_DEFENSE_PER_POINT
+
+## Multiplicador de CURA da skill (1 + pontos × SKILL_HEAL_PER_POINT). Curas
+## usam este no lugar de skill_mult.
+func heal_mult(id: String) -> float:
+	return 1.0 + get_skill(id) * SKILL_HEAL_PER_POINT
 
 ## Teto da skill (hoje igual para todas: SKILL_CAP).
 func skill_cap(_id: String = "") -> int:
