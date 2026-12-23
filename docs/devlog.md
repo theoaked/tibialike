@@ -2082,9 +2082,9 @@ mais pontos para o nível máximo, ativas mais espaçadas entre as passivas".
 
 ### Resultado das checagens
 
-34/34 (todos os `tools/check_*.gd` e `tools/sim_*.gd`, `APPDATA` e
+36/36 depois do merge com W e G (todos os `tools/check_*.gd` e `tools/sim_*.gd`, `APPDATA` e
 `--save-path` isolados, `check_perf_v7` com `--fixed-fps 60`), 0 falhas /
-0 alertas; `check_v14_trees` com 94 ok.
+0 alertas; `check_v14_trees` com 96 ok.
 
 ### Pendências
 
