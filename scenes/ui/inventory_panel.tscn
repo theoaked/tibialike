@@ -20,48 +20,18 @@ anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.6)
 
 [node name="Panel" type="PanelContainer" parent="Root"]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -545.0
-offset_top = -290.0
-offset_right = 545.0
-offset_bottom = 290.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Margin" type="MarginContainer" parent="Root/Panel"]
 theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 0
+theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 4
-
-[node name="Body" type="HBoxContainer" parent="Root/Panel/Margin"]
-theme_override_constants/separation = 16
-
-[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin/Body"]
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
-
-[node name="Header" type="HBoxContainer" parent="Root/Panel/Margin/Body/VBox"]
-
-[node name="Title" type="Label" parent="Root/Panel/Margin/Body/VBox/Header"]
-size_flags_horizontal = 3
-theme_type_variation = &"TitleLabel"
-text = "Inventário"
-
-[node name="Hint" type="Label" parent="Root/Panel/Margin/Body/VBox/Header"]
-size_flags_vertical = 4
-theme_type_variation = &"MutedLabel"
-text = "I / Back / Esc fecham"
-
-[node name="GoldLabel" type="Label" parent="Root/Panel/Margin/Body/VBox"]
-theme_type_variation = &"HeaderLabel"
-text = "Ouro: 0"
-
-[node name="Grid" type="GridContainer" parent="Root/Panel/Margin/Body/VBox"]
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
-columns = 3

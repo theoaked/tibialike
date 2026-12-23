@@ -15,10 +15,16 @@ extends CanvasLayer
 ## Gamepad: foco navega entre nós/botões (d-pad/analógico), A confirma,
 ## B cancela o modo de escolha de slot / fecha.
 ##
+## v8: é a aba "talents" do menu de personagem (CharacterMenu). O
+## conteúdo (`get_tab_content`) é movido para a página da aba; open/close/
+## is_open passam pelo menu; Esc/B no modo de escolha de slot só cancela o
+## modo (`tab_cancel`). Sem menu, abre sozinha como antes.
+##
 ## Visual: tema medieval global (assets/ui/medieval_theme.tres); aqui só as
 ## cores de estado (modulate nos botões de madeira) e tintas escuras que
 ## contrastam com o pergaminho.
 
+const TAB_ID := "talents"
 const NODE_SIZE := Vector2(176, 48)
 const COL_W := 212.0
 const ROW_H := 74.0
@@ -65,6 +71,8 @@ var _extra_row: HBoxContainer
 var _primary_button: Button
 var _close_button: Button
 var _root: Control
+var _content: Control
+var _menu: Node = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -76,16 +84,70 @@ func _ready() -> void:
 	PerkSystem.spell_needs_slot.connect(_on_spell_needs_slot)
 	PerkSystem.perks_changed.connect(_on_perks_changed)
 	PerkSystem.points_changed.connect(func(_p): _on_perks_changed())
+	add_to_group("character_menu_tab")
+	_register_with_menu.call_deferred()
 
 func is_open() -> bool:
+	if _menu:
+		return _menu.is_tab_open(TAB_ID)
 	return visible
+
+# --- Aba do CharacterMenu ----------------------------------------------------
+
+func _register_with_menu() -> void:
+	var m := CharacterMenu.instance()
+	if m and _menu == null:
+		m.register_tab(TAB_ID, self)
+
+func get_tab_content() -> Control:
+	return _content
+
+func attach_menu(menu: Node) -> void:
+	_menu = menu
+	_close_button.visible = false
+	_content.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_content.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if visible:
+		hide()
+		UIPause.release(self)
+
+func can_show_tab() -> bool:
+	return not GameState.player_class.is_empty()
+
+func tab_unavailable_reason() -> String:
+	return "Escolha uma classe primeiro."
+
+func on_tab_shown() -> void:
+	_place_spell = ""
+	_swap_from = -1
+	_show_content()
+
+func on_tab_hidden() -> void:
+	_place_spell = ""
+	_swap_from = -1
+
+## Esc/B: sai do modo "escolher slot"/"trocar" (true) ou deixa o menu fechar.
+func tab_cancel() -> bool:
+	if not _place_spell.is_empty() or _swap_from >= 0:
+		_place_spell = ""
+		_swap_from = -1
+		_refresh_loadout()
+		UIFocus.focus_first(_tree_area)
+		return true
+	return false
+
+## Outro painel modal (loja, saque...) pausando o jogo?
+func _blocked() -> bool:
+	if _menu:
+		return not _menu.is_open() and UIPause.is_blocked(_menu)
+	return UIPause.is_blocked(self) and not visible
 
 # --- Abrir / fechar ----------------------------------------------------------
 
 func open(place_spell_id: String = "") -> void:
 	if GameState.player_class.is_empty():
 		return
-	if UIPause.is_blocked(self) and not visible:
+	if _blocked():
 		# Outro painel modal aberto; abre quando ele fechar.
 		_pending_open = true
 		if not place_spell_id.is_empty():
@@ -93,13 +155,21 @@ func open(place_spell_id: String = "") -> void:
 		return
 	_pending_open = false
 	_pending_place = ""
+	if _menu:
+		if _menu.open_tab(TAB_ID) and not place_spell_id.is_empty():
+			_enter_place_mode(place_spell_id)
+		return
 	_place_spell = place_spell_id
 	_swap_from = -1
+	show()
+	UIPause.acquire(self)
+	_show_content()
+
+## Monta a árvore da classe (se mudou), redesenha e põe o foco.
+func _show_content() -> void:
 	if _class_id != GameState.player_class:
 		_class_id = GameState.player_class
 		_build_tree()
-	show()
-	UIPause.acquire(self)
 	_refresh()
 	if not _place_spell.is_empty():
 		UIFocus.focus_first(_slots_row)
@@ -109,6 +179,10 @@ func open(place_spell_id: String = "") -> void:
 		UIFocus.focus_first(_tree_area)
 
 func close() -> void:
+	if _menu:
+		if _menu.is_tab_open(TAB_ID):
+			_menu.close()
+		return
 	if not visible:
 		return
 	_place_spell = ""
@@ -118,31 +192,33 @@ func close() -> void:
 	UIPause.release(self)
 
 func _process(_delta: float) -> void:
-	if _pending_open and not visible and not UIPause.is_blocked(self):
+	if _pending_open and not is_open() and not _blocked():
 		open(_pending_place)
 
 func _on_tree_requested(place_spell_id: String) -> void:
-	if visible:
+	if is_open():
 		if not place_spell_id.is_empty():
 			_enter_place_mode(place_spell_id)
 		return
 	open(place_spell_id)
 
 func _on_spell_needs_slot(spell_id: String) -> void:
-	if visible:
+	if is_open():
 		_enter_place_mode(spell_id)
 	else:
 		open(spell_id)
 
 func _on_perks_changed() -> void:
-	if visible:
+	if is_open():
 		_refresh()
 
 func _on_loadout_changed() -> void:
-	if visible:
+	if is_open():
 		_refresh_loadout()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _menu:
+		return  # atalhos e Esc ficam com o menu
 	if event.is_action_pressed("toggle_perks"):
 		if visible:
 			close()
@@ -154,12 +230,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event.is_action_pressed("ui_cancel"):
-		if not _place_spell.is_empty() or _swap_from >= 0:
-			_place_spell = ""
-			_swap_from = -1
-			_refresh_loadout()
-			UIFocus.focus_first(_tree_area)
-		else:
+		if not tab_cancel():
 			close()
 		get_viewport().set_input_as_handled()
 
@@ -179,7 +250,9 @@ func _build() -> void:
 	center.add_child(panel)
 	_root = panel
 	var margin := MarginContainer.new()
+	margin.name = "TalentsTab"
 	panel.add_child(margin)
+	_content = margin
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
 	margin.add_child(vbox)

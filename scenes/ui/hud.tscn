@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/textures/level_badge.png" id="12_badge"]
 [ext_resource type="Texture2D" path="res://assets/ui/textures/talent_seal.png" id="13_seal"]
 [ext_resource type="Texture2D" path="res://assets/ui/textures/hud_coin.png" id="14_coin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/character_menu.tscn" id="8_charmenu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_banner"]
 content_margin_left = 16.0
@@ -309,3 +310,5 @@ modulate = Color(1, 1, 0.8, 0)
 text = ""
 
 [node name="WorldMap" parent="." instance=ExtResource("7_worldmap")]
+
+[node name="CharacterMenu" parent="." instance=ExtResource("8_charmenu")]
