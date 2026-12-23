@@ -445,7 +445,7 @@ func _check_ui_icons() -> void:
 	var ip: Node = _main.get_node("InventoryPanel")
 	ip.open()
 	await _wait(2)
-	_check(_count_icons(ip) >= 4, "inventário com ícones (%d)" % _count_icons(ip))
+	_check(_count_icons(_ui_root(ip)) >= 4, "inventário com ícones (%d)" % _count_icons(_ui_root(ip)))
 	ip.close()
 	UIPause.release(ip)
 	await _wait(2)
@@ -464,7 +464,7 @@ func _check_ui_icons() -> void:
 	if pt:
 		pt.open("")
 		await _wait(2)
-		_check(_count_icons(pt) > 0, "perks com ícones (%d)" % _count_icons(pt))
+		_check(_count_icons(_ui_root(pt)) > 0, "perks com ícones (%d)" % _count_icons(_ui_root(pt)))
 		pt.close()
 		await _wait(2)
 	# Saque
@@ -490,6 +490,12 @@ func _lookup() -> Script:
 
 func _g_has(n: String) -> bool:
 	return root.has_node("/root/" + n)
+
+## v8: inventário e talentos viraram abas do menu de personagem
+## (HUD/CharacterMenu) — o conteúdo deles mora lá dentro.
+func _ui_root(panel: Node) -> Node:
+	var m: Node = _main.get_node_or_null("HUD/CharacterMenu")
+	return m if m else panel
 
 func _count_icons(n: Node) -> int:
 	var k := 0

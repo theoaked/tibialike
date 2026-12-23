@@ -178,6 +178,16 @@ func _hud() -> Node:
 func _world_map() -> Node:
 	return _hud().get_node("WorldMap")
 
+## v8: o mapa-múndi é a aba "map" do menu de personagem (HUD/CharacterMenu),
+## que segura a pausa e recebe a entrada (atalhos/Esc; o resto vai para o
+## `tab_input` do mapa). Sem menu, o próprio WorldMap.
+func _pause_holder(wm: Node) -> Node:
+	var m := _hud().get_node_or_null("CharacterMenu")
+	return m if m else wm
+
+func _map_input(wm: Node, ev: InputEvent) -> void:
+	_pause_holder(wm)._unhandled_input(ev)
+
 func _shot(file: String) -> void:
 	if _shots.is_empty() or DisplayServer.get_name() == "headless":
 		return
@@ -206,25 +216,25 @@ func _check_current_map() -> void:
 	_check(wm != null, "HUD tem o WorldMap")
 	wm.open()
 	await _wait(2)
-	_check(wm.visible and paused, "mapa-múndi abre e pausa")
-	_check(load("res://scenes/ui/ui_pause.gd").holds(wm), "mapa-múndi segura a pausa (UIPause)")
+	_check(wm.is_open() and paused, "mapa-múndi abre e pausa")
+	_check(load("res://scenes/ui/ui_pause.gd").holds(_pause_holder(wm)), "mapa-múndi segura a pausa (UIPause; v8: pelo menu de personagem)")
 	await _shot("world_map_town.png")
 	wm.close()
 	await _wait(2)
-	_check(not wm.visible and not paused, "mapa-múndi fecha e despausa")
+	_check(not wm.is_open() and not paused, "mapa-múndi fecha e despausa")
 	# Pela ação (tecla M).
 	var ev := InputEventAction.new()
 	ev.action = "world_map"
 	ev.pressed = true
-	wm._unhandled_input(ev)
+	_map_input(wm, ev)
 	await _wait(1)
-	_check(wm.visible, "ação world_map abre")
+	_check(wm.is_open(), "ação world_map abre")
 	var esc := InputEventAction.new()
 	esc.action = "ui_cancel"
 	esc.pressed = true
-	wm._unhandled_input(esc)
+	_map_input(wm, esc)
 	await _wait(1)
-	_check(not wm.visible and not paused, "ui_cancel (Esc/B) fecha")
+	_check(not wm.is_open() and not paused, "ui_cancel (Esc/B) fecha")
 
 # ---------------------------------------------------------------- mapa sintético
 
@@ -506,7 +516,7 @@ func _check_world_map_synthetic() -> void:
 	}
 	wm.open()
 	await _wait(2)
-	_check(wm.visible and paused, "mapa-múndi abre no mapa grande")
+	_check(wm.is_open() and paused, "mapa-múndi abre no mapa grande")
 	_check(wm._places.size() == 6, "6 lugares lidos do layout (%d)" % wm._places.size())
 	_check(wm._biomes.size() == 5, "5 biomas pelas regiões (%d)" % wm._biomes.size())
 	_check(wm._tex != null and Vector2i(wm._tex.get_size()) == Vector2i(W, H), "mapa-múndi usa o pré-render")
@@ -516,18 +526,20 @@ func _check_world_map_synthetic() -> void:
 		await process_frame
 	_note("mapa-múndi aberto: %.2f ms por frame (30 frames, inclui desenho)" % ((Time.get_ticks_usec() - t0) / 30000.0))
 	await _shot("world_map_synthetic.png")
-	# Controles: tecla +, LB, roda do mouse, d-pad/WASD (move_*).
+	# Controles: tecla +, analógico direito (v8: LB/RB trocam de aba no
+	# menu de personagem), roda do mouse, d-pad/WASD (move_*).
 	var z0: float = wm.zoom
 	var key := InputEventKey.new()
 	key.physical_keycode = KEY_EQUAL
 	key.pressed = true
-	wm._unhandled_input(key)
+	_map_input(wm, key)
 	_check(wm.zoom > z0, "tecla + aproxima")
-	var lb := InputEventJoypadButton.new()
-	lb.button_index = JOY_BUTTON_LEFT_SHOULDER
-	lb.pressed = true
-	wm._unhandled_input(lb)
-	_check(is_equal_approx(wm.zoom, z0), "LB afasta")
+	var z1: float = wm.zoom
+	Input.action_press("aim_down")
+	await _wait(10)
+	Input.action_release("aim_down")
+	_check(wm.zoom < z1, "analógico direito para baixo afasta")
+	wm.zoom = z0
 	var wheel := InputEventMouseButton.new()
 	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
 	wheel.pressed = true
