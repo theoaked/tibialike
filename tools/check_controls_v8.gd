@@ -231,7 +231,8 @@ func _check_input_map() -> void:
 
 func _check_class_defaults() -> void:
 	print("=== ataque padrão por classe")
-	var want := {"knight": "melee_strike", "paladin": "arrow_basic", "mage": "wind_spark"}
+	# v14: o paladino virou martelo + escudo (Golpe); o arco é do arqueiro.
+	var want := {"knight": "melee_strike", "archer": "arrow_basic", "paladin": "melee_strike", "mage": "wind_spark"}
 	for cls in want:
 		await _new_game(cls)
 		var c := _caster()
@@ -351,8 +352,8 @@ func _check_basic_attacks() -> void:
 	p.release_target_lock()
 	far.queue_free()
 	await _wait(2)
-	# Paladino: Flecha Simples gasta pouco vigor.
-	await _new_game("paladin")
+	# Arqueiro (v14: o paladino não usa mais arco): Flecha Simples gasta pouco vigor.
+	await _new_game("archer")
 	await _go_clear_spot()
 	p = _player()
 	st = p.get_node("Stats")

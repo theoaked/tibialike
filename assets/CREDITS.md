@@ -97,6 +97,17 @@ O visual do jogo vem de:
     referência de estilo; alfa parcial zerado por código. A camada do
     boneco desses itens é a de uma base parecida recolorida (CC0).
     Mesmos termos de serviço do PixelLab.
+- **Soco e martelos de uma mão (v14, Agente G, 0 gerações)**, em
+  2026-12-23, tudo por código (CC0) a partir de arte desta lista:
+  - `chars/plb_iron_mace*.png/.json` = martelo de uma mão desenhado em
+    grade em `tools/pixellab_held.py` (`V14_HELD`) e posto na mão do corpo
+    base PixelLab por `tools/build_weapons_v11.py`;
+  - `sprites/items/iron_mace.png` = ícone do Martelo de Guerra (v11) com o
+    cabo encurtado e `sprites/spells/punch.png` = punho da Palma Refletora
+    + linhas da Rajada de Golpes (`tools/build_icons_v14.py`);
+  - 7 martelos por cor (`grove_mace`, `bronze_mace`, `templar_mace`,
+    `sun_mace`, `rune_mace`, `obsidian_mace`, `dawn_mace`): ícone e camada
+    do `iron_mace` recoloridos por `tools/build_item_variants.py`.
 - **NPCs, mobs e chefes (v5)**: arte própria gerada com **PixelLab** na
   mesma conta, em 2026-12-22 — `chars/pl_npc_*.png` (6 NPCs) e
   `chars/pl_mob_*.png` (14 mobs/chefes), montadas por

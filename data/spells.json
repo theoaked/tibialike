@@ -10,6 +10,19 @@
 		"skill": "weapon",
 		"color": [0.95, 0.95, 0.95]
 	},
+	"punch": {
+		"name": "Soco",
+		"description": "Soco rápido com os punhos, sem a arma: golpe base + 1 a cada 4 níveis + ataque das luvas. Mais rápido que o Golpe e base das habilidades de monge. Escala com Punhos.",
+		"type": "melee",
+		"basic": true,
+		"resource": "stamina",
+		"cost": 0,
+		"cooldown": 0.45,
+		"dps_mult": 1.0,
+		"skill_track": "melee",
+		"skill": "unarmed",
+		"color": [0.95, 0.82, 0.62]
+	},
 	"arrow_basic": {
 		"name": "Flecha Simples",
 		"type": "projectile",

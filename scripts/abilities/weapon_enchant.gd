@@ -12,15 +12,23 @@ extends RefCounted
 ##   "self_buff": {mods}  (opcional, enquanto durar)
 ## Escala: pct e dps × poder da skill × (1 + enchant_power_pct);
 ## duração + enchant_duration (passivos).
+## v14 — "base do monge": com `"punch_pct": 0.35` (Punhos do Trovão) o
+## elemental vira dano FIXO por acerto = punch_pct × dano do Soco (sem
+## crítico, já com Punhos e punch_damage_pct) × (1 + enchant_power_pct),
+## calculado ao lançar (`flat` no bloco elemental — ItemEffects soma).
 
 const U := preload("res://scripts/abilities/ability_util.gd")
 const AE := preload("res://scripts/abilities/ability_effects.gd")
+const Punch := preload("res://scripts/combat/punch.gd")
 
 static func cast(caster: Node, spell: Dictionary, stats: Stats, _dir: Vector2, _target: Vector2) -> void:
 	var p := U.power(stats, spell) * (1.0 + U.mod(stats, "enchant_power_pct"))
 	var duration := float(spell.get("duration", 20.0)) + U.mod(stats, "enchant_duration")
 	var element := String(spell.get("element", "fire"))
 	var effects: Array = [{"type": "elemental", "element": element, "pct": float(spell.get("pct", 0.2)) * p}]
+	if spell.has("punch_pct"):
+		var flat := float(spell["punch_pct"]) * Punch.damage(caster, stats, false) * (1.0 + U.mod(stats, "enchant_power_pct"))
+		effects[0] = {"type": "elemental", "element": element, "pct": 0.0, "flat": maxi(1, int(round(flat)))}
 	var raw: Variant = spell.get("on_hit", [])
 	var list: Array = raw if raw is Array else [raw]
 	for entry in list:

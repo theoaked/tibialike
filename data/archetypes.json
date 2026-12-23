@@ -61,9 +61,10 @@
 	},
 	"paladin": {
 		"name": "Paladino",
-		"description": "Guerreiro sagrado que alterna o arco e a luz.",
-		"profile": {"archery": 4, "holy": 3, "defense": 3},
-		"chest_class": "paladin"
+		"description": "Guerreiro sagrado de martelo e escudo, que luta na linha de frente com a luz.",
+		"profile": {"holy": 4, "heavy": 3, "defense": 3},
+		"chest_class": "knight",
+		"kit": {"weapon": "iron_mace", "primary": "melee_strike", "spells": [], "equipment": {"shield": "wooden_shield"}}
 	},
 	"barbarian": {
 		"name": "Bárbaro",

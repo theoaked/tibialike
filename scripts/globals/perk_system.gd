@@ -417,6 +417,9 @@ const EFFECT_LABELS := {
 	"backstab_pct": "dano pelas costas",
 	"blink_range": "tile de alcance do piscar",
 	"counter_pct": "dano do contra-ataque",
+	# v14 — Soco (G): dano do Soco e das ativas de monge; recarga do Soco
+	"punch_damage_pct": "dano do Soco e das ativas de monge",
+	"punch_speed_pct": "velocidade do Soco",
 	# v9 — ramos mágicos (T2)
 	"summon_power": "força das invocações",
 	"summon_limit": "invocação simultânea",
