@@ -63,6 +63,10 @@ const TILE_COLORS := {
 static var _cache: Dictionary = {}
 
 var mode: int = Mode.MINI
+## v8: retângulo do modo BIG (coordenadas da tela do HUD), calculado pelo
+## HUD para não cobrir orbes, barra de magias, tracker etc. Vazio = o antigo
+## BIG_SIZE centralizado.
+var big_rect := Rect2()
 var ground: TileMapLayer
 var map_key: String = ""
 var texture: ImageTexture
@@ -173,7 +177,13 @@ func set_mode(m: int) -> void:
 	mode = m
 	visible = mode != Mode.HIDDEN
 	_fog_dirty = true  # load/partida nova trocam a névoa sem sinal
-	if mode == Mode.BIG:
+	if mode == Mode.BIG and big_rect.has_area():
+		set_anchors_preset(Control.PRESET_TOP_LEFT)
+		offset_left = big_rect.position.x
+		offset_top = big_rect.position.y
+		offset_right = big_rect.end.x
+		offset_bottom = big_rect.end.y
+	elif mode == Mode.BIG:
 		set_anchors_preset(Control.PRESET_CENTER)
 		offset_left = -BIG_SIZE.x / 2.0
 		offset_right = BIG_SIZE.x / 2.0

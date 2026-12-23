@@ -285,8 +285,206 @@ def progress_fill(w=12, h=6):
     return img
 
 
+# --- HUD v8 (orbes estilo Diablo) -------------------------------------------
+# Orbe = 3 camadas desenhadas pelo scenes/ui/hud_orb.gd, nesta ordem:
+#   orb_back (fundo escuro do vidro) -> orb_fill_<cor> (líquido, recortado
+#   de cima pra baixo conforme a %) -> orb_frame (aro de ferro + brilho).
+# Todas com ORB x ORB px na grade base (ampliadas 2x).
+
+ORB = 52
+ORB_R_IN = 20.5      # raio do vidro (o líquido e o fundo)
+ORB_R_OUT = 25.5     # raio externo do aro
+IRON_DARK = (28, 26, 30)
+IRON = (62, 58, 64)
+IRON_LIGHT = (104, 98, 104)
+IRON_HI = (146, 138, 140)
+GOLD_DARK = (138, 98, 34)
+
+
+def _dist(x, y, c):
+    return ((x + 0.5 - c) ** 2 + (y + 0.5 - c) ** 2) ** 0.5
+
+
+def orb_back():
+    """Vidro vazio: quase preto, um pouco mais claro no centro."""
+    img = Image.new("RGBA", (ORB, ORB), (0, 0, 0, 0))
+    px = img.load()
+    c = ORB / 2
+    rng = random.Random(7)
+    for y in range(ORB):
+        for x in range(ORB):
+            d = _dist(x, y, c)
+            if d <= ORB_R_IN:
+                k = d / ORB_R_IN
+                v = int(22 - 12 * k) + rng.randint(-2, 2)
+                px[x, y] = _clamp((v, v - 2, v + 1)) + (235,)
+    return img
+
+
+def orb_fill(base, dark, light):
+    """Líquido: escuro nas bordas, claro no miolo, com redemoinhos."""
+    img = Image.new("RGBA", (ORB, ORB), (0, 0, 0, 0))
+    px = img.load()
+    c = ORB / 2
+    rng = random.Random(base[0] * 3 + base[2])
+    for y in range(ORB):
+        for x in range(ORB):
+            d = _dist(x, y, c)
+            if d > ORB_R_IN:
+                continue
+            k = d / ORB_R_IN
+            # Miolo claro deslocado pra cima-esquerda (volume).
+            kl = _dist(x + 4, y + 5, c) / ORB_R_IN
+            if k > 0.86:
+                col = dark
+            elif kl > 0.55:
+                col = base
+            else:
+                col = light
+            # Redemoinhos: faixas onduladas um tom mais claras/escuras.
+            w = (x * 0.55 + y * 0.9 + 3.0 * ((y * 0.37) % 2.0)) % 9.0
+            if w < 1.0:
+                col = _shade(col, 18)
+            elif w > 8.2:
+                col = _shade(col, -16)
+            if rng.random() < 0.04:
+                col = _shade(col, rng.randint(-14, 14))
+            # Sombra na base do orbe.
+            if y > c + ORB_R_IN * 0.55:
+                col = _shade(col, -18)
+            px[x, y] = col + (255,)
+    return img
+
+
+def orb_frame():
+    """Aro de ferro escuro com filete dourado, 4 rebites e reflexo do vidro."""
+    img = Image.new("RGBA", (ORB, ORB), (0, 0, 0, 0))
+    px = img.load()
+    c = ORB / 2
+    rng = random.Random(11)
+    for y in range(ORB):
+        for x in range(ORB):
+            d = _dist(x, y, c)
+            if ORB_R_IN < d <= ORB_R_OUT:
+                t = (d - ORB_R_IN) / (ORB_R_OUT - ORB_R_IN)
+                if d > ORB_R_OUT - 0.9:
+                    col = OUTLINE
+                elif t < 0.25:
+                    col = GOLD_DARK if (y < c) else _shade(GOLD_DARK, -30)
+                else:
+                    # Luz vinda de cima-esquerda.
+                    lit = ((c - x) + (c - y)) / (2 * ORB_R_OUT)
+                    col = IRON_LIGHT if lit > 0.35 else (IRON if lit > -0.35 else IRON_DARK)
+                    col = _noise(rng, col, 6)
+                px[x, y] = col + (255,)
+            elif ORB_R_IN - 1.0 < d <= ORB_R_IN:
+                px[x, y] = OUTLINE + (200,)
+    # Rebites dourados nos 4 cantos diagonais.
+    import math
+    for ang in (45, 135, 225, 315):
+        rx = c + math.cos(math.radians(ang)) * (ORB_R_OUT - 2.4)
+        ry = c + math.sin(math.radians(ang)) * (ORB_R_OUT - 2.4)
+        ix, iy = int(rx), int(ry)
+        for dx, dy, col in ((0, 0, GOLD_LIGHT), (1, 0, GOLD), (0, 1, GOLD), (1, 1, GOLD_DARK)):
+            px[ix + dx - 1, iy + dy - 1] = col + (255,)
+    # Reflexo do vidro: arco claro em cima-esquerda + ponto de brilho.
+    for y in range(ORB):
+        for x in range(ORB):
+            d = _dist(x, y, c)
+            if d > ORB_R_IN - 2.0:
+                continue
+            ex = (x + 0.5 - (c - 6)) / 11.0
+            ey = (y + 0.5 - (c - 9)) / 6.0
+            e = ex * ex + ey * ey
+            if 0.62 < e < 1.0 and y < c - 3:
+                px[x, y] = (255, 250, 235, 70)
+    for x, y, a in ((c - 10, c - 11, 150), (c - 9, c - 11, 110), (c - 10, c - 10, 110)):
+        px[int(x), int(y)] = (255, 255, 245, a)
+    return img
+
+
+def talent_seal(size=20):
+    """Selo de cera dourado (indicador de pontos de talento não gastos)."""
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    px = img.load()
+    c = size / 2
+    import math
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            d = (dx * dx + dy * dy) ** 0.5
+            ang = math.atan2(dy, dx)
+            # Borda ondulada (8 pontas), como um selo.
+            r_edge = c - 1.2 + 0.9 * math.cos(ang * 8)
+            if d > r_edge:
+                continue
+            if d > r_edge - 1.0:
+                col = OUTLINE
+            elif d > r_edge - 2.4:
+                col = GOLD if dy < 0 else GOLD_DARK
+            elif d > c - 5.2:
+                col = GOLD_LIGHT if dx + dy < 0 else GOLD
+            else:
+                col = (92, 24, 18)  # miolo vermelho-escuro onde vai o número
+            px[x, y] = col + (255,)
+    return img
+
+
+def level_badge(w=22, h=13):
+    """Plaquinha de ferro com borda dourada pro número do nível."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(h):
+        for x in range(w):
+            # Cantos chanfrados.
+            if (x + y < 2) or (w - 1 - x + y < 2) or (x + h - 1 - y < 2) or (w - 1 - x + h - 1 - y < 2):
+                continue
+            edge = x == 0 or y == 0 or x == w - 1 or y == h - 1 or x + y == 2 or w - 1 - x + y == 2 \
+                or x + h - 1 - y == 2 or w - 1 - x + h - 1 - y == 2
+            if edge:
+                col = OUTLINE
+            elif x == 1 or y == 1 or x == w - 2 or y == h - 2:
+                col = GOLD if y < h / 2 else GOLD_DARK
+            else:
+                col = IRON_DARK if y > h / 2 else IRON
+            px[x, y] = col + (255,)
+    return img
+
+
+def coin(size=9):
+    """Moedinha de ouro pro contador de ouro do HUD."""
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    px = img.load()
+    c = size / 2
+    for y in range(size):
+        for x in range(size):
+            d = _dist(x, y, c)
+            if d > c - 0.2:
+                continue
+            if d > c - 1.2:
+                col = OUTLINE
+            elif d > c - 2.2:
+                col = GOLD_DARK if x + y > size else GOLD
+            else:
+                col = GOLD_LIGHT if x + y < size - 2 else GOLD
+            px[x, y] = col + (255,)
+    px[int(c) - 1, int(c) - 1] = (255, 250, 220, 255)
+    return img
+
+
+def hud_v8() -> None:
+    _save(orb_back(), "orb_back")
+    _save(orb_fill((150, 22, 26), (86, 10, 16), (196, 48, 44)), "orb_fill_hp")
+    _save(orb_fill((30, 58, 160), (14, 26, 92), (64, 104, 214)), "orb_fill_mana")
+    _save(orb_frame(), "orb_frame")
+    _save(talent_seal(), "talent_seal")
+    _save(level_badge(), "level_badge")
+    _save(coin(), "hud_coin")
+
+
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
+    hud_v8()
     _save(parchment_panel(), "panel_parchment")
     _save(wood_panel(), "panel_wood")
     _save(inset(), "inset")
