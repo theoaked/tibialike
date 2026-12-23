@@ -967,9 +967,9 @@
 			"projectile_speed": 230.0,
 			"projectile_range": 290.0,
 			"color": [
-				0.85,
-				0.15,
-				0.12
+				1.0,
+				0.5,
+				0.15
 			],
 			"fx": "fire_bolt"
 		},
