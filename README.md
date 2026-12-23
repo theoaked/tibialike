@@ -427,7 +427,9 @@ ligado. Roteiro:
    gastar um ponto. No topo, os pontos livres e o arquétipo atual (com o
    "por quê" e os parecidos).
 5. **Árvore livre** (aba Talentos, `P`): à esquerda os **16 ramos** em 2
-   colunas (ícone/cor da skill e pontos gastos). Use a **busca** (ex.:
+   colunas (ícone/cor da skill e pontos gastos); no meio o quadro da
+   árvore (arraste para mover, roda para zoom — ver [Árvore de talentos
+   livre](#árvore-de-talentos-livre-v9)). Use a **busca** (ex.:
    digite "portal") e o **filtro por skill**. Dentro do ramo, o nó de
    baixo precisa do de cima; entre ramos é livre. Com o F10 (+10 pontos)
    compre, por exemplo:
@@ -607,7 +609,7 @@ Botões próprios de cada aba do menu:
 | Aba | Botões |
 |---|---|
 | Inventário | `A` = ação principal (usar, equipar, desequipar), `X` (2 vezes) = soltar, `Y` = trocar a ordenação |
-| Talentos | d-pad navega entre ramos e nós; `A` compra o talento em foco; botão **"Ataque: …"** abre o seletor do ataque padrão (é o caminho do controle — o slot dourado da barra só abre com o mouse); `B` no modo "escolher slot" só cancela o modo |
+| Talentos | d-pad navega entre ramos e nós (← da coluna da esquerda volta ao ramo, ↓ do fim da árvore desce para a barra); `A` compra o talento em foco; **analógico direito** move o quadro da árvore, `LT`/`RT` zoom, `L3` visão geral; `Y` troca o filtro de skill; botão **"Ataque: …"** abre o seletor do ataque padrão (é o caminho do controle — o slot dourado da barra só abre com o mouse); `B` no modo "escolher slot" só cancela o modo |
 | Mapa | d-pad/analógico esquerdo movem a vista, **analógico direito para cima/baixo = zoom** (até a v7 era `LB`/`RB`, que agora trocam de aba), `A` ou `X` centraliza; `B` ou `R3` fecha |
 | Skills | d-pad navega; `A` no botão `+` gasta um ponto de skill (v9) |
 | Missões | d-pad navega; só leitura |
@@ -756,22 +758,48 @@ escolhas:
 2. A árvore é a aba **Talentos** do [menu de
    personagem](#menu-de-personagem-abas): **`P`**, **`Start`** ou clique no
    selo de pontos. A aba mostra "Talentos (N)" com pontos livres.
-3. **À esquerda**, os 16 ramos em 2 colunas, cada um com o ícone/cor da
-   skill e os pontos gastos. **Busca** por nome e **filtro por skill** no
-   topo. **À direita**, o grafo do ramo escolhido com linhas de requisito
-   e o painel de detalhes (rank, custo, level mínimo e "Escala com: …").
+3. **À esquerda**, os 16 ramos ("brasões") em 2 colunas, cada um com o
+   ícone/cor da skill, os pontos gastos e **5 losangos** = camadas já
+   liberadas naquele ramo. **Busca** por nome e **filtro por skill** no
+   topo, junto com os **pontos livres** e o **Resetar**.
+   **No meio, o quadro da árvore** (v14, no espírito do Diablo 4): um
+   painel de pedra escura com o ramo inteiro, de cima (Básico) para baixo
+   (Supremo):
+   - cada **camada** é uma faixa com o nome (I · BÁSICO, II · NÚCLEO…) e,
+     à direita, "Gaste N pts nesta árvore · x/N" com cadeado e barrinha de
+     progresso; a camada travada fica sombreada. No topo do quadro: nome
+     do ramo, pontos gastos, skill e "Próxima camada: faltam N pts";
+   - **ativas** = hexágonos grandes com o ícone da magia; **passivas** =
+     círculos menores com o ícone do efeito (poção de vida = HP, escudo =
+     defesa…); **Supremo** = círculo com anel e pontas. O rank ("2/5")
+     fica numa plaquinha embaixo do nó e o nome logo abaixo;
+   - **linhas** ligam cada nó ao requisito e acendem em dourado quando o
+     requisito foi comprado.
+   - **Mover o quadro**: arraste com o mouse (fora dos nós) ou use o
+     **analógico direito**. **Zoom**: roda do mouse, `+`/`-` ou `LT`/`RT`;
+     **`L3`** alterna visão geral e zoom normal. Andar pelos nós com as
+     setas/d-pad leva o quadro junto (o nó em foco nunca fica escondido).
+   **À direita**, o painel de detalhes do nó em foco: ícone, tipo e
+   camada, losangos do rank, custo, **efeito no rank atual e no próximo**
+   (ativas: poder, recarga e duração do rank; passivas: o bônus somado),
+   "Escala com: …", requisitos (verde = ok, vermelho = falta), o portão
+   da camada e o motivo de bloqueio, mais **Comprar** e **Colocar na
+   barra**.
 4. **Dentro do ramo** o nó precisa do anterior (`requires`), do level
    mínimo e dos pontos gastos no ramo para a camada dele (v14); **entre
    ramos** é livre (dá para misturar Ladrão + Necromante).
 5. Tipos de nó:
-   - **Ativo** (azul): ensina uma habilidade. Ela vai para o 1º slot vazio
-	 da barra; com a barra (5 slots) cheia, a árvore pede o slot.
-   - **Passivo** (verde): bônus permanente, às vezes com vários ranks. O
+   - **Ativo** (hexágono): ensina uma habilidade. Ela vai para o 1º slot
+	 vazio da barra; com a barra (5 slots) cheia, a árvore pede o slot.
+	 Ranks 2–5 deixam a habilidade mais forte (o tooltip do slot na barra
+	 mostra o rank, o poder e a recarga reais).
+   - **Passivo** (círculo): bônus permanente, com vários ranks. O
 	 texto do efeito sai em português (ex.: "+2 s de invisibilidade",
 	 "+1 invocação simultânea", "ressurreição própria (1× a cada 5 min)").
-6. Cores: **dourado** = no máximo, **amarelo-claro** = parcial, **verde** =
-   dá pra comprar, **branco** = liberado sem pontos, **cinza** = bloqueado.
-   Nomes longos encolhem a fonte em vez de cortar.
+6. Cores do nó: **dourado com brilho** = no máximo, **âmbar** = parcial,
+   **verde com brilho** = dá pra comprar, **pedra clara** = liberado sem
+   pontos, **cinza** = bloqueado (requisito, nível ou camada). Nomes
+   longos encolhem a fonte; o nome inteiro está no painel de detalhes.
 7. No rodapé, a **barra de magias** (trocar slots, "+ Nome" para pôr na
    barra) e o botão **"Ataque: …"** do [ataque padrão](#ataque-padrão).
 

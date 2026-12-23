@@ -2303,6 +2303,110 @@ sim_balance_v7 e v9 (0 alertas). Catálogo regenerado (359 itens).
 - `attack_picker.describe` mostra a recarga base do Soco (0,45 s), sem o
   `punch_speed_pct`.
 
+## Rodada v14 — parte U (menu de talentos no estilo Diablo 4) — 2026-12-23
+
+Pedido: "vamos reformular o menu de arvore de habilidades, pode se inspirar
+no diablo 4". O U refez `scenes/ui/perk_tree.gd` (aba Talentos) em cima da
+API do T (portões, ranks das ativas). Toda a arte é desenhada por código
+(nada da Blizzard).
+
+### O que entrou
+
+- **Quadro da árvore** (`_canvas`, Control com `clip_contents`): fundo de
+  pedra escura (gradiente + pontinhos com semente fixa + moldura dourada
+  fina) e o "mundo" do ramo (`_tree_area`) com **pan** e **zoom**:
+  - faixas por **camada** (I · BÁSICO … V · SUPREMO), placa do nome à
+    esquerda e, à direita, "Gaste N pts nesta árvore · x/N" com cadeado e
+    barrinha de progresso; camada travada sombreada; tronco central como
+    faixa clara difusa;
+  - nós `TalentNode` (classe interna, `Button` com `_draw`): **ativa** =
+    hexágono 56 px com o ícone da magia; **passiva** = círculo 42 px com o
+    ícone do 1º efeito (`EFFECT_ICONS`: poção de vida = HP, escudo =
+    defesa, adaga = crítico…; senão o da skill); **Supremo** (última
+    camada) = círculo com anel e 4 pontas. Plaquinha "2/5" (filho `Rank`),
+    nome embaixo numa linha (filho `Name`, fonte 16→12 e largura maior
+    quando a célula vizinha está vazia). Estados (`node_state`): travado,
+    liberado, disponível (verde + brilho), parcial (âmbar), máximo
+    (dourado + brilho); foco/hover = contorno claro;
+  - linhas de `requires` em "L" (sai de lado do requisito e desce na
+    coluna do nó), douradas com brilho (`Glow`) quando o requisito foi
+    comprado;
+  - topo fixo do quadro: nome do ramo na cor da skill, "22 talentos · N
+    pts gastos · escala com …" e "Próxima camada (X): faltam N pts".
+- **Pan/zoom**: arrastar com qualquer botão do mouse fora dos nós,
+  analógico direito, roda (no ponto do cursor), `+`/`-`, `LT`/`RT`; `L3`
+  alterna visão geral (0,6×) e normal (o `R3` é o atalho do mapa no menu).
+  O foco (`focus_entered`) chama `ensure_visible`: se o nó (com o nome e
+  uma folga) sair da área, o quadro desliza até ele (`_pan_target` com
+  lerp no `_process`). Busca/filtro levam o quadro ao 1º resultado.
+- **Navegação por grade**: vizinhos de foco explícitos (`_wire_focus`): ↑/↓
+  a linha mais próxima (e a coluna mais perto), ←/→ na mesma linha ou até
+  2 linhas; ← da coluna da esquerda volta ao brasão do ramo, → sem vizinho
+  vai pro Comprar, ↑ da 1ª linha vai pra busca, ↓ da última vai pra barra.
+  Enter/A no brasão entra no 1º nó comprável.
+- **Brasões** (2 colunas, 150×44): faixa e ícone da skill, nome com fonte
+  ajustada, pontos gastos e 5 losangos = camadas liberadas.
+- **Painel de detalhes**: ícone no mesmo estilo do nó, nome, "Ativa/Passiva
+  · camada X", losangos do rank, custo, descrição, **rank atual e próximo**
+  (ativa: poder/recarga/duração via `rank_mods_for`; rank 0 → "aprende a
+  magia"; passiva: `describe_effects` com rank e rank+1), escala pela
+  skill, requisitos coloridos, portão com "faltam N" e o motivo de
+  bloqueio; botão Comprar com motivo curto ("Camada travada (faltam 1
+  pt)", o completo no tooltip) e Colocar na barra.
+- Rodapé igual (Ataque, 5 slots com teclas do `InputHints`, magias fora da
+  barra); a dica de controles subiu para a linha de dica.
+- `spell_bar.gd`: tooltip do slot mostra "Rank N: poder X%, recarga Y s"
+  (`PerkSystem.rank_mods`) e a barra se refaz em `perk_purchased`. O
+  bloco do slot na aba Talentos diz "(rank N)".
+
+### Decisões e porquês
+
+- **Pan em vez de rolar**: a árvore tem 18 linhas; no 1280×720 cabem ~4–5
+  no zoom normal. Com pan + recentralizar no foco, o gamepad nunca perde
+  o nó, e a visão geral (L3/roda) mostra o ramo quase todo.
+- **Nome numa linha**: com 2 linhas o nome invadia o nó da linha de baixo
+  (linha de 78 px). Encolher a fonte (até 12) e usar a célula vizinha
+  vazia resolveu sem aumentar a árvore; o nome inteiro fica no detalhe.
+- **Estado desenhado, não `modulate`**: o nó pinta a moldura/brilho pelo
+  `state`; `modulate.a` fica só para apagar o que não bate com a busca.
+- **LT/RT e L3** para zoom: o R3 já abre o mapa pelo CharacterMenu.
+
+### Checagens ajustadas
+
+- `check_ui_v9`: cores por `modulate` → `node_state()`/`TalentNode.state`;
+  rank do nó no filho `Rank` ("1/2"); "grafo cabe sem rolar" → o quadro
+  cabe na tela e **todo nó focado fica visível no quadro**; com dados
+  reais, a largura do ramo (`_world_size.x`) cabe no quadro; `_offscreen`
+  não desce em Controls com `clip_contents` (como já não descia em
+  ScrollContainer).
+- `check_v14_talents_ui.gd` (novo, ~77 ok): abrir, trocar árvore, tipos de
+  nó, detalhes atual/próximo, compra e estados, linhas acesas, portão
+  trava e libera (5/6 → 6/6), pan (API e arrasto do mouse), foco
+  recentraliza (inclusive com animação), roda/+/L3, D-pad desce a árvore
+  inteira com o nó sempre visível, ← → e ↓ para a barra, A/Y/B, busca leva
+  o quadro ao resultado, colocar na barra (botão e `spell_needs_slot`),
+  tooltip do slot com rank, cabe em 1280×720 e em 1920×1080 (com janela),
+  nome de todo nó numa linha sem invadir outro nó. Com `--shots=<pasta>`
+  e sem `--headless` salva 9 capturas.
+
+### Resultado das checagens
+
+**37/37**, 0 falhas / 0 alertas (todos os `tools/check_*.gd` e
+`tools/sim_*.gd`, `APPDATA` e `--save-path` isolados, `check_perf_v7` com
+`--fixed-fps 60`): check_v14_talents_ui (75 headless / 77 com janela),
+ui_v9 (101), hud_v8 (145), menu_v8 (115), controls_v8 (87), v10 (64),
+v12_slots (535), v14_trees (97), v9_integration (119), journey_v5 (1744),
+demais como na parte G. Na 1ª rodada o talents_ui falhou 2× em headless (o
+lerp do pan com delta minúsculo não chegava em 30 frames): o lerp agora
+usa passo mínimo de 1/120 s e a checagem espera o quadro assentar.
+
+### Pendências
+
+- Sem animação de "pulso" nos nós disponíveis (dá para pôr no `_process`
+  se quiser mais brilho).
+- A visão geral (0,6×) deixa a fonte pixelada pequena; serve para se
+  localizar, não para ler.
+
 ## Próximos passos
 
 0. **Decisões do usuário** (ver `docs/resumo_manha.md`): chefes fáceis

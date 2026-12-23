@@ -58,6 +58,8 @@ func _ready() -> void:
 	# Magia ganha por perk, barra reorganizada (PerkTree), ataque padrão
 	# trocado ou save carregado.
 	EventBus.loadout_changed.connect(_rebuild_slots)
+	# v14 U: rank novo de uma ativa muda o tooltip (poder/recarga).
+	EventBus.perk_purchased.connect(func(_id, _r): _rebuild_slots())
 	EventBus.spell_cast.connect(_on_spell_cast)
 	resized.connect(queue_redraw)
 	sort_children.connect(queue_redraw)
@@ -220,6 +222,13 @@ func _make_slot(spell_id: String, key_text: String, pad_text: String, primary :=
 	if not keys.is_empty():
 		panel.tooltip_text += "
 Tecla: %s" % keys
+	# v14 U: rank da ativa (talento) — poder e recarga reais do rank.
+	var srank := PerkSystem.spell_rank(spell_id) if not is_empty else 0
+	if srank > 0:
+		var rm := PerkSystem.rank_mods(spell_id)
+		panel.tooltip_text += "
+Rank %d: poder %d%%, recarga %s s" % [srank, int(round(float(rm["power"]) * 100.0)),
+			("%.1f" % (float(spell.get("cooldown", 0.0)) * float(rm["cooldown"]))).replace(".", ",")]
 	var face := Control.new()
 	face.name = "Face"
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE

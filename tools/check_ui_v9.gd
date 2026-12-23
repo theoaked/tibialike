@@ -336,12 +336,13 @@ func _check_buy() -> void:
 	pt.node_button("t_archer_2").pressed.emit()
 	await _wait(1)
 	_check(ps.get_rank("t_archer_2") == 0 and ps.points == 3, "requisito faltando não compra")
-	_check(pt.node_button("t_archer_2").modulate.is_equal_approx(pt.COLOR_LOCKED), "nó bloqueado em cinza")
-	_check(pt.node_button("t_archer_1").modulate.is_equal_approx(pt.COLOR_AVAILABLE), "nó comprável em verde")
+	# v14 U: o nó desenha o próprio estado (node_state / TalentNode.state).
+	_check(pt.node_state("t_archer_2") == "locked" and pt.node_button("t_archer_2").state == "locked", "nó bloqueado em cinza")
+	_check(pt.node_state("t_archer_1") == "available" and pt.node_button("t_archer_1").state == "available", "nó comprável em verde")
 	n1.pressed.emit()
 	await _wait(1)
 	_check(ps.get_rank("t_archer_1") == 1 and ps.points == 2, "clique compra o nó (rank 1, 2 pontos)")
-	_check(pt.node_button("t_archer_1").modulate.is_equal_approx(pt.COLOR_MAXED), "nó no máximo em dourado")
+	_check(pt.node_state("t_archer_1") == "maxed" and pt.node_button("t_archer_1").state == "maxed", "nó no máximo em dourado")
 	_check(pt._lines.any(func(l): return String(l.get_meta("from")) == "t_archer_1" and l.default_color.a > 0.9), "linha do requisito comprado acende")
 	pt._select("t_archer_2")
 	await _wait(1)
@@ -349,7 +350,7 @@ func _check_buy() -> void:
 	pt._buy_button.pressed.emit()
 	await _wait(1)
 	_check(ps.get_rank("t_archer_2") == 1 and ps.points == 1, "botão Comprar compra")
-	_check(pt.node_button("t_archer_2").text.contains("1/2"), "nó mostra rank 1/2")
+	_check((pt.node_button("t_archer_2").get_node("Rank") as Label).text == "1/2", "nó mostra rank 1/2")
 	# Árvore livre: outro ramo, sem classe.
 	pt.select_branch("healer")
 	await _wait(2)
@@ -551,7 +552,9 @@ func _offscreen(n: Node, view: Rect2, out: Array) -> void:
 		var r := (c as Control).get_global_rect()
 		if not view.grow(1.0).encloses(r):
 			out.append("%s %s" % [c.name, r])
-		if not (c is ScrollContainer):
+		# v14 U: dentro de um quadro que corta (clip_contents, ex.: a árvore
+		# com pan) sair da área é esperado, como num ScrollContainer.
+		if not (c is ScrollContainer) and not (c as Control).clip_contents:
 			_offscreen(c, view, out)
 
 func _check_fit() -> void:
@@ -573,8 +576,17 @@ func _check_fit() -> void:
 		_check(out.is_empty(), "%s: nada fora da tela %s" % [tab, out.slice(0, 4)])
 		if tab == "talents":
 			var pt := _pt()
-			var gs: ScrollContainer = pt._graph_scroll
-			_check(pt._tree_area.custom_minimum_size.x <= gs.size.x + 1 and pt._tree_area.custom_minimum_size.y <= gs.size.y + 1, "grafo do ramo cabe sem rolar (%s em %s)" % [pt._tree_area.custom_minimum_size, gs.size])
+			# v14 U: o quadro é um canvas com pan; ele cabe na tela e cada nó
+			# focado fica inteiro na área visível (o quadro acompanha o foco).
+			var cv: Control = pt._canvas
+			_check(cv.clip_contents and view.encloses(cv.get_global_rect()) and cv.size.x >= 300 and cv.size.y >= 200, "quadro da árvore cabe na tela (%s)" % cv.get_global_rect())
+			var hidden: Array = []
+			for pid in pt._sorted_nodes(pt.current_branch()):
+				(pt.node_button(pid) as Button).grab_focus()
+				await _wait(1)
+				if not pt.node_visible_in_canvas(pid):
+					hidden.append(pid)
+			_check(hidden.is_empty(), "nó focado sempre visível no quadro %s" % [hidden.slice(0, 3)])
 			var bs: ScrollContainer = pt._branch_scroll
 			_check(pt._branch_grid.get_combined_minimum_size().y <= bs.size.y + 1, "lista dos 16 ramos cabe sem rolar (%s em %s)" % [pt._branch_grid.get_combined_minimum_size().y, bs.size.y])
 	m.close()
@@ -645,10 +657,11 @@ func _check_real_data() -> void:
 		for id in IDS:
 			pt.select_branch(id)
 			await _wait(2)
-			# v14: árvores de ~18 linhas rolam na vertical; na largura (5 colunas) cabem.
-			if pt._tree_area.custom_minimum_size.x > pt._graph_scroll.size.x + 1:
+			# v14: árvores de ~18 linhas descem com o pan; na largura (5
+			# colunas) cabem no zoom normal.
+			if pt._world_size.x * pt.zoom_level() > pt._canvas.size.x + 1:
 				big.append(id)
-		_check(big.is_empty(), "reais: todo ramo cabe na largura sem rolar (v14: a altura rola) %s" % [big])
+		_check(big.is_empty(), "reais: todo ramo cabe na largura sem pan (v14: a altura usa pan) %s" % [big])
 		# Compra um nó raiz de cada um de 2 ramos diferentes.
 		ps.points = 10
 		ps.points_changed.emit(10)
