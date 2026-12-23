@@ -44,7 +44,7 @@
 		"vfx": { "cast": "wind_spark_cast", "trail": "wind_spark_trail", "impact": "wind_spark_impact" }
 	},
 	"magic_bolt": {
-		"name": "Magic Bolt",
+		"name": "Projétil Mágico",
 		"type": "projectile",
 		"resource": "mana",
 		"cost": 15,
