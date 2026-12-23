@@ -1,3 +1,3635 @@
 {
-	"_doc": "Variações de item por cor (v12, fase 2). Chave = id novo; o item precisa existir no data/items.json. Campos: base, ramp (escuro -> claro) ou palette ({\"#de\"|letra: \"#para\"}), gray_ramp, keep_dark, steps, icon_ramp, layer_ramp. Ver o topo de tools/build_item_variants.py. Rodar: python tools/build_item_variants.py --appearance"
+	"_doc": "Variações de item por cor (v12, fase 2). Chave = id novo; o item precisa existir no data/items.json. Campos: base, ramp (escuro -> claro) ou palette ({\"#de\"|letra: \"#para\"}), gray_ramp, keep_dark, steps, icon_ramp, layer_ramp. Ver o topo de tools/build_item_variants.py. Rodar: python tools/build_item_variants.py --appearance",
+	"_doc_v12_i": "Gerado por tools/build_items_v12.py (Agente I). icon_pixellab = ícone de forma nova do lote PixelLab 4799bc80 (candidato cNN; o gerador de variações refaz só a camada: o ícone vem do build_items_v12.py --cands).",
+	"deer_hunter_knife": {
+		"base": "rusty_dagger",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		]
+	},
+	"thorn_dagger": {
+		"base": "iron_dagger",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#10180e",
+			"#1e2e1a",
+			"#2e4a28",
+			"#4a6a34",
+			"#76924a",
+			"#a8c070"
+		]
+	},
+	"warden_sword": {
+		"base": "iron_sword",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		],
+		"gray_ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		]
+	},
+	"moss_spear": {
+		"base": "hunting_spear",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		]
+	},
+	"swamp_trident": {
+		"base": "iron_spear",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#10180e",
+			"#1e2e1a",
+			"#2e4a28",
+			"#4a6a34",
+			"#76924a",
+			"#a8c070"
+		],
+		"icon_pixellab": "c29"
+	},
+	"woodcutter_axe": {
+		"base": "hatchet",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		]
+	},
+	"bramble_axe": {
+		"base": "bearded_axe",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#10180e",
+			"#1e2e1a",
+			"#2e4a28",
+			"#4a6a34",
+			"#76924a",
+			"#a8c070"
+		]
+	},
+	"oak_maul": {
+		"base": "war_maul",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		]
+	},
+	"rootmother_staff": {
+		"base": "oak_staff",
+		"ramp": [
+			"#10180e",
+			"#1e2e1a",
+			"#2e4a28",
+			"#4a6a34",
+			"#76924a",
+			"#a8c070"
+		]
+	},
+	"moss_wand": {
+		"base": "apprentice_wand",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		]
+	},
+	"amber_wand": {
+		"base": "ember_wand",
+		"ramp": [
+			"#2a1606",
+			"#5a300a",
+			"#8a5410",
+			"#c08020",
+			"#e8b048",
+			"#ffe090"
+		]
+	},
+	"antler_bow": {
+		"base": "short_bow",
+		"ramp": [
+			"#2a1a10",
+			"#4a3020",
+			"#6e4c30",
+			"#94704a",
+			"#c0a070",
+			"#e0c898"
+		]
+	},
+	"ranger_bow": {
+		"base": "elven_bow",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		]
+	},
+	"howling_longsword": {
+		"base": "knight_longsword",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		]
+	},
+	"lumber_greataxe": {
+		"base": "battle_axe",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		]
+	},
+	"fallen_leaf_katana": {
+		"base": "ashigaru_katana",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		],
+		"gray_ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		]
+	},
+	"oak_kite_shield": {
+		"base": "iron_shield",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		],
+		"icon_pixellab": "c32"
+	},
+	"bark_shield": {
+		"base": "wooden_shield",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		],
+		"gray_ramp": [
+			"#1a2018",
+			"#2e3a2a",
+			"#4a5a40",
+			"#6e7e5e",
+			"#9aa888",
+			"#c8d0b8"
+		]
+	},
+	"owl_idol": {
+		"base": "ember_stone",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"icon_pixellab": "c46"
+	},
+	"grove_totem": {
+		"base": "ember_stone",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"icon_pixellab": "c44"
+	},
+	"redfang_totem": {
+		"base": "ember_stone",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"icon_pixellab": "c45"
+	},
+	"deer_leather_armor": {
+		"base": "leather_armor",
+		"ramp": [
+			"#2a1a10",
+			"#4a3020",
+			"#6e4c30",
+			"#94704a",
+			"#c0a070",
+			"#e0c898"
+		]
+	},
+	"bear_hide_coat": {
+		"base": "leather_armor",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"icon_pixellab": "c57"
+	},
+	"moss_robe": {
+		"base": "mage_robe",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		]
+	},
+	"thornguard_mail": {
+		"base": "chain_mail",
+		"ramp": [
+			"#10180e",
+			"#1e2e1a",
+			"#2e4a28",
+			"#4a6a34",
+			"#76924a",
+			"#a8c070"
+		],
+		"gray_ramp": [
+			"#1a2018",
+			"#2e3a2a",
+			"#4a5a40",
+			"#6e7e5e",
+			"#9aa888",
+			"#c8d0b8"
+		]
+	},
+	"hunter_hat": {
+		"base": "leather_cap",
+		"ramp": [
+			"#2a1a10",
+			"#4a3020",
+			"#6e4c30",
+			"#94704a",
+			"#c0a070",
+			"#e0c898"
+		],
+		"icon_pixellab": "c60"
+	},
+	"wolf_pelt_hood": {
+		"base": "leather_cap",
+		"ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		],
+		"icon_pixellab": "c08"
+	},
+	"ranger_hood": {
+		"base": "leather_cap",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		],
+		"icon_pixellab": "c12"
+	},
+	"moss_hood": {
+		"base": "wizard_hat",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		],
+		"icon_pixellab": "c15"
+	},
+	"deer_leather_pants": {
+		"base": "leather_pants",
+		"ramp": [
+			"#2a1a10",
+			"#4a3020",
+			"#6e4c30",
+			"#94704a",
+			"#c0a070",
+			"#e0c898"
+		]
+	},
+	"moss_trousers": {
+		"base": "cloth_pants",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		]
+	},
+	"mossiron_greaves": {
+		"base": "plate_greaves",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		],
+		"gray_ramp": [
+			"#1a2018",
+			"#2e3a2a",
+			"#4a5a40",
+			"#6e7e5e",
+			"#9aa888",
+			"#c8d0b8"
+		]
+	},
+	"deer_leather_boots": {
+		"base": "leather_boots",
+		"ramp": [
+			"#2a1a10",
+			"#4a3020",
+			"#6e4c30",
+			"#94704a",
+			"#c0a070",
+			"#e0c898"
+		]
+	},
+	"silent_moss_boots": {
+		"base": "swift_boots",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		]
+	},
+	"woodcutter_boots": {
+		"base": "iron_boots",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		]
+	},
+	"deer_leather_gloves": {
+		"base": "leather_gloves",
+		"ramp": [
+			"#2a1a10",
+			"#4a3020",
+			"#6e4c30",
+			"#94704a",
+			"#c0a070",
+			"#e0c898"
+		]
+	},
+	"archer_bracers": {
+		"base": "leather_gloves",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		]
+	},
+	"thorn_gauntlets": {
+		"base": "iron_gauntlets",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#10180e",
+			"#1e2e1a",
+			"#2e4a28",
+			"#4a6a34",
+			"#76924a",
+			"#a8c070"
+		]
+	},
+	"deer_pauldrons": {
+		"base": "leather_pauldrons",
+		"ramp": [
+			"#2a1a10",
+			"#4a3020",
+			"#6e4c30",
+			"#94704a",
+			"#c0a070",
+			"#e0c898"
+		]
+	},
+	"wolf_pelt_mantle": {
+		"base": "leather_pauldrons",
+		"ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		]
+	},
+	"druid_mantle": {
+		"base": "arcane_mantle",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		],
+		"gray_ramp": [
+			"#2a1606",
+			"#5a300a",
+			"#8a5410",
+			"#c08020",
+			"#e8b048",
+			"#ffe090"
+		]
+	},
+	"vine_belt": {
+		"base": "rope_belt",
+		"ramp": [
+			"#142010",
+			"#24381a",
+			"#3a5a26",
+			"#5a7e36",
+			"#86a850",
+			"#bcd488"
+		]
+	},
+	"deer_leather_belt": {
+		"base": "leather_belt",
+		"ramp": [
+			"#2a1a10",
+			"#4a3020",
+			"#6e4c30",
+			"#94704a",
+			"#c0a070",
+			"#e0c898"
+		]
+	},
+	"amber_belt": {
+		"base": "warlord_belt",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#2a1606",
+			"#5a300a",
+			"#8a5410",
+			"#c08020",
+			"#e8b048",
+			"#ffe090"
+		]
+	},
+	"militia_sword": {
+		"base": "iron_sword",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		]
+	},
+	"bronze_gladius": {
+		"base": "iron_sword",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		]
+	},
+	"altar_blade": {
+		"base": "crypt_blade",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		]
+	},
+	"raven_dagger": {
+		"base": "shadow_fang",
+		"ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		]
+	},
+	"bronze_dagger": {
+		"base": "iron_dagger",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		]
+	},
+	"harbor_trident": {
+		"base": "iron_spear",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#24282e",
+			"#40464e",
+			"#626a74",
+			"#8a929c",
+			"#b8c0c8",
+			"#eef2f6"
+		],
+		"icon_pixellab": "c28"
+	},
+	"wheat_spear": {
+		"base": "hunting_spear",
+		"ramp": [
+			"#2e220e",
+			"#54401a",
+			"#7e6428",
+			"#a88a3c",
+			"#d0b45a",
+			"#f0dc90"
+		]
+	},
+	"ash_axe": {
+		"base": "bearded_axe",
+		"ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		],
+		"gray_ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		]
+	},
+	"crimson_greataxe": {
+		"base": "battle_axe",
+		"ramp": [
+			"#24160c",
+			"#3e2a16",
+			"#5e4024",
+			"#84603a",
+			"#ab8456",
+			"#d2b080"
+		],
+		"gray_ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		]
+	},
+	"militia_warhammer": {
+		"base": "iron_warhammer",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		]
+	},
+	"bishop_hammer": {
+		"base": "iron_warhammer",
+		"ramp": [
+			"#2e220e",
+			"#54401a",
+			"#7e6428",
+			"#a88a3c",
+			"#d0b45a",
+			"#f0dc90"
+		],
+		"gray_ramp": [
+			"#3a3a40",
+			"#5e6068",
+			"#8a8e96",
+			"#b4b8be",
+			"#dadde0",
+			"#ffffff"
+		]
+	},
+	"baron_longsword": {
+		"base": "knight_longsword",
+		"ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		],
+		"gray_ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		]
+	},
+	"wheat_staff": {
+		"base": "oak_staff",
+		"ramp": [
+			"#2e220e",
+			"#54401a",
+			"#7e6428",
+			"#a88a3c",
+			"#d0b45a",
+			"#f0dc90"
+		]
+	},
+	"storm_wand": {
+		"base": "ember_wand",
+		"ramp": [
+			"#0e1028",
+			"#1c2048",
+			"#2c3470",
+			"#404c98",
+			"#6476c0",
+			"#a0b0e8"
+		]
+	},
+	"ash_bow": {
+		"base": "short_bow",
+		"ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		]
+	},
+	"raven_longbow": {
+		"base": "hunter_longbow",
+		"ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		]
+	},
+	"militia_kite_shield": {
+		"base": "iron_shield",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#24282e",
+			"#40464e",
+			"#626a74",
+			"#8a929c",
+			"#b8c0c8",
+			"#eef2f6"
+		],
+		"icon_pixellab": "c33"
+	},
+	"altar_kite_shield": {
+		"base": "iron_shield",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"icon_pixellab": "c34"
+	},
+	"bronze_buckler": {
+		"base": "wooden_shield",
+		"ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"icon_pixellab": "c36"
+	},
+	"bronze_tower_shield": {
+		"base": "tower_shield",
+		"ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		]
+	},
+	"wheat_prayer_book": {
+		"base": "apprentice_tome",
+		"ramp": [
+			"#2e220e",
+			"#54401a",
+			"#7e6428",
+			"#a88a3c",
+			"#d0b45a",
+			"#f0dc90"
+		]
+	},
+	"storm_tome": {
+		"base": "necro_tome",
+		"ramp": [
+			"#0e1028",
+			"#1c2048",
+			"#2c3470",
+			"#404c98",
+			"#6476c0",
+			"#a0b0e8"
+		],
+		"gray_ramp": [
+			"#0e1028",
+			"#1c2048",
+			"#2c3470",
+			"#404c98",
+			"#6476c0",
+			"#a0b0e8"
+		]
+	},
+	"militia_mail": {
+		"base": "chain_mail",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		]
+	},
+	"bronze_cuirass": {
+		"base": "plate_armor",
+		"ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		]
+	},
+	"ash_wanderer_coat": {
+		"base": "leather_armor",
+		"ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		],
+		"icon_pixellab": "c59"
+	},
+	"crimson_altar_robe": {
+		"base": "mage_robe",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"bronze_crest_helm": {
+		"base": "iron_helmet",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"icon_pixellab": "c16"
+	},
+	"centurion_helm": {
+		"base": "iron_helmet",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"icon_pixellab": "c19"
+	},
+	"wanderer_hat": {
+		"base": "leather_cap",
+		"ramp": [
+			"#2a1a10",
+			"#4a3020",
+			"#6e4c30",
+			"#94704a",
+			"#c0a070",
+			"#e0c898"
+		],
+		"icon_pixellab": "c62"
+	},
+	"black_plume_hat": {
+		"base": "leather_cap",
+		"ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		],
+		"icon_pixellab": "c61"
+	},
+	"crimson_tiara": {
+		"base": "leather_cap",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"icon_pixellab": "c20"
+	},
+	"raider_horned_helm": {
+		"base": "iron_helmet",
+		"ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"gray_ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		],
+		"icon_pixellab": "c03"
+	},
+	"militia_greaves": {
+		"base": "plate_greaves",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		]
+	},
+	"wheat_trousers": {
+		"base": "cloth_pants",
+		"ramp": [
+			"#2e220e",
+			"#54401a",
+			"#7e6428",
+			"#a88a3c",
+			"#d0b45a",
+			"#f0dc90"
+		]
+	},
+	"bronze_greaves": {
+		"base": "plate_greaves",
+		"ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		]
+	},
+	"courier_boots": {
+		"base": "swift_boots",
+		"ramp": [
+			"#2e220e",
+			"#54401a",
+			"#7e6428",
+			"#a88a3c",
+			"#d0b45a",
+			"#f0dc90"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"bronze_boots": {
+		"base": "iron_boots",
+		"ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		]
+	},
+	"raven_boots": {
+		"base": "leather_boots",
+		"ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		]
+	},
+	"militia_gauntlets": {
+		"base": "iron_gauntlets",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		]
+	},
+	"bronze_gauntlets": {
+		"base": "iron_gauntlets",
+		"ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		]
+	},
+	"crimson_silk_gloves": {
+		"base": "silk_gloves",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"militia_pauldrons": {
+		"base": "iron_pauldrons",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		]
+	},
+	"bronze_pauldrons": {
+		"base": "iron_pauldrons",
+		"ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		]
+	},
+	"raven_feather_mantle": {
+		"base": "arcane_mantle",
+		"ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		],
+		"gray_ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		]
+	},
+	"straw_belt": {
+		"base": "rope_belt",
+		"ramp": [
+			"#2e220e",
+			"#54401a",
+			"#7e6428",
+			"#a88a3c",
+			"#d0b45a",
+			"#f0dc90"
+		]
+	},
+	"militia_belt": {
+		"base": "leather_belt",
+		"ramp": [
+			"#200a0a",
+			"#421414",
+			"#6a2020",
+			"#943028",
+			"#c0503a",
+			"#e88a6a"
+		],
+		"gray_ramp": [
+			"#1a1a1c",
+			"#2e2e32",
+			"#46464c",
+			"#64646a",
+			"#8c8c92",
+			"#bcbcc0"
+		]
+	},
+	"baron_belt": {
+		"base": "warlord_belt",
+		"ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		],
+		"gray_ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		]
+	},
+	"dune_scimitar": {
+		"base": "iron_sword",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"gray_ramp": [
+			"#24282e",
+			"#40464e",
+			"#626a74",
+			"#8a929c",
+			"#b8c0c8",
+			"#eef2f6"
+		],
+		"icon_pixellab": "c24"
+	},
+	"caliph_scimitar": {
+		"base": "iron_sword",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"icon_pixellab": "c27"
+	},
+	"stinger_dagger": {
+		"base": "iron_dagger",
+		"ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		],
+		"gray_ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		]
+	},
+	"nomad_knife": {
+		"base": "rusty_dagger",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"gray_ramp": [
+			"#24282e",
+			"#40464e",
+			"#626a74",
+			"#8a929c",
+			"#b8c0c8",
+			"#eef2f6"
+		]
+	},
+	"sandstone_spear": {
+		"base": "iron_spear",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"gray_ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"sunset_spear": {
+		"base": "dragoon_spear",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"nomad_axe": {
+		"base": "bearded_axe",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"gray_ramp": [
+			"#24282e",
+			"#40464e",
+			"#626a74",
+			"#8a929c",
+			"#b8c0c8",
+			"#eef2f6"
+		]
+	},
+	"crescent_greataxe": {
+		"base": "battle_axe",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"gray_ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"pharaoh_hammer": {
+		"base": "thunder_hammer",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"gray_ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"red_sun_katana": {
+		"base": "moonlit_katana",
+		"ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"scarab_wand": {
+		"base": "void_wand",
+		"ramp": [
+			"#081a1a",
+			"#10302e",
+			"#1a4c46",
+			"#287068",
+			"#40a090",
+			"#8ad8c0"
+		]
+	},
+	"mirage_staff": {
+		"base": "arcane_staff",
+		"ramp": [
+			"#081a1a",
+			"#10302e",
+			"#1a4c46",
+			"#287068",
+			"#40a090",
+			"#8ad8c0"
+		],
+		"gray_ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"blazing_sun_staff": {
+		"base": "arcane_staff",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"dune_bow": {
+		"base": "elven_bow",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"chitin_bow": {
+		"base": "bone_bow",
+		"ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		]
+	},
+	"dune_buckler": {
+		"base": "wooden_shield",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"gray_ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"icon_pixellab": "c37"
+	},
+	"scarab_buckler": {
+		"base": "wooden_shield",
+		"ramp": [
+			"#081a1a",
+			"#10302e",
+			"#1a4c46",
+			"#287068",
+			"#40a090",
+			"#8ad8c0"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"icon_pixellab": "c39"
+	},
+	"sandstone_wall": {
+		"base": "tower_shield",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"gray_ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"dune_hourglass": {
+		"base": "sun_relic",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"icon_pixellab": "c48"
+	},
+	"scarab_relic": {
+		"base": "sun_relic",
+		"ramp": [
+			"#081a1a",
+			"#10302e",
+			"#1a4c46",
+			"#287068",
+			"#40a090",
+			"#8ad8c0"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"nomad_robe": {
+		"base": "mage_robe",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"chitin_cuirass": {
+		"base": "obsidian_plate",
+		"ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		],
+		"gray_ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		]
+	},
+	"solar_mail": {
+		"base": "ranger_mail",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"gray_ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"pharaoh_wraps": {
+		"base": "shadow_robe",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"nomad_turban": {
+		"base": "leather_cap",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"icon_pixellab": "c04"
+	},
+	"silk_dune_turban": {
+		"base": "leather_cap",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"icon_pixellab": "c05"
+	},
+	"sultan_turban": {
+		"base": "leather_cap",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"icon_pixellab": "c07"
+	},
+	"forgotten_pharaoh_crown": {
+		"base": "leather_cap",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"icon_pixellab": "c22"
+	},
+	"nomad_trousers": {
+		"base": "cloth_pants",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"chitin_greaves": {
+		"base": "plate_greaves",
+		"ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		],
+		"gray_ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		]
+	},
+	"sandstalker_pants": {
+		"base": "leather_pants",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"sandwalker_sandals": {
+		"base": "leather_boots",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"dune_runner_boots": {
+		"base": "swift_boots",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"gray_ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"chitin_boots": {
+		"base": "iron_boots",
+		"ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		],
+		"gray_ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		]
+	},
+	"nomad_hand_wraps": {
+		"base": "leather_gloves",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"chitin_claws": {
+		"base": "iron_gauntlets",
+		"ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		],
+		"gray_ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		]
+	},
+	"scarab_silk_gloves": {
+		"base": "silk_gloves",
+		"ramp": [
+			"#081a1a",
+			"#10302e",
+			"#1a4c46",
+			"#287068",
+			"#40a090",
+			"#8ad8c0"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"solar_pauldrons": {
+		"base": "iron_pauldrons",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"nomad_shawl": {
+		"base": "arcane_mantle",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		],
+		"gray_ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"chitin_pauldrons": {
+		"base": "iron_pauldrons",
+		"ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		],
+		"gray_ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		]
+	},
+	"nomad_sash": {
+		"base": "rope_belt",
+		"ramp": [
+			"#3a2814",
+			"#604424",
+			"#8a6638",
+			"#b48c52",
+			"#d8b878",
+			"#f4e0b0"
+		]
+	},
+	"scarab_belt": {
+		"base": "warlord_belt",
+		"ramp": [
+			"#081a1a",
+			"#10302e",
+			"#1a4c46",
+			"#287068",
+			"#40a090",
+			"#8ad8c0"
+		],
+		"gray_ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		]
+	},
+	"scorpion_queen_belt": {
+		"base": "warlord_belt",
+		"ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		],
+		"gray_ramp": [
+			"#1a0a08",
+			"#381610",
+			"#5a2618",
+			"#7e3a22",
+			"#a85a34",
+			"#d08a58"
+		]
+	},
+	"glacial_dagger": {
+		"base": "iron_dagger",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"rime_katana": {
+		"base": "moonlit_katana",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"runic_sword": {
+		"base": "iron_sword",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		]
+	},
+	"winter_sword": {
+		"base": "crypt_blade",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"glacial_trident": {
+		"base": "iron_spear",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		],
+		"icon_pixellab": "c31"
+	},
+	"yeti_hunter_spear": {
+		"base": "iron_spear",
+		"ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"frost_axe": {
+		"base": "runic_axe",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"north_greataxe": {
+		"base": "battle_axe",
+		"ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		],
+		"gray_ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		]
+	},
+	"glacier_hammer": {
+		"base": "iron_warhammer",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"runic_greatsword": {
+		"base": "knight_longsword",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		]
+	},
+	"eternal_ice_wand": {
+		"base": "ember_wand",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"rune_staff": {
+		"base": "arcane_staff",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"frost_lich_staff": {
+		"base": "necro_staff",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"yeti_bone_bow": {
+		"base": "bone_bow",
+		"ramp": [
+			"#3a3a40",
+			"#5e6068",
+			"#8a8e96",
+			"#b4b8be",
+			"#dadde0",
+			"#ffffff"
+		]
+	},
+	"winter_longbow": {
+		"base": "hunter_longbow",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"glacial_shield": {
+		"base": "iron_shield",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"frostsilver_kite": {
+		"base": "iron_shield",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		],
+		"icon_pixellab": "c35"
+	},
+	"runic_bastion": {
+		"base": "bastion_shield",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		]
+	},
+	"north_tower_shield": {
+		"base": "tower_shield",
+		"ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"blizzard_orb": {
+		"base": "frost_orb",
+		"ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"frost_hourglass": {
+		"base": "sun_relic",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		],
+		"icon_pixellab": "c49"
+	},
+	"arcane_druse": {
+		"base": "frost_orb",
+		"ramp": [
+			"#0a0410",
+			"#1e0a30",
+			"#3a1258",
+			"#5e2088",
+			"#8a40c0",
+			"#c890ff"
+		],
+		"icon_pixellab": "c41"
+	},
+	"yeti_fur_coat": {
+		"base": "leather_armor",
+		"ramp": [
+			"#3a3a40",
+			"#5e6068",
+			"#8a8e96",
+			"#b4b8be",
+			"#dadde0",
+			"#ffffff"
+		],
+		"icon_pixellab": "c56"
+	},
+	"north_hunter_cloak": {
+		"base": "leather_armor",
+		"ramp": [
+			"#0e0e16",
+			"#1c1c2a",
+			"#2c2c42",
+			"#42425e",
+			"#62627e",
+			"#9090aa"
+		],
+		"icon_pixellab": "c58"
+	},
+	"glacial_plate": {
+		"base": "plate_armor",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"runic_robe": {
+		"base": "mage_robe",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"white_wyrm_scale": {
+		"base": "obsidian_plate",
+		"ramp": [
+			"#3a3a40",
+			"#5e6068",
+			"#8a8e96",
+			"#b4b8be",
+			"#dadde0",
+			"#ffffff"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"fortefrio_horned_helm": {
+		"base": "iron_helmet",
+		"ramp": [
+			"#1c1c20",
+			"#34363c",
+			"#50545c",
+			"#747a82",
+			"#a0a6ae",
+			"#d0d4d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		],
+		"icon_pixellab": "c01"
+	},
+	"yeti_fur_hood": {
+		"base": "leather_cap",
+		"ramp": [
+			"#3a3a40",
+			"#5e6068",
+			"#8a8e96",
+			"#b4b8be",
+			"#dadde0",
+			"#ffffff"
+		],
+		"icon_pixellab": "c09"
+	},
+	"wool_lined_hood": {
+		"base": "leather_cap",
+		"ramp": [
+			"#2a1a10",
+			"#4a3020",
+			"#6e4c30",
+			"#94704a",
+			"#c0a070",
+			"#e0c898"
+		],
+		"icon_pixellab": "c11"
+	},
+	"runic_horned_helm": {
+		"base": "iron_helmet",
+		"ramp": [
+			"#24140a",
+			"#4a2c12",
+			"#74461c",
+			"#a0682a",
+			"#c8923e",
+			"#ecc070"
+		],
+		"gray_ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"icon_pixellab": "c00"
+	},
+	"runist_hat": {
+		"base": "wizard_hat",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"glacial_greaves": {
+		"base": "plate_greaves",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"yeti_leggings": {
+		"base": "leather_pants",
+		"ramp": [
+			"#3a3a40",
+			"#5e6068",
+			"#8a8e96",
+			"#b4b8be",
+			"#dadde0",
+			"#ffffff"
+		]
+	},
+	"runic_leggings": {
+		"base": "cloth_pants",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		]
+	},
+	"yeti_boots": {
+		"base": "leather_boots",
+		"ramp": [
+			"#3a3a40",
+			"#5e6068",
+			"#8a8e96",
+			"#b4b8be",
+			"#dadde0",
+			"#ffffff"
+		]
+	},
+	"glacial_boots": {
+		"base": "iron_boots",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"snowstrider_boots": {
+		"base": "swift_boots",
+		"ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"yeti_mittens": {
+		"base": "leather_gloves",
+		"ramp": [
+			"#3a3a40",
+			"#5e6068",
+			"#8a8e96",
+			"#b4b8be",
+			"#dadde0",
+			"#ffffff"
+		]
+	},
+	"glacial_gauntlets": {
+		"base": "iron_gauntlets",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"runic_gloves": {
+		"base": "silk_gloves",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"glacial_pauldrons": {
+		"base": "iron_pauldrons",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		],
+		"gray_ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		]
+	},
+	"yeti_mantle": {
+		"base": "leather_pauldrons",
+		"ramp": [
+			"#3a3a40",
+			"#5e6068",
+			"#8a8e96",
+			"#b4b8be",
+			"#dadde0",
+			"#ffffff"
+		]
+	},
+	"rune_mantle": {
+		"base": "arcane_mantle",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"yeti_fur_belt": {
+		"base": "leather_belt",
+		"ramp": [
+			"#3a3a40",
+			"#5e6068",
+			"#8a8e96",
+			"#b4b8be",
+			"#dadde0",
+			"#ffffff"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"runic_belt": {
+		"base": "warlord_belt",
+		"ramp": [
+			"#0c1424",
+			"#18283e",
+			"#283e5c",
+			"#3a5a80",
+			"#5a84a8",
+			"#8ab8d8"
+		],
+		"gray_ramp": [
+			"#2a3440",
+			"#4a5868",
+			"#708090",
+			"#98aab8",
+			"#c8d6e0",
+			"#f4fbff"
+		]
+	},
+	"obsidian_dagger": {
+		"base": "iron_dagger",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"magma_fang": {
+		"base": "shadow_fang",
+		"ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		]
+	},
+	"star_katana": {
+		"base": "moonlit_katana",
+		"ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		],
+		"gray_ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		]
+	},
+	"obsidian_scimitar": {
+		"base": "iron_sword",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"icon_pixellab": "c26"
+	},
+	"magma_sword": {
+		"base": "crypt_blade",
+		"ramp": [
+			"#100c0a",
+			"#241c18",
+			"#3c2e26",
+			"#5a4436",
+			"#7e5c44",
+			"#a88060"
+		],
+		"gray_ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		]
+	},
+	"ash_spear": {
+		"base": "dragoon_spear",
+		"ramp": [
+			"#100c0a",
+			"#241c18",
+			"#3c2e26",
+			"#5a4436",
+			"#7e5c44",
+			"#a88060"
+		]
+	},
+	"void_axe": {
+		"base": "runic_axe",
+		"ramp": [
+			"#0a0410",
+			"#1e0a30",
+			"#3a1258",
+			"#5e2088",
+			"#8a40c0",
+			"#c890ff"
+		]
+	},
+	"magma_greataxe": {
+		"base": "battle_axe",
+		"ramp": [
+			"#100c0a",
+			"#241c18",
+			"#3c2e26",
+			"#5a4436",
+			"#7e5c44",
+			"#a88060"
+		],
+		"gray_ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		]
+	},
+	"star_hammer": {
+		"base": "thunder_hammer",
+		"ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		],
+		"gray_ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		]
+	},
+	"obsidian_maul": {
+		"base": "iron_warhammer",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"cinder_greatsword": {
+		"base": "obsidian_greatsword",
+		"ramp": [
+			"#100c0a",
+			"#241c18",
+			"#3c2e26",
+			"#5a4436",
+			"#7e5c44",
+			"#a88060"
+		]
+	},
+	"star_wand": {
+		"base": "ember_wand",
+		"ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		]
+	},
+	"magma_staff": {
+		"base": "arcane_staff",
+		"ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		],
+		"gray_ramp": [
+			"#100c0a",
+			"#241c18",
+			"#3c2e26",
+			"#5a4436",
+			"#7e5c44",
+			"#a88060"
+		]
+	},
+	"abyss_staff": {
+		"base": "necro_staff",
+		"ramp": [
+			"#0a0410",
+			"#1e0a30",
+			"#3a1258",
+			"#5e2088",
+			"#8a40c0",
+			"#c890ff"
+		]
+	},
+	"meteor_bow": {
+		"base": "hunter_longbow",
+		"ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		]
+	},
+	"obsidian_bow": {
+		"base": "elven_bow",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"obsidian_shield": {
+		"base": "iron_shield",
+		"ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"magma_bastion": {
+		"base": "bastion_shield",
+		"ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		],
+		"gray_ramp": [
+			"#100c0a",
+			"#241c18",
+			"#3c2e26",
+			"#5a4436",
+			"#7e5c44",
+			"#a88060"
+		]
+	},
+	"void_crystal": {
+		"base": "frost_orb",
+		"ramp": [
+			"#0a0410",
+			"#1e0a30",
+			"#3a1258",
+			"#5e2088",
+			"#8a40c0",
+			"#c890ff"
+		],
+		"icon_pixellab": "c40"
+	},
+	"shadow_prism": {
+		"base": "frost_orb",
+		"ramp": [
+			"#0a0410",
+			"#1e0a30",
+			"#3a1258",
+			"#5e2088",
+			"#8a40c0",
+			"#c890ff"
+		],
+		"icon_pixellab": "c42"
+	},
+	"star_fragment": {
+		"base": "ember_stone",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"icon_pixellab": "c52"
+	},
+	"comet_shard": {
+		"base": "ember_stone",
+		"ramp": [
+			"#14243a",
+			"#24405e",
+			"#3a6688",
+			"#5c92b4",
+			"#94c4e0",
+			"#d8f0ff"
+		],
+		"icon_pixellab": "c55"
+	},
+	"obsidian_mail": {
+		"base": "chain_mail",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"magma_plate": {
+		"base": "obsidian_plate",
+		"ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		],
+		"gray_ramp": [
+			"#100c0a",
+			"#241c18",
+			"#3c2e26",
+			"#5a4436",
+			"#7e5c44",
+			"#a88060"
+		]
+	},
+	"star_robe": {
+		"base": "shadow_robe",
+		"ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		],
+		"gray_ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		]
+	},
+	"cinder_robe": {
+		"base": "mage_robe",
+		"ramp": [
+			"#100c0a",
+			"#241c18",
+			"#3c2e26",
+			"#5a4436",
+			"#7e5c44",
+			"#a88060"
+		],
+		"gray_ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		]
+	},
+	"ash_horned_helm": {
+		"base": "iron_helmet",
+		"ramp": [
+			"#100c0a",
+			"#241c18",
+			"#3c2e26",
+			"#5a4436",
+			"#7e5c44",
+			"#a88060"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"icon_pixellab": "c02"
+	},
+	"star_circlet": {
+		"base": "leather_cap",
+		"ramp": [
+			"#3a1e04",
+			"#6e3a08",
+			"#a4600c",
+			"#d89018",
+			"#f4c040",
+			"#fff0a0"
+		],
+		"gray_ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		],
+		"icon_pixellab": "c21"
+	},
+	"obsidian_helm": {
+		"base": "iron_helmet",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"void_hat": {
+		"base": "wizard_hat",
+		"ramp": [
+			"#0a0410",
+			"#1e0a30",
+			"#3a1258",
+			"#5e2088",
+			"#8a40c0",
+			"#c890ff"
+		]
+	},
+	"obsidian_greaves": {
+		"base": "plate_greaves",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"magma_greaves": {
+		"base": "plate_greaves",
+		"ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		],
+		"gray_ramp": [
+			"#100806",
+			"#2a0e08",
+			"#4a1a0e",
+			"#8a2a10",
+			"#e05a14",
+			"#ffb040"
+		]
+	},
+	"star_leggings": {
+		"base": "cloth_pants",
+		"ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		]
+	},
+	"obsidian_boots": {
+		"base": "iron_boots",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"blazing_cinder_boots": {
+		"base": "swift_boots",
+		"ramp": [
+			"#100c0a",
+			"#241c18",
+			"#3c2e26",
+			"#5a4436",
+			"#7e5c44",
+			"#a88060"
+		],
+		"gray_ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		]
+	},
+	"void_boots": {
+		"base": "leather_boots",
+		"ramp": [
+			"#0a0410",
+			"#1e0a30",
+			"#3a1258",
+			"#5e2088",
+			"#8a40c0",
+			"#c890ff"
+		]
+	},
+	"obsidian_gauntlets": {
+		"base": "iron_gauntlets",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"magma_gauntlets": {
+		"base": "iron_gauntlets",
+		"ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		],
+		"gray_ramp": [
+			"#100806",
+			"#2a0e08",
+			"#4a1a0e",
+			"#8a2a10",
+			"#e05a14",
+			"#ffb040"
+		]
+	},
+	"star_gloves": {
+		"base": "silk_gloves",
+		"ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		],
+		"gray_ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		]
+	},
+	"obsidian_pauldrons": {
+		"base": "iron_pauldrons",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"magma_pauldrons": {
+		"base": "iron_pauldrons",
+		"ramp": [
+			"#1a0604",
+			"#3e0c06",
+			"#7a1a08",
+			"#c03a0c",
+			"#f07a1a",
+			"#ffd060"
+		],
+		"gray_ramp": [
+			"#100806",
+			"#2a0e08",
+			"#4a1a0e",
+			"#8a2a10",
+			"#e05a14",
+			"#ffb040"
+		]
+	},
+	"void_mantle": {
+		"base": "arcane_mantle",
+		"ramp": [
+			"#0a0410",
+			"#1e0a30",
+			"#3a1258",
+			"#5e2088",
+			"#8a40c0",
+			"#c890ff"
+		],
+		"gray_ramp": [
+			"#0a0410",
+			"#1e0a30",
+			"#3a1258",
+			"#5e2088",
+			"#8a40c0",
+			"#c890ff"
+		]
+	},
+	"obsidian_belt": {
+		"base": "warlord_belt",
+		"ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		],
+		"gray_ramp": [
+			"#0c0814",
+			"#1a1426",
+			"#2c2240",
+			"#44365e",
+			"#6a5a8a",
+			"#b0a0d8"
+		]
+	},
+	"star_belt": {
+		"base": "warlord_belt",
+		"ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		],
+		"gray_ramp": [
+			"#141020",
+			"#2a2444",
+			"#4a4470",
+			"#7a74a8",
+			"#b4b0dc",
+			"#f0ecff"
+		]
+	}
 }

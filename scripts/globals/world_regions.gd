@@ -283,7 +283,10 @@ func _rank_cfg(rank: String) -> Dictionary:
 	return ranks.get(rank, ranks.get("normal", {}))
 
 ## Loot extra do tier: [{item_id, count}] (ouro como "gold_coin").
-func roll_tier_loot(t: int, rank: String, mob_level: int, player_level: int, rng: RandomNumberGenerator = null) -> Array:
+## v12: entrada com `"biome"` só entra no sorteio quando `biome_id` (o
+## `loot_biome` da região) é o mesmo; sem `biome` (testes antigos) elas ficam
+## de fora e a tabela é a de antes.
+func roll_tier_loot(t: int, rank: String, mob_level: int, player_level: int, rng: RandomNumberGenerator = null, biome_id: String = "") -> Array:
 	var cfg := _tier_cfg(t)
 	if cfg.is_empty():
 		return []
@@ -299,7 +302,8 @@ func roll_tier_loot(t: int, rank: String, mob_level: int, player_level: int, rng
 	var gold := int(round(rng.randi_range(int(g[0]), int(g[1])) * float(rk.get("gold", 1.0)) * mult))
 	if gold > 0:
 		_merge(out, "gold_coin", gold)
-	var items: Array = cfg.get("items", [])
+	var items: Array = cfg.get("items", []).filter(func(e: Dictionary) -> bool:
+		return not e.has("biome") or String(e["biome"]) == biome_id)
 	var rolls := int(cfg.get("rolls", 1)) + int(rk.get("extra_rolls", 0))
 	var chance := minf(0.95, float(cfg.get("item_chance", 0.0)) * mult)
 	for i in rolls:

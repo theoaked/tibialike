@@ -48,6 +48,8 @@ ESPECIFICAÇÃO (tools/item_variants.json; chave = id novo; "_doc" é ignorada)
               base no lugar do hex de origem: {"B": "#5a9ac8"} troca a cor
               `pal["B"]` da arma base. Cores fora do mapa ficam iguais.
               Com `palette` a camada NÃO passa pelo mapa de gradiente.
+  icon_pixellab (opcional, v12) candidato cNN do lote PixelLab: o ícone NÃO é
+              gerado aqui (vem de tools/build_items_v12.py --cands); só a camada.
   icon_ramp / icon_gray_ramp / layer_ramp / layer_gray_ramp
               (opcionais) rampas diferentes para ícone e camada.
 
@@ -279,7 +281,10 @@ def build_variant(new_id: str, spec: dict, icon_dir: str = ICON_DIR, chars_dir: 
 		raise SystemExit(f"{new_id}: falta 'ramp' ou 'palette'")
 	os.makedirs(icon_dir, exist_ok=True)
 	os.makedirs(chars_dir, exist_ok=True)
-	build_icon(new_id, spec, icon_dir)
+	# v12 (I): ícone de forma nova vindo do PixelLab (tools/build_items_v12.py
+	# --cands): só a camada é recolorida aqui.
+	if not spec.get("icon_pixellab"):
+		build_icon(new_id, spec, icon_dir)
 	return build_layers(new_id, spec, chars_dir)
 
 

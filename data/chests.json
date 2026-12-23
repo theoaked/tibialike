@@ -5,7 +5,11 @@
 		"items": [
 			{ "item_id": "health_potion", "count": 3 },
 			{ "item_id": "mana_potion", "count": 2 },
-			{ "item_id": "leather_boots", "count": 1 }
+			{ "item_id": "leather_boots", "count": 1 },
+			{ "item_id": "rootmother_staff", "count": 1 },
+			{ "item_id": "bramble_axe", "count": 1 },
+			{ "item_id": "redfang_totem", "count": 1 },
+			{ "item_id": "silent_moss_boots", "count": 1 }
 		],
 		"by_class": {
 			"knight": [{ "item_id": "crypt_blade", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_warhammer", "count": 1 }],
@@ -20,7 +24,13 @@
 			{ "item_id": "health_potion", "count": 5 },
 			{ "item_id": "mana_potion", "count": 5 },
 			{ "item_id": "dark_essence", "count": 2 },
-			{ "item_id": "warlord_belt", "count": 1 }
+			{ "item_id": "warlord_belt", "count": 1 },
+			{ "item_id": "magma_sword", "count": 1 },
+			{ "item_id": "magma_staff", "count": 1 },
+			{ "item_id": "void_crystal", "count": 1 },
+			{ "item_id": "star_robe", "count": 1 },
+			{ "item_id": "blazing_cinder_boots", "count": 1 },
+			{ "item_id": "star_belt", "count": 1 }
 		],
 		"by_class": {
 			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "thunder_hammer", "count": 1 }],
@@ -31,7 +41,7 @@
 	"dg_raizes_reward": {
 		"name": "Baú da Toca das Raízes",
 		"gold": 400,
-		"items": [{ "item_id": "health_potion", "count": 3 }, { "item_id": "mana_potion", "count": 2 }, { "item_id": "leather_gloves", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 3 }, { "item_id": "mana_potion", "count": 2 }, { "item_id": "leather_gloves", "count": 1 }, { "item_id": "amber_belt", "count": 1 }, { "item_id": "ranger_bow", "count": 1 }, { "item_id": "thornguard_mail", "count": 1 }, { "item_id": "archer_bracers", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "crypt_blade", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "bearded_axe", "count": 1 }],
 			"mage": [{ "item_id": "bone_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }, { "item_id": "ember_wand", "count": 1 }],
@@ -41,7 +51,7 @@
 	"dg_mina_reward": {
 		"name": "Tesouro dos Anões",
 		"gold": 600,
-		"items": [{ "item_id": "health_potion", "count": 3 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "stamina_potion", "count": 2 }, { "item_id": "iron_boots", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 3 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "stamina_potion", "count": 2 }, { "item_id": "iron_boots", "count": 1 }, { "item_id": "thorn_dagger", "count": 1 }, { "item_id": "fallen_leaf_katana", "count": 1 }, { "item_id": "ranger_hood", "count": 1 }, { "item_id": "druid_mantle", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "battle_axe", "count": 1 }, { "item_id": "chain_mail", "count": 1 }, { "item_id": "iron_warhammer", "count": 1 }],
 			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "mage_robe", "count": 1 }, { "item_id": "ember_stone", "count": 1 }],
@@ -51,7 +61,7 @@
 	"dg_catacumbas_reward": {
 		"name": "Relicário de Altarrubra",
 		"gold": 900,
-		"items": [{ "item_id": "health_potion", "count": 4 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "dark_essence", "count": 1 }, { "item_id": "iron_pauldrons", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 4 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "dark_essence", "count": 1 }, { "item_id": "iron_pauldrons", "count": 1 }, { "item_id": "bishop_hammer", "count": 1 }, { "item_id": "courier_boots", "count": 1 }, { "item_id": "crimson_greataxe", "count": 1 }, { "item_id": "altar_kite_shield", "count": 1 }, { "item_id": "centurion_helm", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "battle_axe", "count": 1 }, { "item_id": "plate_armor", "count": 1 }, { "item_id": "knight_longsword", "count": 1 }],
 			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }, { "item_id": "frost_orb", "count": 1 }],
@@ -61,7 +71,7 @@
 	"dg_forte_reward": {
 		"name": "Cofre dos Bandidos",
 		"gold": 1300,
-		"items": [{ "item_id": "health_potion", "count": 4 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "stolen_pouch", "count": 3 }, { "item_id": "leather_belt", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 4 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "stolen_pouch", "count": 3 }, { "item_id": "leather_belt", "count": 1 }, { "item_id": "baron_longsword", "count": 1 }, { "item_id": "altar_blade", "count": 1 }, { "item_id": "storm_wand", "count": 1 }, { "item_id": "storm_tome", "count": 1 }, { "item_id": "black_plume_hat", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "plate_armor", "count": 1 }, { "item_id": "iron_shield", "count": 1 }, { "item_id": "tower_shield", "count": 1 }],
 			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "mage_robe", "count": 1 }, { "item_id": "ember_wand", "count": 1 }],
@@ -71,7 +81,7 @@
 	"dg_farol_reward": {
 		"name": "Arca do Capitão",
 		"gold": 1500,
-		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 4 }, { "item_id": "leather_pants", "count": 1 }, { "item_id": "iron_gauntlets", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 4 }, { "item_id": "leather_pants", "count": 1 }, { "item_id": "iron_gauntlets", "count": 1 }, { "item_id": "baron_belt", "count": 1 }, { "item_id": "raven_dagger", "count": 1 }, { "item_id": "raven_longbow", "count": 1 }, { "item_id": "crimson_altar_robe", "count": 1 }, { "item_id": "raven_boots", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "ashigaru_katana", "count": 1 }],
 			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "void_wand", "count": 1 }],
@@ -81,7 +91,7 @@
 	"dg_tumba_reward": {
 		"name": "Tesouro do Rei Sem Nome",
 		"gold": 2200,
-		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 5 }, { "item_id": "mummy_wrappings", "count": 3 }, { "item_id": "plate_greaves", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 5 }, { "item_id": "mummy_wrappings", "count": 3 }, { "item_id": "plate_greaves", "count": 1 }, { "item_id": "blazing_sun_staff", "count": 1 }, { "item_id": "forgotten_pharaoh_crown", "count": 1 }, { "item_id": "caliph_scimitar", "count": 1 }, { "item_id": "sunset_spear", "count": 1 }, { "item_id": "red_sun_katana", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "obsidian_plate", "count": 1 }, { "item_id": "runic_axe", "count": 1 }],
 			"mage": [{ "item_id": "shadow_robe", "count": 1 }, { "item_id": "sun_relic", "count": 1 }],
@@ -91,7 +101,7 @@
 	"dg_ninho_reward": {
 		"name": "Câmara da Rainha",
 		"gold": 2000,
-		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 5 }, { "item_id": "scorpion_stinger", "count": 3 }, { "item_id": "swift_boots", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 5 }, { "item_id": "scorpion_stinger", "count": 3 }, { "item_id": "swift_boots", "count": 1 }, { "item_id": "pharaoh_wraps", "count": 1 }, { "item_id": "scorpion_queen_belt", "count": 1 }, { "item_id": "stinger_dagger", "count": 1 }, { "item_id": "pharaoh_hammer", "count": 1 }, { "item_id": "mirage_staff", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "bastion_shield", "count": 1 }],
 			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "necro_tome", "count": 1 }],
@@ -101,7 +111,7 @@
 	"dg_cripta_gelo_reward": {
 		"name": "Sarcófago Gélido",
 		"gold": 3200,
-		"items": [{ "item_id": "health_potion", "count": 6 }, { "item_id": "mana_potion", "count": 6 }, { "item_id": "frost_essence", "count": 2 }, { "item_id": "arcane_mantle", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 6 }, { "item_id": "mana_potion", "count": 6 }, { "item_id": "frost_essence", "count": 2 }, { "item_id": "arcane_mantle", "count": 1 }, { "item_id": "rime_katana", "count": 1 }, { "item_id": "white_wyrm_scale", "count": 1 }, { "item_id": "glacial_trident", "count": 1 }, { "item_id": "runic_greatsword", "count": 1 }, { "item_id": "frostsilver_kite", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "thunder_hammer", "count": 1 }],
 			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "void_wand", "count": 1 }],
@@ -111,7 +121,7 @@
 	"dg_wyrm_reward": {
 		"name": "Tesouro do Wyrm",
 		"gold": 3600,
-		"items": [{ "item_id": "health_potion", "count": 6 }, { "item_id": "mana_potion", "count": 6 }, { "item_id": "yeti_fur", "count": 3 }, { "item_id": "swift_boots", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 6 }, { "item_id": "mana_potion", "count": 6 }, { "item_id": "yeti_fur", "count": 3 }, { "item_id": "swift_boots", "count": 1 }, { "item_id": "frost_lich_staff", "count": 1 }, { "item_id": "runic_sword", "count": 1 }, { "item_id": "north_greataxe", "count": 1 }, { "item_id": "winter_longbow", "count": 1 }, { "item_id": "runic_bastion", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "moonlit_katana", "count": 1 }],
 			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "necro_tome", "count": 1 }],
@@ -121,7 +131,7 @@
 	"dg_coracao_reward": {
 		"name": "Coração da Estrela",
 		"gold": 8000,
-		"items": [{ "item_id": "health_potion", "count": 10 }, { "item_id": "mana_potion", "count": 10 }, { "item_id": "dark_essence", "count": 5 }, { "item_id": "magma_core", "count": 3 }, { "item_id": "warlord_belt", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 10 }, { "item_id": "mana_potion", "count": 10 }, { "item_id": "dark_essence", "count": 5 }, { "item_id": "magma_core", "count": 3 }, { "item_id": "warlord_belt", "count": 1 }, { "item_id": "magma_fang", "count": 1 }, { "item_id": "magma_greataxe", "count": 1 }, { "item_id": "meteor_bow", "count": 1 }, { "item_id": "star_fragment", "count": 1 }, { "item_id": "star_circlet", "count": 1 }, { "item_id": "magma_gauntlets", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_shield", "count": 1 }, { "item_id": "bastion_shield", "count": 1 }],
 			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }, { "item_id": "sun_relic", "count": 1 }],
@@ -131,7 +141,7 @@
 	"dg_abismo_reward": {
 		"name": "Tesouro do Abismo",
 		"gold": 7500,
-		"items": [{ "item_id": "health_potion", "count": 10 }, { "item_id": "mana_potion", "count": 10 }, { "item_id": "dark_essence", "count": 5 }, { "item_id": "void_tendril", "count": 3 }, { "item_id": "silk_gloves", "count": 1 }],
+		"items": [{ "item_id": "health_potion", "count": 10 }, { "item_id": "mana_potion", "count": 10 }, { "item_id": "dark_essence", "count": 5 }, { "item_id": "void_tendril", "count": 3 }, { "item_id": "silk_gloves", "count": 1 }, { "item_id": "star_katana", "count": 1 }, { "item_id": "star_hammer", "count": 1 }, { "item_id": "magma_bastion", "count": 1 }, { "item_id": "magma_plate", "count": 1 }, { "item_id": "magma_greaves", "count": 1 }, { "item_id": "magma_pauldrons", "count": 1 }],
 		"by_class": {
 			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_shield", "count": 1 }, { "item_id": "moonlit_katana", "count": 1 }],
 			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }, { "item_id": "void_wand", "count": 1 }],
