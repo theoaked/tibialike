@@ -50,7 +50,7 @@ func _ready() -> void:
 	add_to_group("projectile")
 	if hostile:
 		collision_layer = ENEMY_PROJECTILE_LAYER
-		collision_mask = 2 | 1
+		collision_mask = 2 | 1 | 64  # v9: 64 = aliados invocados (layer 7)
 	else:
 		collision_layer = PLAYER_PROJECTILE_LAYER
 		collision_mask = 4 | 1
@@ -80,7 +80,12 @@ func _on_body_entered(body: Node) -> void:
 	if _spent:
 		return
 	var target_group := "player" if hostile else "enemy"
-	if body.is_in_group(target_group) and body.has_node("Stats"):
+	# v9 (T2): projétil hostil também acerta aliados invocados; forma de
+	# sombra (`untargetable`) atravessa.
+	var hits: bool = body.is_in_group(target_group) or (hostile and body.is_in_group("ally"))
+	if hits and hostile and body.has_node("Stats") and float(body.get_node("Stats").get_mod("untargetable")) > 0.0:
+		return
+	if hits and body.has_node("Stats"):
 		var final_damage := damage
 		if not bonus_vs.is_empty() and "enemy_id" in body:
 			final_damage = int(round(damage * float(bonus_vs.get(String(body.enemy_id), 1.0))))

@@ -1,0 +1,1091 @@
+{
+ "mage": {
+  "branches": [
+   "Elementalista"
+  ],
+  "skill": "elemental",
+  "nodes": {
+   "m_fire_affinity": {
+    "name": "Afinidade Elemental",
+    "description": "Magias causam mais dano.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "magic_damage_pct": 0.04
+    },
+    "max_rank": 3,
+    "cost": 1,
+    "col": 0,
+    "row": 0
+   },
+   "m_fire_bolt": {
+    "name": "Seta de Fogo",
+    "description": "Projétil de fogo de dano alto.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "fire_bolt",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "m_fire_affinity"
+    ],
+    "min_level": 2,
+    "col": 0,
+    "row": 1
+   },
+   "m_ice_lance": {
+    "name": "Lança de Gelo",
+    "description": "Projétil de gelo que deixa o alvo lento.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "ice_lance",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "m_fire_bolt"
+    ],
+    "min_level": 4,
+    "col": 0,
+    "row": 2
+   },
+   "m_frost_mind": {
+    "name": "Mente Gélida",
+    "description": "Mais mana máxima e regeneração de mana.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "max_mana": 15,
+     "mana_regen": 0.5
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "m_ice_lance"
+    ],
+    "min_level": 6,
+    "col": 0,
+    "row": 3
+   },
+   "m_meteor": {
+    "name": "Meteoro",
+    "description": "Meteoro que cai no ponto mirado e explode em área.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "meteor",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "m_frost_mind"
+    ],
+    "min_level": 9,
+    "col": 0,
+    "row": 4
+   },
+   "m_elemental_focus": {
+    "name": "Foco Elemental",
+    "description": "Chance de crítico e magias mais baratas.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "crit_chance": 0.03,
+     "cost_reduction_pct": 0.04
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "m_meteor"
+    ],
+    "min_level": 12,
+    "col": 0,
+    "row": 5
+   },
+   "m_fire_form": {
+    "name": "Forma Ígnea",
+    "description": "Vira um elemental de fogo com aura de queimadura.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "fire_form",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "m_elemental_focus"
+    ],
+    "min_level": 15,
+    "col": 0,
+    "row": 6
+   },
+   "m_archmage": {
+    "name": "Arquimago",
+    "description": "Domínio dos elementos: muito mais dano mágico.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "magic_damage_pct": 0.1
+    },
+    "max_rank": 2,
+    "cost": 2,
+    "requires": [
+     "m_fire_form"
+    ],
+    "min_level": 18,
+    "col": 0,
+    "row": 7
+   }
+  },
+  "_doc": "v9 T2 - ramo magico mage (arvore livre). Nos em sequencia (requires = anterior)."
+ },
+ "battlemage": {
+  "branches": [
+   "Lâmina Arcana"
+  ],
+  "skill": "elemental",
+  "nodes": {
+   "bm_arcane_edge": {
+    "name": "Gume Arcano",
+    "description": "Golpes e magias um pouco mais fortes.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "melee_damage_pct": 0.04,
+     "magic_damage_pct": 0.03
+    },
+    "max_rank": 3,
+    "cost": 1,
+    "col": 0,
+    "row": 0
+   },
+   "bm_arcane_strike": {
+    "name": "Golpe Arcano",
+    "description": "Golpe de raio nos 3 tiles da frente que devolve mana.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "arcane_strike",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "bm_arcane_edge"
+    ],
+    "min_level": 2,
+    "col": 0,
+    "row": 1
+   },
+   "bm_mana_shield": {
+    "name": "Escudo de Mana",
+    "description": "Metade do dano sai da mana por 12 s.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "mana_shield",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "bm_arcane_strike"
+    ],
+    "min_level": 4,
+    "col": 0,
+    "row": 2
+   },
+   "bm_battle_focus": {
+    "name": "Foco de Batalha",
+    "description": "Mais mana máxima e defesa.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "max_mana": 15,
+     "defense": 1
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "bm_mana_shield"
+    ],
+    "min_level": 6,
+    "col": 0,
+    "row": 3
+   },
+   "bm_spellblade": {
+    "name": "Lâmina Encantada",
+    "description": "Encanta a própria arma por 12 s.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "spellblade",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "bm_battle_focus"
+    ],
+    "min_level": 9,
+    "col": 0,
+    "row": 4
+   },
+   "bm_mana_siphon": {
+    "name": "Sifão de Mana",
+    "description": "Cada inimigo morto devolve mana.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "kill_mana": 4
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "bm_spellblade"
+    ],
+    "min_level": 12,
+    "col": 0,
+    "row": 5
+   },
+   "bm_spectral_blades": {
+    "name": "Armas Espectrais",
+    "description": "2 espadas espectrais lutam ao seu lado.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "spectral_blades",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "bm_mana_siphon"
+    ],
+    "min_level": 15,
+    "col": 0,
+    "row": 6
+   },
+   "bm_warmage": {
+    "name": "Mago de Guerra",
+    "description": "Golpes mais fortes, regeneração de vida e invocações mais fortes.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "melee_damage_pct": 0.08,
+     "hp_regen": 0.5,
+     "summon_power": 0.1
+    },
+    "max_rank": 2,
+    "cost": 2,
+    "requires": [
+     "bm_spectral_blades"
+    ],
+    "min_level": 18,
+    "col": 0,
+    "row": 7
+   }
+  },
+  "_doc": "v9 T2 - ramo magico battlemage (arvore livre). Nos em sequencia (requires = anterior)."
+ },
+ "sorcerer": {
+  "branches": [
+   "Caos"
+  ],
+  "skill": "elemental",
+  "nodes": {
+   "so_volatile": {
+    "name": "Energia Volátil",
+    "description": "Magias causam mais dano.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "magic_damage_pct": 0.04
+    },
+    "max_rank": 3,
+    "cost": 1,
+    "col": 0,
+    "row": 0
+   },
+   "so_chain_lightning": {
+    "name": "Corrente de Raios",
+    "description": "Raio que salta entre inimigos.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "chain_lightning",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "so_volatile"
+    ],
+    "min_level": 2,
+    "col": 0,
+    "row": 1
+   },
+   "so_chain_reaction": {
+    "name": "Reação em Cadeia",
+    "description": "Inimigos mortos têm chance de explodir e ferir os vizinhos.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "death_explosion": 0.2
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "so_chain_lightning"
+    ],
+    "min_level": 4,
+    "col": 0,
+    "row": 2
+   },
+   "so_mimic": {
+    "name": "Mimetismo",
+    "description": "Vira o inimigo mirado e herda o ataque e a passiva dele.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "mimic",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "so_chain_reaction"
+    ],
+    "min_level": 6,
+    "col": 0,
+    "row": 3
+   },
+   "so_arc_conduit": {
+    "name": "Condutor",
+    "description": "Correntes e raios atingem mais um alvo; transmutações duram mais.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "chain_jumps": 1,
+     "form_duration_pct": 0.15
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "so_mimic"
+    ],
+    "min_level": 9,
+    "col": 0,
+    "row": 4
+   },
+   "so_cataclysm": {
+    "name": "Explosão em Cadeia",
+    "description": "Explosão que se espalha de inimigo em inimigo.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "cataclysm",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "so_arc_conduit"
+    ],
+    "min_level": 12,
+    "col": 0,
+    "row": 5
+   },
+   "so_gargoyle_form": {
+    "name": "Forma de Gárgula",
+    "description": "Vira pedra: quase imune por 6 s.",
+    "skill": "elemental",
+    "type": "active",
+    "spell": "gargoyle_form",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "so_cataclysm"
+    ],
+    "min_level": 15,
+    "col": 0,
+    "row": 6
+   },
+   "so_chaos_lord": {
+    "name": "Senhor do Caos",
+    "description": "Muito mais crítico e dano mágico.",
+    "skill": "elemental",
+    "type": "passive",
+    "effects": {
+     "crit_chance": 0.05,
+     "magic_damage_pct": 0.06
+    },
+    "max_rank": 2,
+    "cost": 2,
+    "requires": [
+     "so_gargoyle_form"
+    ],
+    "min_level": 18,
+    "col": 0,
+    "row": 7
+   }
+  },
+  "_doc": "v9 T2 - ramo magico sorcerer (arvore livre). Nos em sequencia (requires = anterior)."
+ },
+ "necromancer": {
+  "branches": [
+   "Necromancia"
+  ],
+  "skill": "shadow",
+  "nodes": {
+   "ne_grave_lore": {
+    "name": "Saber da Cova",
+    "description": "Mortos-vivos invocados mais fortes (vida e dano).",
+    "skill": "shadow",
+    "type": "passive",
+    "effects": {
+     "summon_power": 0.1
+    },
+    "max_rank": 3,
+    "cost": 1,
+    "col": 0,
+    "row": 0
+   },
+   "ne_raise_skeleton": {
+    "name": "Erguer Esqueleto",
+    "description": "Ergue um esqueleto guerreiro aliado.",
+    "skill": "shadow",
+    "type": "active",
+    "spell": "raise_skeleton",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "ne_grave_lore"
+    ],
+    "min_level": 2,
+    "col": 0,
+    "row": 1
+   },
+   "ne_life_drain": {
+    "name": "Dreno de Vida",
+    "description": "Fere o alvo e rouba vida.",
+    "skill": "shadow",
+    "type": "active",
+    "spell": "life_drain",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "ne_raise_skeleton"
+    ],
+    "min_level": 4,
+    "col": 0,
+    "row": 2
+   },
+   "ne_bone_legion": {
+    "name": "Legião de Ossos",
+    "description": "+1 invocação simultânea de cada tipo.",
+    "skill": "shadow",
+    "type": "passive",
+    "effects": {
+     "summon_limit": 1
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "ne_life_drain"
+    ],
+    "min_level": 6,
+    "col": 0,
+    "row": 3
+   },
+   "ne_summon_spectre": {
+    "name": "Invocar Espectro",
+    "description": "Espectro aliado que ataca à distância.",
+    "skill": "shadow",
+    "type": "active",
+    "spell": "summon_spectre",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "ne_bone_legion"
+    ],
+    "min_level": 9,
+    "col": 0,
+    "row": 4
+   },
+   "ne_soul_harvest": {
+    "name": "Colheita de Almas",
+    "description": "Cada inimigo morto devolve vida e mana.",
+    "skill": "shadow",
+    "type": "passive",
+    "effects": {
+     "kill_heal": 5,
+     "kill_mana": 3
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "ne_summon_spectre"
+    ],
+    "min_level": 12,
+    "col": 0,
+    "row": 5
+   },
+   "ne_undying_army": {
+    "name": "Exército Imortal",
+    "description": "Invocações duram mais e têm mais defesa.",
+    "skill": "shadow",
+    "type": "passive",
+    "effects": {
+     "summon_duration_pct": 0.3,
+     "summon_defense": 2
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "ne_soul_harvest"
+    ],
+    "min_level": 15,
+    "col": 0,
+    "row": 6
+   },
+   "ne_death_mastery": {
+    "name": "Mestre da Morte",
+    "description": "Mais dano mágico e drenos mais fortes.",
+    "skill": "shadow",
+    "type": "passive",
+    "effects": {
+     "magic_damage_pct": 0.06,
+     "drain_power": 0.1
+    },
+    "max_rank": 2,
+    "cost": 2,
+    "requires": [
+     "ne_undying_army"
+    ],
+    "min_level": 18,
+    "col": 0,
+    "row": 7
+   }
+  },
+  "_doc": "v9 T2 - ramo magico necromancer (arvore livre). Nos em sequencia (requires = anterior)."
+ },
+ "warlock": {
+  "branches": [
+   "Pactos"
+  ],
+  "skill": "shadow",
+  "nodes": {
+   "wa_hex_lore": {
+    "name": "Saber das Maldições",
+    "description": "Maldições duram mais.",
+    "skill": "shadow",
+    "type": "passive",
+    "effects": {
+     "curse_power": 0.15
+    },
+    "max_rank": 3,
+    "cost": 1,
+    "col": 0,
+    "row": 0
+   },
+   "wa_weakness": {
+    "name": "Maldição da Fraqueza",
+    "description": "Inimigos na área causam menos dano e perdem defesa.",
+    "skill": "shadow",
+    "type": "active",
+    "spell": "weakness_curse",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "wa_hex_lore"
+    ],
+    "min_level": 2,
+    "col": 0,
+    "row": 1
+   },
+   "wa_mana_theft": {
+    "name": "Roubo de Mana",
+    "description": "Fere o alvo e rouba mana.",
+    "skill": "shadow",
+    "type": "active",
+    "spell": "mana_theft",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "wa_weakness"
+    ],
+    "min_level": 4,
+    "col": 0,
+    "row": 2
+   },
+   "wa_blood_pact": {
+    "name": "Pacto de Sangue",
+    "description": "Troca um pouco de vida máxima por muito dano mágico.",
+    "skill": "shadow",
+    "type": "passive",
+    "effects": {
+     "magic_damage_pct": 0.08,
+     "max_hp": -8
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "wa_mana_theft"
+    ],
+    "min_level": 6,
+    "col": 0,
+    "row": 3
+   },
+   "wa_slowing_hex": {
+    "name": "Maldição da Lentidão",
+    "description": "Inimigos na área ficam lentos e sofrem dano sombrio.",
+    "skill": "shadow",
+    "type": "active",
+    "spell": "slowing_hex",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "wa_blood_pact"
+    ],
+    "min_level": 9,
+    "col": 0,
+    "row": 4
+   },
+   "wa_dark_soul": {
+    "name": "Alma Sombria",
+    "description": "Mais regeneração de mana e mana por inimigo morto.",
+    "skill": "shadow",
+    "type": "passive",
+    "effects": {
+     "mana_regen": 0.8,
+     "kill_mana": 2
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "wa_slowing_hex"
+    ],
+    "min_level": 12,
+    "col": 0,
+    "row": 5
+   },
+   "wa_shadow_form": {
+    "name": "Forma de Sombra",
+    "description": "Fica intangível e mais rápido por 5 s.",
+    "skill": "shadow",
+    "type": "active",
+    "spell": "shadow_form",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "wa_dark_soul"
+    ],
+    "min_level": 15,
+    "col": 0,
+    "row": 6
+   },
+   "wa_demon_pact": {
+    "name": "Pacto Demoníaco",
+    "description": "Maldições e drenos muito mais fortes.",
+    "skill": "shadow",
+    "type": "passive",
+    "effects": {
+     "curse_power": 0.2,
+     "drain_power": 0.15,
+     "magic_damage_pct": 0.05
+    },
+    "max_rank": 2,
+    "cost": 2,
+    "requires": [
+     "wa_shadow_form"
+    ],
+    "min_level": 18,
+    "col": 0,
+    "row": 7
+   }
+  },
+  "_doc": "v9 T2 - ramo magico warlock (arvore livre). Nos em sequencia (requires = anterior)."
+ },
+ "druid": {
+  "branches": [
+   "Natureza"
+  ],
+  "skill": "nature",
+  "nodes": {
+   "dr_wild_bond": {
+    "name": "Laço Selvagem",
+    "description": "Animais invocados mais fortes.",
+    "skill": "nature",
+    "type": "passive",
+    "effects": {
+     "summon_power": 0.08
+    },
+    "max_rank": 3,
+    "cost": 1,
+    "col": 0,
+    "row": 0
+   },
+   "dr_summon_wolf": {
+    "name": "Chamar Lobo",
+    "description": "Um lobo aliado segue você e ataca.",
+    "skill": "nature",
+    "type": "active",
+    "spell": "summon_wolf",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "dr_wild_bond"
+    ],
+    "min_level": 2,
+    "col": 0,
+    "row": 1
+   },
+   "dr_wolf_form": {
+    "name": "Forma de Lobo",
+    "description": "Vira lobo: velocidade e mordida.",
+    "skill": "nature",
+    "type": "active",
+    "spell": "wolf_form",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "dr_summon_wolf"
+    ],
+    "min_level": 4,
+    "col": 0,
+    "row": 2
+   },
+   "dr_regrowth": {
+    "name": "Rebrota",
+    "description": "Regeneração de vida constante.",
+    "skill": "nature",
+    "type": "passive",
+    "effects": {
+     "hp_regen": 0.6
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "dr_wolf_form"
+    ],
+    "min_level": 6,
+    "col": 0,
+    "row": 3
+   },
+   "dr_bear_form": {
+    "name": "Forma de Urso",
+    "description": "Vira urso: vida e resistência.",
+    "skill": "nature",
+    "type": "active",
+    "spell": "bear_form",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "dr_regrowth"
+    ],
+    "min_level": 9,
+    "col": 0,
+    "row": 4
+   },
+   "dr_pack_leader": {
+    "name": "Líder da Matilha",
+    "description": "+1 animal simultâneo de cada tipo; formas duram mais.",
+    "skill": "nature",
+    "type": "passive",
+    "effects": {
+     "summon_limit": 1,
+     "form_duration_pct": 0.15
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "dr_bear_form"
+    ],
+    "min_level": 12,
+    "col": 0,
+    "row": 5
+   },
+   "dr_summon_bear": {
+    "name": "Chamar Urso",
+    "description": "Um urso pardo aliado protege você.",
+    "skill": "nature",
+    "type": "active",
+    "spell": "summon_bear",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "dr_pack_leader"
+    ],
+    "min_level": 15,
+    "col": 0,
+    "row": 6
+   },
+   "dr_heart_of_wild": {
+    "name": "Coração Selvagem",
+    "description": "Mais vida, defesa e animais mais resistentes.",
+    "skill": "nature",
+    "type": "passive",
+    "effects": {
+     "max_hp": 20,
+     "defense": 2,
+     "summon_defense": 2
+    },
+    "max_rank": 2,
+    "cost": 2,
+    "requires": [
+     "dr_summon_bear"
+    ],
+    "min_level": 18,
+    "col": 0,
+    "row": 7
+   }
+  },
+  "_doc": "v9 T2 - ramo magico druid (arvore livre). Nos em sequencia (requires = anterior)."
+ },
+ "shaman": {
+  "branches": [
+   "Espíritos"
+  ],
+  "skill": "nature",
+  "nodes": {
+   "sh_spirit_lore": {
+    "name": "Saber dos Espíritos",
+    "description": "Magias causam mais dano.",
+    "skill": "nature",
+    "type": "passive",
+    "effects": {
+     "magic_damage_pct": 0.04
+    },
+    "max_rank": 3,
+    "cost": 1,
+    "col": 0,
+    "row": 0
+   },
+   "sh_storm_totem": {
+    "name": "Totem da Tempestade",
+    "description": "Totem que lança raios nos inimigos próximos.",
+    "skill": "nature",
+    "type": "active",
+    "spell": "storm_totem",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "sh_spirit_lore"
+    ],
+    "min_level": 2,
+    "col": 0,
+    "row": 1
+   },
+   "sh_lightning_call": {
+    "name": "Chamado do Trovão",
+    "description": "Raios do céu em vários inimigos.",
+    "skill": "nature",
+    "type": "active",
+    "spell": "lightning_call",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "sh_storm_totem"
+    ],
+    "min_level": 4,
+    "col": 0,
+    "row": 2
+   },
+   "sh_ancestors": {
+    "name": "Ancestrais",
+    "description": "Mais mana máxima e regeneração de mana.",
+    "skill": "nature",
+    "type": "passive",
+    "effects": {
+     "max_mana": 15,
+     "mana_regen": 0.5
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "sh_lightning_call"
+    ],
+    "min_level": 6,
+    "col": 0,
+    "row": 3
+   },
+   "sh_raven_form": {
+    "name": "Forma de Corvo",
+    "description": "Vira corvo: esquiva e velocidade.",
+    "skill": "nature",
+    "type": "active",
+    "spell": "raven_form",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "sh_ancestors"
+    ],
+    "min_level": 9,
+    "col": 0,
+    "row": 4
+   },
+   "sh_totemic_bond": {
+    "name": "Laço Totêmico",
+    "description": "+1 totem/espírito simultâneo; raios atingem mais um alvo.",
+    "skill": "nature",
+    "type": "passive",
+    "effects": {
+     "summon_limit": 1,
+     "chain_jumps": 1
+    },
+    "max_rank": 2,
+    "cost": 1,
+    "requires": [
+     "sh_raven_form"
+    ],
+    "min_level": 12,
+    "col": 0,
+    "row": 5
+   },
+   "sh_spirit_crows": {
+    "name": "Revoada de Corvos",
+    "description": "3 corvos espirituais atacam seus inimigos.",
+    "skill": "nature",
+    "type": "active",
+    "spell": "spirit_crows",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "sh_totemic_bond"
+    ],
+    "min_level": 15,
+    "col": 0,
+    "row": 6
+   },
+   "sh_storm_caller": {
+    "name": "Senhor da Tempestade",
+    "description": "Muito mais dano mágico e espíritos mais fortes.",
+    "skill": "nature",
+    "type": "passive",
+    "effects": {
+     "magic_damage_pct": 0.07,
+     "summon_power": 0.1
+    },
+    "max_rank": 2,
+    "cost": 2,
+    "requires": [
+     "sh_spirit_crows"
+    ],
+    "min_level": 18,
+    "col": 0,
+    "row": 7
+   }
+  },
+  "_doc": "v9 T2 - ramo magico shaman (arvore livre). Nos em sequencia (requires = anterior)."
+ },
+ "healer": {
+  "branches": [
+   "Luz"
+  ],
+  "skill": "holy",
+  "nodes": {
+   "he_devotion": {
+    "name": "Devoção",
+    "description": "Curas mais fortes.",
+    "skill": "holy",
+    "type": "passive",
+    "effects": {
+     "heal_power": 0.1
+    },
+    "max_rank": 3,
+    "cost": 1,
+    "col": 0,
+    "row": 0
+   },
+   "he_healing_circle": {
+    "name": "Círculo de Cura",
+    "description": "Cura você e seus aliados em volta.",
+    "skill": "holy",
+    "type": "active",
+    "spell": "healing_circle",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "he_devotion"
+    ],
+    "min_level": 2,
+    "col": 0,
+    "row": 1
+   },
+   "he_renew": {
+    "name": "Renovar",
+    "description": "Cura ao longo do tempo em você e nos aliados.",
+    "skill": "holy",
+    "type": "active",
+    "spell": "renew",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "he_healing_circle"
+    ],
+    "min_level": 4,
+    "col": 0,
+    "row": 2
+   },
+   "he_town_portal": {
+    "name": "Portal",
+    "description": "Viaja para uma cidade ou vilarejo já visitado.",
+    "skill": "holy",
+    "type": "active",
+    "spell": "town_portal",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "he_renew"
+    ],
+    "min_level": 6,
+    "col": 0,
+    "row": 3
+   },
+   "he_guardian_aura": {
+    "name": "Aura Protetora",
+    "description": "Defesa, resistência e regeneração por 12 s.",
+    "skill": "holy",
+    "type": "active",
+    "spell": "guardian_aura",
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "he_town_portal"
+    ],
+    "min_level": 9,
+    "col": 0,
+    "row": 4
+   },
+   "he_return_gate": {
+    "name": "Portal de Volta",
+    "description": "O Portal deixa uma passagem de volta ao ponto de partida por 60 s.",
+    "skill": "holy",
+    "type": "passive",
+    "effects": {
+     "portal_return": 1
+    },
+    "max_rank": 1,
+    "cost": 1,
+    "requires": [
+     "he_guardian_aura"
+    ],
+    "min_level": 12,
+    "col": 0,
+    "row": 5
+   },
+   "he_resurrection": {
+    "name": "Ressurreição",
+    "description": "Um golpe que mataria deixa você com 35% da vida (1× a cada 5 min).",
+    "skill": "holy",
+    "type": "passive",
+    "effects": {
+     "self_resurrect": 1
+    },
+    "max_rank": 1,
+    "cost": 2,
+    "requires": [
+     "he_return_gate"
+    ],
+    "min_level": 15,
+    "col": 0,
+    "row": 6
+   },
+   "he_martyr": {
+    "name": "Graça Eterna",
+    "description": "Ressurreição volta mais rápido e com mais vida; curas mais fortes.",
+    "skill": "holy",
+    "type": "passive",
+    "effects": {
+     "resurrect_cd_pct": 0.25,
+     "resurrect_hp_pct": 0.1,
+     "heal_power": 0.05
+    },
+    "max_rank": 2,
+    "cost": 2,
+    "requires": [
+     "he_resurrection"
+    ],
+    "min_level": 18,
+    "col": 0,
+    "row": 7
+   }
+  },
+  "_doc": "v9 T2 - ramo magico healer (arvore livre). Nos em sequencia (requires = anterior)."
+ }
+}
