@@ -82,3 +82,42 @@ inventário/equipamento.
   integração com o menu de abas da v8.
 
 Depois: QA (balanceamento com `tools/sim_balance_v7.gd` adaptado) + docs.
+
+## Backlog do usuário para a árvore (pedido em 2026-12-22)
+
+Entra na v9 (ramos T1/T2), distribuído pelos ramos onde fizer sentido —
+"combina com" é só afinidade: qualquer build pode pegar.
+
+- **Transmutação temporária** (forma alternativa por X s, herda ativas e/ou
+  passivas; visual por recolor/tint/escala do sprite, 0 gerações):
+  - **animais** — lobo (velocidade, mordida), urso (vida/resistência),
+    corvo/morcego (esquiva, voo curto); afinidade druida/xamã;
+  - **inimigos atuais** — vira o mob alvo (ou o último morto) e herda o
+    ataque/passiva dele (ex.: projétil de gelo do Espectro, pele de pedra
+    do Golem); afinidade bruxo/feiticeiro;
+  - **outras** — sombra (intangível curto), elemental de fogo (aura de
+    queimadura), gárgula de pedra (imóvel e quase imune).
+- **Portais**: portal de viagem para cidades/vilarejos já **visitados**
+  (usa a névoa do `MapFog`/lista de lugares do `world_layout.json`), com
+  custo de mana e recarga; nível maior = mais destinos/menos recarga ou
+  portal de grupo para voltar ao ponto de partida. Afinidade magias.
+- **Invocações** (desbloqueio + melhorias: mais força, mais habilidades e
+  **mais invocações simultâneas**): mortos-vivos (esqueleto, espectro;
+  necromante), animais (lobo, urso, corvos; druida/xamã), outras
+  (elemental, totem, golem de pedra, armas espectrais). Invocado = aliado
+  com IA própria (segue o player, ataca alvos dele), sprite de mob
+  existente com recolor/tint.
+- **Invisibilidade**: mobs perdem o aggro e não veem o player por X s;
+  atacar quebra (com bônus de dano no primeiro golpe); melhorias aumentam
+  duração/velocidade. Afinidade furtividade.
+- **Encantamento de arma**: fogo, gelo, raio, veneno, **sangue** (roubo de
+  vida/sangramento), sagrado, sombra — buff temporário que usa o sistema de
+  efeitos dos lendários (`item_effects.gd`). Afinidade mago de batalha.
+- **Mais variedade** para builds: auras de grupo/pessoais, armadilhas,
+  totens, gritos/provocações, contra-ataque/parry, investida/salto,
+  teleporte curto (piscar), escudos de mana, maldições (fraqueza,
+  lentidão), cura em área/ao longo do tempo, ressurreição própria (uma vez
+  por X min), roubo de mana, explosões em cadeia, chuva de flechas,
+  disparo múltiplo, ataque giratório, etc. Meta: ~6–8 nós por ramo
+  (16 ramos ≈ 100–130 nós), com bastante sinergia entre ramos.
+
