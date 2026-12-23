@@ -407,7 +407,9 @@ func _check_migration() -> void:
 	var wm: Node = _g("WorldManager")
 	_check(ss.save_game(), "salva")
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ss.save_path))
-	_check(int(data["version"]) == 3 and String(data["world"]["map_id"]) == "overworld", "save novo: versão 3, mapa overworld")
+	# v9: o save novo é a versão 4 (personagem sem classe); o que importa
+	# aqui é ser ≥ 3 (formato overworld).
+	_check(int(data["version"]) >= 3 and String(data["world"]["map_id"]) == "overworld", "save novo: versão ≥ 3, mapa overworld")
 	data["version"] = 2
 	data["world"]["map_id"] = "town"
 	data["world"]["collected_pickups"] = {"town:HerbPickup1": 1.0}

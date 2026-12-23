@@ -64,7 +64,7 @@ func open() -> Array:
 	var inv: Inventory = player.get_node_or_null("Inventory") as Inventory if player else null
 	if inv == null:
 		return []
-	var items := WorldManager.get_chest_items(chest_id, GameState.player_class)
+	var items := WorldManager.get_chest_items(chest_id, PlayerClassDB.chest_class(GameState.player_class))
 	var names: Array[String] = []
 	for entry: Dictionary in items:
 		var item_id := String(entry.get("item_id", ""))

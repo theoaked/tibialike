@@ -11,7 +11,8 @@ extends SceneTree
 ##    (com confirmação; item de missão não sai), Enter/A = ação principal,
 ##    clique de mouse só seleciona, duplo clique usa; o boneco reflete o
 ##    equipamento;
-##  - aba Skills mostra os valores reais do Stats; aba Missões lista a quest;
+##  - aba Skills mostra os valores reais do Stats (v9: pontos, + por skill);
+##    aba Missões lista a quest;
 ##  - loja e saque continuam funcionando (usam ItemButton/ItemDetails);
 ##  - Esc nos talentos em modo "escolher slot" só cancela o modo.
 ## Com janela (sem --headless) e `-- --shots=<pasta>` salva um print de cada
@@ -423,36 +424,35 @@ func _click(pos: Vector2, double: bool) -> void:
 # --- skills ------------------------------------------------------------------
 
 func _check_skills() -> void:
+	# v9 (Agente S): skills por pontos, não por uso. A aba mínima mostra as
+	# 10 skills com os valores reais do Stats e um "+" por skill; o Agente U
+	# refaz a interface (ajuste esta parte junto).
 	print("=== skills")
 	var m := _menu()
 	var stats: Node = _player().get_node("Stats")
-	for i in 23:
-		stats.register_skill_use("melee")
-	for i in 7:
-		stats.register_skill_use("ranged")
 	m.open_tab("skills")
 	await _wait(3)
 	var tab: Node = m.get_provider("skills")
-	var info: Dictionary = tab.skill_info("melee")
-	var per: int = load("res://scripts/combat/stats.gd").HITS_PER_SKILL_UP
-	_check(int(info["level"]) == stats.melee_skill, "nível melee = Stats.melee_skill (%d)" % stats.melee_skill)
-	var uses: int = stats.serialize()["melee_uses"]
-	_check(int(info["into"]) == uses % per, "progresso melee = usos %% %d (%d)" % [per, uses % per])
-	var card: Dictionary = tab._cards["melee"]
-	_check((card["level"] as Label).text == "Nível %d" % stats.melee_skill, "card mostra o nível")
-	_check(int((card["bar"] as ProgressBar).value) == uses % per and int((card["bar"] as ProgressBar).max_value) == per, "barra de progresso real")
-	var body: String = (card["body"] as RichTextLabel).get_parsed_text()
-	var pct := int(round(stats.melee_skill * 2.0))
-	_check(body.contains("+%d%% de dano" % pct), "bônus +%d%% (nível × 2%%)" % pct)
-	_check(body.contains("sai com %d" % stats.compute_damage(100, "melee", false)), "exemplo usa compute_damage")
-	var rinfo: Dictionary = tab.skill_info("ranged")
-	_check(int(rinfo["level"]) == stats.ranged_skill and int(rinfo["into"]) == int(stats.serialize()["ranged_uses"]) % per, "distância com os valores reais")
-	# Sobe skill com a aba aberta: atualiza.
-	var lv0: int = stats.melee_skill
-	for i in per:
+	var ids: Array = load("res://scripts/combat/stats.gd").SKILL_IDS
+	for id in ids:
+		var info: Dictionary = tab.skill_info(id)
+		_check(int(info["points"]) == stats.get_skill(id), "%s: pontos = Stats.get_skill (%d)" % [id, stats.get_skill(id)])
+		_check(int(info["example"]) == stats.compute_damage(100, id, false, id), "%s: exemplo usa compute_damage" % id)
+	var before: Dictionary = stats.get_skills()
+	for i in 30:
 		stats.register_skill_use("melee")
+	_check(stats.get_skills() == before, "skill não sobe pelo uso (v9)")
+	var row: Dictionary = tab._rows["defense"]
+	_check((row["plus"] as Button).disabled == (stats.skill_points <= 0), "+ só com ponto livre")
+	# Ganha um nível com a aba aberta: ponto livre, + habilita, gastar atualiza.
+	stats.add_xp(stats.xp_to_next_level() - stats.xp)
 	await _wait(2)
-	_check((card["level"] as Label).text == "Nível %d" % (lv0 + 1), "aba atualiza quando a skill sobe")
+	_check(not (row["plus"] as Button).disabled, "+ habilita com ponto livre")
+	var d0: int = stats.get_skill("defense")
+	(row["plus"] as Button).pressed.emit()
+	await _wait(2)
+	_check(stats.get_skill("defense") == d0 + 1, "+ gasta o ponto em Defesa")
+	_check((row["value"] as Label).text.begins_with("%d /" % (d0 + 1)), "aba atualiza ao gastar o ponto")
 	m.close()
 	await _wait(2)
 

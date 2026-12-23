@@ -1,0 +1,98 @@
+{
+	"archer": {
+		"name": "Arqueiro",
+		"description": "Mestre do arco: derruba o inimigo antes que ele chegue perto.",
+		"profile": {"archery": 5, "stealth": 2, "nature": 2, "defense": 1},
+		"chest_class": "paladin"
+	},
+	"thief": {
+		"name": "Ladrão",
+		"description": "Ágil e furtivo; vive de golpes rápidos e de sumir na hora certa.",
+		"profile": {"stealth": 5, "blades": 2, "archery": 2, "unarmed": 1},
+		"chest_class": "paladin"
+	},
+	"assassin": {
+		"name": "Assassino",
+		"description": "Lâminas e sombras: críticos letais pelas costas.",
+		"profile": {"blades": 4, "stealth": 4, "shadow": 2},
+		"chest_class": "knight"
+	},
+	"mage": {
+		"name": "Mago",
+		"description": "Conjurador clássico de fogo, gelo e raio, com um pouco de luz.",
+		"profile": {"elemental": 5, "holy": 4, "defense": 1},
+		"chest_class": "mage"
+	},
+	"battlemage": {
+		"name": "Mago de Batalha",
+		"description": "Luta na linha de frente com espada e magia elemental.",
+		"profile": {"elemental": 4, "blades": 3, "defense": 3},
+		"chest_class": "mage"
+	},
+	"necromancer": {
+		"name": "Necromante",
+		"description": "Ergue os mortos e drena a vida dos inimigos.",
+		"profile": {"shadow": 5, "nature": 3, "defense": 2},
+		"chest_class": "mage"
+	},
+	"warlock": {
+		"name": "Bruxo",
+		"description": "Pactos sombrios, maldições e fogo profano.",
+		"profile": {"shadow": 5, "elemental": 3, "stealth": 2},
+		"chest_class": "mage"
+	},
+	"sorcerer": {
+		"name": "Feiticeiro",
+		"description": "Poder arcano bruto, misturando elementos e sombra.",
+		"profile": {"elemental": 5, "shadow": 3, "nature": 2},
+		"chest_class": "mage"
+	},
+	"warrior": {
+		"name": "Guerreiro",
+		"description": "Combatente versátil de espada e machado.",
+		"profile": {"blades": 4, "heavy": 3, "defense": 3},
+		"chest_class": "knight"
+	},
+	"knight": {
+		"name": "Cavaleiro",
+		"description": "Muralha de aço: escudo, armadura e espada.",
+		"profile": {"defense": 5, "blades": 3, "heavy": 2},
+		"chest_class": "knight"
+	},
+	"paladin": {
+		"name": "Paladino",
+		"description": "Guerreiro sagrado que alterna o arco e a luz.",
+		"profile": {"archery": 4, "holy": 3, "defense": 3},
+		"chest_class": "paladin"
+	},
+	"barbarian": {
+		"name": "Bárbaro",
+		"description": "Força bruta com armas pesadas e fúria.",
+		"profile": {"heavy": 5, "unarmed": 2, "defense": 2, "nature": 1},
+		"chest_class": "knight"
+	},
+	"monk": {
+		"name": "Monge",
+		"description": "Punhos disciplinados, esquiva e um toque de luz.",
+		"profile": {"unarmed": 5, "holy": 2, "stealth": 2, "defense": 1},
+		"chest_class": "knight"
+	},
+	"druid": {
+		"name": "Druida",
+		"description": "Guardião da natureza: espíritos, plantas e transformação.",
+		"profile": {"nature": 5, "elemental": 3, "holy": 2},
+		"chest_class": "mage"
+	},
+	"shaman": {
+		"name": "Xamã",
+		"description": "Totens, espíritos e tempestades, com o machado à mão.",
+		"profile": {"nature": 4, "shadow": 2, "elemental": 2, "heavy": 2},
+		"chest_class": "mage"
+	},
+	"healer": {
+		"name": "Curandeiro",
+		"description": "Cura, proteção e luz sagrada.",
+		"profile": {"holy": 5, "nature": 3, "defense": 2},
+		"chest_class": "mage"
+	}
+}

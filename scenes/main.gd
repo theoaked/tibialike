@@ -1,6 +1,7 @@
 extends Node2D
 ## Cena raiz. Concentra:
-##  - boot: load do save (se existir) ou tela de seleção de classe (partida nova)
+##  - boot: load do save (se existir) ou criação de personagem (partida nova;
+##    v9: distribuir pontos de skill + aparência — scenes/ui/class_select)
 ##  - hotkeys de save/load (F5/F9)
 ##
 ## A árvore de cena é montada via `main.tscn` (World, Player, HUD, painéis).
@@ -28,17 +29,17 @@ func _auto_load() -> void:
 
 func _show_class_select() -> void:
 	var panel := CLASS_SELECT_SCENE.instantiate()
-	panel.class_chosen.connect(_on_class_chosen)
+	panel.character_created.connect(_on_character_created)
 	add_child(panel)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-func _on_class_chosen(class_id: String) -> void:
-	GameState.player_class = class_id
+## v9: personagem criado com a distribuição `skills` ({skill_id: pontos}).
+## O Player aplica a base, as skills, o arquétipo e o kit inicial.
+func _on_character_created(skills: Dictionary) -> void:
 	var player := get_tree().get_first_node_in_group("player")
-	if player and player.has_method("apply_class"):
-		player.apply_class(class_id)
-		player.grant_starting_inventory(class_id)
+	if player and player.has_method("start_new_character"):
+		player.start_new_character(skills)
 		var dbg := _debug_config()
 		if dbg.get("enabled", false):
 			_grant_debug(player, int(dbg.get("start_gold", 0)), int(dbg.get("start_perk_points", 0)))
@@ -83,6 +84,7 @@ func _debug_config() -> Dictionary:
 	return data if data is Dictionary else {}
 
 ## Dá ouro (via item "gold_coin", como o loot) e pontos de talento ao player.
+## (Pontos de skill de teste: F11 sobe níveis, que dão 1 ponto de skill cada.)
 func _grant_debug(player: Node, gold: int, perk_points: int) -> void:
 	if gold > 0 and "inventory" in player:
 		player.inventory.add_item("gold_coin", gold)

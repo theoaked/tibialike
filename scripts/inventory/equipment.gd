@@ -33,12 +33,44 @@ func _ready() -> void:
 func get_item(slot: String) -> String:
 	return String(slots.get(slot, ""))
 
-## A classe atual do player pode equipar o item? Usa GameState.player_class.
+## O item vai num slot de equipamento? v9: sem trava de classe — qualquer
+## personagem equipa qualquer item; o poder dele escala com a skill do item
+## (ver `item_skill`).
 func can_equip(item_id: String) -> bool:
 	var eq := ItemDB.get_equip(item_id)
-	if eq.is_empty() or not SLOTS.has(String(eq.get("slot", ""))):
-		return false
-	return ItemDB.class_can_equip(item_id, GameState.player_class)
+	return not eq.is_empty() and SLOTS.has(String(eq.get("slot", "")))
+
+## v9 — skill que escala o item (id de Stats.SKILL_IDS):
+##  - campo `skill` no bloco `equip` do items.json, se houver;
+##  - senão: armadura/elmo/escudo → `defense`; arco (`ranged`) → `archery`;
+##    cajado (poder mágico > ataque) → `elemental`; outra arma → `blades`.
+## "" se não for equipável.
+static func item_skill(item_id: String) -> String:
+	var eq := ItemDB.get_equip(item_id)
+	if eq.is_empty():
+		return ""
+	var explicit := String(eq.get("skill", ""))
+	if not explicit.is_empty():
+		return explicit
+	if String(eq.get("slot", "")) != "weapon":
+		return "defense"
+	if bool(eq.get("ranged", false)):
+		return "archery"
+	if int(eq.get("magic_power", 0)) > int(eq.get("attack", 0)):
+		return "elemental"
+	return "blades"
+
+## Skill da arma equipada ("unarmed" sem arma).
+func weapon_skill() -> String:
+	var w := get_item("weapon")
+	return "unarmed" if w.is_empty() else item_skill(w)
+
+## Skill do golpe corpo a corpo: a da arma; sem arma ou com arco, Punhos.
+func melee_skill() -> String:
+	var w := get_item("weapon")
+	if w.is_empty() or bool(ItemDB.get_equip(w).get("ranged", false)):
+		return "unarmed"
+	return item_skill(w)
 
 ## Equipa o item que está no slot `index` do Inventory irmão. O item que
 ## estava equipado (se houver) volta pro inventário — como equipáveis não
@@ -54,8 +86,6 @@ func equip_from_inventory(index: int) -> bool:
 	if not ItemDB.is_equipable(item_id):
 		return false
 	if not can_equip(item_id):
-		var item_name := String(ItemDB.get_item(item_id).get("name", item_id))
-		EventBus.toast_requested.emit("Sua classe não pode usar %s." % item_name)
 		return false
 	var target_slot := String(ItemDB.get_equip(item_id)["slot"])
 	var previous := get_item(target_slot)
@@ -66,9 +96,7 @@ func equip_from_inventory(index: int) -> bool:
 	_on_equipment_changed(target_slot)
 	return true
 
-## Equipa direto, sem passar pelo inventário (equipamento inicial da
-## classe). Ignora restrição de classe de propósito: quem chama é o próprio
-## jogo, com dados da classe.
+## Equipa direto, sem passar pelo inventário (kit inicial).
 func equip_direct(item_id: String) -> bool:
 	var eq := ItemDB.get_equip(item_id)
 	var target_slot := String(eq.get("slot", ""))

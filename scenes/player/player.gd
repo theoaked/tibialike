@@ -80,6 +80,8 @@ signal stepped(cell: Vector2i)
 @export var attack_stamina_cost: float = 15.0
 @export var melee_damage: int = 12
 @export var attack_cooldown: float = 0.6
+## v9: golpe sem arma soma isto ao dano base (escala com Punhos).
+const UNARMED_BONUS := 3
 
 @onready var stats: Stats = $Stats
 @onready var inventory: Inventory = $Inventory
@@ -118,7 +120,7 @@ func _ready() -> void:
 	stats.damaged.connect(_on_damaged)
 	stats.died.connect(_on_died)
 	stats.leveled_up.connect(_on_leveled_up)
-	stats.skill_changed.connect(_on_skill_changed)
+	stats.skills_changed.connect(_on_skills_changed)
 	# Relay pro EventBus: QuestLog (quests collect) ouve sem conhecer o player.
 	inventory.changed.connect(EventBus.inventory_changed.emit)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
@@ -449,12 +451,17 @@ func _try_attack() -> void:
 			continue
 		if Grid.cell_of(body) in cells:
 			# Crítico sorteado por alvo.
-			var dmg := stats.compute_damage(melee_damage + equipment.get_attack("melee"), "melee")
+			var dmg := stats.compute_damage(melee_base_damage(), "melee", true, equipment.melee_skill())
 			# v7: efeitos dos itens equipados (lendários) — ver ItemEffects.
 			ItemEffects.deal_hit(self, body, dmg)
 			hit_any = true
-	if hit_any:
-		stats.register_skill_use("melee")
+
+## Dano base do golpe corpo a corpo (antes da skill): base + ataque da arma
+## (sem arma: + UNARMED_BONUS). A skill é a da arma (Equipment.melee_skill).
+func melee_base_damage() -> int:
+	var w := equipment.get_item("weapon")
+	var bonus := UNARMED_BONUS if w.is_empty() else 0
+	return melee_damage + equipment.get_attack("melee") + bonus
 
 ## Tiles que o golpe melee acerta: o tile vizinho na direção `aim` (8
 ## direções) e os 2 vizinhos dele em volta do player (arco de 3 tiles —
@@ -479,20 +486,20 @@ func _visual_call(method: String, args: Array = []) -> bool:
 		return true
 	return false
 
-# --- Classe ------------------------------------------------------------------
+# --- Classe / personagem (v9: sem classe) -------------------------------------
 
-## Aplica a definição da classe (PlayerClassDB) ao player. Reconfigura
-## stats base, dano melee, custo de stamina e o loadout do SpellCaster, e
-## zera a árvore de perks (o load do save restaura depois).
-## Idempotente — pode ser chamado em hot-swap (debug) sem quebrar estado.
+## Aplica a BASE do personagem (`adventurer` em classes.json — o arquétipo
+## `class_id` não muda stats, só o nome) e zera skills, barra e talentos
+## (o load do save / start_new_character preenchem depois). Idempotente.
 func apply_class(class_id: String) -> void:
 	var def := PlayerClassDB.get_class_def(class_id)
 	if def.is_empty():
 		return
+	stats.set_skills({}, 0)
 	var stats_dict: Dictionary = def.get("stats", {})
 	stats.apply_class_stats(stats_dict, def.get("stats_per_level", {}))
 	melee_damage = int(def.get("melee_damage", melee_damage))
-	# Ataque padrão volta pro da classe (o load do save restaura depois).
+	# Ataque padrão volta pro padrão (o load do save restaura depois).
 	spell_caster.primary = ""
 	release_target_lock()
 	attack_stamina_cost = float(def.get("attack_stamina_cost", attack_stamina_cost))
@@ -505,23 +512,48 @@ func apply_class(class_id: String) -> void:
 	EventBus.class_applied.emit(class_id)
 	EventBus.loadout_changed.emit()
 
-## Concede o inventário e o equipamento inicial da classe. Separado de
-## apply_class porque no load do save ambos vêm do JSON salvo, não da
-## classe — só chamar em partida nova.
-func grant_starting_inventory(class_id: String) -> void:
-	var def := PlayerClassDB.get_class_def(class_id)
-	if def.is_empty():
-		return
+## v9 — partida nova: aplica a base, as skills da criação (`skills` =
+## {skill_id: pontos}, ver Stats.is_valid_creation), o arquétipo e o kit
+## inicial (2 skills mais altas). Retorna o id do arquétipo.
+func start_new_character(skills: Dictionary) -> String:
+	var arch := PlayerClassDB.closest_archetype(skills)
+	GameState.set_archetype(arch)
+	apply_class(arch)
+	stats.set_skills(skills, 0)
+	# Máximos novos (skills dão vida/mana/vigor): começa cheio.
+	stats.hp = stats.max_hp
+	stats.mana = stats.max_mana
+	stats.stamina = stats.max_stamina
+	stats.refresh()
+	grant_starting_inventory(arch)
+	return arch
+
+## Concede o kit inicial (equipamento, itens, barra e ataque padrão) pelas
+## skills atuais (PlayerClassDB.starting_kit). Só em partida nova — no load
+## o inventário vem do save. `_class_id` ficou por compatibilidade.
+func grant_starting_inventory(_class_id: String = "") -> void:
+	var kit := PlayerClassDB.starting_kit(stats.get_skills())
 	equipment.clear()
-	var start_eq: Dictionary = def.get("starting_equipment", {})
+	var start_eq: Dictionary = kit.get("equipment", {})
 	for slot in start_eq.keys():
 		equipment.equip_direct(String(start_eq[slot]))
-	var inv: Array = def.get("starting_inventory", [])
-	for entry in inv:
+	for entry in kit.get("items", []):
 		var item_id := String(entry.get("item_id", ""))
 		var count := int(entry.get("count", 1))
 		if not item_id.is_empty() and count > 0:
 			inventory.add_item(item_id, count)
+	var lo: Array[String] = []
+	for sid in kit.get("loadout", []):
+		lo.append(String(sid))
+	spell_caster.set_loadout(lo)
+	spell_caster.primary = String(kit.get("primary", ""))
+	EventBus.loadout_changed.emit()
+
+## Skills mudaram (ponto gasto, level up, load): recalcula o arquétipo
+## informativo.
+func _on_skills_changed() -> void:
+	if stats.total_skill_points() > 0:
+		GameState.set_archetype(PlayerClassDB.closest_archetype(stats.get_skills()))
 
 # --- Interação ---------------------------------------------------------------
 
@@ -578,17 +610,11 @@ func _on_damaged(amount: int, source: Node) -> void:
 func _on_enemy_killed(_enemy: Node, xp_reward: int) -> void:
 	stats.add_xp(xp_reward)
 
-## Cada level dá 1 ponto de perk (PerkSystem ouve player_leveled_up); o HUD
+## Cada level dá 1 ponto de perk (PerkSystem ouve player_leveled_up) e 1
+## ponto de skill (Stats.add_xp — v9; skill não sobe mais pelo uso); o HUD
 ## mostra a faixa "Nível N" e o selo de pontos (v8, sem janela modal).
 func _on_leveled_up(new_level: int) -> void:
 	EventBus.player_leveled_up.emit(new_level)
-
-const SKILL_NAMES := {"melee": "corpo a corpo", "magic": "magia", "ranged": "distância"}
-
-## Relay do skill-up local (Stats) pro EventBus + toast pro jogador.
-func _on_skill_changed(track: String, level: int) -> void:
-	EventBus.skill_changed.emit(track, level)
-	EventBus.toast_requested.emit("Skill de %s subiu para %d" % [SKILL_NAMES.get(track, track), level])
 
 func _on_died() -> void:
 	# MVP: morre, respawna no spawn original com HP cheio. Será substituído

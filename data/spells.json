@@ -7,6 +7,7 @@
 		"cost": 0,
 		"cooldown": 0.6,
 		"skill_track": "melee",
+		"skill": "weapon",
 		"color": [0.95, 0.95, 0.95]
 	},
 	"arrow_basic": {
@@ -21,10 +22,10 @@
 		"range": 340,
 		"cooldown": 0.55,
 		"skill_track": "ranged",
+		"skill": "archery",
 		"color": [0.85, 0.7, 0.3],
 		"fx": "arrow_shot",
-		"vfx": { "cast": "bow_cast", "trail": "arrow_trail", "impact": "arrow_impact" },
-		"classes": ["paladin"]
+		"vfx": { "cast": "bow_cast", "trail": "arrow_trail", "impact": "arrow_impact" }
 	},
 	"wind_spark": {
 		"name": "Faísca do Vento",
@@ -38,9 +39,9 @@
 		"range": 200,
 		"cooldown": 0.45,
 		"skill_track": "magic",
+		"skill": ["elemental", "shadow", "holy", "nature"],
 		"color": [0.75, 0.95, 1.0],
-		"vfx": { "cast": "wind_spark_cast", "trail": "wind_spark_trail", "impact": "wind_spark_impact" },
-		"classes": ["mage"]
+		"vfx": { "cast": "wind_spark_cast", "trail": "wind_spark_trail", "impact": "wind_spark_impact" }
 	},
 	"magic_bolt": {
 		"name": "Magic Bolt",
@@ -52,6 +53,7 @@
 		"range": 320,
 		"cooldown": 0.6,
 		"skill_track": "magic",
+		"skill": ["elemental", "shadow", "holy", "nature"],
 		"color": [0.5, 0.6, 1.0],
 		"vfx": { "cast": "arcane_cast", "trail": "arcane_trail", "impact": "arcane_impact" }
 	},
@@ -65,6 +67,7 @@
 		"range": 380,
 		"cooldown": 0.5,
 		"skill_track": "ranged",
+		"skill": "archery",
 		"color": [0.85, 0.7, 0.3],
 		"vfx": { "cast": "bow_cast", "trail": "arrow_trail", "impact": "arrow_impact" }
 	},
@@ -76,6 +79,7 @@
 		"amount": 30,
 		"cooldown": 1.2,
 		"skill_track": "magic",
+		"skill": "holy",
 		"color": [0.5, 1.0, 0.5],
 		"vfx": { "cast": "heal_cast", "self": "heal_glow" }
 	},
@@ -89,9 +93,9 @@
 		"range": 340,
 		"cooldown": 1.0,
 		"skill_track": "magic",
+		"skill": "elemental",
 		"color": [1.0, 0.45, 0.2],
-		"vfx": { "cast": "fire_cast", "trail": "fire_trail", "impact": "fire_explosion" },
-		"classes": ["mage"]
+		"vfx": { "cast": "fire_cast", "trail": "fire_trail", "impact": "fire_explosion" }
 	},
 	"ice_lance": {
 		"name": "Lança de Gelo",
@@ -103,10 +107,10 @@
 		"range": 360,
 		"cooldown": 1.2,
 		"skill_track": "magic",
+		"skill": "elemental",
 		"color": [0.6, 0.9, 1.0],
 		"vfx": { "cast": "ice_cast", "trail": "ice_trail", "impact": "ice_shatter", "status": "frost_slow" },
-		"slow": { "factor": 0.5, "duration": 2.5 },
-		"classes": ["mage"]
+		"slow": { "factor": 0.5, "duration": 2.5 }
 	},
 	"whirlwind": {
 		"name": "Redemoinho",
@@ -117,9 +121,9 @@
 		"radius": 72,
 		"cooldown": 2.5,
 		"skill_track": "melee",
+		"skill": "weapon",
 		"color": [0.9, 0.9, 0.95],
-		"vfx": { "area": "whirlwind" },
-		"classes": ["knight"]
+		"vfx": { "area": "whirlwind" }
 	},
 	"holy_arrow": {
 		"name": "Flecha Sagrada",
@@ -131,10 +135,10 @@
 		"range": 400,
 		"cooldown": 0.9,
 		"skill_track": "ranged",
+		"skill": ["archery", "holy"],
 		"color": [1.0, 0.95, 0.55],
 		"vfx": { "cast": "holy_cast", "trail": "holy_trail", "impact": "holy_impact" },
-		"bonus_vs": { "skeleton": 2.0, "necromancer": 2.0 },
-		"classes": ["paladin"]
+		"bonus_vs": { "skeleton": 2.0, "necromancer": 2.0 }
 	},
 	"great_heal": {
 		"name": "Grande Cura",
@@ -144,9 +148,9 @@
 		"amount": 80,
 		"cooldown": 2.5,
 		"skill_track": "magic",
+		"skill": "holy",
 		"color": [0.3, 1.0, 0.6],
-		"vfx": { "cast": "great_heal_cast", "self": "great_heal_glow" },
-		"classes": ["mage", "paladin"]
+		"vfx": { "cast": "great_heal_cast", "self": "great_heal_glow" }
 	},
 	"ground_slam": {
 		"name": "Pisão",
@@ -157,10 +161,10 @@
 		"radius": 96,
 		"cooldown": 5.0,
 		"skill_track": "melee",
+		"skill": "weapon",
 		"color": [0.8, 0.6, 0.3],
 		"vfx": { "area": "ground_slam", "status": "daze" },
-		"slow": { "factor": 0.5, "duration": 2.0 },
-		"classes": ["knight"]
+		"slow": { "factor": 0.5, "duration": 2.0 }
 	},
 	"battle_cry": {
 		"name": "Grito de Guerra",
@@ -169,10 +173,10 @@
 		"cost": 30,
 		"cooldown": 15.0,
 		"skill_track": "melee",
+		"skill": "heavy",
 		"color": [1.0, 0.5, 0.3],
 		"vfx": { "cast": "battle_cry_cast", "aura": "battle_cry_aura" },
-		"buff": { "duration": 8.0, "melee_damage_pct": 0.25 },
-		"classes": ["knight"]
+		"buff": { "duration": 8.0, "melee_damage_pct": 0.25 }
 	},
 	"iron_skin": {
 		"name": "Pele de Ferro",
@@ -181,10 +185,10 @@
 		"cost": 25,
 		"cooldown": 14.0,
 		"skill_track": "melee",
+		"skill": "defense",
 		"color": [0.7, 0.75, 0.8],
 		"vfx": { "cast": "iron_skin_cast", "aura": "iron_skin_aura" },
-		"buff": { "duration": 6.0, "defense": 8 },
-		"classes": ["knight"]
+		"buff": { "duration": 6.0, "defense": 8 }
 	},
 	"frost_nova": {
 		"name": "Nova de Gelo",
@@ -195,10 +199,10 @@
 		"radius": 90,
 		"cooldown": 4.0,
 		"skill_track": "magic",
+		"skill": "elemental",
 		"color": [0.6, 0.9, 1.0],
 		"vfx": { "cast": "ice_cast", "area": "frost_nova", "status": "frost_slow" },
-		"slow": { "factor": 0.4, "duration": 3.0 },
-		"classes": ["mage"]
+		"slow": { "factor": 0.4, "duration": 3.0 }
 	},
 	"meteor": {
 		"name": "Meteoro",
@@ -211,10 +215,10 @@
 		"radius": 70,
 		"cooldown": 4.0,
 		"skill_track": "magic",
+		"skill": "elemental",
 		"color": [1.0, 0.35, 0.1],
 		"impact_delay": 0.35,
-		"vfx": { "cast": "fire_cast", "area": "meteor" },
-		"classes": ["mage"]
+		"vfx": { "cast": "fire_cast", "area": "meteor" }
 	},
 	"arcane_shield": {
 		"name": "Escudo Arcano",
@@ -223,10 +227,10 @@
 		"cost": 35,
 		"cooldown": 16.0,
 		"skill_track": "magic",
+		"skill": "elemental",
 		"color": [0.6, 0.5, 1.0],
 		"vfx": { "cast": "arcane_cast", "aura": "arcane_shield_aura" },
-		"buff": { "duration": 8.0, "defense": 10 },
-		"classes": ["mage"]
+		"buff": { "duration": 8.0, "defense": 10 }
 	},
 	"triple_shot": {
 		"name": "Tiro Triplo",
@@ -238,12 +242,12 @@
 		"range": 360,
 		"cooldown": 1.2,
 		"skill_track": "ranged",
+		"skill": "archery",
 		"color": [0.85, 0.7, 0.3],
 		"vfx": { "cast": "bow_cast", "trail": "arrow_trail", "impact": "arrow_impact" },
 		"count": 3,
 		"spread_deg": 14,
-		"fx": "arrow_shot",
-		"classes": ["paladin"]
+		"fx": "arrow_shot"
 	},
 	"arrow_rain": {
 		"name": "Chuva de Flechas",
@@ -256,10 +260,10 @@
 		"radius": 80,
 		"cooldown": 5.0,
 		"skill_track": "ranged",
+		"skill": "archery",
 		"color": [0.9, 0.8, 0.4],
 		"impact_delay": 0.3,
-		"vfx": { "cast": "bow_cast", "area": "arrow_rain" },
-		"classes": ["paladin"]
+		"vfx": { "cast": "bow_cast", "area": "arrow_rain" }
 	},
 	"blessing": {
 		"name": "Bênção",
@@ -268,9 +272,9 @@
 		"cost": 30,
 		"cooldown": 20.0,
 		"skill_track": "magic",
+		"skill": "holy",
 		"color": [1.0, 0.95, 0.6],
 		"vfx": { "cast": "holy_cast", "aura": "blessing_aura" },
-		"buff": { "duration": 10.0, "ranged_damage_pct": 0.2, "magic_damage_pct": 0.2 },
-		"classes": ["paladin"]
+		"buff": { "duration": 10.0, "ranged_damage_pct": 0.2, "magic_damage_pct": 0.2 }
 	}
 }

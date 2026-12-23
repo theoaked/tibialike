@@ -1,87 +1,69 @@
 {
-	"knight": {
-		"name": "Cavaleiro",
-		"description": "Tanque corpo a corpo. Alto HP e stamina, pouca mana. Único que usa armadura de placas e machados.",
+	"_doc": "v9 — personagem sem classe. Só existe a base `adventurer` (stats de nível 1, crescimento por nível, golpe, kit por skill). O que diferencia um personagem são as skills (Stats.SKILL_IDS): cada ponto soma vida/mana/vigor (Stats.SKILL_GROWTH) e multiplica o dano/efeito do que a skill afeta. A 'classe' mostrada é o arquétipo mais parecido (data/archetypes.json), só informativo. `skill_kits`: kit inicial pelas 2 skills mais altas da criação — a mais alta dá `main` + `extra`, a segunda só `extra` (slots ainda vazios). `main` = arma, ataque padrão e magias da barra; `extra` = peças de armadura/escudo/elmo e itens. As knight/mage/paladin antigas viraram arquétipos; a migração do save (v3 → v4) converte a classe em pontos de skill (SaveSystem.LEGACY_CLASS_SKILLS).",
+	"adventurer": {
+		"name": "Aventureiro",
+		"description": "Personagem sem classe: as skills definem o estilo.",
 		"stats": {
-			"max_hp": 140,
+			"max_hp": 60,
 			"max_mana": 30,
-			"max_stamina": 120,
+			"max_stamina": 50,
 			"mana_regen_per_sec": 0.5,
-			"stamina_regen_per_sec": 16.0
-		},
-		"stats_per_level": {
-			"max_hp": 15,
-			"max_mana": 5,
-			"max_stamina": 10
-		},
-		"melee_damage": 16,
-		"attack_stamina_cost": 12.0,
-		"loadout": ["heal_self", "", "", "", ""],
-		"primary_attack": "melee_strike",
-		"starting_equipment": {
-			"weapon": "rusty_sword",
-			"armor": "leather_armor",
-			"shield": "wooden_shield"
-		},
-		"starting_inventory": [
-			{"item_id": "small_health_potion", "count": 3},
-			{"item_id": "stamina_potion", "count": 1}
-		]
-	},
-	"mage": {
-		"name": "Mago",
-		"description": "Conjurador frágil. Pouca HP, muita mana, regen alto. Cajados e mantos ampliam o poder mágico.",
-		"stats": {
-			"max_hp": 70,
-			"max_mana": 140,
-			"max_stamina": 60,
-			"mana_regen_per_sec": 4.0,
 			"stamina_regen_per_sec": 8.0
 		},
 		"stats_per_level": {
-			"max_hp": 5,
-			"max_mana": 20,
-			"max_stamina": 3
+			"max_hp": 3,
+			"max_mana": 3,
+			"max_stamina": 2
 		},
-		"melee_damage": 6,
-		"attack_stamina_cost": 18.0,
-		"loadout": ["magic_bolt", "heal_self", "", "", ""],
-		"primary_attack": "wind_spark",
-		"starting_equipment": {
-			"weapon": "oak_staff",
-			"helmet": "leather_cap"
-		},
-		"starting_inventory": [
-			{"item_id": "small_health_potion", "count": 1},
-			{"item_id": "small_mana_potion", "count": 3}
-		]
-	},
-	"paladin": {
-		"name": "Paladino",
-		"description": "Híbrido versátil. Mistura combate e magia. Mestre dos arcos e da luz sagrada.",
-		"stats": {
-			"max_hp": 110,
-			"max_mana": 80,
-			"max_stamina": 90,
-			"mana_regen_per_sec": 2.0,
-			"stamina_regen_per_sec": 12.0
-		},
-		"stats_per_level": {
-			"max_hp": 10,
-			"max_mana": 10,
-			"max_stamina": 6
-		},
-		"melee_damage": 12,
+		"melee_damage": 16,
 		"attack_stamina_cost": 14.0,
-		"loadout": ["heal_self", "arrow_shot", "", "", ""],
-		"primary_attack": "arrow_basic",
-		"starting_equipment": {
-			"weapon": "short_bow",
-			"armor": "leather_armor"
-		},
+		"loadout": ["heal_self", "", "", "", ""],
+		"primary_attack": "melee_strike",
+		"known_spells": ["heal_self", "magic_bolt", "arrow_shot"],
 		"starting_inventory": [
-			{"item_id": "small_health_potion", "count": 2},
-			{"item_id": "small_mana_potion", "count": 1}
-		]
+			{"item_id": "small_health_potion", "count": 2}
+		],
+		"skill_kits": {
+			"blades": {
+				"main": {"weapon": "rusty_sword", "primary": "melee_strike", "spells": []},
+				"extra": {"equipment": {"armor": "leather_armor"}, "items": [{"item_id": "stamina_potion", "count": 1}]}
+			},
+			"heavy": {
+				"main": {"weapon": "battle_axe", "primary": "melee_strike", "spells": []},
+				"extra": {"equipment": {"armor": "leather_armor"}, "items": [{"item_id": "stamina_potion", "count": 1}]}
+			},
+			"archery": {
+				"main": {"weapon": "short_bow", "primary": "arrow_basic", "spells": ["arrow_shot"]},
+				"extra": {"equipment": {"armor": "leather_armor"}, "items": [{"item_id": "stamina_potion", "count": 1}]}
+			},
+			"unarmed": {
+				"main": {"weapon": "", "primary": "melee_strike", "spells": []},
+				"extra": {"equipment": {"armor": "leather_armor"}, "items": [{"item_id": "stamina_potion", "count": 2}]}
+			},
+			"defense": {
+				"main": {"weapon": "rusty_sword", "primary": "melee_strike", "spells": []},
+				"extra": {"equipment": {"armor": "leather_armor", "shield": "wooden_shield"}, "items": [{"item_id": "small_health_potion", "count": 1}]}
+			},
+			"stealth": {
+				"main": {"weapon": "rusty_sword", "primary": "melee_strike", "spells": []},
+				"extra": {"equipment": {"helmet": "leather_cap"}, "items": [{"item_id": "stamina_potion", "count": 1}]}
+			},
+			"elemental": {
+				"main": {"weapon": "oak_staff", "primary": "wind_spark", "spells": ["magic_bolt"]},
+				"extra": {"equipment": {"helmet": "leather_cap"}, "items": [{"item_id": "small_mana_potion", "count": 2}]}
+			},
+			"shadow": {
+				"main": {"weapon": "oak_staff", "primary": "wind_spark", "spells": ["magic_bolt"]},
+				"extra": {"equipment": {"helmet": "leather_cap"}, "items": [{"item_id": "small_mana_potion", "count": 2}]}
+			},
+			"holy": {
+				"main": {"weapon": "oak_staff", "primary": "wind_spark", "spells": []},
+				"extra": {"equipment": {"helmet": "leather_cap"}, "items": [{"item_id": "small_mana_potion", "count": 2}]}
+			},
+			"nature": {
+				"main": {"weapon": "oak_staff", "primary": "wind_spark", "spells": ["magic_bolt"]},
+				"extra": {"equipment": {"helmet": "leather_cap"}, "items": [{"item_id": "small_mana_potion", "count": 2}]}
+			}
+		}
 	}
 }

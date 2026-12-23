@@ -201,6 +201,11 @@ func _check_level_up() -> void:
 	if ps.points > 0:  # sem talentos compráveis sobrando: zera pelo sinal
 		ps.points = 0
 		ps.points_changed.emit(0)
+	# v9: zera também os pontos de skill (o selo pode contar os dois).
+	var pst: Node = get_first_node_in_group("player").get_node("Stats")
+	if int(pst.skill_points) > 0:
+		pst.skill_points = 0
+		pst.skills_changed.emit()
 	await _wait(2)
 	_check(not hud.talent_seal.visible, "selo some com 0 pontos")
 	paused = false
