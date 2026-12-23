@@ -242,11 +242,10 @@ func _check_class_defaults() -> void:
 		var slot: Node = bar.get_node_or_null("PrimarySlot")
 		_check(slot != null and bar.get_child(0) == slot, "%s: slot do ataque padrão é o 1º da barra" % cls)
 		if slot:
-			var names := []
-			for l in slot.find_children("*", "Label", true, false):
-				names.append((l as Label).text)
+			# v10: slot compacto — o nome fica no tooltip.
+			var tip := String((slot as Control).tooltip_text)
 			var nm := String(_g("SpellDB").get_spell(want[cls]).get("name"))
-			_check(names.has(nm), "%s: slot mostra '%s' %s" % [cls, nm, names])
+			_check(tip.contains(nm), "%s: slot mostra '%s' (%s)" % [cls, nm, tip.replace("\n", " | ")])
 		var tex: Texture2D = load("res://scripts/globals/sprite_lookup.gd").for_spell(want[cls])
 		_check(tex != null and tex.get_size() == Vector2(32, 32), "%s: ícone 32x32 do ataque padrão" % cls)
 
@@ -281,11 +280,8 @@ func _check_picker_and_save() -> void:
 		_check(not picker.visible and not paused, "picker fecha e despausa")
 	# Barra mostra o novo ataque.
 	var slot: Node = _main.get_node("HUD/Root/SpellBar").get_node_or_null("PrimarySlot")
-	var txt := []
-	if slot:
-		for l in slot.find_children("*", "Label", true, false):
-			txt.append((l as Label).text)
-	_check(txt.has("Projétil Mágico"), "barra atualizou o slot do ataque %s" % [txt])
+	var txt := String((slot as Control).tooltip_text) if slot else ""
+	_check(txt.contains("Projétil Mágico"), "barra atualizou o slot do ataque (%s)" % txt.replace("\n", " | "))
 	# Ataque padrão = magia da barra: dividem o cooldown.
 	_check(c.cast_primary(), "ataque padrão (Magic Bolt) dispara")
 	_check(c.get_cooldown(0) > 0.0 and not c.cast(0), "cooldown dividido com o slot 1 da barra")

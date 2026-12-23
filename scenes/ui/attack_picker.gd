@@ -17,6 +17,7 @@ extends CanvasLayer
 const PANEL_WIDTH := 420.0
 
 var _list: VBoxContainer
+var _scroll: ScrollContainer
 var _title: Label
 var _prev_focus: Control
 
@@ -85,9 +86,16 @@ func _build() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(PANEL_WIDTH - 24, 0)
 	vbox.add_child(hint)
+	# Com muitas magias aprendidas a lista passa da tela: rola (o foco do
+	# teclado/gamepad arrasta a rolagem junto — follow_focus).
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	vbox.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 4)
-	vbox.add_child(_list)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_list)
 	var close_b := Button.new()
 	close_b.text = "Fechar (Esc / B)"
 	close_b.pressed.connect(close)
@@ -116,15 +124,23 @@ func _refresh() -> void:
 			b.modulate = Color(1.0, 0.92, 0.55)
 			focus_b = b
 		_list.add_child(b)
+	_fit_scroll.call_deferred()
 	if focus_b:
 		UIFocus.grab_deferred(focus_b)
 	else:
 		UIFocus.focus_first(_list)
 
+## Altura da lista = conteúdo, até ~60% da tela (o resto rola).
+func _fit_scroll() -> void:
+	if not is_instance_valid(_scroll):
+		return
+	var max_h := get_viewport().get_visible_rect().size.y * 0.6
+	_scroll.custom_minimum_size.y = minf(_list.get_combined_minimum_size().y, max_h)
+
 ## Resumo curto: tipo, custo e recarga.
 static func describe(sp: Dictionary, caster: SpellCaster) -> String:
 	var kind: String = {"melee": "corpo a corpo", "projectile": "projétil", "area": "área",
-		"self_heal": "cura", "buff": "bônus"}.get(String(sp.get("type", "")), "?")
+		"self_heal": "cura", "buff": "bônus", "ability": "habilidade"}.get(String(sp.get("type", "")), "?")
 	var res: String = {"mana": "mana", "stamina": "vigor"}.get(String(sp.get("resource", "")), "")
 	var cost := int(round(caster.effective_cost(sp))) if caster else int(sp.get("cost", 0))
 	var cost_txt := "sem custo" if cost <= 0 else "%d %s" % [cost, res]
