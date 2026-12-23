@@ -1,0 +1,179 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/world/dg_abismo_tiles.tscn" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/game_map.gd" id="4_map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://b1chest00001" path="res://scenes/world/chest.tscn" id="6_chest"]
+
+[node name="WorldDgAbismo" type="Node2D"]
+script = ExtResource("4_map")
+map_id = "dg_abismo"
+display_name = "Abismo de Cinzas"
+is_dungeon = true
+metadata/generated_by = "tools/build_dungeons_v7.gd"
+
+[node name="Tiles" parent="." instance=ExtResource("3_tiles")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(240, 656)
+
+[node name="ExitToOverworld" type="Area2D" parent="."]
+position = Vector2(176, 656)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_abismo"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="ExitBossRoom" type="Area2D" parent="."]
+position = Vector2(368, 304)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_abismo"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="AshSkeletonSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(304, 1008)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ash_skeleton"
+leash_range = 260.0
+
+[node name="VoidHorrorSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(208, 1072)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "void_horror"
+leash_range = 260.0
+
+[node name="AshTrollSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(752, 144)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ash_troll"
+leash_range = 260.0
+
+[node name="EmberBatSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(848, 112)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ember_bat"
+leash_range = 260.0
+
+[node name="HellhoundSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(656, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="AshSkeletonSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(560, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ash_skeleton"
+leash_range = 260.0
+
+[node name="AshSkeletonSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(752, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ash_skeleton"
+leash_range = 260.0
+
+[node name="HellhoundSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(656, 1008)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="AshSkeletonSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(752, 912)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ash_skeleton"
+leash_range = 260.0
+
+[node name="AshTrollSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(624, 912)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ash_troll"
+leash_range = 260.0
+
+[node name="VoidHorrorSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1072, 208)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "void_horror"
+leash_range = 260.0
+
+[node name="EmberBatSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 496)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ember_bat"
+leash_range = 260.0
+
+[node name="AshSkeletonSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1136, 592)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ash_skeleton"
+leash_range = 260.0
+
+[node name="EmberBatSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 1008)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ember_bat"
+leash_range = 260.0
+
+[node name="AshSkeletonSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1200, 880)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ash_skeleton"
+leash_range = 260.0
+
+[node name="HellhoundSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1680, 112)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="VoidHorrorSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1584, 144)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "void_horror"
+leash_range = 260.0
+
+[node name="EmberBatSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1488, 144)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ember_bat"
+leash_range = 260.0
+
+[node name="HellhoundSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1616, 592)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="EmberBatSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1648, 720)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ember_bat"
+leash_range = 260.0
+
+[node name="VoidHorrorSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1680, 1008)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "void_horror"
+leash_range = 260.0
+
+[node name="HellhoundSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1520, 1072)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="BossSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(272, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "arauto_cinzas"
+leash_range = 300.0
+fixed_level = 100
+
+[node name="RewardChest" parent="." instance=ExtResource("6_chest")]
+position = Vector2(368, 144)
+chest_id = "dg_abismo_reward"

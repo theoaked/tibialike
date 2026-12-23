@@ -858,7 +858,10 @@ func _plan_dungeon(d: Dictionary) -> void:
 	for off: Vector2i in [Vector2i(-3, -3), Vector2i(3, -3), Vector2i(-3, 3), Vector2i(3, 3)]:
 		_plan_set(c + off, _pick(fl, [3, 1]), _c(rock), false)
 	_exits.append({"id": String(d["id"]), "name": String(d["name"]), "cell": c, "map_id": String(d["map_id"])})
-	_signs.append({"id": "dg_" + String(d["id"]), "name": "%s (em breve)" % String(d["name"]), "cell": c + Vector2i(0, -2), "kind": "dungeon", "post": false})
+	# v7 parte 4: dungeon com cena gerada (tools/build_dungeons_v7.gd) = aberta.
+	var open := FileAccess.file_exists("res://scenes/world/world_%s.tscn" % String(d["map_id"]))
+	var sign_name := String(d["name"]) if open else "%s (em breve)" % String(d["name"])
+	_signs.append({"id": "dg_" + String(d["id"]), "name": sign_name, "cell": c + Vector2i(0, -2), "kind": "dungeon", "post": false})
 	_mark_keepout(Rect2i(c - Vector2i(5, 5), Vector2i(11, 11)))
 
 # ===================================================================== estradas
@@ -1720,7 +1723,7 @@ func _write_world_scene() -> int:
 		L.append("script = ExtResource(\"6_safe\")")
 		L.append("size = %s" % _vec(Vector2(rc.size * TILE)))
 		L.append("")
-	# Entradas reservadas de dungeon (fechadas até o mapa existir).
+	# Entradas de dungeon (fechadas até o mapa existir em WorldManager.MAPS).
 	for e: Dictionary in _exits:
 		L.append("[node name=\"Dungeon_%s\" type=\"Area2D\" parent=\".\"]" % e["id"])
 		L.append("position = %s" % _vec(_px(e["cell"])))
@@ -1728,6 +1731,10 @@ func _write_world_scene() -> int:
 		L.append("target_map = \"%s\"" % e["map_id"])
 		L.append("target_spawn = \"PlayerSpawn\"")
 		L.append("prompt = \"E: %s\"" % e["name"])
+		L.append("")
+		# Ponto de volta da dungeon (parte 4): uma célula ao sul da escada.
+		L.append("[node name=\"FromDungeon_%s\" type=\"Marker2D\" parent=\".\" groups=[\"spawn_point\"]]" % e["id"])
+		L.append("position = %s" % _vec(_px(e["cell"] + Vector2i(0, 1))))
 		L.append("")
 	# Placas com o nome do lugar.
 	for s: Dictionary in _signs:

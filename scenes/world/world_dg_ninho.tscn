@@ -1,0 +1,149 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/world/dg_ninho_tiles.tscn" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/game_map.gd" id="4_map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://b1chest00001" path="res://scenes/world/chest.tscn" id="6_chest"]
+
+[node name="WorldDgNinho" type="Node2D"]
+script = ExtResource("4_map")
+map_id = "dg_ninho"
+display_name = "Ninho das Escorpiãs"
+is_dungeon = true
+metadata/generated_by = "tools/build_dungeons_v7.gd"
+
+[node name="Tiles" parent="." instance=ExtResource("3_tiles")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(208, 624)
+
+[node name="ExitToOverworld" type="Area2D" parent="."]
+position = Vector2(144, 624)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_ninho"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="ExitBossRoom" type="Area2D" parent="."]
+position = Vector2(1264, 304)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_ninho"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="SandSpiderSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(272, 144)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="GiantScorpionSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(240, 272)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "giant_scorpion"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(304, 880)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="GiantScorpionSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(400, 880)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "giant_scorpion"
+leash_range = 260.0
+
+[node name="JackalSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(304, 1072)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "jackal"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(816, 304)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(688, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(784, 560)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="GiantScorpionSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(624, 656)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "giant_scorpion"
+leash_range = 260.0
+
+[node name="GiantScorpionSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(752, 656)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "giant_scorpion"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(656, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="GiantScorpionSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(784, 1008)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "giant_scorpion"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1072, 528)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn8" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1040, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="GiantScorpionSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 1072)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "giant_scorpion"
+leash_range = 260.0
+
+[node name="GiantScorpionSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1200, 912)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "giant_scorpion"
+leash_range = 260.0
+
+[node name="JackalSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1104, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "jackal"
+leash_range = 260.0
+
+[node name="BossSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "rainha_escorpia"
+leash_range = 300.0
+fixed_level = 52
+
+[node name="RewardChest" parent="." instance=ExtResource("6_chest")]
+position = Vector2(1264, 144)
+chest_id = "dg_ninho_reward"

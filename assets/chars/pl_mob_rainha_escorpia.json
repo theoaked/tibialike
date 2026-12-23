@@ -1,0 +1,33 @@
+{
+	"foot": 25.2,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					616,
+					77,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					308,
+					77,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					77,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_rainha_escorpia.png",
+			"z": 0
+		}
+	],
+	"v7_boss": "v7 parte 4: chefe por c\u00f3digo a partir de pl_mob_giant_scorpion (tools/build_bosses_v7.py; escala 1.2, recolor, aura)"
+}

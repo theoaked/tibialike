@@ -1,0 +1,173 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/world/dg_mina_tiles.tscn" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/game_map.gd" id="4_map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://b1chest00001" path="res://scenes/world/chest.tscn" id="6_chest"]
+
+[node name="WorldDgMina" type="Node2D"]
+script = ExtResource("4_map")
+map_id = "dg_mina"
+display_name = "Mina dos Anões Perdidos"
+is_dungeon = true
+metadata/generated_by = "tools/build_dungeons_v7.gd"
+
+[node name="Tiles" parent="." instance=ExtResource("3_tiles")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(176, 560)
+
+[node name="ExitToOverworld" type="Area2D" parent="."]
+position = Vector2(112, 560)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_mina"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="ExitBossRoom" type="Area2D" parent="."]
+position = Vector2(368, 304)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_mina"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="GoblinArcherSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(112, 1040)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin_archer"
+leash_range = 260.0
+
+[node name="GoblinSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(240, 1040)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 260.0
+
+[node name="TrollSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(720, 208)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "troll"
+leash_range = 260.0
+
+[node name="GoblinSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(624, 208)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 260.0
+
+[node name="GoblinArcherSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(688, 688)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin_archer"
+leash_range = 260.0
+
+[node name="GoblinArcherSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(592, 688)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin_archer"
+leash_range = 260.0
+
+[node name="GoblinSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(816, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 260.0
+
+[node name="OrcSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(624, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 260.0
+
+[node name="TrollSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(752, 1040)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "troll"
+leash_range = 260.0
+
+[node name="GoblinArcherSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1072, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin_archer"
+leash_range = 260.0
+
+[node name="GoblinSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 260.0
+
+[node name="OrcSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1200, 560)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 260.0
+
+[node name="OrcSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 656)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 260.0
+
+[node name="OrcSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 260.0
+
+[node name="OrcSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1136, 1072)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 260.0
+
+[node name="GoblinArcherSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1712, 336)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin_archer"
+leash_range = 260.0
+
+[node name="OrcSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1584, 304)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 260.0
+
+[node name="GoblinSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1616, 592)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 260.0
+
+[node name="OrcSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1648, 496)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 260.0
+
+[node name="GoblinSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1456, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 260.0
+
+[node name="GoblinSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1584, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "goblin"
+leash_range = 260.0
+
+[node name="BossSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(272, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "capataz_pedra_negra"
+leash_range = 300.0
+fixed_level = 22
+
+[node name="RewardChest" parent="." instance=ExtResource("6_chest")]
+position = Vector2(368, 144)
+chest_id = "dg_mina_reward"

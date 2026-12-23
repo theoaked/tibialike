@@ -28,6 +28,19 @@ const MAPS := {
 	"overworld": "res://scenes/world/world_overworld.tscn",
 	"crypt": "res://scenes/world/world_crypt.tscn",
 	"cave": "res://scenes/world/world_cave.tscn",
+	# v7 parte 4: dungeons por bioma (geradas por tools/build_dungeons_v7.gd;
+	# entrada `Dungeon_<id>` no overworld, volta em `FromDungeon_<id>`).
+	"dg_raizes": "res://scenes/world/world_dg_raizes.tscn",
+	"dg_mina": "res://scenes/world/world_dg_mina.tscn",
+	"dg_catacumbas": "res://scenes/world/world_dg_catacumbas.tscn",
+	"dg_forte": "res://scenes/world/world_dg_forte.tscn",
+	"dg_farol": "res://scenes/world/world_dg_farol.tscn",
+	"dg_tumba": "res://scenes/world/world_dg_tumba.tscn",
+	"dg_ninho": "res://scenes/world/world_dg_ninho.tscn",
+	"dg_cripta_gelo": "res://scenes/world/world_dg_cripta_gelo.tscn",
+	"dg_wyrm": "res://scenes/world/world_dg_wyrm.tscn",
+	"dg_coracao": "res://scenes/world/world_dg_coracao.tscn",
+	"dg_abismo": "res://scenes/world/world_dg_abismo.tscn",
 }
 ## Ids antigos -> id atual (mesmas coordenadas).
 const MAP_ALIASES := {"town": "overworld"}

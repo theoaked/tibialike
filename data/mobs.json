@@ -1160,5 +1160,296 @@
 				"chance": 0.2
 			}
 		]
+	},
+	"raiz_mae": {
+		"name": "Raiz-Mãe Apodrecida",
+		"level": 20,
+		"rank": "boss",
+		"max_hp": 1850,
+		"move_speed": 35.7,
+		"aggro_range": 280.0,
+		"attack_range": 36.0,
+		"attack_damage": 43,
+		"attack_cooldown": 2.2,
+		"xp_reward": 2180,
+		"defense": 10,
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "spider", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [0.61, 0.3, 1.0, 1.0],
+			"body_size": [30, 38]
+		},
+		"loot": [
+			{ "item_id": "rotten_bark", "count": 4 },
+			{ "item_id": "gold_coin", "count": 160 },
+			{ "item_id": "crypt_blade", "count": 1, "chance": 0.2 },
+			{ "item_id": "bone_staff", "count": 1, "chance": 0.2 },
+			{ "item_id": "bone_bow", "count": 1, "chance": 0.2 },
+			{ "item_id": "chain_mail", "count": 1, "chance": 0.15 }
+		]
+	},
+	"capataz_pedra_negra": {
+		"name": "Capataz Pedra-Negra",
+		"level": 22,
+		"rank": "boss",
+		"max_hp": 990,
+		"move_speed": 42.0,
+		"aggro_range": 280.0,
+		"attack_range": 34.0,
+		"attack_damage": 43,
+		"attack_cooldown": 1.6,
+		"xp_reward": 1300,
+		"defense": 3,
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "goblin", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [1.0, 0.6, 0.16, 1.0],
+			"body_size": [30, 38]
+		},
+		"loot": [
+			{ "item_id": "troll_hide", "count": 3 },
+			{ "item_id": "gold_coin", "count": 200 },
+			{ "item_id": "battle_axe", "count": 1, "chance": 0.25 },
+			{ "item_id": "arcane_staff", "count": 1, "chance": 0.2 },
+			{ "item_id": "elven_bow", "count": 1, "chance": 0.2 },
+			{ "item_id": "iron_shield", "count": 1, "chance": 0.2 }
+		]
+	},
+	"bispo_ossudo": {
+		"name": "Bispo Ossudo de Altarrubra",
+		"level": 33,
+		"rank": "boss",
+		"max_hp": 3730,
+		"move_speed": 52.5,
+		"aggro_range": 340.0,
+		"attack_range": 230.0,
+		"attack_damage": 37,
+		"attack_cooldown": 1.4,
+		"xp_reward": 5330,
+		"defense": 8,
+		"ranged": {"projectile_speed": 250.0, "projectile_range": 330.0, "color": [0.9, 0.2, 0.15], "fx": "dark_bolt"},
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "skeleton", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [1.0, 0.8, 0.2, 1.0],
+			"body_size": [30, 38]
+		},
+		"loot": [
+			{ "item_id": "dark_essence", "count": 3 },
+			{ "item_id": "bone", "count": 4 },
+			{ "item_id": "gold_coin", "count": 320 },
+			{ "item_id": "arcane_staff", "count": 1, "chance": 0.25 },
+			{ "item_id": "plate_armor", "count": 1, "chance": 0.2 },
+			{ "item_id": "elven_bow", "count": 1, "chance": 0.2 }
+		]
+	},
+	"barao_corvo": {
+		"name": "Barão Corvo, Senhor dos Bandidos",
+		"level": 35,
+		"rank": "boss",
+		"max_hp": 1960,
+		"move_speed": 84.0,
+		"aggro_range": 280.0,
+		"attack_range": 28.0,
+		"attack_damage": 56,
+		"attack_cooldown": 1.2,
+		"xp_reward": 2940,
+		"defense": 11,
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "bandit", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [0.88, 0.19, 0.23, 1.0],
+			"body_size": [30, 38]
+		},
+		"loot": [
+			{ "item_id": "stolen_pouch", "count": 4 },
+			{ "item_id": "gold_coin", "count": 420 },
+			{ "item_id": "plate_armor", "count": 1, "chance": 0.25 },
+			{ "item_id": "battle_axe", "count": 1, "chance": 0.2 },
+			{ "item_id": "arcane_staff", "count": 1, "chance": 0.2 },
+			{ "item_id": "elven_bow", "count": 1, "chance": 0.2 }
+		]
+	},
+	"capitao_afogado": {
+		"name": "Capitão Afogado",
+		"level": 42,
+		"rank": "boss",
+		"max_hp": 2610,
+		"move_speed": 63.0,
+		"aggro_range": 280.0,
+		"attack_range": 32.0,
+		"attack_damage": 45,
+		"attack_cooldown": 1.3,
+		"xp_reward": 3800,
+		"defense": 11,
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "skeleton", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [0.16, 0.84, 0.78, 1.0],
+			"body_size": [30, 38]
+		},
+		"loot": [
+			{ "item_id": "bone", "count": 5 },
+			{ "item_id": "gold_coin", "count": 520 },
+			{ "item_id": "obsidian_greatsword", "count": 1, "chance": 0.2 },
+			{ "item_id": "necro_staff", "count": 1, "chance": 0.2 },
+			{ "item_id": "hunter_longbow", "count": 1, "chance": 0.2 }
+		]
+	},
+	"rei_sem_nome": {
+		"name": "O Rei Sem Nome",
+		"level": 48,
+		"rank": "boss",
+		"max_hp": 3370,
+		"move_speed": 47.2,
+		"aggro_range": 280.0,
+		"attack_range": 30.0,
+		"attack_damage": 93,
+		"attack_cooldown": 1.5,
+		"xp_reward": 4590,
+		"defense": 11,
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "mummy", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [1.0, 0.76, 0.2, 1.0],
+			"body_size": [30, 38]
+		},
+		"loot": [
+			{ "item_id": "mummy_wrappings", "count": 5 },
+			{ "item_id": "gold_coin", "count": 700 },
+			{ "item_id": "obsidian_plate", "count": 1, "chance": 0.2 },
+			{ "item_id": "shadow_robe", "count": 1, "chance": 0.2 },
+			{ "item_id": "ranger_mail", "count": 1, "chance": 0.2 }
+		]
+	},
+	"rainha_escorpia": {
+		"name": "Rainha Escorpiã",
+		"level": 52,
+		"rank": "boss",
+		"max_hp": 3290,
+		"move_speed": 73.5,
+		"aggro_range": 280.0,
+		"attack_range": 30.0,
+		"attack_damage": 98,
+		"attack_cooldown": 1.2,
+		"xp_reward": 5450,
+		"defense": 17,
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "sand_spider", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [1.0, 0.42, 0.1, 1.0],
+			"body_size": [30, 38]
+		},
+		"loot": [
+			{ "item_id": "scorpion_stinger", "count": 5 },
+			{ "item_id": "gold_coin", "count": 760 },
+			{ "item_id": "obsidian_greatsword", "count": 1, "chance": 0.2 },
+			{ "item_id": "necro_staff", "count": 1, "chance": 0.2 },
+			{ "item_id": "hunter_longbow", "count": 1, "chance": 0.2 }
+		]
+	},
+	"arquilich_gelido": {
+		"name": "Arquilich Gélido",
+		"level": 78,
+		"rank": "boss",
+		"max_hp": 4790,
+		"move_speed": 63.0,
+		"aggro_range": 300.0,
+		"attack_range": 220.0,
+		"attack_damage": 161,
+		"attack_cooldown": 2.0,
+		"xp_reward": 9260,
+		"defense": 10,
+		"ranged": {"projectile_speed": 240.0, "projectile_range": 300.0, "color": [0.55, 0.9, 1.0], "fx": "ice_lance"},
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "frost_skeleton", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [0.35, 0.88, 1.0, 1.0],
+			"body_size": [30, 38]
+		},
+		"loot": [
+			{ "item_id": "frost_essence", "count": 4 },
+			{ "item_id": "gold_coin", "count": 1100 },
+			{ "item_id": "obsidian_plate", "count": 1, "chance": 0.25 },
+			{ "item_id": "shadow_robe", "count": 1, "chance": 0.25 },
+			{ "item_id": "ranger_mail", "count": 1, "chance": 0.25 },
+			{ "item_id": "necro_staff", "count": 1, "chance": 0.2 }
+		]
+	},
+	"wyrm_branco": {
+		"name": "Wyrm Branco",
+		"level": 80,
+		"rank": "boss",
+		"max_hp": 8330,
+		"move_speed": 57.8,
+		"aggro_range": 280.0,
+		"attack_range": 36.0,
+		"attack_damage": 260,
+		"attack_cooldown": 1.7,
+		"xp_reward": 10990,
+		"defense": 19,
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "frost_spider", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [0.85, 0.92, 1.0, 1.0],
+			"body_size": [34, 30]
+		},
+		"loot": [
+			{ "item_id": "yeti_fur", "count": 4 },
+			{ "item_id": "frost_essence", "count": 2 },
+			{ "item_id": "gold_coin", "count": 1200 },
+			{ "item_id": "obsidian_greatsword", "count": 1, "chance": 0.25 },
+			{ "item_id": "necro_staff", "count": 1, "chance": 0.25 },
+			{ "item_id": "hunter_longbow", "count": 1, "chance": 0.25 }
+		]
+	},
+	"coracao_estrela": {
+		"name": "Coração da Estrela Caída",
+		"level": 100,
+		"rank": "boss",
+		"max_hp": 13270,
+		"move_speed": 42.0,
+		"aggro_range": 280.0,
+		"attack_range": 36.0,
+		"attack_damage": 351,
+		"attack_cooldown": 1.8,
+		"xp_reward": 16950,
+		"defense": 24,
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "lava_slime", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [1.0, 0.35, 0.94, 1.0],
+			"body_size": [30, 38]
+		},
+		"loot": [
+			{ "item_id": "magma_core", "count": 5 },
+			{ "item_id": "gold_coin", "count": 2600 },
+			{ "item_id": "obsidian_greatsword", "count": 1, "chance": 0.35 },
+			{ "item_id": "necro_staff", "count": 1, "chance": 0.35 },
+			{ "item_id": "hunter_longbow", "count": 1, "chance": 0.35 },
+			{ "item_id": "obsidian_plate", "count": 1, "chance": 0.3 },
+			{ "item_id": "shadow_robe", "count": 1, "chance": 0.3 },
+			{ "item_id": "ranger_mail", "count": 1, "chance": 0.3 }
+		]
+	},
+	"arauto_cinzas": {
+		"name": "Arauto das Cinzas",
+		"level": 100,
+		"rank": "boss",
+		"max_hp": 7850,
+		"move_speed": 52.5,
+		"aggro_range": 340.0,
+		"attack_range": 230.0,
+		"attack_damage": 295,
+		"attack_cooldown": 1.8,
+		"xp_reward": 14700,
+		"defense": 14,
+		"ranged": {"projectile_speed": 250.0, "projectile_range": 330.0, "color": [1.0, 0.5, 0.15], "fx": "dark_bolt"},
+		"boss": {"enrage_below": 0.4, "enrage_speed_mult": 1.25, "enrage_cooldown_mult": 0.65, "summon": {"mob_id": "ash_skeleton", "count": 2, "interval": 14.0, "max_alive": 3, "range": 300.0}},
+		"visual": {
+			"body_color": [1.0, 0.48, 0.1, 1.0],
+			"body_size": [30, 38]
+		},
+		"loot": [
+			{ "item_id": "void_tendril", "count": 5 },
+			{ "item_id": "ash_bone", "count": 3 },
+			{ "item_id": "gold_coin", "count": 2400 },
+			{ "item_id": "obsidian_greatsword", "count": 1, "chance": 0.35 },
+			{ "item_id": "necro_staff", "count": 1, "chance": 0.35 },
+			{ "item_id": "hunter_longbow", "count": 1, "chance": 0.35 },
+			{ "item_id": "obsidian_plate", "count": 1, "chance": 0.3 },
+			{ "item_id": "shadow_robe", "count": 1, "chance": 0.3 },
+			{ "item_id": "ranger_mail", "count": 1, "chance": 0.3 }
+		]
 	}
 }

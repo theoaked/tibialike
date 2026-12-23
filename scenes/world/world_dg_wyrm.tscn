@@ -1,0 +1,185 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/world/dg_wyrm_tiles.tscn" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/game_map.gd" id="4_map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://b1chest00001" path="res://scenes/world/chest.tscn" id="6_chest"]
+
+[node name="WorldDgWyrm" type="Node2D"]
+script = ExtResource("4_map")
+map_id = "dg_wyrm"
+display_name = "Caverna do Wyrm Branco"
+is_dungeon = true
+metadata/generated_by = "tools/build_dungeons_v7.gd"
+
+[node name="Tiles" parent="." instance=ExtResource("3_tiles")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(208, 592)
+
+[node name="ExitToOverworld" type="Area2D" parent="."]
+position = Vector2(144, 592)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_wyrm"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="ExitBossRoom" type="Area2D" parent="."]
+position = Vector2(1264, 688)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_wyrm"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="IceSlimeSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(144, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ice_slime"
+leash_range = 260.0
+
+[node name="FrostSpiderSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(240, 112)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "frost_spider"
+leash_range = 260.0
+
+[node name="YetiSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(336, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "yeti"
+leash_range = 260.0
+
+[node name="FrostSpiderSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(176, 912)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "frost_spider"
+leash_range = 260.0
+
+[node name="SnowWolfSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(272, 912)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "snow_wolf"
+leash_range = 260.0
+
+[node name="IceSlimeSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(784, 176)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ice_slime"
+leash_range = 260.0
+
+[node name="SnowWolfSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(592, 208)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "snow_wolf"
+leash_range = 260.0
+
+[node name="YetiSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(816, 688)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "yeti"
+leash_range = 260.0
+
+[node name="SnowWolfSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(816, 560)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "snow_wolf"
+leash_range = 260.0
+
+[node name="SnowWolfSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(720, 880)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "snow_wolf"
+leash_range = 260.0
+
+[node name="FrostSpiderSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(624, 1008)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "frost_spider"
+leash_range = 260.0
+
+[node name="SnowWolfSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(784, 1008)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "snow_wolf"
+leash_range = 260.0
+
+[node name="SnowWolfSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "snow_wolf"
+leash_range = 260.0
+
+[node name="IceSlimeSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1232, 336)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ice_slime"
+leash_range = 260.0
+
+[node name="IceSlimeSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1104, 1008)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ice_slime"
+leash_range = 260.0
+
+[node name="SnowWolfSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1104, 912)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "snow_wolf"
+leash_range = 260.0
+
+[node name="IceSlimeSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1520, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ice_slime"
+leash_range = 260.0
+
+[node name="IceSlimeSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1648, 144)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ice_slime"
+leash_range = 260.0
+
+[node name="SnowWolfSpawn8" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1520, 144)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "snow_wolf"
+leash_range = 260.0
+
+[node name="IceSlimeSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1680, 688)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ice_slime"
+leash_range = 260.0
+
+[node name="YetiSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1680, 560)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "yeti"
+leash_range = 260.0
+
+[node name="IceSlimeSpawn8" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1520, 1040)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ice_slime"
+leash_range = 260.0
+
+[node name="SnowWolfSpawn9" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1584, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "snow_wolf"
+leash_range = 260.0
+
+[node name="BossSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "wyrm_branco"
+leash_range = 300.0
+fixed_level = 80
+
+[node name="RewardChest" parent="." instance=ExtResource("6_chest")]
+position = Vector2(1264, 528)
+chest_id = "dg_wyrm_reward"
