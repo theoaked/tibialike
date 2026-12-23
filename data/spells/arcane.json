@@ -13,7 +13,7 @@
    0.5,
    0.15
   ],
-  "description": "Vira um elemental de fogo por 15 s: aura que queima os inimigos próximos e magias mais fortes.",
+  "description": "Vira um elemental de fogo por 15 s: magias e golpes bem mais fortes.",
   "form": {
    "id": "fire_elemental",
    "name": "Forma Ígnea",
@@ -200,7 +200,7 @@
    1.0
   ],
   "range": 280,
-  "description": "Vira o inimigo mirado por 15 s e herda o ataque e a passiva dele (ex.: projétil de gelo do Espectro, pele de pedra do Golem).",
+  "description": "Vira o inimigo mirado por 15 s e herda a força e a passiva dele (ex.: magia e tiros mais fortes imitando o Espectro, pele de pedra do Golem).",
   "form": {
    "id": "mimic",
    "mob": "target",
@@ -585,7 +585,7 @@
    0.5,
    0.4
   ],
-  "description": "Vira lobo por 20 s: bem mais rápido, golpes mais fortes e mordida automática em quem estiver colado.",
+  "description": "Vira lobo por 20 s: bem mais rápido, golpes corpo a corpo bem mais fortes.",
   "form": {
    "id": "wolf",
    "name": "Forma de Lobo",
@@ -627,7 +627,7 @@
    0.35,
    0.2
   ],
-  "description": "Vira urso por 20 s: muito mais vida e resistência, um pouco mais lento, patada automática.",
+  "description": "Vira urso por 20 s: muito mais vida e resistência, um pouco mais lento, golpes corpo a corpo mais fortes.",
   "form": {
    "id": "bear",
    "name": "Forma de Urso",

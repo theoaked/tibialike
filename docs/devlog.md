@@ -1690,6 +1690,22 @@ volta de dungeon 1,6 s → **0,3 s**.
 
 - Nenhuma nova além das da v9. Ressalvas de arte da parte 3 continuam.
 
+## Ajustes de manhã — 2026-12-23
+
+Pedidos do usuário depois de testar a versão da noite:
+
+- **Sem ataque automático nas transformações**: lobo, urso, forma ígnea
+  e Mimetismo não mordem, não atiram e não soltam aura sozinhos. O ataque
+  e a aura que a forma tinha viram bônus nos golpes do próprio jogador
+  (`Transmutation.auto_to_mods`): mordida → dano corpo a corpo, tiro →
+  dano à distância e mágico, aura → dano mágico e corpo a corpo.
+- **Seletor do ataque padrão com rolagem**: com muitas habilidades
+  aprendidas a lista passava da tela; agora fica num `ScrollContainer`
+  (até 60% da altura, o foco do teclado/gamepad arrasta a rolagem).
+- **Barra de habilidades compacta**: slots de 40×40 só com ícone, tecla
+  no canto e linha de recarga; nome, custo e tecla do controle no
+  tooltip.
+
 ## Próximos passos
 
 0. **Decisões do usuário** (ver `docs/resumo_manha.md`): chefes fáceis

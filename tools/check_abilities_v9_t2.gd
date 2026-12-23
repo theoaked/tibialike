@@ -439,6 +439,13 @@ func _check_transmutation() -> void:
 	await _wait(3)
 	_check(vis.is_morphed() and vis.morph_mob() == "wolf", "Forma de Lobo troca o visual pela sheet do lobo")
 	_check(p.get_move_speed() > speed0 * 1.2, "Forma de Lobo: mais rápido (%.0f → %.0f)" % [speed0, p.get_move_speed()])
+	# v10: sem ataque automático — a mordida virou bônus nos golpes.
+	_check(_stats().get_mod("melee_damage_pct") >= 0.45, "Forma de Lobo: bônus corpo a corpo (%.2f)" % _stats().get_mod("melee_damage_pct"))
+	var bitten := await _dummy(Vector2(32, 0))
+	var hp_b := _hp(bitten)
+	await _wait_s(2.0)
+	_check(_hp(bitten) == hp_b, "Forma de Lobo não ataca sozinha (inimigo colado: %d → %d)" % [hp_b, _hp(bitten)])
+	bitten.queue_free()
 	if not _shots.is_empty():
 		await _wait_s(0.8)  # o clarão da transformação passa
 	await _shot("transmutacao_lobo")
@@ -479,7 +486,9 @@ func _check_transmutation() -> void:
 		"herda o projétil de gelo do Espectro")
 	var hpw: int = _hp(wraith)
 	await _wait_s(2.5)
-	_check(_hp(wraith) < hpw, "ataque herdado causa dano")
+	# v10: sem ataque automático — o tiro herdado vira bônus à distância/mágico.
+	_check(_hp(wraith) == hpw, "forma imitada não ataca sozinha")
+	_check(_stats().get_mod("ranged_damage_pct") > 0.0 and _stats().get_mod("magic_damage_pct") > 0.0, "tiro herdado vira bônus de dano à distância e mágico")
 	await _shot("transmutacao_mimetismo")
 	if tm:
 		tm.end()

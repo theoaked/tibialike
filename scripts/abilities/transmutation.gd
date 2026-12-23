@@ -19,8 +19,12 @@ extends Node
 ## Os `mods` entram como buff temporário do Stats (`add_timed_modifier`,
 ## expiram sozinhos); o visual usa `CharacterVisual.morph()` (sheet do mob +
 ## tint/escala; sem gerar arte) e volta com `unmorph()` no fim. Lançar de
-## novo durante a forma é recusado (mana devolvida). Escala: dano do ataque
-## e da aura × skill_mult(skill) (+ poder mágico, via U.magic_damage).
+## novo durante a forma é recusado (mana devolvida).
+##
+## v10 (pedido do usuário): a forma NÃO ataca sozinha. `attack` e `aura`
+## continuam nos dados (o que o mob "herdaria"), mas viram bônus nos golpes
+## do próprio jogador (`auto_to_mods`): mordida/golpe → dano corpo a corpo,
+## disparo → dano à distância e mágico, aura → dano mágico e corpo a corpo.
 
 const U := preload("res://scripts/abilities/arcane_util.gd")
 const SELF_PATH := "res://scripts/abilities/transmutation.gd"
@@ -32,8 +36,6 @@ var time_left := 0.0
 ## `end()` antecipado anular exatamente o que sobrou).
 var mods_left := 0.0
 var mob_id := ""
-var _atk_t := 0.0
-var _aura_t := 0.0
 
 static func cast(caster: Node, p_spell: Dictionary, stats: Node, _dir: Vector2, target: Vector2) -> void:
 	var f: Dictionary = p_spell.get("form", {})
@@ -103,7 +105,8 @@ func start(f: Dictionary, p_spell: Dictionary, stats: Node) -> void:
 	spell = p_spell
 	mob_id = String(f.get("mob", ""))
 	time_left = float(f.get("duration", 15.0)) * (1.0 + float(stats.call("get_mod", "form_duration_pct")))
-	var mods: Dictionary = f.get("mods", {})
+	f["mods"] = auto_to_mods(f)
+	var mods: Dictionary = f["mods"]
 	if not mods.is_empty():
 		stats.call("add_timed_modifier", mods, time_left)
 		mods_left = time_left
@@ -113,6 +116,28 @@ func start(f: Dictionary, p_spell: Dictionary, stats: Node) -> void:
 	U.spawn_fx(String(f.get("fx", "transmute_burst")), (get_parent() as Node2D).global_position)
 	var extra := String(f.get("passive_name", ""))
 	U.toast("%s (%ds)%s" % [String(f.get("name", "Transmutação")), int(time_left), (" — " + extra) if not extra.is_empty() else ""])
+
+## Mods da forma + o bônus que substitui o ataque/aura automáticos (ver topo).
+## Força do ataque herdado: dano base 6..30 → +15%..+40%.
+static func auto_to_mods(f: Dictionary) -> Dictionary:
+	var mods: Dictionary = f.get("mods", {}).duplicate()
+	var atk: Dictionary = f.get("attack", {})
+	if not atk.is_empty():
+		var pct := clampf(0.15 + (float(atk.get("damage", 10)) - 6.0) / 24.0 * 0.25, 0.15, 0.4)
+		if String(atk.get("kind", "bite")) == "bite":
+			_add(mods, "melee_damage_pct", pct)
+		else:
+			_add(mods, "ranged_damage_pct", pct)
+			_add(mods, "magic_damage_pct", pct)
+	var aura: Dictionary = f.get("aura", {})
+	if not aura.is_empty():
+		var apct := clampf(float(aura.get("dps", 5)) * 0.03, 0.1, 0.3)
+		_add(mods, "magic_damage_pct", apct)
+		_add(mods, "melee_damage_pct", apct)
+	return mods
+
+static func _add(mods: Dictionary, key: String, v: float) -> void:
+	mods[key] = float(mods.get(key, 0.0)) + v
 
 func _process(delta: float) -> void:
 	time_left -= delta
@@ -125,56 +150,6 @@ func _process(delta: float) -> void:
 	if st == null or bool(st.get("is_dead")):
 		end()
 		return
-	var atk: Dictionary = form.get("attack", {})
-	if not atk.is_empty():
-		_atk_t -= delta
-		if _atk_t <= 0.0 and _do_attack(me, st, atk):
-			_atk_t = float(atk.get("every", 1.0))
-	var aura: Dictionary = form.get("aura", {})
-	if not aura.is_empty():
-		_aura_t -= delta
-		if _aura_t <= 0.0:
-			_aura_t = float(aura.get("every", 1.0))
-			_do_aura(me, st, aura)
-
-## Ataque herdado: `bite` = inimigo num tile vizinho; `shot` = projétil no
-## inimigo mais perto (mira travada primeiro) com linha de visão.
-func _do_attack(me: Node2D, st: Node, atk: Dictionary) -> bool:
-	var dmg := U.magic_damage(me, st, spell, float(atk.get("damage", 10)))
-	if String(atk.get("kind", "bite")) == "bite":
-		var my := Grid.cell_of(me)
-		for e in U.enemies_near(get_tree(), me.global_position, 48.0):
-			if Grid.cell_distance(my, Grid.cell_of(e)) <= 1:
-				var vis := me.get_node_or_null("Visual")
-				if vis and vis.has_method("play_attack"):
-					vis.call("play_attack", (e as Node2D).global_position - me.global_position)
-				U.hit(me, e, dmg, String(atk.get("element", "")))
-				return true
-		return false
-	var rng := float(atk.get("range", 260.0))
-	var t := U.pick_target(me, me.global_position, rng, rng)
-	if t == null:
-		return false
-	if Grid.has_map() and not Grid.has_line_of_sight(Grid.cell_of(me), Grid.cell_of(t)):
-		return false
-	var proj: Node2D = load("res://scenes/combat/projectile.tscn").instantiate()
-	proj.set("fx_id", String(atk.get("fx", "dark_bolt")))
-	proj.global_position = me.global_position
-	proj.call("setup", t.global_position - me.global_position, dmg, float(atk.get("speed", 260.0)), rng + 40.0, me,
-		U.color_of(atk.get("color", []), Color(0.7, 0.5, 1.0)))
-	U.world_parent(get_tree()).add_child(proj)
-	var vis2 := me.get_node_or_null("Visual")
-	if vis2 and vis2.has_method("play_shoot"):
-		vis2.call("play_shoot", t.global_position - me.global_position)
-	return true
-
-## Aura (elemental de fogo / mob de lava): queimadura nos inimigos do raio.
-func _do_aura(me: Node2D, st: Node, aura: Dictionary) -> void:
-	var dps := float(U.magic_damage(me, st, spell, float(aura.get("dps", 5)))) * 0.5
-	var el := String(aura.get("element", "fire"))
-	var ie: Script = load("res://scripts/combat/item_effects.gd")
-	for e in U.enemies_near(get_tree(), me.global_position, float(aura.get("radius", 64.0))):
-		ie.call("apply_burn", e, el, dps, 2.0)
 
 ## Fim da forma: visual volta. Os mods do Stats expiram sozinhos com a
 ## mesma duração; se a forma acabar antes (morte, `end()` direto), um buff
