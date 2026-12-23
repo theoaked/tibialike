@@ -494,7 +494,7 @@ func _check_dual_wield() -> void:
 	pl.call("_try_attack")
 	var h3 := String(pl.get("last_attack_hand"))
 	_check(h1 != h2 and h1 == h3, "golpes alternam as mãos (%s, %s, %s)" % [h1, h2, h3])
-	_check(is_equal_approx(float(pl.get("_attack_cd")), 0.38 * 0.8), "player usa a recarga do dual wield")
+	_check(absf(float(pl.get("_attack_cd")) - 0.38 * 0.8) <= 1.0 / 30.0, "player usa a recarga do dual wield (%.3f; tolera 1-2 tiques de física)" % float(pl.get("_attack_cd")))
 	# Sword na principal devolve a faca da oposta.
 	_check(_equip("iron_sword"), "troca a principal por espada")
 	_check(_eq().get_item("shield") == "" and _has("rusty_dagger") and _has("iron_dagger"), "faca da oposta volta à mochila")
@@ -549,10 +549,12 @@ func _check_spear_hammer_crit() -> void:
 	IE.force_procs = true
 	_full()
 	pl.call("_try_attack")
+	# Lido já: depois do await um tique de física pode ter descontado 1/60 s.
+	var hammer_cd := float(pl.get("_attack_cd"))
 	IE.force_procs = false
 	await _wait(1)
 	_check(float(near.get("_slow_factor")) <= 0.06 and float(near.get("_slow_time")) > 0.0, "martelo atordoa (lentidão %.2f por %.2f s)" % [float(near.get("_slow_factor")), float(near.get("_slow_time"))])
-	_check(is_equal_approx(float(pl.get("_attack_cd")), 1.1), "martelo: recarga 1,1 s")
+	_check(is_equal_approx(hammer_cd, 1.1), "martelo: recarga 1,1 s (%.3f)" % hammer_cd)
 	pl.call("release_target_lock")
 	near.queue_free()
 	await _wait(2)
