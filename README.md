@@ -880,12 +880,33 @@ dourada e a legenda `[Clique · RT]`.
 - Se a magia escolhida também está na barra, as duas **dividem a
   recarga**. Se você perder a magia (reset da árvore), o ataque volta para
   o padrão.
+- **Flechas precisam de arco** (v12): sem arco na mão, a Flecha Simples
+  some do seletor e o ataque padrão vira o **Golpe**; ao equipar um arco de
+  novo, a Flecha Simples volta sozinha (a escolha fica lembrada, inclusive
+  no save). Veja [Magias de arco](#magias-de-arco-v12).
 - Vai no save (campo `primary` da barra de magias). Save antigo = padrão.
 - Os básicos recebem só **parte** do bônus do equipamento (`gear_scale`:
   60% na Flecha, 50% na Faísca), para não ficarem melhores que as magias.
 - Desde a v9 nada sobe a skill pelo uso; o Golpe escala com a skill da
   arma equipada (sem arma = Punhos), a Flecha com Arquearia e a Faísca
   com a magia mais alta.
+
+### Magias de arco (v12)
+
+As magias que disparam flechas têm `"requires_weapon": ["bow"]` no
+spells.json e **só ficam disponíveis com um arco na mão principal**:
+Flecha Simples, Disparo, Flecha Sagrada, Tiro Triplo, Chuva de Flechas
+(básica), Disparo Múltiplo, Chuva de Flechas (habilidade) e Flechas
+Congelantes.
+
+- Sem arco elas **somem da barra**: o slot aparece vazio, mas a magia
+  continua guardada nele (o tooltip diz qual) e **volta para o mesmo
+  slot** quando você equipa qualquer arco. Apertar a tecla do slot só
+  avisa "Precisa de um arco equipado.".
+- Também somem do **seletor de ataque padrão** e da linha "fora da barra"
+  da aba Talentos. Elas continuam aprendidas (nada se perde).
+- Vale para save/load: a barra e o ataque padrão salvos voltam como
+  estavam ao reequipar o arco.
 
 ### Travar mira
 
@@ -1035,10 +1056,13 @@ morte e deixam um **corpo** com o loot já sorteado.
 
 ## Equipamento e aparência
 
-Abra o inventário (`I` / `Back`): a linha de cima mostra os 4 slots — **Arma,
-Armadura, Elmo, Mão oposta** (v11: escudo, foco mágico ou faca; ver
-[Tipos de arma](#tipos-de-arma-e-mão-oposta-v11)) — e um resumo "Ataque · Distância · Defesa · Poder
-mágico".
+Abra o inventário (`I` / `Back`): o boneco no meio tem **9 slots** (v12)
+em volta — **Elmo** no topo; à esquerda **Ombros, Arma, Luvas e Calças**;
+à direita **Armadura, Mão oposta** (v11: escudo, foco mágico ou faca; ver
+[Tipos de arma](#tipos-de-arma-e-mão-oposta-v11)), **Cinto e Botas** — e
+um resumo "Ataque · Distância · Defesa · Poder mágico". Mouse, teclado e
+controle andam entre os slots pelo foco (setas / d-pad); `A`/`Enter`
+desequipa o slot em foco.
 
 - **Equipar**: clique no item na mochila. O item que estava no slot volta para
   a mochila.
@@ -1087,6 +1111,39 @@ mágico".
 | Chapéu de Mago | Elmo | Defesa 1, Poder mágico 3 | Defesa | Mestre Arcano (300 g); Baú da Cripta |
 | Escudo de Madeira | Mão oposta | Defesa 2 | Defesa | Ferreiro (50 g) |
 | Escudo de Ferro | Mão oposta | Defesa 5 | Defesa | Ferreiro (380 g); Esqueleto (4%); Guerreiro Esqueleto (25%) |
+
+### Calças, botas, luvas, ombros e cinto (v12)
+
+Cinco slots novos, todos escalando com a skill **Defesa** (como armadura e
+elmo). Cada um traz um pouco de defesa e, conforme o tipo, um bônus:
+**botas** = velocidade de andar, **luvas** = chance de crítico, **cinto**
+= vida e/ou vigor máximos, peças de **tecido mágico** (seda, manto arcano)
+= poder mágico. O bônus aparece no tooltip (◆ azul), no resumo da linha da
+mochila e na comparação com o item equipado ("▲ +6% Velocidade").
+
+| Item | Slot | Bônus | Onde conseguir |
+|---|---|---|---|
+| Calças de Pano | Calças | Defesa 1 | Loja Geral / Barraca do Vilarejo (30 g); loot tier 1 |
+| Calças de Couro | Calças | Defesa 3 | Ferreiros (240 g); loot tier 2–3; Farol |
+| Grevas de Placas | Calças | Defesa 5 | Forjas de Solmorto/Fortefrio e Ferreiro (900 g); loot tier 3–5; Tumba |
+| Botas de Couro | Botas | Defesa 1, Velocidade +2% | Loja Geral (40 g); loot tier 1; Baú da Cripta |
+| Botas de Ferro | Botas | Defesa 3, Velocidade +2% | Ferreiros (280 g); loot tier 2–3; Mina |
+| Botas Ligeiras | Botas | Defesa 2, Velocidade +8% | Forjas de Solmorto/Fortefrio (960 g); loot tier 3–5; Ninho, Wyrm |
+| Luvas de Couro | Luvas | Defesa 1, Crítico +1% | Loja Geral (40 g); loot tier 1; Toca das Raízes |
+| Manoplas de Ferro | Luvas | Defesa 3, Crítico +2% | Ferreiros (280 g); loot tier 2–3; Farol |
+| Luvas de Seda Arcana | Luvas | Defesa 1, Poder mágico 4, Crítico +3% | Torre Arcana e lojas de magia (960 g); loot tier 3–5; Abismo |
+| Ombreiras de Couro | Ombros | Defesa 1 | Loja Geral (40 g); loot tier 1 |
+| Ombreiras de Ferro | Ombros | Defesa 3 | Ferreiros (300 g); loot tier 2–3; Catacumbas |
+| Manto Arcano dos Ombros | Ombros | Defesa 2, Poder mágico 5 | Torre Arcana e lojas de magia (1000 g); loot tier 3–5; Cripta de Gelo |
+| Cinto de Corda | Cinto | Vigor máximo +5 | Loja Geral (30 g); loot tier 1 |
+| Cinto de Couro | Cinto | Defesa 1, Vida +10, Vigor +10 | Ferreiros (260 g); loot tier 2–3; Forte dos Bandidos |
+| Cinturão do Senhor da Guerra | Cinto | Defesa 3, Vida +30, Vigor +15 | Ferreiro/Forjas (1100 g); loot tier 3–5; Caverna, Coração |
+
+- O save guarda os 9 slots; **save antigo** carrega com os slots novos
+  vazios.
+- Sem nada nas calças/botas o boneco continua com a calça e as botas
+  iniciais. Enquanto um item não tiver arte própria, o slot mostra o nome
+  dele em vez do ícone (nada quebra).
 
 Desde a v7 parte 5 as **lojas das cidades e vilarejos novos** também vendem
 quase todas essas peças (ver [NPCs, lojas e viagem](#npcs-lojas-e-viagem)),
@@ -1941,6 +1998,7 @@ falhas**, save isolado):
 | `check_v9_integration.gd` | (QA v9) 5 personagens criados por pontos jogando com IA de verdade no mundo e em dungeon, portal, mira em alvo liberado, save v3 → v4; falha com qualquer erro de script | 119 ok |
 | `sim_balance_v9.gd` | (QA v9) 9 builds (perfil + árvore + rotação) contra todos os pools e chefes; alerta se uma build for inútil ou trivial | 0 alertas |
 | `check_weapons_v11.gd` | (v11 W) tipos de arma, itens novos e reclassificados, ordem dano/velocidade, simulação de DPS por família (0 alertas), 2 mãos, dual wield, lança, martelo, crítico, focos, peso, save, UI da mão oposta, loja, kit | 453 ok |
+| `check_v12_slots.gd` | (v12 R) magias de arco (barra lembra o slot, seletor, árvore, cast recusado, ataque padrão cai no Golpe e volta), 5 slots novos (equipar, somatórios, passivos, comparação, save novo/antigo, boneco com 9 slots), os 15 itens base e onde caem | 535 ok |
 | `check_pending_v9.gd` | (pendências) tempo de carga com/sem streaming, pedaços de tiles, cache do Grid, placas sem sobreposição, aviso some na cidade, caminhos após as transições, cor do xamã, clique no HUD | 40 ok |
 
 O `check_perf_v7.gd` só roda com `--fixed-fps 60` **antes** do `--script`

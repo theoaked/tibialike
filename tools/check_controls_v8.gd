@@ -257,7 +257,10 @@ func _check_picker_and_save() -> void:
 	var c := _caster()
 	_check(not c.set_primary("fire_bolt"), "magia não conhecida é recusada")
 	# v9: sem classe — qualquer ataque básico é aceito por qualquer personagem.
-	_check(c.set_primary("arrow_basic"), "v9: básico de qualquer estilo é aceito (Flecha Simples no mago)")
+	# v12: a Flecha Simples exige arco na mão (sem arco ela nem aparece).
+	_check(not c.set_primary("arrow_basic"), "v12: Flecha Simples recusada sem arco")
+	_player().get_node("Equipment").equip_direct("short_bow")
+	_check(c.set_primary("arrow_basic"), "v9: básico de qualquer estilo é aceito (Flecha Simples no mago com arco)")
 	var picker: Node = get_first_node_in_group("attack_picker")
 	_check(picker != null, "AttackPicker existe")
 	if picker:

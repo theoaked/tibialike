@@ -958,5 +958,152 @@
 		"value": 650,
 		"stack": false,
 		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "holy", "magic_power": 5, "defense": 2, "grants_spells": ["great_heal", "blessing", "healing_circle"] }
+	},
+	"cloth_pants": {
+		"name": "Calças de Pano",
+		"description": "Calças simples de lã grossa. Quase não protegem, mas é melhor que andar de ceroulas.",
+		"type": "legs",
+		"value": 15,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 1 }
+	},
+	"leather_pants": {
+		"name": "Calças de Couro",
+		"description": "Couro curtido com reforço nos joelhos. Aguenta mordida de lobo e espinho de mato.",
+		"type": "legs",
+		"value": 120,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 3 }
+	},
+	"plate_greaves": {
+		"name": "Grevas de Placas",
+		"description": "Placas de aço presas por tiras de couro, da coxa ao tornozelo. Pesadas, mas quase nada passa.",
+		"type": "legs",
+		"value": 450,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 5 }
+	},
+	"leather_boots": {
+		"name": "Botas de Couro",
+		"description": "Botas macias de couro de cervo. Leves o bastante para não cansar na estrada.",
+		"type": "boots",
+		"value": 20,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.02}}
+		]
+	},
+	"iron_boots": {
+		"name": "Botas de Ferro",
+		"description": "Biqueira e caneleira de ferro. Protegem bem e, bem amarradas, nem atrapalham a corrida.",
+		"type": "boots",
+		"value": 140,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.02}}
+		]
+	},
+	"swift_boots": {
+		"name": "Botas Ligeiras",
+		"description": "Costuradas com tendão de lebre-do-vento. Quem calça sente os passos mais longos.",
+		"type": "boots",
+		"value": 480,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.08}}
+		]
+	},
+	"leather_gloves": {
+		"name": "Luvas de Couro",
+		"description": "Luvas justas que firmam a pegada da arma. Um golpe certeiro aqui e ali.",
+		"type": "gloves",
+		"value": 20,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01}}
+		]
+	},
+	"iron_gauntlets": {
+		"name": "Manoplas de Ferro",
+		"description": "Dedos articulados de ferro. Socos e golpes saem com mais peso.",
+		"type": "gloves",
+		"value": 140,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}}
+		]
+	},
+	"silk_gloves": {
+		"name": "Luvas de Seda Arcana",
+		"description": "Seda de aranha tecida com fio de prata encantado. Os gestos das magias saem mais precisos.",
+		"type": "gloves",
+		"value": 480,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 1, "magic_power": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.03}}
+		]
+	},
+	"leather_pauldrons": {
+		"name": "Ombreiras de Couro",
+		"description": "Duas abas de couro duro sobre os ombros. Desviam golpes de cima.",
+		"type": "shoulders",
+		"value": 20,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 1 }
+	},
+	"iron_pauldrons": {
+		"name": "Ombreiras de Ferro",
+		"description": "Placas curvas de ferro. Um machado que desce no ombro escorrega para o lado.",
+		"type": "shoulders",
+		"value": 150,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 3 }
+	},
+	"arcane_mantle": {
+		"name": "Manto Arcano dos Ombros",
+		"description": "Capa curta bordada com runas que brilham de leve. Protege pouco, mas reforça o poder mágico.",
+		"type": "shoulders",
+		"value": 500,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 2, "magic_power": 5 }
+	},
+	"rope_belt": {
+		"name": "Cinto de Corda",
+		"description": "Corda de cânhamo trançada. Segura as calças e um cantil — e só.",
+		"type": "belt",
+		"value": 15,
+		"stack": false,
+		"equip": { "slot": "belt" },
+		"effects": [
+			{"type": "passive", "mods": {"max_stamina": 5}}
+		]
+	},
+	"leather_belt": {
+		"name": "Cinto de Couro",
+		"description": "Cinto largo com fivela de bronze e alças para poções. Aguenta um dia inteiro de caçada.",
+		"type": "belt",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 10, "max_stamina": 10}}
+		]
+	},
+	"warlord_belt": {
+		"name": "Cinturão do Senhor da Guerra",
+		"description": "Couro de troll com placas de ferro e uma fivela em forma de crânio. Feito para quem não recua.",
+		"type": "belt",
+		"value": 550,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 30, "max_stamina": 15}}
+		]
 	}
 }

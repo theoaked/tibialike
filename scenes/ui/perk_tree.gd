@@ -1166,8 +1166,12 @@ func _refresh_loadout() -> void:
 		var sid := caster.get_spell_id(i)
 		var nm := "—" if sid.is_empty() else String(SpellDB.get_spell(sid).get("name", sid))
 		var keys := InputHints.hint("cast_%d" % (i + 1))
-		_set_tile(b, keys, sid, nm)
+		# v12: magia de arco sem arco fica guardada no slot, mas some da barra.
+		var hidden := not sid.is_empty() and not caster.is_spell_available(sid)
+		_set_tile(b, keys, "" if hidden else sid, "—" if hidden else nm)
 		b.tooltip_text = "Slot %d (%s): %s" % [i + 1, keys, nm]
+		if hidden:
+			b.tooltip_text = "Slot %d (%s): — (magia guardada: %s; %s)" % [i + 1, keys, nm, caster.weapon_block_reason(sid).to_lower()]
 		if not _place_spell.is_empty():
 			b.modulate = COLOR_AVAILABLE
 		elif i == _swap_from:
@@ -1179,7 +1183,8 @@ func _refresh_loadout() -> void:
 		child.queue_free()
 	var off_bar: Array[String] = []
 	for sid in PerkSystem.known_spells():
-		if not caster.knows_spell(sid):
+		# v12: as que exigem arma ausente (arco) não aparecem.
+		if not caster.knows_spell(sid) and caster.is_spell_available(sid):
 			off_bar.append(sid)
 	if off_bar.is_empty():
 		var l := Label.new()
@@ -1206,6 +1211,10 @@ func _refresh_loadout() -> void:
 		_hint_label.add_theme_color_override("font_color", INK_MUTED)
 
 func _enter_place_mode(spell_id: String) -> void:
+	var caster := _caster()
+	if caster and not caster.is_spell_available(spell_id):
+		EventBus.toast_requested.emit(caster.weapon_block_reason(spell_id))
+		return
 	_place_spell = spell_id
 	_swap_from = -1
 	_refresh_loadout()

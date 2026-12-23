@@ -13,6 +13,10 @@ extends CanvasLayer
 ## jogo via UIPause enquanto aberto (pode abrir por cima de outro painel
 ## pausado, ex: talentos — devolve o foco a ele ao fechar). Teclado, mouse
 ## e gamepad (foco nos botões; B/Esc fecha).
+##
+## v12: magias que exigem arma ausente (`requires_weapon`, ex. arco) não
+## entram na lista; se o ataque escolhido é uma delas, uma linha desabilitada
+## avisa que ele volta ao reequipar a arma (enquanto isso sai o Golpe).
 
 const PANEL_WIDTH := 420.0
 
@@ -124,6 +128,17 @@ func _refresh() -> void:
 			b.modulate = Color(1.0, 0.92, 0.55)
 			focus_b = b
 		_list.add_child(b)
+	var chosen := caster.chosen_primary()
+	if chosen != current and SpellDB.has_spell(chosen):
+		var note := Button.new()
+		note.name = "HiddenPrimary"
+		note.disabled = true
+		note.focus_mode = Control.FOCUS_NONE
+		note.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		note.text = "%s (escolhido) — %s Até lá sai o %s." % [String(SpellDB.get_spell(chosen).get("name", chosen)),
+			caster.weapon_block_reason(chosen), String(SpellDB.get_spell(current).get("name", current))]
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_list.add_child(note)
 	_fit_scroll.call_deferred()
 	if focus_b:
 		UIFocus.grab_deferred(focus_b)

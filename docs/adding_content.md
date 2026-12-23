@@ -121,8 +121,12 @@ Sumário:
    }
    ```
 2. Campos de `equip`:
-   - `slot` (obrigatório): `weapon`, `armor`, `helmet` ou `shield` (na tela,
-     `shield` é a **mão oposta**: escudo, foco mágico ou faca do dual wield).
+   - `slot` (obrigatório): `weapon`, `armor`, `helmet`, `shield` (na tela,
+     `shield` é a **mão oposta**: escudo, foco mágico ou faca do dual wield)
+     ou, desde a v12, `legs` (calças), `boots` (botas), `gloves` (luvas),
+     `shoulders` (ombros) ou `belt` (cinto). Use o mesmo id no `type` do
+     item (`"type": "boots"`) — é o que aparece no tooltip ("Botas") e na
+     ordenação por tipo. Os slots v12 escalam com Defesa.
    - `weapon_type` (v11, armas e mão oposta): id de `data/weapon_types.json`
      — `dagger`, `katana`, `sword`, `wand`, `spear`, `axe`, `longsword`,
      `staff`, `greataxe`, `warhammer`, `bow`, `shield`, `heavy_shield` ou
@@ -143,6 +147,16 @@ Sumário:
    - `defense`: cada 2 pontos reduzem 1 de dano recebido (mínimo 1).
    - `magic_power`: soma no dano e na cura das magias da trilha `magic`.
    - `classes`: OBSOLETO desde a v9 (sem trava de classe; ignorado).
+   - **Bônus que não são de `equip`** (velocidade das botas, crítico das
+     luvas, vida/vigor do cinto…): ponha em `effects` como passivo —
+     `"effects": [{"type": "passive", "mods": {"move_speed_pct": 0.04}}]`.
+     As chaves são as de [efeitos possíveis](#efeitos-possíveis-passivos-e-buffs)
+     (`move_speed_pct`, `crit_chance`, `max_hp`, `max_stamina`, `max_mana`,
+     `hp_regen`…). Entram no Stats enquanto o item está equipado (sem
+     acumular ao reequipar), aparecem no tooltip (◆), no resumo da linha da
+     mochila e na comparação ▲/▼. **Não** repita `move_speed_pct` no
+     `equip` de uma peça de roupa (ali ele é o peso de arma/escudo e
+     somaria duas vezes).
 3. Use `"stack": false` (equipamento não empilha — a troca de equipamento
    conta com isso).
 4. **Aparência no personagem**: gere a camada do item e ligue em
@@ -160,6 +174,32 @@ Sumário:
 
 > Os bônus são lidos do JSON na hora; mudar o `attack` de um item já vale
 > para quem está com ele equipado (inclusive em saves antigos).
+
+### Slot de equipamento novo (v12)
+
+Os slots ficam em `Equipment.SLOTS` (`scripts/inventory/equipment.gd`).
+Para criar mais um (ex.: `ring`):
+
+1. Acrescente o id **no fim** de `SLOTS` (a ordem é a do save; save antigo
+   carrega o slot novo vazio sozinho) e o rótulo em `SLOT_NAMES`.
+2. Tudo que soma atributos já itera `SLOTS`: defesa, poder mágico, ataque,
+   passivos (`ItemEffects.passive_mods`), magias de foco, LegendaryRegistry
+   e o save. Nada mais a mudar ali.
+3. UI: posição do botão em `DOLL_SLOTS` (`scenes/ui/inventory_panel.gd`;
+   quadro útil 320×344, slot 56×56, rótulo 18 px acima); tipo na
+   `TYPE_ORDER` (ordenação) e nome em `ItemDB.TYPE_NAMES`.
+4. Boneco: o slot na `EQUIP_ORDER` de `scripts/visual/character_visual.gd`
+   (desempate de camadas com o mesmo `z`); a arte vem do campo `pl` do item
+   e, com o slot vazio, de `slot_defaults[<slot>]` da classe no
+   `data/appearance.json`. O `z` de cada camada fica no manifesto da sheet
+   (`assets/chars/<sheet>.json`): base 0, calças 10, botas 11,
+   armadura/túnica 12, cabelo 13, elmo 14, cinto 15, luvas 16, ombreiras 17,
+   arma/escudo 40 (e −1 atrás do corpo). Item com `pl` próprio tira do
+   boneco a roupa padrão daquele slot, mesmo que ela esteja nas `layers`
+   base da classe.
+5. Itens do slot: `"equip": {"slot": "ring", ...}` + `"type": "ring"`.
+6. Rode `tools/check_v12_slots.gd` (ajuste a lista de slots dela) e
+   `tools/check_paperdoll.gd`.
 
 ### Tipo de arma novo (v11)
 
@@ -428,6 +468,16 @@ exige level.
    - `basic` (opcional, v8): `true` = é um **ataque básico** — aparece no
      seletor do [ataque padrão](#ataque-padrão-novo-v8) para as classes de
      `classes`, mesmo sem ser aprendido por talento. Ver abaixo.
+   - `requires_weapon` (opcional, v12): lista de tipos de arma
+     (`data/weapon_types.json`) que precisam estar na **mão principal** —
+     ex.: `"requires_weapon": ["bow"]` em toda magia que dispara flecha.
+     Sem a arma a magia fica indisponível: some da barra (o id continua no
+     slot e ela volta ao reequipar), do seletor de ataque padrão e de
+     "fora da barra"; a tecla só avisa "Precisa de um arco equipado.". Um
+     ataque padrão assim vira o Golpe enquanto a arma não volta. Magia
+     nova de flecha **tem** de ter o campo — `tools/check_v12_slots.gd`
+     reclama de magia com visual de flecha (`fx`/`vfx` com "arrow") sem
+     ele. Regra no código: `SpellCaster.weapon_ok` / `is_spell_available`.
 3. **Como o jogador ganha a magia** (uma das duas):
    - **Inicial**: em `data/classes.json`, ponha o id no `loadout` da classe
      (array de 5 posições; `""` = slot vazio). Só vale para partida nova.

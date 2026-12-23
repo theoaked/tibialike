@@ -1,6 +1,11 @@
 extends Node
 class_name Equipment
-## Equipamento do dono (player). 4 slots: weapon, armor, helmet, shield.
+## Equipamento do dono (player). 9 slots (v12): weapon, armor, helmet,
+## shield + legs, boots, gloves, shoulders, belt (calças, botas, luvas,
+## ombros e cinto). Tudo que soma atributos itera `SLOTS`, então os slots
+## novos entram na defesa, no poder mágico, nos passivos (ItemEffects) e na
+## skill `defense` sem código extra. Save antigo (4 slots) carrega com os
+## novos vazios (`deserialize` lê cada slot com padrão "").
 ## Cada slot guarda só o `item_id` ("" = vazio) — os bônus são lidos do
 ## bloco `equip` do item em data/items.json via ItemDB, então rebalancear um
 ## item no JSON reflete na hora, inclusive em saves antigos.
@@ -32,18 +37,26 @@ class_name Equipment
 
 signal changed
 
-const SLOTS: Array[String] = ["weapon", "armor", "helmet", "shield"]
+## Ordem = ordem no save; slots novos sempre no fim (compatibilidade).
+const SLOTS: Array[String] = ["weapon", "armor", "helmet", "shield", "legs", "boots", "gloves", "shoulders", "belt"]
 const SLOT_NAMES := {
 	"weapon": "Arma",
 	"armor": "Armadura",
 	"helmet": "Elmo",
 	"shield": "Mão oposta",
+	"legs": "Calças",
+	"boots": "Botas",
+	"gloves": "Luvas",
+	"shoulders": "Ombros",
+	"belt": "Cinto",
 }
 
 # slot -> item_id ("" = vazio)
 var slots: Dictionary = {}
 # Magias dadas pelos focos na última troca (pra saber o que entrou/saiu).
 var _granted: Array[String] = []
+# v12: tipo da arma da mão principal na última troca (magias de arco).
+var _weapon_type := ""
 
 func _ready() -> void:
 	for s in SLOTS:
@@ -62,7 +75,8 @@ func can_equip(item_id: String) -> bool:
 ## v9 — skill que escala o item (id de Stats.SKILL_IDS):
 ##  - campo `skill` no bloco `equip` do items.json, se houver;
 ##  - v11: senão a `skill` do tipo (data/weapon_types.json);
-##  - senão: armadura/elmo/escudo → `defense`; arco (`ranged`) → `archery`;
+##  - senão: armadura/elmo/escudo e os slots v12 (calças, botas, luvas,
+##    ombros, cinto) → `defense`; arco (`ranged`) → `archery`;
 ##    cajado (poder mágico > ataque) → `elemental`; outra arma → `blades`.
 ## "" se não for equipável.
 static func item_skill(item_id: String) -> String:
@@ -349,6 +363,19 @@ func _on_equipment_changed(slot: String) -> void:
 	changed.emit()
 	EventBus.equipment_changed.emit(slot, get_item(slot))
 	_sync_granted_spells(true)
+	_check_weapon_type()
+
+## v12: o tipo da arma da mão principal mudou (ex.: arco ↔ espada)? A barra,
+## o seletor e a árvore redesenham (magias com `requires_weapon` aparecem ou
+## somem; o SpellCaster decide). Só no player.
+func _check_weapon_type() -> void:
+	var t := WeaponTypes.of_item(get_item("weapon"))
+	if t == _weapon_type:
+		return
+	_weapon_type = t
+	var holder := get_parent()
+	if holder != null and holder.is_in_group("player"):
+		EventBus.loadout_changed.emit()
 
 ## Focos: magia nova vai para um slot livre da barra (se `learn`); magia que
 ## saiu some da barra (sanitize_loadout). Só no player.
@@ -411,10 +438,14 @@ func deserialize(data: Dictionary) -> void:
 	_fix_hands_after_load()
 	# Barra já vem do save: as magias do foco só entram em known_spells.
 	_granted = granted_spells()
+	_weapon_type = WeaponTypes.of_item(get_item("weapon"))
 	_apply_defense()
 	changed.emit()
 	for s in SLOTS:
 		EventBus.equipment_changed.emit(s, get_item(s))
+	# v12: a barra redesenha com/sem as magias de arco.
+	if get_parent() != null and get_parent().is_in_group("player"):
+		EventBus.loadout_changed.emit()
 
 func _fix_hands_after_load() -> void:
 	var off := get_item("shield")
@@ -435,6 +466,7 @@ func clear() -> void:
 	for s in SLOTS:
 		slots[s] = ""
 	_granted.clear()
+	_weapon_type = ""
 	_apply_defense()
 	changed.emit()
 	# v7: avisa por slot (como deserialize) — o LegendaryRegistry recalcula

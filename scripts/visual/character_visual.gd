@@ -285,7 +285,14 @@ func _set_base(e: Dictionary) -> void:
 	_base_layers = e.get("layers", [])
 	_rebuild()
 
-const EQUIP_ORDER := ["armor", "helmet", "shield", "weapon"]
+## Ordem em que os slots pedem camadas (desempate de z igual). v12: os
+## slots novos — calças/botas antes da armadura; cinto, ombreiras e luvas
+## depois. O z de cada camada vem do manifesto da sheet (assets/chars/*.json):
+## base 0, calças 10, botas 11, armadura/túnica 12, cabelo 13, elmo 14;
+## esperado para os novos: cinto 15, luvas 16, ombreiras 17 (sobre a
+## armadura); armas/escudos 40 (frente) e -1 (atrás). Slot vazio usa
+## `slot_defaults[slot]` da classe (ex.: legs → plb_pants, boots → plb_boots).
+const EQUIP_ORDER := ["legs", "boots", "armor", "belt", "gloves", "shoulders", "helmet", "shield", "weapon"]
 
 func _rebuild() -> void:
 	if _rig == null or _base_layers.is_empty():
@@ -295,7 +302,16 @@ func _rebuild() -> void:
 		# v9 (T2): transmutado em mob = sem camadas de equipamento.
 		var item_id := "" if _morph_active and not _morph_mob.is_empty() else String(_equipped.get(slot, ""))
 		if native:
-			names.append_array(LpcAppearance.native_slot_layers(item_id, slot, _slot_defaults))
+			var sl: Array = LpcAppearance.native_slot_layers(item_id, slot, _slot_defaults)
+			# v12: item com camada própria tira a roupa padrão do slot (ex.:
+			# plb_pants), mesmo que ela esteja nas `layers` base da classe.
+			var defs: Variant = _slot_defaults.get(slot, [])
+			if defs is Array and sl != defs:
+				for d in defs:
+					names.erase(d)
+			for n in sl:
+				if not names.has(n):
+					names.append(n)
 		elif not item_id.is_empty():
 			names.append_array(LpcAppearance.item_layers(item_id, body_type))
 	var resolved := LpcAppearance.resolve(names, body_type)

@@ -17,7 +17,12 @@
 				{ "item_id": "hatchet", "weight": 0.7, "rare": true },
 				{ "item_id": "war_maul", "weight": 0.5, "rare": true },
 				{ "item_id": "apprentice_wand", "weight": 0.7, "rare": true },
-				{ "item_id": "apprentice_tome", "weight": 0.5, "rare": true }
+				{ "item_id": "apprentice_tome", "weight": 0.5, "rare": true },
+				{ "item_id": "cloth_pants", "weight": 0.5, "rare": true },
+				{ "item_id": "leather_boots", "weight": 0.5, "rare": true },
+				{ "item_id": "leather_gloves", "weight": 0.5, "rare": true },
+				{ "item_id": "leather_pauldrons", "weight": 0.5, "rare": true },
+				{ "item_id": "rope_belt", "weight": 0.5, "rare": true }
 			]
 		},
 		"2": {
@@ -39,7 +44,12 @@
 				{ "item_id": "ember_wand", "weight": 0.6, "rare": true },
 				{ "item_id": "frost_orb", "weight": 0.4, "rare": true },
 				{ "item_id": "ember_stone", "weight": 0.4, "rare": true },
-				{ "item_id": "ashigaru_katana", "weight": 0.15, "rare": true }
+				{ "item_id": "ashigaru_katana", "weight": 0.15, "rare": true },
+				{ "item_id": "leather_pants", "weight": 0.5, "rare": true },
+				{ "item_id": "iron_boots", "weight": 0.5, "rare": true },
+				{ "item_id": "iron_gauntlets", "weight": 0.5, "rare": true },
+				{ "item_id": "iron_pauldrons", "weight": 0.5, "rare": true },
+				{ "item_id": "leather_belt", "weight": 0.5, "rare": true }
 			]
 		},
 		"3": {
@@ -61,7 +71,17 @@
 				{ "item_id": "iron_warhammer", "weight": 0.5, "rare": true },
 				{ "item_id": "tower_shield", "weight": 0.5, "rare": true },
 				{ "item_id": "shadow_fang", "weight": 0.4, "rare": true },
-				{ "item_id": "ashigaru_katana", "weight": 0.2, "rare": true }
+				{ "item_id": "ashigaru_katana", "weight": 0.2, "rare": true },
+				{ "item_id": "leather_pants", "weight": 0.3, "rare": true },
+				{ "item_id": "iron_boots", "weight": 0.3, "rare": true },
+				{ "item_id": "iron_gauntlets", "weight": 0.3, "rare": true },
+				{ "item_id": "iron_pauldrons", "weight": 0.3, "rare": true },
+				{ "item_id": "leather_belt", "weight": 0.3, "rare": true },
+				{ "item_id": "plate_greaves", "weight": 0.25, "rare": true },
+				{ "item_id": "swift_boots", "weight": 0.25, "rare": true },
+				{ "item_id": "silk_gloves", "weight": 0.25, "rare": true },
+				{ "item_id": "arcane_mantle", "weight": 0.25, "rare": true },
+				{ "item_id": "warlord_belt", "weight": 0.25, "rare": true }
 			]
 		},
 		"4": {
@@ -85,7 +105,12 @@
 				{ "item_id": "necro_tome", "weight": 0.3, "rare": true },
 				{ "item_id": "sun_relic", "weight": 0.3, "rare": true },
 				{ "item_id": "bastion_shield", "weight": 0.3, "rare": true },
-				{ "item_id": "moonlit_katana", "weight": 0.08, "rare": true }
+				{ "item_id": "moonlit_katana", "weight": 0.08, "rare": true },
+				{ "item_id": "plate_greaves", "weight": 0.4, "rare": true },
+				{ "item_id": "swift_boots", "weight": 0.4, "rare": true },
+				{ "item_id": "silk_gloves", "weight": 0.4, "rare": true },
+				{ "item_id": "arcane_mantle", "weight": 0.4, "rare": true },
+				{ "item_id": "warlord_belt", "weight": 0.4, "rare": true }
 			]
 		},
 		"5": {
@@ -110,7 +135,12 @@
 				{ "item_id": "necro_tome", "weight": 0.8, "rare": true },
 				{ "item_id": "sun_relic", "weight": 0.8, "rare": true },
 				{ "item_id": "shadow_fang", "weight": 0.6, "rare": true },
-				{ "item_id": "moonlit_katana", "weight": 0.15, "rare": true }
+				{ "item_id": "moonlit_katana", "weight": 0.15, "rare": true },
+				{ "item_id": "plate_greaves", "weight": 0.6, "rare": true },
+				{ "item_id": "swift_boots", "weight": 0.6, "rare": true },
+				{ "item_id": "silk_gloves", "weight": 0.6, "rare": true },
+				{ "item_id": "arcane_mantle", "weight": 0.6, "rare": true },
+				{ "item_id": "warlord_belt", "weight": 0.6, "rare": true }
 			]
 		}
 	},
