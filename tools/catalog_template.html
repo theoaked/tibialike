@@ -1,0 +1,220 @@
+<title>Códice dos Reinos Partidos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra+SC&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* Layout: códice de jogo — faixa de título, abas como lombadas, tabela densa com linha que abre detalhes. */
+:root {
+  --bg: #1a1814; --panel: #221f1a; --raised: #2b2721; --line: #3a352c;
+  --ink: #ebe3d1; --muted: #a49a85; --accent: #d2a948; --accent-ink: #1a1814;
+  --c-common: #bcb5a6; --c-uncommon: #79c463; --c-rare: #64a3e8; --c-epic: #bb7cf0; --c-legendary: #f39a3a;
+  --display: "Almendra SC", "Palatino Linotype", Georgia, serif;
+  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #ecebe6; --panel: #f7f6f2; --raised: #e2e0d8; --line: #cfcbbf;
+  --ink: #24211b; --muted: #6b6455; --accent: #8a6516; --accent-ink: #f7f6f2;
+  --c-common: #6d6759; --c-uncommon: #3b8a2a; --c-rare: #2b6cb8; --c-epic: #8640c2; --c-legendary: #b8600c;
+  color-scheme: light; } }
+:root[data-theme="light"] {
+  --bg: #ecebe6; --panel: #f7f6f2; --raised: #e2e0d8; --line: #cfcbbf;
+  --ink: #24211b; --muted: #6b6455; --accent: #8a6516; --accent-ink: #f7f6f2;
+  --c-common: #6d6759; --c-uncommon: #3b8a2a; --c-rare: #2b6cb8; --c-epic: #8640c2; --c-legendary: #b8600c;
+  color-scheme: light; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); margin: 0; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+h1 { font: 400 clamp(26px, 4vw, 38px)/1.1 var(--display); margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 small { display: block; font: 500 13px/1.4 var(--body); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-top: 4px; }
+.counts { display: flex; gap: 18px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.counts b { color: var(--ink); font-size: 18px; display: block; font-weight: 700; }
+nav { display: flex; gap: 4px; margin: 18px 0 0; }
+nav button { font: 400 18px var(--display); color: var(--muted); background: transparent; border: 1px solid transparent; border-bottom: none; padding: 8px 18px 6px; border-radius: 6px 6px 0 0; cursor: pointer; }
+nav button[aria-selected="true"] { color: var(--ink); background: var(--panel); border-color: var(--line); }
+nav button:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 0 6px 6px 6px; padding: 14px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 12px; }
+.filters input, .filters select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 9px; min-width: 0; }
+.filters input[type="search"] { flex: 1 1 220px; }
+.filters .n { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 12px var(--body); letter-spacing: .04em; text-transform: uppercase; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 500 11px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--panel); }
+th[aria-sort="ascending"]::after { content: " ▲"; } th[aria-sort="descending"]::after { content: " ▼"; }
+td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr.row { cursor: pointer; } tr.row:hover td { background: var(--raised); }
+tr.open td { background: var(--raised); }
+.ic { width: 32px; height: 32px; image-rendering: pixelated; display: block; }
+.ic.none { background: var(--raised); border-radius: 4px; }
+.nm { font-weight: 700; }
+.r-common { color: var(--c-common); } .r-uncommon { color: var(--c-uncommon); } .r-rare { color: var(--c-rare); } .r-epic { color: var(--c-epic); } .r-legendary { color: var(--c-legendary); }
+.pill { display: inline-block; font: 500 11px var(--body); letter-spacing: .05em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 99px; padding: 0 7px; white-space: nowrap; }
+.sub { color: var(--muted); font-size: 13px; }
+.where { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; white-space: nowrap; }
+.tag b { font-weight: 700; color: var(--accent); }
+tr.detail td { padding: 10px 12px 14px 52px; }
+.det { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 28px; max-width: 1000px; }
+.det h4 { font: 500 11px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 3px; }
+.det p, .det ul { margin: 0; } .det ul { padding-left: 18px; }
+.lore { font-style: italic; color: var(--muted); }
+.bow { color: var(--accent); font-size: 12px; }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
+@media (max-width: 640px) { .hide-sm { display: none; } tr.detail td { padding-left: 12px; } }
+@media (prefers-reduced-motion: no-preference) { tr.row td { transition: background .12s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Códice dos Reinos Partidos<small>Itens e habilidades do jogo, gerados dos dados</small></h1>
+    <div class="counts" id="counts"></div>
+  </header>
+  <nav role="tablist">
+    <button role="tab" id="tab-itens" aria-selected="true" aria-controls="p-itens">Itens</button>
+    <button role="tab" id="tab-habilidades" aria-selected="false" aria-controls="p-habilidades">Habilidades</button>
+  </nav>
+
+  <section class="sheet" id="p-itens" role="tabpanel" aria-labelledby="tab-itens">
+    <div class="filters">
+      <input type="search" id="q-items" placeholder="Buscar por nome, atributo, local…" aria-label="Buscar itens">
+      <select id="f-cat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+      <select id="f-where" aria-label="Onde encontrar"><option value="">Qualquer origem</option></select>
+      <select id="f-biome" aria-label="Bioma"><option value="">Todos os biomas</option></select>
+      <span class="n" id="n-items"></span>
+    </div>
+    <div class="filters chips" id="f-rarity" aria-label="Raridade"></div>
+    <div class="tbl"><table id="t-items">
+      <thead><tr>
+        <th data-k="icon" aria-label="Ícone"></th><th data-k="name">Nome</th><th data-k="cat">Categoria</th>
+        <th data-k="power" class="hide-sm">Atributos</th><th data-k="rarity_order">Raridade</th>
+        <th data-k="value" class="hide-sm">Valor</th><th data-k="where_n">Onde encontrar</th>
+      </tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="sheet" id="p-habilidades" role="tabpanel" aria-labelledby="tab-habilidades" hidden>
+    <div class="filters">
+      <input type="search" id="q-spells" placeholder="Buscar por nome, ramo, skill…" aria-label="Buscar habilidades">
+      <select id="f-src" aria-label="Como obter"><option value="">Qualquer origem</option></select>
+      <select id="f-skill" aria-label="Skill"><option value="">Todas as skills</option></select>
+      <span class="n" id="n-spells"></span>
+    </div>
+    <div class="tbl"><table id="t-spells">
+      <thead><tr>
+        <th data-k="icon" aria-label="Ícone"></th><th data-k="name">Nome</th><th data-k="type">Tipo</th>
+        <th data-k="skill">Skill</th><th data-k="cost_n" class="hide-sm">Custo</th><th data-k="cd" class="hide-sm">Recarga</th>
+        <th data-k="src_n">Como obter</th>
+      </tr></thead><tbody></tbody></table></div>
+  </section>
+  <footer>Gerado por <code>tools/build_catalog.py</code> a partir de <code>data/</code>. Clique numa linha para ver os detalhes.</footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+DATA.items.forEach(r => { r.where_n = r.where.length; r.hay = [r.name, r.cat, r.type, r.skill, r.rarity_name, r.biome, r.desc, ...r.stats, ...r.effects, ...r.wt, ...r.spells, ...r.where.map(w => w.kind + " " + w.text + " " + (w.detail || ""))].join(" ").toLowerCase(); });
+DATA.spells.forEach(r => { r.src_n = r.src.length; r.hay = [r.name, r.type, r.skill, r.desc, ...r.src.map(s => s.kind + " " + s.text)].join(" ").toLowerCase(); });
+
+const counts = $("#counts");
+const nEquip = DATA.items.filter(r => r.equip).length;
+counts.innerHTML = `<span><b>${DATA.items.length}</b>itens</span><span><b>${nEquip}</b>equipáveis</span><span><b>${DATA.spells.length}</b>habilidades</span>`;
+
+function opts(sel, values) { [...new Set(values)].sort((a, b) => a.localeCompare(b, "pt")).forEach(v => sel.add(new Option(v, v))); }
+opts($("#f-cat"), DATA.items.map(r => r.cat));
+opts($("#f-where"), DATA.items.flatMap(r => r.where.map(w => w.kind)).concat(["Nenhuma"]));
+opts($("#f-biome"), DATA.items.map(r => r.biome).filter(Boolean));
+opts($("#f-src"), DATA.spells.flatMap(r => r.src.map(s => s.kind)));
+opts($("#f-skill"), DATA.spells.map(r => r.skill));
+const RAR = [["common", "Comum"], ["uncommon", "Incomum"], ["rare", "Raro"], ["epic", "Épico"], ["legendary", "Lendário"]].filter(([k]) => DATA.items.some(r => r.rarity === k));
+const rarOn = new Set();
+RAR.forEach(([k, n]) => { const b = document.createElement("button"); b.className = "chip"; b.textContent = n; b.setAttribute("aria-pressed", "false"); b.onclick = () => { rarOn.has(k) ? rarOn.delete(k) : rarOn.add(k); b.setAttribute("aria-pressed", rarOn.has(k)); renderItems(); }; $("#f-rarity").append(b); });
+
+const sortState = {items: {k: null, dir: 1}, spells: {k: null, dir: 1}};
+const openRows = new Set();
+function sorted(rows, st) {
+  if (!st.k) return rows;
+  return [...rows].sort((a, b) => { const x = a[st.k], y = b[st.k]; return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "pt")) * st.dir; });
+}
+function iconCell(src) { return src ? `<img class="ic" src="${src}" alt="">` : `<span class="ic none"></span>`; }
+
+function renderItems() {
+  const q = $("#q-items").value.trim().toLowerCase(), cat = $("#f-cat").value, wh = $("#f-where").value, bi = $("#f-biome").value;
+  const rows = sorted(DATA.items.filter(r => (!q || q.split(/\s+/).every(t => r.hay.includes(t))) && (!cat || r.cat === cat)
+    && (!wh || (wh === "Nenhuma" ? r.where.length === 0 : r.where.some(w => w.kind === wh))) && (!bi || r.biome === bi) && (!rarOn.size || rarOn.has(r.rarity))), sortState.items);
+  $("#n-items").textContent = `${rows.length} de ${DATA.items.length}`;
+  const tb = $("#t-items tbody");
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="7" class="empty">Nenhum item com esses filtros. Limpe a busca ou escolha outra categoria.</td></tr>`; return; }
+  tb.innerHTML = rows.map(r => {
+    const kinds = [...new Set(r.where.map(w => w.kind))];
+    const main = `<tr class="row${openRows.has(r.id) ? " open" : ""}" data-id="${r.id}" tabindex="0">
+      <td>${iconCell(r.icon)}</td>
+      <td><span class="nm r-${r.rarity}">${esc(r.name)}</span><div class="sub">${esc(r.type)}${r.skill ? " · " + esc(r.skill) : ""}${r.biome ? " · " + esc(r.biome) : ""}</div></td>
+      <td>${esc(r.cat)}</td>
+      <td class="hide-sm sub">${esc(r.stats.slice(0, 3).join(" · ")) || "—"}</td>
+      <td><span class="pill r-${r.rarity}">${r.rarity_name}</span></td>
+      <td class="hide-sm">${r.value}</td>
+      <td><div class="where">${kinds.map(k => `<span class="tag"><b>${esc(k)}</b> ${r.where.filter(w => w.kind === k).length}</span>`).join("") || '<span class="sub">—</span>'}</div></td></tr>`;
+    if (!openRows.has(r.id)) return main;
+    const li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p class='sub'>—</p>";
+    return main + `<tr class="detail"><td colspan="7"><div class="det">
+      <div><h4>Descrição</h4><p>${esc(r.desc) || "—"}</p>${r.lore ? `<p class="lore">${esc(r.lore)}</p>` : ""}</div>
+      <div><h4>Atributos</h4>${li(r.stats.concat(r.wt))}${r.effects.length ? `<h4 style="margin-top:8px">Efeitos</h4>${li(r.effects)}` : ""}${r.spells.length ? `<h4 style="margin-top:8px">Dá as habilidades</h4>${li(r.spells)}` : ""}</div>
+      <div><h4>Onde encontrar</h4>${r.where.length ? `<ul>${r.where.map(w => `<li><b>${esc(w.kind)}:</b> ${esc(w.text)}${w.detail ? `<div class="sub">${esc(w.detail)}</div>` : ""}</li>`).join("")}</ul>` : "<p class='sub'>Não aparece em loja, baú ou saque.</p>"}</div>
+    </div></td></tr>`;
+  }).join("");
+}
+
+function renderSpells() {
+  const q = $("#q-spells").value.trim().toLowerCase(), src = $("#f-src").value, sk = $("#f-skill").value;
+  const rows = sorted(DATA.spells.filter(r => (!q || q.split(/\s+/).every(t => r.hay.includes(t))) && (!src || r.src.some(s => s.kind === src)) && (!sk || r.skill === sk)), sortState.spells);
+  $("#n-spells").textContent = `${rows.length} de ${DATA.spells.length}`;
+  const tb = $("#t-spells tbody");
+  if (!rows.length) { tb.innerHTML = `<tr><td colspan="7" class="empty">Nenhuma habilidade com esses filtros.</td></tr>`; return; }
+  tb.innerHTML = rows.map(r => {
+    const main = `<tr class="row${openRows.has("s:" + r.id) ? " open" : ""}" data-id="s:${r.id}" tabindex="0">
+      <td>${iconCell(r.icon)}</td>
+      <td><span class="nm">${esc(r.name)}</span>${r.bow ? ' <span class="bow">· exige arco</span>' : ""}</td>
+      <td>${esc(r.type)}</td><td>${esc(r.skill)}</td>
+      <td class="hide-sm">${esc(r.cost)}</td><td class="hide-sm">${r.cd ? String(r.cd).replace(".", ",") + " s" : "—"}</td>
+      <td><div class="where">${r.src.map(s => `<span class="tag"><b>${esc(s.kind)}</b> ${esc(s.text)}</span>`).join("") || '<span class="sub">sem fonte no jogo</span>'}</div></td></tr>`;
+    if (!openRows.has("s:" + r.id)) return main;
+    return main + `<tr class="detail"><td colspan="7"><div class="det">
+      <div><h4>Descrição</h4><p>${esc(r.desc) || "—"}</p></div>
+      <div><h4>Como obter</h4>${r.src.length ? `<ul>${r.src.map(s => `<li><b>${esc(s.kind)}:</b> ${esc(s.text)}${s.detail ? `<div class="sub">${esc(s.detail)}</div>` : ""}</li>`).join("")}</ul>` : "<p class='sub'>Nenhum ramo, foco ou ataque básico dá esta habilidade.</p>"}</div>
+    </div></td></tr>`;
+  }).join("");
+}
+
+function bindTable(id, key, render) {
+  const t = $(id);
+  t.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => {
+    const k = th.dataset.k; if (k === "icon") return;
+    const st = sortState[key]; st.dir = st.k === k ? -st.dir : 1; st.k = k;
+    t.querySelectorAll("th").forEach(h => h.removeAttribute("aria-sort"));
+    th.setAttribute("aria-sort", st.dir > 0 ? "ascending" : "descending"); render();
+  });
+  const toggle = tr => { const id = tr.dataset.id; openRows.has(id) ? openRows.delete(id) : openRows.add(id); render(); };
+  t.tBodies[0].addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) toggle(tr); });
+  t.tBodies[0].addEventListener("keydown", e => { const tr = e.target.closest("tr.row"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(tr); } });
+}
+bindTable("#t-items", "items", renderItems); bindTable("#t-spells", "spells", renderSpells);
+["#q-items", "#f-cat", "#f-where", "#f-biome"].forEach(s => $(s).addEventListener("input", renderItems));
+["#q-spells", "#f-src", "#f-skill"].forEach(s => $(s).addEventListener("input", renderSpells));
+
+function show(tab) {
+  const items = tab !== "habilidades";
+  $("#tab-itens").setAttribute("aria-selected", items); $("#tab-habilidades").setAttribute("aria-selected", !items);
+  $("#p-itens").hidden = !items; $("#p-habilidades").hidden = items;
+}
+$("#tab-itens").onclick = () => { show("itens"); history.replaceState(null, "", "#itens"); };
+$("#tab-habilidades").onclick = () => { show("habilidades"); history.replaceState(null, "", "#habilidades"); };
+show(location.hash === "#habilidades" ? "habilidades" : "itens");
+renderItems(); renderSpells();
+</script>

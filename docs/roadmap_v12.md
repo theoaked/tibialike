@@ -159,3 +159,12 @@ Meta: **muitos itens novos**, em todos os slots e tipos de arma.
   `loot_tiers.json` (entradas com `biome`).
 
 (resto preenchido na integração)
+
+### Fase 3 — catálogo (coordenador)
+
+`python tools/build_catalog.py` gera `docs/catalogo.html` (template em
+`tools/catalog_template.html`): abas Itens e Habilidades, busca, filtros
+(categoria, origem, bioma, raridade; origem e skill nas habilidades),
+colunas ordenáveis e detalhes por linha. 351 itens e 85 habilidades na
+integração; publicado como página privada no claude.ai. Rodar de novo
+sempre que os dados mudarem.
