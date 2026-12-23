@@ -168,7 +168,7 @@ func _check_archetypes() -> void:
 		"sorcerer": {"elemental": 5, "shadow": 4, "nature": 1},
 		"warrior": {"blades": 4, "heavy": 4, "defense": 2},
 		"knight": {"defense": 5, "blades": 4, "heavy": 1},
-		"paladin": {"archery": 4, "holy": 4, "defense": 2},
+		"paladin": {"holy": 4, "heavy": 4, "defense": 2},  # v14: martelo, escudo e luz
 		"barbarian": {"heavy": 5, "unarmed": 3, "defense": 2},
 		"monk": {"unarmed": 5, "holy": 2, "stealth": 3},
 		"druid": {"nature": 5, "elemental": 4, "holy": 1},
@@ -179,8 +179,12 @@ func _check_archetypes() -> void:
 		var got: String = db.closest_archetype(typical[a])
 		_check(got == a, "distribuição típica de %s → %s" % [a, got])
 	var save_s: Script = load("res://scripts/globals/save_system.gd")
+	# v14: o paladino virou martelo/escudo/luz; o paladino antigo (arco) é
+	# convertido em Arquearia/Sagrada/Defesa e agora se parece mais com o
+	# arqueiro (o arquétipo é só o nome; as skills do save não mudam).
+	var legacy_name := {"knight": "knight", "mage": "mage", "paladin": "archer"}
 	for cls in ["knight", "mage", "paladin"]:
-		_check(db.closest_archetype(save_s.LEGACY_CLASS_SKILLS[cls]) == cls, "classe antiga %s mantém o nome" % cls)
+		_check(db.closest_archetype(save_s.LEGACY_CLASS_SKILLS[cls]) == legacy_name[cls], "classe antiga %s → %s" % [cls, legacy_name[cls]])
 
 # --- criação -----------------------------------------------------------------
 
@@ -241,7 +245,7 @@ func _check_creation() -> void:
 	k = db.starting_kit(db.archetype_profile("knight"))
 	_check(k["equipment"].get("weapon") == "rusty_sword" and k["equipment"].get("shield") == "wooden_shield", "cavaleiro: espada + escudo")
 	k = db.starting_kit(db.archetype_profile("monk"))
-	_check(not (k["equipment"] as Dictionary).has("weapon") and k["primary"] == "melee_strike", "monge: punhos")
+	_check(not (k["equipment"] as Dictionary).has("weapon") and k["primary"] == "punch", "monge: punhos (v14: Soco)")
 
 # --- níveis, pontos e teto -----------------------------------------------------
 
@@ -491,7 +495,9 @@ func _check_migration(cls: String) -> void:
 	_check(not some_spell.is_empty() and not caster.loadout.has(some_spell), "%s: magia de talento saiu da barra" % cls)
 	_check(caster.loadout.has("heal_self"), "%s: Cura (base) continua na barra" % cls)
 	_check(caster.get_primary() == primary, "%s: ataque padrão mantido (%s)" % [cls, caster.get_primary()])
-	_check(_g("GameState").player_class == cls, "%s: arquétipo = %s" % [cls, _g("GameState").player_class])
+	# v14: paladino antigo (arco, Arquearia/Sagrada/Defesa) agora se parece com o arqueiro.
+	var want_arch: String = "archer" if cls == "paladin" else cls
+	_check(_g("GameState").player_class == want_arch, "%s: arquétipo = %s" % [cls, _g("GameState").player_class])
 	_check(_g("GameState").appearance.get("hair") == "ruivo", "%s: aparência mantida" % cls)
 	_check(_g("SaveSystem").save_game(), "%s: salva de novo" % cls)
 	var again: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))

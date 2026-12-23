@@ -1,5 +1,5 @@
 {
-	"_doc": "v9 — personagem sem classe. Só existe a base `adventurer` (stats de nível 1, crescimento por nível, golpe, kit por skill). O que diferencia um personagem são as skills (Stats.SKILL_IDS): cada ponto soma vida/mana/vigor (Stats.SKILL_GROWTH) e multiplica o dano/efeito do que a skill afeta. A 'classe' mostrada é o arquétipo mais parecido (data/archetypes.json), só informativo. `skill_kits`: kit inicial pelas 2 skills mais altas da criação — a mais alta dá `main` + `extra`, a segunda só `extra` (slots ainda vazios). `main` = arma, ataque padrão e magias da barra; `extra` = peças de armadura/escudo/elmo e itens. As knight/mage/paladin antigas viraram arquétipos; a migração do save (v3 → v4) converte a classe em pontos de skill (SaveSystem.LEGACY_CLASS_SKILLS).",
+	"_doc": "v9 — personagem sem classe. Só existe a base `adventurer` (stats de nível 1, crescimento por nível, golpe, kit por skill). O que diferencia um personagem são as skills (Stats.SKILL_IDS): cada ponto soma vida/mana/vigor (Stats.SKILL_GROWTH) e multiplica o dano/efeito do que a skill afeta. A 'classe' mostrada é o arquétipo mais parecido (data/archetypes.json), só informativo. `skill_kits`: kit inicial pelas 2 skills mais altas da criação — a mais alta dá `main` + `extra`, a segunda só `extra` (slots ainda vazios). `main` = arma, ataque padrão e magias da barra; `extra` = peças de armadura/escudo/elmo e itens. As knight/mage/paladin antigas viraram arquétipos; a migração do save (v3 → v4) converte a classe em pontos de skill (SaveSystem.LEGACY_CLASS_SKILLS). v14: o Soco (`punch`, ataque básico) é de todo personagem e é o ataque padrão do kit `unarmed`; um arquétipo pode ter `kit` próprio em data/archetypes.json (ex.: paladino), que troca o `main` quando ele é o arquétipo mais parecido (PlayerClassDB.starting_kit).",
 	"adventurer": {
 		"name": "Aventureiro",
 		"description": "Personagem sem classe: as skills definem o estilo.",
@@ -37,7 +37,7 @@
 				"extra": {"equipment": {"armor": "leather_armor"}, "items": [{"item_id": "stamina_potion", "count": 1}]}
 			},
 			"unarmed": {
-				"main": {"weapon": "", "primary": "melee_strike", "spells": []},
+				"main": {"weapon": "", "primary": "punch", "spells": []},
 				"extra": {"equipment": {"armor": "leather_armor"}, "items": [{"item_id": "stamina_potion", "count": 2}]}
 			},
 			"defense": {

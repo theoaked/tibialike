@@ -118,11 +118,15 @@ const MAX_COST_REDUCTION := 0.6
 ##  - move_speed_pct (lido pelo player)
 ##  - damage_reduction_pct (v7, lendários: 0.1 = -10% do dano recebido,
 ##    depois da defesa; teto MAX_DAMAGE_REDUCTION)
+##  - punch_damage_pct (v14: dano do Soco e das ativas de monge, somado
+##    ao multiplicador como os outros `_damage_pct`) / punch_speed_pct
+##    (v14: recarga do Soco ÷ (1 + valor)) — ver scripts/combat/punch.gd
 const MODIFIER_KEYS := [
 	"melee_damage_pct", "ranged_damage_pct", "magic_damage_pct", "crit_chance",
 	"defense", "max_hp", "max_mana", "max_stamina",
 	"hp_regen", "mana_regen", "stamina_regen",
 	"cost_reduction_pct", "move_speed_pct", "damage_reduction_pct",
+	"punch_damage_pct", "punch_speed_pct",
 ]
 ## Teto da redução de dano por modificador (nunca imortal).
 const MAX_DAMAGE_REDUCTION := 0.6
@@ -411,8 +415,10 @@ func xp_to_next_level() -> int:
 ## `allow_crit = false` dá o valor sem sortear crítico (UI/testes).
 ## v11 — crítico por arma (golpe corpo a corpo): `crit_bonus` soma à chance
 ## e `crit_mult` > 0 troca o multiplicador (katana ×2,25); 0 = CRIT_MULTIPLIER.
+## v14: `bonus_pct` soma ao multiplicador como um `_damage_pct` a mais (o
+## Soco passa `punch_damage_pct`).
 func compute_damage(base: int, track: String, allow_crit: bool = true, skill_id: Variant = "",
-		crit_bonus: float = 0.0, crit_mult: float = 0.0) -> int:
+		crit_bonus: float = 0.0, crit_mult: float = 0.0, bonus_pct: float = 0.0) -> int:
 	var trk := track
 	if SKILL_INFO.has(track):
 		trk = String(SKILL_INFO[track]["track"])
@@ -421,7 +427,7 @@ func compute_damage(base: int, track: String, allow_crit: bool = true, skill_id:
 	# compute_damage(base, track) × skill_mult(skill)) — evita escala dupla.
 	var explicit := SKILL_INFO.has(track) or (skill_id is Array and not (skill_id as Array).is_empty()) \
 		or (skill_id is String and not String(skill_id).is_empty())
-	var mult := 1.0 + get_mod(trk + "_damage_pct")
+	var mult := 1.0 + get_mod(trk + "_damage_pct") + bonus_pct
 	if explicit:
 		var sk := resolve_skill(skill_id, track)
 		mult += (skill_mult(sk) - 1.0) + get_mod(sk + "_damage_pct")

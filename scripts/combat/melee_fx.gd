@@ -31,7 +31,11 @@ func _ready() -> void:
 	z_index = 1
 	_base_color = arc_color
 
-func play(direction: Vector2) -> void:
+## `sweep` (v14, dual wield): 0 = alterna o sentido a cada golpe (padrão);
+## -1 = começa do lado DIREITO de quem golpeia (mão principal), +1 = do lado
+## esquerdo (mão oposta). O lado direito de quem mira `direction` fica em
+## `direction` girado +90° (tela, y para baixo).
+func play(direction: Vector2, sweep: int = 0) -> void:
 	if direction.length() < 0.001:
 		return
 	# Player na grade (v4): o golpe acerta o tile mirado + os 2 vizinhos
@@ -42,7 +46,7 @@ func play(direction: Vector2) -> void:
 	rotation = direction.angle()
 	var el := ItemEffects.attack_color(get_parent())
 	arc_color = Color(el.r, el.g, el.b, 0.95) if el.a > 0.0 else _base_color
-	_flip = not _flip
+	_flip = sweep < 0 if sweep != 0 else not _flip
 	visible = true
 	_alpha = 1.0
 	_progress = 0.0

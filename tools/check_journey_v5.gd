@@ -184,7 +184,9 @@ func _journey(cls: String) -> void:
 		"knight": ["iron_helmet", "plate_armor", "iron_sword", "iron_shield"],
 		# v9: o kit do paladino (Arquearia+Defesa) já traz o escudo de madeira.
 		# v11: arco é de 2 mãos — escudo não entra junto (check_weapons_v11).
-		"paladin": ["leather_cap", "ranger_mail", "elven_bow"],
+		# v14: o paladino começa com martelo, escudo e o gorro de couro (kit
+		# Sagrada): o elmo trocado é o de ferro.
+		"paladin": ["iron_helmet", "ranger_mail", "elven_bow"],
 		"mage": ["wizard_hat", "mage_robe", "arcane_staff"],
 	}
 	for it in swaps[cls]:

@@ -163,10 +163,18 @@ func set_motion(velocity: Vector2) -> void:
 		_row = _row_for(velocity)
 
 ## Golpe corpo a corpo (slash; cajados usam thrust — `attack_anim` do item).
-func play_attack(dir: Vector2) -> void:
+## v14 (W) — dual wield: `hand` = "main" | "off" (o player alterna as mãos a
+## cada golpe, ver `Player._try_attack`); "" = golpe de uma arma (o antigo).
+## `duration` (s, recarga do golpe) acelera o golpe do dual wield para caber
+## na recarga, sincronizado com o dano. Ver "Dual wield" mais abaixo.
+func play_attack(dir: Vector2, hand: String = "", duration: float = 0.0) -> void:
 	_start_action(_attack_anim(), dir)
+	if hand == "main" or hand == "off":
+		_setup_dual_strike(hand, duration)
+	else:
+		attack_style = "single"
 	if not _has_lpc:
-		_lunge(dir, 6.0, 0.18)
+		_lunge(dir, 6.0 if hand != "off" else 4.0, 0.18)
 
 ## Conjuração (spellcast).
 func play_cast(dir: Vector2) -> void:
@@ -201,6 +209,7 @@ func play_death() -> void:
 		return
 	_dead = true
 	_moving = false
+	_clear_dual()
 	if _flash_tween:
 		_flash_tween.kill()
 	_rig.modulate = Color.WHITE
@@ -318,6 +327,7 @@ func _rebuild() -> void:
 	var resolved := LpcAppearance.resolve(names, body_type)
 	if resolved.is_empty():
 		return
+	var alt_tex := _dual_alt_textures()
 	# Pé da PRIMEIRA parte pedida (corpo base), não da de menor z: no paper
 	# doll native a camada de trás da arma (z -1) vem antes do corpo.
 	var foot := LPC_FOOT
@@ -337,7 +347,10 @@ func _rebuild() -> void:
 		if kind == "npc" and s.material == null:
 			s.material = preload("res://assets/shaders/npc_light.tres")
 		_rig.add_child(s)
-		_layers.append({"sprite": s, "anims": l["anims"], "part": l["part"], "texture": l["texture"]})
+		var layer := {"sprite": s, "anims": l["anims"], "part": l["part"], "texture": l["texture"], "tex": s.texture}
+		if alt_tex.has(String(l["texture"])):
+			layer["alt"] = load(alt_tex[String(l["texture"])])
+		_layers.append(layer)
 	_has_lpc = true
 	_rig.scale = Vector2(lpc_scale, lpc_scale)
 	_rig_origin = Vector2(0, roundf(_foot_y - foot * lpc_scale))
@@ -440,6 +453,7 @@ func _has_weapon_anim(anim: String) -> bool:
 func _start_action(anim: String, dir: Vector2) -> void:
 	if _dead:
 		return
+	_clear_dual()
 	if dir.length() > 0.001:
 		_row = _row_for(dir)
 	if not _has_lpc:
@@ -494,8 +508,8 @@ func _tick_lpc(delta: float) -> void:
 		_apply_frame()
 		return
 	_frame_time += delta
-	var fstep := 1.0 / float(FPS.get(_action, 12.0))
-	var frames := _frame_count(_action)
+	var fstep := 1.0 / (_action_fps if _action_fps > 0.0 else float(FPS.get(_action, 12.0)))
+	var frames := _seq.size() if not _seq.is_empty() else _frame_count(_action)
 	while _frame_time >= fstep:
 		_frame_time -= fstep
 		_frame += 1
@@ -506,6 +520,7 @@ func _tick_lpc(delta: float) -> void:
 			_action = ""
 			_anim = "walk"
 			_frame = 0
+			_clear_dual()
 	_apply_frame()
 
 func _frame_count(anim: String) -> int:
@@ -527,12 +542,19 @@ func _apply_frame() -> void:
 		var anims: Dictionary = l["anims"]
 		var info: Array = []
 		var col := _frame
+		if not _seq.is_empty() and _anim == _action:
+			col = int(_seq[clampi(_frame, 0, _seq.size() - 1)])
 		var row := _row
 		if anims.has(_anim):
 			info = anims[_anim]
 		elif _anim != "hurt" and anims.has("walk"):
 			info = anims["walk"]
 			col = 0
+		# v14 (W): golpe da mão oposta — quadro espelhado e/ou armas trocadas.
+		s.flip_h = _mirror
+		var tex: Texture2D = l["alt"] if _swap and l.has("alt") else l.get("tex", s.texture)
+		if s.texture != tex:
+			s.texture = tex
 		if info.is_empty():
 			s.visible = false
 			continue
@@ -601,6 +623,105 @@ func _npc_look(delta: float) -> void:
 
 func _emit_death() -> void:
 	death_finished.emit()
+
+# ---------------------------------------------------------------------------
+# Dual wield (v14, Agente W)
+# ---------------------------------------------------------------------------
+# Faca nas duas mãos: o player alterna as mãos a cada golpe e chama
+# `play_attack(dir, "main"|"off", recarga)`. Tudo é composição dos quadros do
+# `slash` que já existem (0 gerações):
+#  - **mão principal**: o slash de sempre (braço direito);
+#  - **mão oposta, de frente/de costas** (sul/norte): o slash ESPELHADO
+#    (flip_h em todas as camadas) — quem golpeia passa a ser o braço
+#    esquerdo — com as armas TROCADAS de mão (a camada da mão principal
+#    mostra a arte da faca da oposta e vice-versa), então é a faca da mão
+#    oposta que descreve o arco;
+#  - **mão oposta, de lado** (leste/oeste): espelhar não muda nada (a linha
+#    oeste já é o leste espelhado), então vira uma ESTOCADA rápida — quadros
+#    `DUAL_SIDE_SEQ` do slash (do peito direto para o braço estendido, sem o
+#    golpe por cima da cabeça) — com as armas trocadas.
+# O golpe acelera para caber na recarga (`duration`), entre `FPS.slash` e
+# `DUAL_MAX_FPS`. O arco do MeleeFX varre do lado da mão que golpeia
+# (`MeleeFX.play(dir, sweep)`, chamado pelo player).
+
+const DUAL_MAX_FPS := 30.0
+## Quadros do slash usados na estocada de lado da mão oposta.
+const DUAL_SIDE_SEQ := [0, 3, 3, 4, 5, 7]
+
+## Último golpe melee: "single" (uma arma) | "dual_main" | "dual_off".
+var attack_style := ""
+var _mirror := false     # quadros espelhados (mão oposta de frente/costas)
+var _swap := false       # armas trocadas de mão (arte da oposta na mão que golpeia)
+var _seq: Array = []     # ordem dos quadros da ação ([] = 0..n-1)
+var _action_fps := 0.0   # quadros/s da ação (0 = FPS[ação])
+
+## Está com faca nas duas mãos (pelo equipamento que o Visual recebeu)?
+func is_dual_wielding() -> bool:
+	var w := String(_equipped.get("weapon", ""))
+	var off := String(_equipped.get("shield", ""))
+	return not w.is_empty() and not off.is_empty() and WeaponTypes.can_offhand(w) and WeaponTypes.can_offhand(off)
+
+## Estado do golpe para checagens: {style, mirror, swap, seq, fps, frames}.
+func dual_state() -> Dictionary:
+	return {"style": attack_style, "mirror": _mirror, "swap": _swap, "seq": _seq.duplicate(),
+		"fps": _action_fps, "frames": _seq.size() if not _seq.is_empty() else _frame_count(_action)}
+
+## Quantas camadas têm a arte trocada para o golpe da mão oposta.
+func dual_swap_layers() -> int:
+	var n := 0
+	for l: Dictionary in _layers:
+		if l.has("alt"):
+			n += 1
+	return n
+
+func _setup_dual_strike(hand: String, duration: float) -> void:
+	attack_style = "dual_" + hand
+	if not _has_lpc or _dead:
+		return
+	if hand == "off":
+		_swap = true
+		if _row == ROW_LEFT or _row == ROW_RIGHT:
+			_seq = DUAL_SIDE_SEQ.duplicate()
+		else:
+			_mirror = true
+	var frames := _seq.size() if not _seq.is_empty() else _frame_count(_action)
+	var base_fps := float(FPS.get(_action, 12.0))
+	_action_fps = base_fps
+	if duration > 0.0:
+		_action_fps = clampf(float(frames) / duration, base_fps, DUAL_MAX_FPS)
+	_apply_frame()
+
+func _clear_dual() -> void:
+	_mirror = false
+	_swap = false
+	_seq = []
+	_action_fps = 0.0
+
+## Texturas trocadas do dual wield: textura da camada normal -> textura da
+## mesma camada com o item da outra mão (faca da oposta desenhada na mão
+## principal e vice-versa). Pareia camada a camada pelo z (frente/atrás);
+## se as sheets não batem (item sem `pl`/`pl_off`, atlas diferente), não
+## troca aquele par — o golpe continua espelhado, só sem a troca de arte.
+func _dual_alt_textures() -> Dictionary:
+	var out := {}
+	if not native or (_morph_active and not _morph_mob.is_empty()) or not is_dual_wielding():
+		return out
+	var w := String(_equipped["weapon"])
+	var off := String(_equipped["shield"])
+	if w == off:
+		return out
+	_pair_alt(out, LpcAppearance.native_slot_layers(w, "weapon", {}), LpcAppearance.native_slot_layers(off, "weapon", {}))
+	_pair_alt(out, LpcAppearance.native_slot_layers(off, "shield", {}), LpcAppearance.native_slot_layers(w, "shield", {}))
+	return out
+
+func _pair_alt(out: Dictionary, normal: Array, alt: Array) -> void:
+	var a := LpcAppearance.resolve(normal, body_type)
+	var b := LpcAppearance.resolve(alt, body_type)
+	if a.size() != b.size():
+		return
+	for i in a.size():
+		if int(a[i]["z"]) == int(b[i]["z"]) and a[i]["anims"] == b[i]["anims"]:
+			out[String(a[i]["texture"])] = String(b[i]["texture"])
 
 # ---------------------------------------------------------------------------
 # Transmutação (v9, Agente T2 — scripts/abilities/transmutation.gd)

@@ -73,7 +73,7 @@ const MIN_COOLDOWN_MULT := 0.5
 ## dicionário): dano, cura, dano por segundo, vida de invocação, frações de
 ## dano/cura (com teto 1.0) e enfraquecimento.
 const POWER_KEYS := ["damage", "amount", "dps", "flat", "hot", "hp", "mana_flat"]
-const POWER_FRACTION_KEYS := ["pct", "heal_pct", "weaken", "weaken_pct", "bonus_pct"]
+const POWER_FRACTION_KEYS := ["pct", "heal_pct", "weaken", "weaken_pct", "bonus_pct", "punch_pct"]
 ## Blocos de modificador (buff/forma): valores positivos escalam com o poder.
 const BUFF_BLOCKS := ["buff", "self_buff", "party_buff", "mods"]
 ## Durações escaladas por `duration_pct`.
@@ -335,6 +335,9 @@ static func scale_spell(spell: Dictionary, m: Dictionary) -> Dictionary:
 	var out: Dictionary = _scale_dict(spell, float(m.get("power", 1.0)), float(m.get("duration", 1.0)), false)
 	if out.has("cooldown"):
 		out["cooldown"] = float(out["cooldown"]) * float(m.get("cooldown", 1.0))
+	# Poder do rank para quem calcula o dano fora das chaves acima (ex.: as
+	# ativas de monge com `punch_base` — ability_util.damage multiplica).
+	out["rank_power"] = float(m.get("power", 1.0))
 	return out
 
 static func _scale_dict(d: Dictionary, power: float, duration: float, buff_block: bool) -> Dictionary:
@@ -619,6 +622,9 @@ const EFFECT_LABELS := {
 	"backstab_pct": "dano pelas costas",
 	"blink_range": "tile de alcance do piscar",
 	"counter_pct": "dano do contra-ataque",
+	# v14 — Soco (G): dano do Soco e das ativas de monge; recarga do Soco
+	"punch_damage_pct": "dano do Soco e das ativas de monge",
+	"punch_speed_pct": "velocidade do Soco",
 	# v9 — ramos mágicos (T2)
 	"summon_power": "força das invocações",
 	"summon_limit": "invocação simultânea",

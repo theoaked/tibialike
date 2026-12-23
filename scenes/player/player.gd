@@ -30,7 +30,8 @@ extends CharacterBody2D
 ##
 ## v8 — ATAQUE PADRÃO: segurar `attack` dispara o ataque padrão do
 ## SpellCaster (`spell_caster.get_primary()`, trocável na barra/AttackPicker):
-## Golpe (melee, `_try_attack`), Flecha Simples, Faísca do Vento ou qualquer
+## Golpe (melee, `_try_attack`), Soco (v14, `_try_punch`), Flecha Simples,
+## Faísca do Vento ou qualquer
 ## magia conhecida. Ver `_primary_attack`.
 ##
 ## v8 — TRAVAR MIRA (`target_lock`: Tab / L3): trava no inimigo vivo mais
@@ -67,6 +68,8 @@ const TargetMarkerScript := preload("res://scripts/combat/target_marker.gd")
 const AttackPickerScript := preload("res://scenes/ui/attack_picker.gd")
 ## v11: atordoar do martelo de batalha (mesmo efeito das habilidades).
 const AbilityUtil := preload("res://scripts/abilities/ability_util.gd")
+## v14: Soco (ataque padrão básico, dano dos punhos — ver punch.gd).
+const Punch := preload("res://scripts/combat/punch.gd")
 
 const UI_SCENES := {
 	"LootPanel": "res://scenes/ui/loot_panel.tscn",
@@ -546,7 +549,10 @@ func _on_screen(n: Node2D) -> bool:
 func _primary_attack() -> void:
 	if spell_caster.primary_is_melee():
 		if _attack_cd <= 0.0:
-			_try_attack()
+			if Punch.is_punch(spell_caster.get_primary()):
+				_try_punch()
+			else:
+				_try_attack()
 	else:
 		spell_caster.cast_primary()
 
@@ -570,8 +576,15 @@ func _try_attack() -> void:
 	# FX visual: arco na direção da mira — feedback do swing mesmo se não
 	# acertar nada.
 	var dir := get_aim_direction()
-	melee_fx.play(dir)
-	_visual_call("play_attack", [dir])
+	# v14 (W): no dual wield o golpe tem animação própria por mão (a da
+	# oposta espelha/troca as facas — CharacterVisual "Dual wield"), cabe na
+	# recarga e o arco do MeleeFX sai do lado da mão que golpeia.
+	if bool(prof["dual"]):
+		melee_fx.play(dir, -1 if hand == "main" else 1)
+		_visual_call("play_attack", [dir, hand, cd])
+	else:
+		melee_fx.play(dir)
+		_visual_call("play_attack", [dir])
 	var hit_any := false
 	var cells := melee_cells(dir)
 	for body in get_tree().get_nodes_in_group("enemy"):
@@ -588,6 +601,27 @@ func _try_attack() -> void:
 			var stun_chance := float(prof["stun_chance"])
 			if stun_chance > 0.0 and is_instance_valid(body) and not (body.get_node("Stats") as Stats).is_dead 					and (ItemEffects.force_procs or randf() < stun_chance):
 				AbilityUtil.stun(body, float(prof["stun_time"]))
+
+## v14 — Soco: arco de 3 tiles à frente (nunca o alcance da lança), dano
+## dos punhos (Punch.damage: base + luvas, sem a arma, skill Punhos, +
+## punch_damage_pct) e recarga própria (Punch.cooldown, com punch_speed_pct).
+## Sem atordoar nem dual wield. Animação: o mesmo golpe (`play_attack`).
+func _try_punch() -> void:
+	var cd := Punch.cooldown(stats)
+	if not stats.spend_stamina(attack_stamina_cost * cd / attack_cooldown * stats.cost_multiplier()):
+		return
+	_attack_cd = cd
+	_off_hand_next = false
+	last_attack_hand = "main"
+	var dir := get_aim_direction()
+	melee_fx.play(dir)
+	_visual_call("play_attack", [dir])
+	var cells := melee_cells(dir, 1)
+	for body in get_tree().get_nodes_in_group("enemy"):
+		if not (body is Node2D) or not body.has_node("Stats"):
+			continue
+		if Grid.cell_of(body) in cells:
+			ItemEffects.deal_hit(self, body, Punch.damage(self, stats, true))
 
 ## Dano base do golpe corpo a corpo (antes da skill): (base + ataque da arma)
 ## × fator do tipo (sem arma: + UNARMED_BONUS, fator 1). A skill é a da arma
@@ -606,12 +640,15 @@ func melee_base_damage(hand: String = "main") -> int:
 ## ex.: mirando à direita acerta direita, direita-cima e direita-baixo).
 ## v11: lança (`reach` 2) acerta 2 tiles em LINHA na direção mirada (o
 ## segundo só se o primeiro não for parede).
-func melee_cells(aim: Vector2) -> Array[Vector2i]:
+## v14: `reach_override` >= 0 ignora o alcance da arma (Soco = arco de 3).
+func melee_cells(aim: Vector2, reach_override: int = -1) -> Array[Vector2i]:
 	var d := Grid.dir8(aim)
 	if d == Vector2i.ZERO:
 		d = _facing
 	var c := get_cell()
 	var reach := int(equipment.melee_profile()["reach"]) if equipment else 0
+	if reach_override >= 0:
+		reach = reach_override
 	if reach >= 2:
 		var line: Array[Vector2i] = []
 		for k in range(1, reach + 1):

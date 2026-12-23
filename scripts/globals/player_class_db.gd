@@ -166,6 +166,13 @@ static func top_skills(skills: Dictionary, n: int = 2) -> Array[String]:
 ## {equipment: {slot: item_id}, items: [{item_id, count}], primary, loadout: [5]}.
 ## A skill mais alta escolhe arma + ataque padrão + magias (`main`) e as duas
 ## mais altas somam as peças/itens de `extra` (sem sobrescrever slot ocupado).
+## v14 — KIT DO ARQUÉTIPO: se o arquétipo mais parecido (`closest_archetype`)
+## tem `kit` em data/archetypes.json ({weapon, primary, spells, equipment}),
+## ele substitui o `main` da skill mais alta e as peças de `kit.equipment`
+## entram antes das de `extra`. Hoje só o paladino tem (martelo de uma mão +
+## escudo + Golpe, em vez do cajado da skill Sagrada); os outros arquétipos
+## seguem só o kit da skill. Vale para o preset e para qualquer
+## distribuição cujo arquétipo mostrado seja o paladino.
 func starting_kit(skills: Dictionary) -> Dictionary:
 	var base := base_def()
 	var kits: Dictionary = base.get("skill_kits", {})
@@ -174,8 +181,9 @@ func starting_kit(skills: Dictionary) -> Dictionary:
 	var items: Array = []
 	var primary := String(base.get("primary_attack", "melee_strike"))
 	var spells: Array[String] = []
+	var akit := archetype_kit(skills)
 	if not top.is_empty():
-		var main: Dictionary = kits.get(top[0], {}).get("main", {})
+		var main: Dictionary = akit if not akit.is_empty() else kits.get(top[0], {}).get("main", {})
 		var weapon := String(main.get("weapon", ""))
 		if not weapon.is_empty():
 			equipment["weapon"] = weapon
@@ -183,6 +191,10 @@ func starting_kit(skills: Dictionary) -> Dictionary:
 		for s in main.get("spells", []):
 			if not spells.has(String(s)):
 				spells.append(String(s))
+		var aeq: Dictionary = akit.get("equipment", {})
+		for slot in aeq.keys():
+			if not String(aeq[slot]).is_empty():
+				equipment[slot] = String(aeq[slot])
 	for sk in top:
 		var extra: Dictionary = kits.get(sk, {}).get("extra", {})
 		var eq: Dictionary = extra.get("equipment", {})
@@ -202,6 +214,15 @@ func starting_kit(skills: Dictionary) -> Dictionary:
 	for i in 5:
 		loadout.append(spells[i] if i < spells.size() else "")
 	return {"equipment": equipment, "items": items, "primary": primary, "loadout": loadout}
+
+## v14: `kit` do arquétipo mais parecido com `skills` ({} se não tiver).
+func archetype_kit(skills: Dictionary) -> Dictionary:
+	var total := 0
+	for s: String in Stats.SKILL_IDS:
+		total += int(skills.get(s, 0))
+	if total <= 0:
+		return {}
+	return get_archetype(closest_archetype(skills)).get("kit", {})
 
 static func _add_item(items: Array, item_id: String, count: int) -> void:
 	if item_id.is_empty() or count <= 0:

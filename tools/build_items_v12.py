@@ -112,6 +112,7 @@ WATK = {
 	"dagger": [4, 7, 10, 12, 14], "sword": [4, 7, 10, 12, 14], "katana": [6, 8, 10, 12, 14],
 	"spear": [4, 8, 10, 12, 14], "axe": [4, 8, 11, 13, 15], "longsword": [6, 10, 12, 14, 15],
 	"greataxe": [6, 10, 12, 14, 15], "warhammer": [5, 10, 12, 14, 15], "bow": [5, 8, 10, 12, 13],
+	"mace": [4, 7, 10, 12, 14],  # v14 (Agente G): martelo de uma mão
 }
 MELEE_CAP = 17   # o lendário corpo a corpo mais fraco tem 18
 BOW_CAP = 14     # o arco lendário mais fraco tem 15
@@ -220,9 +221,10 @@ ITEMS: list[dict] = []
 
 
 def I(iid: str, name: str, kind: str, biome: str, tier: int, rarity: str, art: dict, desc: str,
-	  fx: list | None = None, skill: str = "", grants: list | None = None) -> None:
+	  fx: list | None = None, skill: str = "", grants: list | None = None, atk: int = 0) -> None:
+	"""`atk` (v14): `attack` extra no item (luvas de soco: entra no dano do Soco)."""
 	ITEMS.append({"id": iid, "name": name, "kind": kind, "biome": biome, "tier": tier, "rarity": rarity,
-				  "art": art, "desc": desc, "fx": fx or [], "skill": skill, "grants": grants or []})
+				  "art": art, "desc": desc, "fx": fx or [], "skill": skill, "grants": grants or [], "atk": atk})
 
 
 def V(base: str, ramp: str | None = None, gray: str | None = None) -> dict:
@@ -545,10 +547,10 @@ I("dune_runner_boots", "Botas do Corredor das Dunas", "boots:light", "desert", 3
 I("chitin_boots", "Botas de Quitina", "boots:heavy", "desert", 3, "uncommon", V("iron_boots", "SCORP", "SCORP"),
   "Botas pesadas com placas de carapaça. Escorpiões pensam duas vezes.")
 I("nomad_hand_wraps", "Faixas de Mão do Nômade", "gloves:light", "desert", 3, "common", V("leather_gloves", "SAND"),
-  "Faixas de pano enroladas nas mãos. Firmam a pegada na lâmina.")
+  "Faixas de pano enroladas nas mãos. Firmam a pegada na lâmina e endurecem o soco.", atk=2)
 I("chitin_claws", "Garras de Quitina", "gloves:heavy", "desert", 3, "rare", V("iron_gauntlets", "SCORP", "SCORP"),
-  "Manoplas com pontas de ferrão. Golpes certeiros abrem a guarda do inimigo.",
-  fx=[P(crit_chance=0.02)])
+  "Manoplas com pontas de ferrão. Golpes certeiros abrem a guarda do inimigo, e um soco com elas fura couro.",
+  fx=[P(crit_chance=0.02)], atk=3)
 I("scarab_silk_gloves", "Luvas de Seda do Escaravelho", "gloves:silk", "desert", 3, "uncommon", V("silk_gloves", "SCARAB", "SUN"),
   "Seda verde com escaravelhos bordados em ouro.")
 I("solar_pauldrons", "Ombreiras Solares", "shoulders:heavy", "desert", 3, "uncommon", V("iron_pauldrons", "SUN", "SUN"),
@@ -814,6 +816,28 @@ I("star_belt", "Cinturão Estelar", "belt", "cataclysm", 5, "epic", V("warlord_b
   "Cinturão de metal estelar que pulsa no ritmo do coração da cratera.",
   fx=[P(max_hp=15, max_mana=20, hp_regen=0.5)])
 
+# ===== v14 (Agente G): martelos de uma mão (`mace`) ===========================
+# Base: iron_mace (Martelo de Ferro, tier 1, feito à mão em data/items.json;
+# camada em pixellab_held.V14_HELD, ícone em tools/build_icons_v14.py).
+# No fim da tabela para não mexer na ordem dos itens da v12.
+I("grove_mace", "Maça do Bosque", "w:mace", "forest", 2, "uncommon", V("iron_mace", "MOSS", "MOSSIRON"),
+  "Martelo curto de ferro velho, com musgo nas frestas da cabeça. Os guardas do bosque juram por ele.")
+I("bronze_mace", "Maça de Bronze", "w:mace", "plains", 2, "common", V("iron_mace", "OAK", "BRONZE"),
+  "Cabeça de bronze fundido num cabo de freixo. A arma de todo recruta da milícia.")
+I("templar_mace", "Martelo do Templário", "w:mace", "plains", 3, "rare", V("iron_mace", "CRIMSON", "WHEAT"),
+  "Martelo dos templários de Altarrubra, com a cabeça gravada de preces. Cada golpe ressoa com luz.",
+  fx=[EL("holy", 0.05)])
+I("sun_mace", "Martelo Solar", "w:mace", "desert", 3, "uncommon", V("iron_mace", "SAND", "SUN"),
+  "Martelo de cabeça dourada dos sacerdotes do sol. Brilha ao meio-dia.")
+I("rune_mace", "Maça Rúnica", "w:mace", "snow", 4, "rare", V("iron_mace", "RUNIC", "GLACIAL"),
+  "Maça de Fortefrio com runas de gelo. Quem leva o golpe sente o frio nos ossos.",
+  fx=[SLOW(0.12)])
+I("obsidian_mace", "Maça de Obsidiana", "w:mace", "cataclysm", 5, "uncommon", V("iron_mace", "OBSIDIAN", "OBSIDIAN"),
+  "Bloco de vidro vulcânico preso num cabo de ferro negro. Pesa mais do que parece.")
+I("dawn_mace", "Martelo da Aurora", "w:mace", "cataclysm", 5, "epic", V("iron_mace", "STAR", "SUN"),
+  "Martelo de metal estelar que brilha como o primeiro sol. Fere com luz e fecha as feridas de quem o empunha.",
+  fx=[EL("holy", 0.08), P(hp_regen=0.4)])
+
 
 # ---------------------------------------------------------------------------
 # Montagem
@@ -836,6 +860,8 @@ def item_entry(it: dict) -> dict:
 		eq["weapon_type"] = sub
 	if it["skill"]:
 		eq["skill"] = it["skill"]
+	if it.get("atk") and "attack" not in base_eq:
+		eq["attack"] = it["atk"]
 	for k in ("attack", "defense", "magic_power", "ranged"):
 		if k in base_eq:
 			eq[k] = base_eq[k]

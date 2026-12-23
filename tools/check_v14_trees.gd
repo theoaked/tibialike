@@ -290,6 +290,16 @@ func _check_rank_effects() -> void:
 	var r3: Dictionary = caster.ranked_spell("warrior_execution")
 	_check(float(r3["damage"]) > float(base_sp["damage"]) and float(r3["cooldown"]) < float(base_sp["cooldown"]), "Execução rank 3: dano %.1f > %s, recarga %.2f < %s" % [float(r3["damage"]), base_sp["damage"], float(r3["cooldown"]), base_sp["cooldown"]])
 	ps.ranks.erase("warrior_execution")
+	# Ativas de monge com base no Soco (punch_base): o poder vai em `rank_power`.
+	st.add_timed_modifier({"crit_chance": -10.0}, 9999.0)
+	ps.ranks["monk_flurry"] = 5
+	var fl: Dictionary = caster.ranked_spell("monk_flurry")
+	_check(float(fl.get("rank_power", 1.0)) > 1.2, "Rajada rank 5 leva rank_power %.2f" % float(fl.get("rank_power", 1.0)))
+	var au: Script = load("res://scripts/abilities/ability_util.gd")
+	var d_r1: int = au.damage(_player(), _g("SpellDB").get_spell("monk_flurry"), st, 1.0)
+	var d_r5: int = au.damage(_player(), fl, st, 1.0)
+	_check(d_r5 > d_r1 or not bool(fl.get("punch_base", false)), "Rajada: dano pelo Soco sobe com o rank (%d → %d)" % [d_r1, d_r5])
+	ps.ranks.erase("monk_flurry")
 	# Medido no jogo: projétil da Seta de Fogo, sem crítico.
 	st.add_timed_modifier({"crit_chance": -10.0}, 9999.0)
 	var d1 := await _bolt_damage(1)

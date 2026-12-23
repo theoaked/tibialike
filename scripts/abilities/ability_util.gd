@@ -21,6 +21,8 @@ extends RefCounted
 ##   blink_range (tiles), counter_pct.
 
 const TILE := 32.0
+## v14: "base do monge" — magias com `"punch_base": true` usam o dano do Soco.
+const Punch := preload("res://scripts/combat/punch.gd")
 
 ## Multiplicador da skill (Agente S). 1.0 enquanto `skill_mult` não existir.
 static func skill_mult(stats: Node, skill: String) -> float:
@@ -35,7 +37,13 @@ static func mod(stats: Node, key: String) -> float:
 	return float(stats.call("get_mod", key)) if stats and stats.has_method("get_mod") else 0.0
 
 ## Dano de uma habilidade (ver topo). `mult` extra (ex.: golpe da rajada 0,4).
+## v14: `"punch_base": true` (ativas de monge) = dano do Soco × `mult`
+## (Punch.damage: punhos + luvas, sem a arma, Punhos e punch_damage_pct;
+## o poder da skill já entra lá — não multiplica de novo).
 static func damage(caster: Node, spell: Dictionary, stats: Stats, mult: float = 1.0, base_override: int = -1) -> int:
+	if bool(spell.get("punch_base", false)) and base_override < 0:
+		# v14 (T): rank da ativa (PerkSystem.scale_spell grava `rank_power`).
+		return Punch.damage(caster, stats, true, mult * float(spell.get("rank_power", 1.0)))
 	var track := String(spell.get("skill_track", "melee"))
 	var base := int(spell.get("damage", 0)) if base_override < 0 else base_override
 	var eq := caster.get_node_or_null("Equipment")
