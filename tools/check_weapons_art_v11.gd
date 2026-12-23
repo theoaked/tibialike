@@ -22,6 +22,11 @@ var _fails: Array[String] = []
 var _oks := 0
 
 func _initialize() -> void:
+	# Adiado: os autoloads (ItemDB, usado por WeaponTypes) entram na árvore
+	# depois do _initialize.
+	_run.call_deferred()
+
+func _run() -> void:
 	var LA: Script = load("res://scripts/visual/lpc_appearance.gd")
 	var base := _sheet("plb_base")
 	var base_anims: Dictionary = base.get("layers", [{}])[0].get("anims", {})
