@@ -11,8 +11,7 @@ extends SceneTree
 ##    (com confirmação; item de missão não sai), Enter/A = ação principal,
 ##    clique de mouse só seleciona, duplo clique usa; o boneco reflete o
 ##    equipamento;
-##  - aba Skills mostra os valores reais do Stats (v9: pontos, + por skill);
-##    aba Missões lista a quest;
+##  - aba Skills mostra os valores reais do Stats; aba Missões lista a quest;
 ##  - loja e saque continuam funcionando (usam ItemButton/ItemDetails);
 ##  - Esc nos talentos em modo "escolher slot" só cancela o modo.
 ## Com janela (sem --headless) e `-- --shots=<pasta>` salva um print de cada
@@ -424,35 +423,20 @@ func _click(pos: Vector2, double: bool) -> void:
 # --- skills ------------------------------------------------------------------
 
 func _check_skills() -> void:
-	# v9 (Agente S): skills por pontos, não por uso. A aba mínima mostra as
-	# 10 skills com os valores reais do Stats e um "+" por skill; o Agente U
-	# refaz a interface (ajuste esta parte junto).
 	print("=== skills")
+	# v9 (Agente U): a aba virou a DISTRIBUIÇÃO das 10 skills (o teste
+	# completo — gastar ponto, arquétipo, teclado/gamepad — está em
+	# tools/check_ui_v9.gd). Aqui só a integração com o menu.
 	var m := _menu()
-	var stats: Node = _player().get_node("Stats")
 	m.open_tab("skills")
 	await _wait(3)
 	var tab: Node = m.get_provider("skills")
-	var ids: Array = load("res://scripts/combat/stats.gd").SKILL_IDS
-	for id in ids:
-		var info: Dictionary = tab.skill_info(id)
-		_check(int(info["points"]) == stats.get_skill(id), "%s: pontos = Stats.get_skill (%d)" % [id, stats.get_skill(id)])
-		_check(int(info["example"]) == stats.compute_damage(100, id, false, id), "%s: exemplo usa compute_damage" % id)
-	var before: Dictionary = stats.get_skills()
-	for i in 30:
-		stats.register_skill_use("melee")
-	_check(stats.get_skills() == before, "skill não sobe pelo uso (v9)")
-	var row: Dictionary = tab._rows["defense"]
-	_check((row["plus"] as Button).disabled == (stats.skill_points <= 0), "+ só com ponto livre")
-	# Ganha um nível com a aba aberta: ponto livre, + habilita, gastar atualiza.
-	stats.add_xp(stats.xp_to_next_level() - stats.xp)
-	await _wait(2)
-	_check(not (row["plus"] as Button).disabled, "+ habilita com ponto livre")
-	var d0: int = stats.get_skill("defense")
-	(row["plus"] as Button).pressed.emit()
-	await _wait(2)
-	_check(stats.get_skill("defense") == d0 + 1, "+ gasta o ponto em Defesa")
-	_check((row["value"] as Label).text.begins_with("%d /" % (d0 + 1)), "aba atualiza ao gastar o ponto")
+	_check(tab != null and m.is_tab_open("skills"), "aba Skills abre")
+	_check(tab._rows.size() == 10, "aba Skills lista as 10 skills (%d)" % tab._rows.size())
+	var stats: Node = _player().get_node("Stats")
+	var pts = stats.get("skill_points")
+	_check((tab._points_label as Label).text == "Pontos de skill: %d" % (int(pts) if pts != null else 0), "pontos de skill no topo")
+	_check(root.gui_get_focus_owner() != null and tab.is_ancestor_of(root.gui_get_focus_owner()), "foco dentro da aba Skills")
 	m.close()
 	await _wait(2)
 
