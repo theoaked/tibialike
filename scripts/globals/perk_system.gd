@@ -32,6 +32,10 @@ signal perks_changed
 signal spell_needs_slot(spell_id: String)
 
 const PERKS_PATH := "res://data/perks.json"
+## v9: árvores extras, uma ou mais por arquivo (mesmo formato do perks.json),
+## somadas às do arquivo principal. Um arquivo por grupo de ramos evita que
+## agentes diferentes editem o mesmo JSON.
+const PERKS_DIR := "res://data/perks"
 ## Custo do reset no Mestre Arcano: max(RESET_MIN_COST, level * RESET_COST_PER_LEVEL).
 const RESET_COST_PER_LEVEL := 40
 const RESET_MIN_COST := 100
@@ -52,6 +56,15 @@ func _ready() -> void:
 			push_error("PerkSystem: %s não é um JSON object válido" % PERKS_PATH)
 		else:
 			_trees = parsed
+	if DirAccess.dir_exists_absolute(PERKS_DIR):
+		for fname in DirAccess.get_files_at(PERKS_DIR):
+			if fname.get_extension() != "json":
+				continue
+			var extra = JSON.parse_string(FileAccess.get_file_as_string(PERKS_DIR.path_join(fname)))
+			if typeof(extra) == TYPE_DICTIONARY:
+				_trees.merge(extra, true)
+			else:
+				push_error("PerkSystem: %s não é um JSON object válido" % fname)
 	EventBus.player_leveled_up.connect(_on_player_leveled_up)
 
 # --- Dados -------------------------------------------------------------------
