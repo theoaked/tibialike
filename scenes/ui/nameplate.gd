@@ -12,6 +12,8 @@ class_name Nameplate
 ##    mouse em cima. Fora disso faz fade-out (evita poluir a tela).
 ## Cor do nome ("con", estilo MMO) pela diferença mob.level - player.level:
 ##  <= -5 cinza | -4..-2 verde | -1..+1 amarelo | +2..+3 laranja | >= +4 vermelho
+## v8: alvo da mira travada (grupo "target_locked", ver player.gd) fica
+## sempre visível, com moldura laranja na barra e setas ao lado do nome.
 ## Rank: elite = estrela prateada + moldura prateada na barra;
 ##       boss  = estrela dourada + moldura dourada dupla + nome maior.
 ## A HPBar antiga do enemy.tscn fica invisível (modulate.a = 0) — a placa
@@ -28,6 +30,7 @@ const CON_ORANGE := Color(1.0, 0.6, 0.2)
 const CON_RED := Color(1.0, 0.28, 0.25)
 const SILVER := Color(0.82, 0.86, 0.92)
 const GOLD := Color(1.0, 0.8, 0.25)
+const LOCK_COLOR := Color(1.0, 0.4, 0.2)
 
 var enemy: Node2D
 var stats: Node
@@ -80,6 +83,10 @@ func setup(target: Node2D) -> void:
 func is_boss() -> bool:
 	return rank == "boss"
 
+## Alvo da mira travada do player (v8)?
+func is_locked() -> bool:
+	return is_instance_valid(enemy) and enemy.is_in_group("target_locked")
+
 func is_elite() -> bool:
 	return rank == "elite"
 
@@ -121,7 +128,7 @@ func _process(delta: float) -> void:
 	position = xf * Vector2(0, -_head_offset)
 	var center := xf.origin
 	var hovered := get_viewport().get_mouse_position().distance_to(center) <= HOVER_RADIUS
-	var want := is_boss() or hp < max_hp or player_distance <= SHOW_RANGE or hovered
+	var want := is_boss() or is_locked() or hp < max_hp or player_distance <= SHOW_RANGE or hovered
 	_alpha = move_toward(_alpha, 1.0 if want else 0.0, delta * FADE_SPEED)
 	modulate.a = _alpha
 	visible = _alpha > 0.01
@@ -171,6 +178,8 @@ func _draw() -> void:
 	elif is_boss():
 		draw_rect(bar.grow(1.5), GOLD, false, 1.0)
 		draw_rect(bar.grow(3.0), GOLD.darkened(0.35), false, 1.0)
+	if is_locked():
+		draw_rect(bar.grow(2.0 if not is_boss() else 4.5), LOCK_COLOR, false, 1.5)
 	# Texto: "Nome  Nv X", centralizado acima da barra.
 	var text := "%s  Nv %d" % [mob_name, level]
 	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
@@ -184,6 +193,20 @@ func _draw() -> void:
 		var r := 6.0 if is_boss() else 4.5
 		var c := Vector2(-tw / 2.0 - r - 3.0, base_y - fsize * 0.35)
 		draw_star(self, c, r, GOLD if is_boss() else SILVER)
+	# v8: setas apontando pro nome do alvo travado.
+	if is_locked():
+		var cy := base_y - fsize * 0.35
+		var star_w := 14.0 if (is_elite() or is_boss()) else 0.0
+		_draw_lock_arrow(Vector2(-tw / 2.0 - 4.0 - star_w, cy), 1.0)
+		_draw_lock_arrow(Vector2(tw / 2.0 + 4.0, cy), -1.0)
+
+## Setinha triangular com a ponta em `tip` (side 1 = aponta pra direita).
+func _draw_lock_arrow(tip: Vector2, side: float) -> void:
+	var pts := PackedVector2Array([tip, tip + Vector2(-6.0 * side, -4.0), tip + Vector2(-6.0 * side, 4.0)])
+	draw_colored_polygon(pts, LOCK_COLOR)
+	var ol := pts.duplicate()
+	ol.append(pts[0])
+	draw_polyline(ol, Color(0, 0, 0, 0.85), 1.0)
 
 ## Estrela de 5 pontas (também usada pelo minimapa/boss bar).
 static func draw_star(ci: CanvasItem, center: Vector2, radius: float, color: Color) -> void:

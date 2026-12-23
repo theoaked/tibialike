@@ -62,6 +62,7 @@ var _buy_button: Button
 var _hint_label: Label
 var _slots_row: HBoxContainer
 var _extra_row: HBoxContainer
+var _primary_button: Button
 var _close_button: Button
 var _root: Control
 
@@ -234,6 +235,16 @@ func _build() -> void:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 6)
 	vbox.add_child(bar)
+	# v8 (Agente K): ataque padrão (clique / RT) — abre o AttackPicker.
+	_primary_button = Button.new()
+	_primary_button.custom_minimum_size = Vector2(150, 34)
+	_primary_button.clip_text = true
+	_primary_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_primary_button.pressed.connect(func():
+		var picker := get_tree().get_first_node_in_group("attack_picker")
+		if picker:
+			picker.open_picker())
+	bar.add_child(_primary_button)
 	var bar_label := Label.new()
 	bar_label.text = "Barra:"
 	bar.add_child(bar_label)
@@ -460,6 +471,10 @@ func _refresh_loadout() -> void:
 	var caster := _caster()
 	if caster == null:
 		return
+	var prim := caster.get_primary()
+	_primary_button.text = "Ataque: %s" % String(SpellDB.get_spell(prim).get("name", prim))
+	_primary_button.icon = SpriteLookup.for_spell(prim)
+	_primary_button.expand_icon = true
 	for i in _slots_row.get_child_count():
 		var b: Button = _slots_row.get_child(i)
 		var sid := caster.get_spell_id(i)
