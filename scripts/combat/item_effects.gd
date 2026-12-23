@@ -38,7 +38,12 @@ const ELEMENTS := {
 	"poison": {"name": "Veneno", "color": Color(0.55, 0.95, 0.3), "ui": "#3f7a12", "hit": "hit_poison", "status": "burn_poison"},
 	"holy": {"name": "Sagrado", "color": Color(1.0, 0.88, 0.5), "ui": "#9a6b00", "hit": "hit_holy", "status": ""},
 	"shadow": {"name": "Sombra", "color": Color(0.72, 0.42, 1.0), "ui": "#5b2a8a", "hit": "hit_shadow", "status": "burn_shadow"},
+	# v9 (T1): sangue = sangramento/roubo de vida (encantamento e Hemorragia).
+	"blood": {"name": "Sangue", "color": Color(0.9, 0.12, 0.18), "ui": "#8a1020", "hit": "hit_blood", "status": "bleed"},
 }
+## v9 (T1): efeitos temporários/passivos das habilidades (encantamento de
+## arma, sangramento/veneno de passivos) somados aos dos itens equipados.
+const AbilityEffects := preload("res://scripts/abilities/ability_effects.gd")
 const COLOR_PASSIVE := "#1f4f9a"
 ## Intervalo dos tiques de queimadura/veneno (s).
 const BURN_TICK := 1.0
@@ -78,6 +83,7 @@ static func equipped_effects(holder: Node) -> Array:
 		var id := String(eq.get_item(slot))
 		if not id.is_empty():
 			out.append_array(ItemDB.get_effects(id))
+	out.append_array(AbilityEffects.extra_effects(holder))
 	return out
 
 ## Soma dos `pct` elementais e o elemento dominante (maior pct).
