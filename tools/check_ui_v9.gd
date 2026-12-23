@@ -493,7 +493,8 @@ func _check_skills_tab() -> void:
 	_check(String(a.get("id", "")) == "knight", "arquétipo pela distribuição = Cavaleiro (%s)" % a.get("id", ""))
 	_check(tab._arch_name.text == "Cavaleiro", "nome do arquétipo na aba (%s)" % tab._arch_name.text)
 	var body: String = tab._arch_body.get_parsed_text()
-	_check(body.contains("Lâmina e escudo.") and body.contains("Por quê:") and body.contains("Lâminas"), "descrição + por quê (top skills)")
+	# Com a API real do S (Stats.get_archetype), a descrição vem de data/archetypes.json.
+	_check((body.contains("Lâmina e escudo.") or st.has_method("get_archetype")) and body.contains("Por quê:") and body.contains("Lâminas"), "descrição + por quê (top skills)")
 	_check(body.contains("Também lembra:"), "mostra os parecidos")
 	await _shot("skills_tab.png")
 

@@ -40,10 +40,10 @@ extends CanvasLayer
 const TAB_ID := "talents"
 const BRANCH_BTN_SIZE := Vector2(156, 40)
 const NODE_W_MAX := 190.0
-const NODE_H := 48.0
+const NODE_H := 42.0
 const COL_W_MAX := 220.0
 const ROW_H_MAX := 74.0
-const ROW_H_MIN := 58.0
+const ROW_H_MIN := 48.0
 const TREE_TOP := 8.0
 const TREE_LEFT := 20.0
 const LANE_OFFSETS := [9.0, 18.0, 27.0]
@@ -800,6 +800,15 @@ func _rebuild_graph() -> void:
 		cols = maxi(cols, p.x + 1)
 		rows = maxi(rows, p.y + 1)
 	var avail := _graph_scroll.size if _graph_scroll.size.x > 10 else Vector2(560, 400)
+	# Ramo longo numa coluna só (ex.: 8 nós em sequência) não cabe na altura:
+	# quebra em 2 colunas (metade de cima à esquerda, resto à direita).
+	if cols == 1 and rows > 1 and TREE_TOP + rows * ROW_H_MIN > avail.y - 4:
+		var per_col := int(ceil(rows / 2.0))
+		for k in pos.keys():
+			var q: Vector2i = pos[k]
+			pos[k] = Vector2i(q.y / per_col, q.y % per_col)
+		cols = 2
+		rows = per_col
 	var col_w := clampf((avail.x - TREE_LEFT - 12) / cols, 150.0, COL_W_MAX)
 	var row_h := clampf((avail.y - TREE_TOP - 4) / rows, ROW_H_MIN, ROW_H_MAX)
 	_geo = {"col_w": col_w, "row_h": row_h, "node_w": minf(NODE_W_MAX, col_w - 22.0)}

@@ -196,7 +196,7 @@ func _check_level_up() -> void:
 		if ps.buy(String(opts[0])):
 			spent += 1
 			await _wait(1)
-			_check(hud.talent_count.text == str(ps.points) and ps.points < before, "selo atualiza ao gastar (%s)" % hud.talent_count.text)
+			_check((hud.talent_count.text == str(ps.points) or (ps.points == 0 and hud.talent_count.text.is_empty())) and ps.points < before, "selo atualiza ao gastar (%s)" % hud.talent_count.text)
 	_check(spent > 0, "conseguiu gastar pontos")
 	if ps.points > 0:  # sem talentos compráveis sobrando: zera pelo sinal
 		ps.points = 0
