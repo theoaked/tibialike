@@ -23,10 +23,19 @@ extends Node
 const SAVE_PATH := "user://save_slot_1.json"
 const SAVE_FILE_NAME := "save_slot_1.json"
 ## Versões: 1 = até a v5; 2 = v6, com `appearance` (criador de personagem);
-## 3 = v7 parte 2, mapa `overworld` no lugar de `town`.
+## 3 = v7 parte 2, mapa `overworld` no lugar de `town`; 4 = v9, personagem
+## sem classe (skills em `player.stats.skills`/`skill_points`).
 ## Save mais antigo carrega normalmente (sem `appearance` = aparência padrão;
-## `town` vira `overworld` — ver migrate()).
-const SAVE_VERSION := 3
+## `town` vira `overworld`; classe vira skills — ver migrate()).
+const SAVE_VERSION := 4
+## v9: classe antiga (save ≤ 3) → distribuição equivalente de skills (10
+## pontos, = o perfil do arquétipo de mesmo nome em data/archetypes.json).
+## Classe vazia/desconhecida usa a do knight.
+const LEGACY_CLASS_SKILLS := {
+	"knight": {"blades": 3, "defense": 5, "heavy": 2},
+	"mage": {"elemental": 5, "holy": 4, "defense": 1},
+	"paladin": {"archery": 4, "holy": 3, "defense": 3},
+}
 const CMDLINE_ARG := "--save-path="
 const ENV_VAR := "TIBIA_SAVE_PATH"
 
@@ -139,14 +148,49 @@ func load_game() -> bool:
 	return true
 
 ## Atualiza um save antigo para o formato atual (sem efeitos colaterais).
+## v4 (personagem sem classe): ver `_migrate_v4`.
 ## v3 (overworld): o mapa `town` foi colado no overworld nas MESMAS
 ## coordenadas, então basta trocar o map_id; a posição do player continua
 ## valendo. Os ids de itens de mapa coletados ("town:<nó>") viram
 ## "overworld:<nó>" (os nós da cidade mantêm o nome).
 static func migrate(data: Dictionary) -> Dictionary:
 	var out := data.duplicate(true)
-	if int(out.get("version", 1)) >= 3:
-		return out
+	var version := int(out.get("version", 1))
+	if version < 3:
+		_migrate_v3(out)
+	if version < 4:
+		_migrate_v4(out)
+		out["version"] = SAVE_VERSION
+	return out
+
+## v4 (v9): a classe antiga vira skills — a distribuição equivalente
+## (LEGACY_CLASS_SKILLS) + 1 ponto de skill LIVRE por nível já ganho (o
+## jogador distribui na aba Skills); os pontos de árvore gastos voltam
+## todos (ranks zerados, pontos = nível − 1 — as magias de talento saem da
+## barra no load pelo sanitize_loadout). Inventário, equipamento, barra
+## (magias da base), ataque padrão, posição e mundo ficam como estavam. O
+## skill-up por uso antigo (melee_skill/uses...) é descartado. `class` fica
+## com o id antigo, que também é um arquétipo (o load recalcula pelas skills).
+static func _migrate_v4(out: Dictionary) -> void:
+	var player: Dictionary = out.get("player", {})
+	if player.is_empty():
+		return
+	var cls := String(out.get("class", ""))
+	var dist: Dictionary = LEGACY_CLASS_SKILLS.get(cls, LEGACY_CLASS_SKILLS["knight"])
+	var st: Dictionary = player.get("stats", {})
+	var level := maxi(1, int(st.get("level", 1)))
+	if not st.has("skills"):
+		st["skills"] = dist.duplicate()
+		st["skill_points"] = level - 1
+	for k in ["melee_skill", "magic_skill", "ranged_skill", "melee_uses", "magic_uses", "ranged_uses"]:
+		st.erase(k)
+	player["stats"] = st
+	player["perks"] = {"ranks": {}, "points": level - 1}
+	out["player"] = player
+	if cls.is_empty() or not LEGACY_CLASS_SKILLS.has(cls):
+		out["class"] = "knight"
+
+static func _migrate_v3(out: Dictionary) -> void:
 	var world: Dictionary = out.get("world", {})
 	if String(world.get("map_id", "town")) == "town":
 		world["map_id"] = "overworld"
@@ -161,7 +205,6 @@ static func migrate(data: Dictionary) -> Dictionary:
 		world["collected_pickups"] = cp2
 	if out.has("world"):
 		out["world"] = world
-	return out
 
 func _get_player() -> Node:
 	return get_tree().get_first_node_in_group("player")

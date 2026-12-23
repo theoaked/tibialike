@@ -32,7 +32,8 @@ func is_open() -> bool:
 
 func open_picker() -> void:
 	var caster := _caster()
-	if caster == null or GameState.player_class.is_empty():
+	# v9: sem classe — basta existir o SpellCaster do player.
+	if caster == null:
 		return
 	var vp := get_viewport()
 	_prev_focus = vp.gui_get_focus_owner() if vp else null

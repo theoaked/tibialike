@@ -605,7 +605,8 @@ func _apply_row_style(b: Button, selected: bool) -> void:
 	b.add_theme_stylebox_override("hover_pressed", _styles["selected"])
 	b.add_theme_stylebox_override("disabled", st)
 
-## Resumo de 1 linha: {text, bad} (bad = equipável de outra classe).
+## Resumo de 1 linha: {text, bad}. v9: sem trava de classe — `bad` é sempre
+## false para equipáveis (mantido pelo formato).
 static func item_summary(item_id: String) -> Dictionary:
 	var item := ItemDB.get_item(item_id)
 	var t := String(item.get("type", "misc"))
@@ -618,10 +619,7 @@ static func item_summary(item_id: String) -> Dictionary:
 				parts.append("%s %d" % [k, int(st[k])])
 		if ItemDB.is_legendary(item_id):
 			parts.append("Lendário")
-		var bad := not ItemDB.class_can_equip(item_id, GameState.player_class)
-		if bad:
-			parts.append("outra classe")
-		return {"text": " · ".join(parts), "bad": bad}
+		return {"text": " · ".join(parts), "bad": false}
 	var effect: Dictionary = item.get("use_effect", {})
 	if not effect.is_empty():
 		return {"text": "Consumível · " + ItemDB.describe_use_effect(effect), "bad": false}
@@ -780,7 +778,7 @@ func _refresh_actions() -> void:
 	var item := ItemDB.get_item(id)
 	if ItemDB.is_equipable(id):
 		_use_btn.text = "Equipar"
-		_use_btn.disabled = not ItemDB.class_can_equip(id, GameState.player_class)
+		_use_btn.disabled = false
 	elif not (item.get("use_effect", {}) as Dictionary).is_empty():
 		_use_btn.text = "Usar"
 		_use_btn.disabled = false

@@ -162,7 +162,7 @@ func _check_scaling() -> void:
 	var troll60: int = _E.stats_at_level("troll", 60)["damage"]
 	var hits := ceili(float(k10) / float(maxi(1, troll60 - 10)))
 	_check(hits <= 4, "troll nv 60 mata cavaleiro nv 10 em %d golpes (≤ 4)" % hits)
-	_check(_E.stats_at_level("rat", 60)["damage"] * 3 >= m10, "rato nv 60 mata mago nv 10 em ≤ 3 golpes")
+	_check(_E.stats_at_level("rat", 60)["damage"] * 3 >= m10, "rato nv 60 mata mago nv 10 em ≤ 3 golpes (%d × 3 vs %d HP)" % [_E.stats_at_level("rat", 60)["damage"], m10])
 	_check(_E.speed_mult(60, 8) <= 1.15 and _E.speed_mult(100, 1) <= 1.15, "velocidade quase fixa (≤ +15%)")
 	# Instância real: spawner pré-seta level; stats batem com a fórmula.
 	var e: Node = (load("res://scenes/enemies/enemy.tscn") as PackedScene).instantiate()
@@ -182,8 +182,21 @@ func _check_scaling() -> void:
 	_check(int(e2.level) == 1 and int(e2.get_node("Stats").max_hp) == 30 and int(e2.attack_damage) == 4, "rato sem região = nv 1, 30 HP, 4 dano")
 	e2.free()
 
+## v9: sem classe — HP de um personagem com o perfil do arquétipo `cls` na
+## criação e os pontos de nível (lv − 1) na skill mais alta do perfil, pela
+## mesma conta do jogo (Stats + base `adventurer`).
 func _class_hp(classes: Dictionary, cls: String, lv: int) -> int:
-	return int(classes[cls]["stats"]["max_hp"]) + int(classes[cls]["stats_per_level"]["max_hp"]) * (lv - 1)
+	var base: Dictionary = classes["adventurer"]
+	var st: Node = load("res://scripts/combat/stats.gd").new()
+	st.apply_class_stats(base["stats"], base["stats_per_level"])
+	var prof: Dictionary = _g("PlayerClassDB").archetype_profile(cls)
+	var top: String = _g("PlayerClassDB").top_skills(prof, 1)[0]
+	prof[top] = int(prof[top]) + lv - 1
+	st.level = lv
+	st.set_skills(prof)
+	var hp: int = st.max_hp
+	st.free()
+	return hp
 
 # ---------------------------------------------------------------- A3 loot
 

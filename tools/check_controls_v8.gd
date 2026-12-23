@@ -257,7 +257,8 @@ func _check_picker_and_save() -> void:
 	await _new_game("mage")
 	var c := _caster()
 	_check(not c.set_primary("fire_bolt"), "magia não conhecida é recusada")
-	_check(not c.set_primary("arrow_basic"), "básico de outra classe é recusado")
+	# v9: sem classe — qualquer ataque básico é aceito por qualquer personagem.
+	_check(c.set_primary("arrow_basic"), "v9: básico de qualquer estilo é aceito (Flecha Simples no mago)")
 	var picker: Node = get_first_node_in_group("attack_picker")
 	_check(picker != null, "AttackPicker existe")
 	if picker:

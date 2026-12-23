@@ -4,9 +4,11 @@ extends Node
 ## xp, hp) e inventário moram nos próprios componentes Stats/Inventory e
 ## são salvos pelo SaveSystem via serialize().
 
-## Vazio = nenhuma classe escolhida ainda → main.gd mostra a tela de
-## seleção. Após escolha (ou load de save) é preenchido com o id da classe
-## (ex: "knight", "mage", "paladin").
+## Vazio = personagem ainda não criado → main.gd mostra a criação.
+## v9: é o ARQUÉTIPO informativo (id de data/archetypes.json, ex. "warrior",
+## "druid"), a "classe" mais parecida com as skills — recalculado pelo
+## Player a cada mudança de skill (`set_archetype`). Não trava nada e não
+## muda stats; o nome legível vem de PlayerClassDB.archetype_name().
 var player_class: String = ""
 var quest_flags: Dictionary = {}
 ## Aparência do criador de personagem (v6): {"skin", "hair", "outfit"} com
@@ -15,6 +17,15 @@ var quest_flags: Dictionary = {}
 var appearance: Dictionary = LpcAppearance.default_appearance()
 
 signal appearance_changed(appearance: Dictionary)
+## v9: o arquétipo (player_class) mudou.
+signal archetype_changed(archetype_id: String)
+
+## Troca o arquétipo informativo; emite `archetype_changed` se mudou.
+func set_archetype(archetype_id: String) -> void:
+	if archetype_id == player_class:
+		return
+	player_class = archetype_id
+	archetype_changed.emit(archetype_id)
 
 ## Troca a aparência (completa/corrige ids inválidos) e avisa quem escuta
 ## (CharacterVisual do player recolore na hora).

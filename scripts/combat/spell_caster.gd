@@ -28,6 +28,13 @@ class_name SpellCaster
 ## `melee` (Golpe) não é lançada aqui: o player faz o golpe corpo a corpo
 ## (`cast_primary` devolve false e o player trata — ver player.gd). Se o
 ## ataque padrão também está na barra, os dois dividem o cooldown do slot.
+##
+## v9 — SKILLS: sem classe e sem skill-up por uso. Toda magia tem `skill`
+## (id de Stats.SKILL_IDS; Array = usa a mais alta do player; "weapon" = a
+## skill da arma equipada) e o dano sai de `Stats.compute_damage(base,
+## track, true, skill)`. Curas (`self_heal`) multiplicam por
+## `Stats.skill_mult(skill)`. Qualquer ataque básico/magia pode ser usado
+## por qualquer personagem (o campo `classes` das magias é ignorado).
 
 const PROJECTILE_SCENE := preload("res://scenes/combat/projectile.tscn")
 ## Quantidade de slots da barra (teclas 1..MAX_SLOTS no Input Map).
@@ -50,21 +57,28 @@ func _ready() -> void:
 
 # --- Ataque padrão (v8) ---------------------------------------------------------
 
-## Ataque padrão da classe atual (classes.json → `primary_attack`).
-func class_default_primary(class_id: String) -> String:
-	var def: Dictionary = PlayerClassDB.get_class_def(class_id) if not class_id.is_empty() else {}
-	var id := String(def.get("primary_attack", "melee_strike"))
+## Ataque padrão quando nada foi escolhido. v9: o do kit da skill mais alta
+## do player (Golpe/Flecha Simples/Faísca do Vento — classes.json
+## `skill_kits`); sem skills, o `primary_attack` da base. `class_id` ficou só
+## por compatibilidade (o arquétipo não muda nada).
+func class_default_primary(_class_id: String = "") -> String:
+	var stats := get_parent().get_node_or_null("Stats") as Stats if get_parent() else null
+	var id := ""
+	if stats and stats.total_skill_points() > 0:
+		id = String(PlayerClassDB.starting_kit(stats.get_skills()).get("primary", ""))
+	if id.is_empty():
+		id = String(PlayerClassDB.base_def().get("primary_attack", "melee_strike"))
 	return id if SpellDB.has_spell(id) else "melee_strike"
 
-## O que pode ir no ataque padrão: ataques básicos da classe + magias que o
-## player conhece (classe + perks ativos). Ordem: básicos primeiro.
+## O que pode ir no ataque padrão: todos os ataques básicos (v9: sem trava
+## de classe) + magias que o player conhece (base + perks ativos). Ordem:
+## básicos primeiro.
 func primary_options() -> Array[String]:
 	var out: Array[String] = []
-	var cls := GameState.player_class
 	for id in SpellDB.all_ids():
 		var sid := String(id)
 		var sp := SpellDB.get_spell(sid)
-		if bool(sp.get("basic", false)) and SpellDB.class_can_learn(sid, cls):
+		if bool(sp.get("basic", false)):
 			out.append(sid)
 	for sid in PerkSystem.known_spells():
 		if not out.has(sid):
@@ -73,9 +87,13 @@ func primary_options() -> Array[String]:
 
 ## Ataque padrão atual. Se o escolhido deixou de ser válido (reset da
 ## árvore tirou a magia, troca de classe no debug), volta pro da classe.
+## v9: o padrão NÃO é gravado em `primary` (as skills podem ainda não ter
+## sido carregadas no meio do load); vazio = calcula na hora.
 func get_primary() -> String:
-	if primary.is_empty() or not SpellDB.has_spell(primary) or not primary_options().has(primary):
-		primary = class_default_primary(GameState.player_class)
+	if not primary.is_empty() and (not SpellDB.has_spell(primary) or not primary_options().has(primary)):
+		primary = ""
+	if primary.is_empty():
+		return class_default_primary(GameState.player_class)
 	return primary
 
 ## Troca o ataque padrão. Retorna false se `spell_id` não está entre as
@@ -150,10 +168,6 @@ func learn_spell(spell_id: String, silent: bool = false) -> bool:
 	if knows_spell(spell_id):
 		if not silent:
 			EventBus.toast_requested.emit("%s já está na barra." % spell_name)
-		return false
-	if not SpellDB.class_can_learn(spell_id, GameState.player_class):
-		if not silent:
-			EventBus.toast_requested.emit("Sua classe não pode aprender %s." % spell_name)
 		return false
 	var slot := loadout.find("")
 	if slot == -1:
@@ -245,7 +259,6 @@ func _cast_spell(spell_id: String) -> float:
 	if not _spend_resource(stats, String(spell.get("resource", "mana")), effective_cost(spell)):
 		return -1.0
 	var track := String(spell.get("skill_track", "magic"))
-	stats.register_skill_use(track)
 	var dir := _aim_direction(owner_node)
 	match String(spell.get("type", "")):
 		"projectile":
@@ -344,8 +357,10 @@ func _cast_projectile(spell: Dictionary, owner_node: Node, stats: Stats, directi
 		owner_node.get_tree().current_scene.add_child(proj)
 
 func _cast_self_heal(spell: Dictionary, stats: Stats) -> void:
-	# Poder mágico do equipamento também fortalece curas.
-	stats.heal(int(spell.get("amount", 0)) + _magic_power())
+	# Poder mágico do equipamento também fortalece curas; v9: × skill da
+	# magia (Sagrada na Cura).
+	var mult := stats.skill_mult(stats.resolve_skill(spell_skill(spell), "holy"))
+	stats.heal(int(round((int(spell.get("amount", 0)) + _magic_power()) * mult)))
 	var who := stats.get_parent() as Node2D
 	if who:
 		VFX.spawn(VFX.spell_vfx(spell, "self"), who.global_position, {"target": who})
@@ -453,7 +468,17 @@ func _spell_damage(spell: Dictionary, stats: Stats) -> int:
 		# não escalam tanto quanto as magias de verdade.
 		var gear := equipment.get_magic_power() if track == "magic" else equipment.get_attack(track)
 		base += int(round(gear * float(spell.get("gear_scale", 1.0))))
-	return stats.compute_damage(base, track)
+	return stats.compute_damage(base, track, true, spell_skill(spell))
+
+## Skill que escala a magia (`skill` do spells.json): String, Array (a mais
+## alta) ou "weapon" (a da arma equipada — golpes como Redemoinho). Sem o
+## campo: a padrão da trilha (Stats.TRACK_DEFAULT_SKILL).
+func spell_skill(spell: Dictionary) -> Variant:
+	var sk: Variant = spell.get("skill", "")
+	if sk is String and sk == "weapon":
+		var equipment := get_parent().get_node_or_null("Equipment") as Equipment
+		return equipment.melee_skill() if equipment else "unarmed"
+	return sk
 
 func _magic_power() -> int:
 	var equipment := get_parent().get_node_or_null("Equipment") as Equipment
