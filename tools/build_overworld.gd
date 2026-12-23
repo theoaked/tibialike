@@ -321,6 +321,7 @@ func _run() -> int:
 	var err := _ensure_tileset("--tileset" in args)
 	if err != OK:
 		return 1
+	_ensure_blend_source()
 	_build_tile_table()
 	_alloc()
 	_step("tabelas")
@@ -335,6 +336,7 @@ func _run() -> int:
 	_paint_roads()
 	_apply_plan()
 	_decorate()
+	_compute_blend()  # v9 (Agente P): transição entre biomas
 	_step("pintura")
 	_compute_walk_and_reach()
 	_place_spawners()
@@ -1113,6 +1115,148 @@ func _paint_base() -> void:
 				code = _land_ground(b, u, v, _road_dist[i])
 		_ground[i] = code
 
+# ===================================================================== transições (v9)
+
+## v9 (Agente P) — transição entre biomas sem escadinha dura. Cada célula é
+## 100% de um bioma, então a fronteira virava degraus retos entre dois
+## chãos. Agora, por cima do chão, duas camadas SEM colisão
+## (`BlendEdges`, `BlendCorners`) recebem tiles de mistura gerados por
+## código (tools/build_biome_blend.py -> assets/tiles/biome_blend.png,
+## source 2 do TileSet): na célula do bioma "mais fraco", a textura do
+## vizinho "mais forte" invade com borda ondulada e pontilhada
+## (neve > gelo > deserto > terra rachada > mata fechada > floresta >
+## planície — `order` no biome_blend.json; vale também para as manchas
+## dentro do bioma).
+## Chão, objetos, `_walk`, regiões e spawners NÃO mudam (só camadas novas).
+## Sem o atlas (biome_blend.png) o passo é pulado.
+const BLEND_JSON := "res://assets/tiles/biome_blend.json"
+const BLEND_PNG := "res://assets/tiles/biome_blend.png"
+const BLEND_SOURCE := 2
+## Famílias de chão que misturam (nome do tile -> família).
+const BLEND_FAMILY_TILES := {
+	"snow": ["snow_0", "snow_1", "snow_2"],
+	"ice": ["ice_0"],
+	"desert": ["desert_sand_0", "desert_sand_1", "desert_sand_2"],
+	"cracked": ["cracked_earth"],
+	"forest_floor": ["forest_floor_0", "forest_floor_1"],
+	"forest": ["grass_0", "grass_1", "grass_2", "grass_flowers_red", "grass_flowers_yellow", "grass_flowers_blue"],
+	"plains": ["plains_grass_0", "plains_grass_1", "plains_grass_2", "plains_flowers"],
+}
+var _blend_e := PackedInt32Array()      # por célula: índice em _blend_coords ou -1
+var _blend_k := PackedInt32Array()
+var _blend_coords: Array[Vector2i] = []
+var _blend_index: Dictionary = {}       # "blend_<fam>_<e|k><m>" -> índice
+var _blend_order: Array = []
+
+func _ensure_blend_source() -> void:
+	if not ResourceLoader.exists(BLEND_PNG) or not FileAccess.file_exists(BLEND_JSON):
+		push_warning("Sem %s: rode tools/build_biome_blend.py e --import (transições puladas)." % BLEND_PNG)
+		return
+	var bj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BLEND_JSON))
+	_blend_order = bj.get("order", ["snow", "desert", "forest", "plains"])
+	var tiles: Dictionary = bj["tiles"]
+	for tile_name: String in tiles:
+		var e: Array = tiles[tile_name]
+		_blend_index[tile_name] = _blend_coords.size()
+		_blend_coords.append(Vector2i(int(e[0]), int(e[1])))
+	var ts: TileSet = load(TILESET_PATH)
+	if ts.has_source(BLEND_SOURCE):
+		var old := ts.get_source(BLEND_SOURCE) as TileSetAtlasSource
+		if old and old.texture and old.texture.resource_path == BLEND_PNG and old.get_tiles_count() == tiles.size():
+			return
+		ts.remove_source(BLEND_SOURCE)
+	var src := TileSetAtlasSource.new()
+	src.texture = load(BLEND_PNG)
+	src.texture_region_size = Vector2i(TILE, TILE)
+	ts.add_source(src, BLEND_SOURCE)
+	for tile_name: String in tiles:
+		var coords: Vector2i = _blend_coords[_blend_index[tile_name]]
+		src.create_tile(coords)
+		src.get_tile_data(coords, 0).set_custom_data("name", tile_name)
+	var err := ResourceSaver.save(ts, TILESET_PATH)
+	if err != OK:
+		push_error("Falha ao salvar TileSet (source %d): %d" % [BLEND_SOURCE, err])
+	else:
+		print("TileSet: source %d (biome_blend) gravada com %d tiles." % [BLEND_SOURCE, tiles.size()])
+
+func _compute_blend() -> void:
+	if _blend_coords.is_empty():
+		return
+	var n_fam := _blend_order.size()
+	# Prioridade por código de tile (0 = não mistura); fam_of[p] = família.
+	var prio := PackedByteArray()
+	prio.resize(_names.size())
+	prio.fill(0)
+	var fam_of: Array[String] = []
+	fam_of.resize(n_fam + 1)
+	for k in n_fam:
+		var fam := String(_blend_order[k])
+		var p := n_fam - k
+		fam_of[p] = fam
+		for tn: String in BLEND_FAMILY_TILES.get(fam, []):
+			if _code_of.has(tn):
+				prio[_code_of[tn]] = p
+	_blend_e.resize(W * H)
+	_blend_e.fill(-1)
+	_blend_k.resize(W * H)
+	_blend_k.fill(-1)
+	var card: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+	# Canto c fica entre os lados c e c+1: NE = N+L, SE = L+S, SO = S+O, NO = O+N.
+	var diag: Array[Vector2i] = [Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1)]
+	var n_e := 0
+	var n_k := 0
+	for i in W * H:
+		var gc := _ground[i]
+		if gc < 0 or prio[gc] == 0 or _foot[i] != 0:
+			continue  # estruturas (cidades, vilas, acampamentos) ficam retas
+		if _in_town(_cell(i)):
+			continue
+		var p := int(prio[gc])
+		var u := i % W
+		var v := i / W
+		var np: Array[int] = [0, 0, 0, 0]
+		var best := 0
+		for s in 4:
+			var uu := u + card[s].x
+			var vv := v + card[s].y
+			if uu < 0 or vv < 0 or uu >= W or vv >= H:
+				continue
+			var j2 := vv * W + uu
+			var c2 := _ground[j2]
+			np[s] = int(prio[c2]) if c2 >= 0 and _foot[j2] == 0 else 0
+			if np[s] > p and np[s] > best:
+				best = np[s]
+		if best > 0:
+			var m := 0
+			for s in 4:
+				if np[s] == best:
+					m |= 1 << s
+			_blend_e[i] = _blend_index["blend_%s_e%d" % [fam_of[best], m]]
+			n_e += 1
+		# Cantos: vizinho mais forte só na diagonal (os dois lados do canto
+		# não são dessa família — senão a borda já cobre).
+		var kbest := 0
+		var dp: Array[int] = [0, 0, 0, 0]
+		for c in 4:
+			var uu := u + diag[c].x
+			var vv := v + diag[c].y
+			if uu < 0 or vv < 0 or uu >= W or vv >= H:
+				continue
+			var j3 := vv * W + uu
+			var c3 := _ground[j3]
+			var q := int(prio[c3]) if c3 >= 0 and _foot[j3] == 0 else 0
+			if q > p and np[c] < q and np[(c + 1) % 4] < q:
+				dp[c] = q
+				kbest = maxi(kbest, q)
+		if kbest > 0 and kbest >= best:
+			var km := 0
+			for c in 4:
+				if dp[c] == kbest:
+					km |= 1 << c
+			_blend_k[i] = _blend_index["blend_%s_k%d" % [fam_of[kbest], km]]
+			n_k += 1
+	print("[build_overworld] transição de biomas: %d bordas, %d cantos" % [n_e, n_k])
+
 func _land_ground(b: int, u: int, v: int, dist: int) -> int:
 	var nd := _n_detail.get_noise_2d(u, v)
 	var ncl := _n_cluster.get_noise_2d(u, v)
@@ -1663,6 +1807,16 @@ func _write_tiles_scene() -> int:
 	objects.tile_set = tileset
 	ground.add_to_group("minimap_ground", true)
 	root.add_child(ground)
+	# v9 (Agente P): transições entre biomas, entre o chão e os objetos.
+	var blend_layers: Array[TileMapLayer] = []
+	if not _blend_e.is_empty():
+		for ln in ["BlendEdges", "BlendCorners"]:
+			var bl := TileMapLayer.new()
+			bl.name = ln
+			bl.tile_set = tileset
+			root.add_child(bl)
+			bl.owner = root
+			blend_layers.append(bl)
 	root.add_child(objects)
 	ground.owner = root
 	objects.owner = root
@@ -1674,6 +1828,11 @@ func _write_tiles_scene() -> int:
 		var oc := _obj[i]
 		if oc >= 0:
 			objects.set_cell(g, _src[oc], _atlas[oc])
+		if not blend_layers.is_empty():
+			if _blend_e[i] >= 0:
+				blend_layers[0].set_cell(g, BLEND_SOURCE, _blend_coords[_blend_e[i]])
+			if _blend_k[i] >= 0:
+				blend_layers[1].set_cell(g, BLEND_SOURCE, _blend_coords[_blend_k[i]])
 	var packed := PackedScene.new()
 	packed.pack(root)
 	var err := ResourceSaver.save(packed, TILES_SCENE)
