@@ -39,22 +39,25 @@ O visual do jogo vem de:
   materiais delas (`sprites/items/<material>.png`) são as sheets/ícones
   PixelLab dos mobs base (v5/v6) **editados por código**
   (`tools/build_variants_v7.py`: troca de cor por faixas HSV com rampas por
-  luminância, brasas/olhos acesos, miolo translúcido no Slime de Gelo).
-  Mesma origem e mesmos termos do PixelLab.
-- **Mobs de bioma (v7 parte 3, Agente N2)**: arte própria gerada com
-  **PixelLab** na mesma conta, em 2026-12-22 — `chars/pl_mob_mummy`,
+  luminância, brasas/olhos acesos — só cor, sem emissão —, miolo translúcido
+  no Slime de Gelo), lidas do git em `0564d68`. 0 gerações. Mesma origem e
+  mesmos termos do PixelLab.
+- **Mobs de bioma (v7 parte 3, Agente N2, 70 gerações)**: arte própria
+  gerada com **PixelLab** na mesma conta, em 2026-12-22 — `chars/pl_mob_mummy`,
   `pl_mob_giant_scorpion`, `pl_mob_yeti`, `pl_mob_frost_wraith`,
   `pl_mob_magma_golem` e `pl_mob_void_horror` (`create_character` v3 /
   `create_character_pro_flash` + `animate_character`), montadas por
   `tools/build_pixellab.py` e retocadas por código em
   `tools/build_mobs_v7_n2.py` (quadros de magia cortados remapeados,
-  manchas soltas, espectro translúcido). Os 6 ícones de material
+  manchas soltas, espectro translúcido; marca `v7_n2_fix` no manifesto).
+  IDs dos personagens no PixelLab: `PIXELLAB_IDS` do mesmo script. Os 6
+  ícones de material
   (`sprites/items/mummy_wrappings`, `scorpion_stinger`, `yeti_fur`,
   `frost_essence`, `magma_core`, `void_tendril`) são mapas de gradiente dos
   ícones PixelLab da v5 (mesmo script, 0 gerações). Mesmos termos de serviço
   do PixelLab.
-- **Mobs de bioma (v7, Agente N1)**: arte própria gerada com **PixelLab** na
-  mesma conta, em 2026-12-22 — `chars/pl_mob_{tribal_warrior,tribal_shaman,blighted_treant,bandit,wild_boar,nomad_raider}.png`
+- **Mobs de bioma (v7 parte 3, Agente N1, 63 gerações)**: arte própria
+  gerada com **PixelLab** na mesma conta, em 2026-12-22 — `chars/pl_mob_{tribal_warrior,tribal_shaman,blighted_treant,bandit,wild_boar,nomad_raider}.png`
   (`create_character` v3 / Pro Flash com o template `bear` para o javali;
   walk pelo template `walking` e ataque/morte custom, ambos em pixminimax),
   montadas por `tools/build_pixellab.py`. IDs: `2c866179-eb93-4e88-bcc4-5740736e2e5d`,
@@ -62,9 +65,9 @@ O visual do jogo vem de:
   `bc289c6a-f327-4c51-91e4-ef126c68536e`, `3a52a13e-5b59-4538-ae2b-84a16bd36861`,
   `894eec97-64db-4454-a065-bd6711c7abcc`. Os ícones dos materiais
   (`sprites/items/{red_fang,ritual_bone,rotten_bark,stolen_pouch,boar_tusk,desert_silk}.png`)
-  saíram **por código**, sem gerar nada: mapa de gradiente/pintura sobre os
-  ícones PixelLab da v5 (presa de orc, osso, couro de troll); a bolsa é
-  desenhada do zero (CC0). Mesmos termos de serviço do PixelLab.
+  saíram **por código**, sem gerar nada (`tools/build_mobs_v7_n1_icons.py`):
+  mapa de gradiente/pintura sobre os ícones PixelLab da v5 (presa de orc,
+  osso, couro de troll); a bolsa é desenhada do zero (CC0). Mesmos termos de serviço do PixelLab.
 - **Tiles do mapa (v6)**: arte própria gerada com **PixelLab** na mesma
   conta, em 2026-12-22 — `tiles/world_tiles.png`, montado por
   `tools/build_tiles_v6.py` a partir de `tiles/src_v6/`. Ver a seção

@@ -449,3 +449,76 @@ scratchpad** (é compartilhado). `--import` 2×, `--quit-after 600`, todas as
 checagens `tools/check_*.gd` (perf com `--fixed-fps 60`) + checagem nova
 do agente (`tools/check_mobs_v7_<agente>.gd`: cada mob carrega, anima,
 ataca, morre, solta loot, nameplate com level, cadáver 1:1).
+
+## Status da parte 3 (2026-12-22)
+
+Parte 3 concluída. Merges na `main` local, sem push: `d1132e6` (V,
+`8cf7eb2`), `bc577af` (N2, `a5d1eb0`), `339fca2` (N1, `40f9c96`);
+integração/QA `aee38b9`, `2e4b60b`, `d614a3b` (merge a definir pelo
+coordenador). Antes do contrato: godmode (F12) e teleporte no mapa-múndi
+(`febf0d3`). Documentação: README (mobs por bioma, testar a parte 3 com
+F12/teleporte, checagens novas), `docs/architecture.md` (seção "Mobs por
+bioma"), `docs/adding_content.md` (receitas de variante por código, custos
+reais de mob PixelLab, colocar mob num bioma, simulação de balanceamento)
+e a seção "Rodada v7 — parte 3" do `docs/devlog.md`.
+
+Gerações: **133** de 240 (N1 63, N2 70; V, QA e docs 0). Saldo PixelLab
+~895.
+
+Checagens finais (todas 0 falhas, save isolado): aparência 171, jornada
+1069, lendários 406, mobs N1 295, N2 223, V 498, overworld 197, paper doll
+ok, desempenho 55 (`--fixed-fps 60`), regiões 784, colisões 0, integração
+52, `sim_balance_v7` 0 alertas.
+
+| Item do contrato | Status | Onde |
+|---|---|---|
+| 12 mobs novos gerados (N1 + N2), porte 32/40/48, walk/ataque/death, oeste espelhado | ✅ 12 (133 gerações) | `assets/chars/pl_mob_{tribal_warrior,tribal_shaman,blighted_treant,bandit,wild_boar,nomad_raider,mummy,giant_scorpion,yeti,frost_wraith,magma_golem,void_horror}` |
+| Variantes por código (≥ 14) | ✅ 16 (+ `hellhound`, `frost_spider`) | `tools/build_variants_v7.py` (`--no-data`, `--preview=`, ids; `mods`) |
+| Entradas em `mobs.json` (level base), `appearance.json` (`native`) | ✅ 28 | `data/mobs.json`, `data/appearance.json` |
+| Material novo por mob, ícone por código | ✅ 28 materiais, 0 gerações | `data/items.json`; ícones por `build_variants_v7.py`, `build_mobs_v7_n2.py icons`, `build_mobs_v7_n1_icons.py` |
+| Conjuradores à distância | ✅ Xamã (`fire_bolt` vermelho), Espectro (`ice_lance`, VFX novo), Horror (`dark_bolt`) | `mobs.json` → `visual.projectile`, `data/vfx.json` |
+| Retoques por código das sheets N2 | ✅ marca `v7_n2_fix` | `tools/build_mobs_v7_n2.py fix` |
+| Checagem por agente | ✅ N1 295, N2 223, V 498 | `tools/check_mobs_v7_{n1,n2,v}.gd` |
+| Integração: `biome_mobs` por bioma/faixa/acampamento/ruína/cratera | ✅ elites com peso menor; ordem da lista conta | `data/world_layout.json` → `biome_mobs` |
+| Integração: pools pequenos | ✅ `spawn_min` + `_reinforce_spawners()` (RNG seed + 7); 491 → 505 spawners | `world_layout.json` → `spawn_min`, `tools/build_overworld.gd` |
+| Balanceamento | ✅ 5 mobs ajustados; 0 alertas | `tools/sim_balance_v7.gd`; `mods` no `build_variants_v7.py`; `mobs.json` |
+| Modo de teste para a parte (extra) | ✅ F12 godmode, teleporte com botão direito / T / Y no mapa-múndi | `scripts/globals/debug_mode.gd`, `scenes/main.gd`, `scenes/ui/world_map.gd` |
+| Documentação | ✅ | README, `architecture.md`, `adding_content.md`, devlog, CREDITS |
+
+Mobs por bioma (level base; faixa de level do pool entre parênteses):
+
+| Bioma | Mobs |
+|---|---|
+| Floresta | antigos perto da estrada e nos ermos; profundezas (11–20): Árvore Apodrecida 18 + Lobo, Goblins, Orc, Troll; acampamentos (13–20): Guerreiro 15 e Xamã 16 Presa-Rubra |
+| Planícies (10–35) | Lobo Pardo 22, Goblin Pardo 22, Javali Selvagem 14, Bandoleiro 20 (ermos/profundezas), Orc e Troll |
+| Deserto (25–50) | Chacal 37, Aranha das Areias 37, Esqueleto das Areias 37, Orc do Deserto 37, Múmia 35, Escorpião Gigante 38 (profundezas); acampamentos (43–50): Saqueador das Dunas 42 + Orc do Deserto |
+| Neve (40–70) | Lobo da Neve 55, Aranha Gélida 55, Slime de Gelo 55, Esqueleto Gélido 55, Troll do Gelo 55 (elite), Espectro Gélido 60, Yeti 55 (elite); ruína (58–68): Esqueleto Gélido + Espectro |
+| Cataclismo (70–100) | Cão Infernal 85, Esqueleto de Cinzas 85, Morcego de Brasa 85, Slime de Lava 85; bordas/coração: Troll de Cinzas 85 e Golem de Magma 85 (elites); coração (86–100): Horror do Vazio 92 (elite) |
+
+Pendências para as próximas partes:
+
+- **Skill sem teto** (`scripts/combat/stats.gd:322`, `compute_damage`):
+  o bônus de dano por skill (`SKILL_DAMAGE_PER_LEVEL`) não tem limite;
+  em level alto pode desequilibrar (o sim só estima o skill).
+- **Mago frágil no cataclismo**: pela simulação, o mago do mesmo level
+  perde para vários mobs da cratera sem curar (o cavaleiro passa).
+- **Placas de nome sobrepostas** com mobs vizinhos
+  (`scenes/ui/nameplate.gd:124`) — mais visível agora, com mobs grandes
+  em grupo.
+- **Pools pequenos sensíveis ao sorteio**: Escorpião Gigante (2
+  spawners), Xamã Presa-Rubra (3), Horror do Vazio (4) dependem da seed,
+  do peso e da ordem na lista.
+- **Cor do projétil do xamã**: é o `fire_bolt` com cor vermelha; falta
+  conferir/ajustar em tela.
+- **Arte (ressalvas dos agentes)**: Xamã perde o cajado no cast lateral;
+  rastro no golpe para oeste do Bandoleiro; cadáver achatado do
+  Saqueador; Javali de costas anda pouco; Escorpião escuro demais na
+  areia; Golem de costas parece de frente; Chacal é só recolor do lobo
+  (não ficou mais magro); brasas das variantes do cataclismo são só cor
+  (sem emissão/luz real).
+- Herdadas: travada de carga do overworld, transições em escadinha,
+  aviso de região que persiste, HUD sobre o minimapa grande, loja vende
+  lendário sem confirmação.
+- Parte 4: dungeons por bioma (abrir as 11 entradas, chefes, loot do
+  cataclismo) — os mobs de bioma já servem de população. Parte 5: NPCs
+  nas cidades novas.

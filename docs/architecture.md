@@ -1440,9 +1440,10 @@ assets/tiles/biome_tiles.json ────┤
   cidade/vilarejo (ruína não); `Dungeon_<id>` (`MapExit` com
   `target_map = <map_id>` do layout, `target_spawn = PlayerSpawn`, prompt
   `E: <nome>`); `Placa_<id>` (`Label`, grupo `place_sign`, z 20, texto
-  claro com contorno, metadata `place_id`/`place_kind`); 491 spawners
-  `Spawn_<pool>_NNN` com `mob_id` sorteado de `biome_mobs` e `metadata/mob_pool` (a
-  chave da lista, para a parte 3 trocar por mobs de bioma).
+  claro com contorno, metadata `place_id`/`place_kind`); 505 spawners
+  `Spawn_<pool>_NNN` (491 do sorteio por chunk + 14 do `spawn_min`, parte
+  3) com `mob_id` sorteado de `biome_mobs` e `metadata/mob_pool` (a chave
+  da lista). Ver [Mobs por bioma](#mobs-por-bioma-v7-parte-3).
 - **Pool de mob por lugar** (`_pool_at`): dentro de acampamento = o
   `mob_pool` dele (`<bioma>_tribe`); na ruína = `snow_ruin`; nas passagens
   da cratera = `cataclysm_pass`; senão `<bioma>_<faixa>` do chunk.
@@ -1525,6 +1526,120 @@ base64). Signal `revealed(map_id)`. O `SaveSystem` grava em `map_fog`.
   regiões): 55 ok — **só roda com `--fixed-fps 60`** (cada frame vale
   1/60 s de jogo, senão a caminhada de ponta a ponta não termina no limite
   de frames; sem a opção a checagem recusa e sai com código 1).
+
+## Mobs por bioma (v7 parte 3)
+
+28 mobs novos em `data/mobs.json` (+ `appearance.json` `native` e um
+material novo cada em `items.json`): 16 **variantes por código** e 12
+**mobs novos PixelLab**. Nenhum sistema novo no jogo — mob de bioma é um
+mob comum (`enemy.tscn` + `mob_id`), com o level da região e o loot por
+tier de sempre. O que mudou foi a **produção** (scripts em `tools/`) e a
+**distribuição** no mapa (gerador).
+
+### Variantes por código (`tools/build_variants_v7.py`)
+
+```
+git show 0564d68:assets/chars/pl_mob_<base>.png/.json ─┐
+git show 0564d68:assets/sprites/items/<mat base>.png ──┤
+                         VARIANTS (no script) ─────────┴─► build_variants_v7.py
+     ├─► assets/chars/pl_mob_<variante>.png/.json   (sheet recolorida)
+     ├─► assets/sprites/items/<material>.png        (ícone recolorido)
+     └─► data/mobs.json, appearance.json, items.json (só as chaves das variantes)
+```
+
+- **Entrada sempre do git** (`SRC_REV = "0564d68"`, a `main` no início da
+  parte 3, já com as correções da v6): rodar de novo dá o mesmo resultado,
+  igual ao `fix_sheets_v6.py`.
+- **Recolor por grupos**: cada cor única da sheet cai num grupo (pelagem,
+  osso, pele, armadura…) por faixas HSV; a cor é trocada por uma **rampa**
+  de destino indexada pela **luminância** da cor original. Sombreamento e
+  contorno (quase preto, fora dos grupos) ficam iguais; a silhueta não
+  muda. "Brilho" (brasas, olhos acesos) = rampa que sobe para cores
+  saturadas — é só cor, não há emissão de luz. Slime de Gelo: miolo com
+  alfa 205.
+- **Stats** (`--no-data` desliga a escrita): os do mob base escalados pela
+  fórmula de level do `enemy.gd` até o `level` da variante (meio da faixa
+  do bioma: `BIOME_LEVEL` = floresta 10, planícies 22, deserto 37, neve 55,
+  cataclismo 85) e depois multiplicados por `mods` (`hp`, `dmg`, `xp`,
+  `speed`; `defense` é somada). É no `mods` que se ajusta o balanceamento
+  de uma variante (o QA da parte 3 mexeu no Lobo da Neve, Cão Infernal e
+  Troll de Cinzas por lá). Escreve só as chaves das variantes, sem
+  reformatar o resto dos JSON.
+- **Opções**: ids (`python tools/build_variants_v7.py snow_wolf jackal`),
+  `--no-data` (só imagens), `--preview=<pasta>` (prévias ampliadas base ×
+  variante).
+- **Checagem**: `tools/check_mobs_v7_v.gd` (mesmo layout/silhueta da base
+  com cores diferentes, nasce, anda, ataca, morre, cadáver, loot).
+
+### Mobs novos PixelLab (N1, N2)
+
+Mesma receita da v5 (`create_character` + `animate_character`, ZIP →
+`tools/build_pixellab.py` → `assets/chars/pl_mob_<id>.png/.json`); walk
+pelo template `walking`, ataque (`slash`/`cast`) e morte em pixminimax,
+sul/norte/leste com oeste espelhado. Extras da parte 3:
+
+- **`tools/build_mobs_v7_n2.py`** (N2): `icons` grava os 6 ícones de
+  material por mapa de gradiente sobre ícones da v5 (lidos do git); `fix`
+  retoca as sheets dos 6 mobs **depois** do `build_pixellab.py` (quadros de
+  magia cortados remapeados em `FRAME_MAPS`, manchas soltas removidas,
+  Espectro translúcido). O manifesto ganha `"v7_n2_fix"` e uma sheet que já
+  tem a marca é pulada — para refazer, rode o `build_pixellab.py` de novo
+  antes. Os IDs no PixelLab estão em `PIXELLAB_IDS`.
+- **`tools/build_mobs_v7_n1_icons.py`** (N1): os 6 ícones de material do
+  N1 (recolor/pintura sobre `orc_tusk`, `bone`, `troll_hide`; a bolsa é
+  desenhada). Determinístico.
+- **Projéteis dos conjuradores**: Xamã Presa-Rubra usa `fx: fire_bolt` com
+  cor vermelha; Espectro Gélido `fx: ice_lance` (no `data/vfx.json`,
+  `projectiles.ice_lance` = rastro `ice_trail` + impacto novo
+  `ice_shatter_small`, QA); Horror do Vazio `fx: dark_bolt`.
+- **Checagens**: `tools/check_mobs_v7_n1.gd` e `check_mobs_v7_n2.gd`
+  (dados, spawner com `fixed_level`, animações nas 4 direções, placa com
+  level, ataque/projétil no player, morte, cadáver 1:1, loot).
+
+### Pools, ordem e `spawn_min` (gerador)
+
+- O gerador (`tools/build_overworld.gd`) sorteia o mob de cada spawner na
+  lista `biome_mobs[<pool>]` (`_add_spawner`: soma dos pesos, `r =
+  randf() × total`, percorre a lista **na ordem** subtraindo os pesos).
+  Como a seed é fixa, os números sorteados são sempre os mesmos e **a
+  ordem da lista também conta**: trocar a ordem faz o mesmo número cair em
+  outro mob. Com poucos spawners num pool isso decide quem aparece (o QA
+  pôs o Horror do Vazio primeiro na lista do coração — saiu 4 vezes em vez
+  de 1). Mudar peso/ordem não mexe nas posições, mas pode mudar os mobs
+  sorteados depois no mesmo RNG.
+- **`spawn_min`** (`{pool: mínimo}` no `world_layout.json`; hoje
+  `cataclysm_core` 10, `cataclysm_pass` 6, `forest_deep` 12): sub-regiões
+  pequenas recebem poucos spawners pelo sorteio por chunk.
+  `_reinforce_spawners()` roda **depois** de todos os outros e completa o
+  mínimo em células andáveis e alcançáveis do pool, com um **RNG próprio**
+  (`seed + 7`) — assim mudar o mínimo não mexe em posição, nome ou mob dos
+  spawners anteriores. Se não couber, `push_warning("spawn_min: …")`.
+- Resultado: 491 + 14 = **505 spawners** de bioma (fora os 21 do
+  Bastião). Acampamentos e a ruína são preenchidos primeiro, em posições
+  fixas dentro da estrutura (pools `<bioma>_tribe` e `snow_ruin`), e
+  ficam fora do sorteio por chunk.
+
+### Simulação de balanceamento (`tools/sim_balance_v7.gd`)
+
+Não é checagem de regressão: imprime, para cada pool de `biome_mobs` no
+**meio da faixa**, uma linha por mob com HP, dano/cooldown e a luta 1 × 1
+contra um **cavaleiro** e um **mago** do mesmo level, com equipamento
+típico da faixa (`GEAR`) e skill estimado (abates necessários por level),
+usando as funções do jogo (`Enemy.stats_at_level`, `Stats.mitigate`,
+`compute_damage`, `PlayerClassDB`). Modelo: sem poção/cura/crítico;
+cavaleiro 1 golpe a cada 0,6 s, mago `fire_bolt` a cada 1,0 s.
+
+- **margem** = tempo para o player morrer ÷ tempo para matar o mob (> 1: o
+  player vence sem curar).
+- Depois, o cataclismo contra cavaleiros nv 55 e 65 (margem média, pior e
+  tempo para morrer contra 2 mobs).
+- **Alertas** (sai com 1): margem do cavaleiro < 1,0 num mob normal (< 0,5
+  num elite) no mesmo level; coração da cratera vencível na média por um
+  nv 55; borda com **todos** os mobs vencíveis por um nv 55.
+- Balanceamento do QA da parte 3 com base nela: Cão Infernal dano 176 →
+  153, Lobo da Neve 74 → 65, Troll de Cinzas 227 → 216, Escorpião Gigante
+  52 → 46, Golem de Magma 240 → 220 (normais não passam o DPS dos elites;
+  elites do cataclismo deixam ~6 golpes ao cavaleiro do mesmo level).
 
 ## Personagens PixelLab (v5)
 

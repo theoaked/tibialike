@@ -44,6 +44,15 @@ mesmo lugar. Vieram também o **mapa-múndi** (tecla `M`) com névoa das
 áreas não visitadas e arte nova de tiles para os biomas — ver [O
 mapa](#o-mapa) e [Testar a v7 parte 2](#testar-a-v7-parte-2-mundo-grande).
 
+Na **parte 3 da v7** cada bioma ganhou **mobs próprios**: **12 mobs
+novos** com arte PixelLab (tribos Presa-Rubra, Árvore Apodrecida,
+Bandoleiro, Javali, Saqueador das Dunas, Múmia, Escorpião Gigante, Yeti,
+Espectro Gélido, Golem de Magma e Horror do Vazio) e **16 variantes**
+recoloridas por código (Lobo da Neve, Chacal, Cão Infernal, Esqueleto
+Gélido, Troll de Cinzas, Slime de Lava…), cada um com material de loot
+próprio — ver [Mobs por bioma](#mobs-por-bioma-v7-parte-3) e [Testar a v7
+parte 3](#testar-a-v7-parte-3-mobs-por-bioma).
+
 Funciona com **teclado + mouse** ou **controle (gamepad)**.
 
 ## Pré-requisitos
@@ -165,12 +174,12 @@ teste** em `data/debug.json`:
 
 ```json
 {
-	"enabled": true,
-	"start_gold": 100000,
-	"start_perk_points": 50,
-	"f10_gold": 10000,
-	"f10_perk_points": 10,
-	"f11_levels": 5
+    "enabled": true,
+    "start_gold": 100000,
+    "start_perk_points": 50,
+    "f10_gold": 10000,
+    "f10_perk_points": 10,
+    "f11_levels": 5
 }
 ```
 
@@ -273,13 +282,60 @@ Roteiro:
    vilarejos nenhum mob fica (a **cidade em ruínas** de Valgelo **não** é
    segura, e é nv 58–68).
 10. **Entradas de dungeon "Em breve"**: 11 escadas com **grades** espalhadas
-	pelos biomas. Apertar `E` mostra "Em breve: …" — elas abrem na parte 4.
-	A Cripta e a Caverna funcionam como antes.
+    pelos biomas. Apertar `E` mostra "Em breve: …" — elas abrem na parte 4.
+    A Cripta e a Caverna funcionam como antes.
 11. **Lendários de todos os biomas**: agora há regiões de Planícies,
-	Deserto, Neve e Cataclismo, então os lendários desses biomas também
-	podem cair (continua raro).
+    Deserto, Neve e Cataclismo, então os lendários desses biomas também
+    podem cair (continua raro).
 12. **Desempenho**: mobs só existem perto de você (~40 tiles). Longe, o
-	ponto de mob "dorme"; ao voltar, os mobs reaparecem.
+    ponto de mob "dorme"; ao voltar, os mobs reaparecem.
+
+### Testar a v7 parte 3 (mobs por bioma)
+
+Use um [save alternativo](#testar-sem-mexer-no-seu-save) e o [modo de
+teste](#modo-de-teste-ouro-e-talentos) ligado (`"enabled": true` em
+`data/debug.json`). O jeito mais rápido de ver todos os mobs novos é
+**teleportar** e ligar o **godmode**:
+
+1. **F12** liga o godmode (aviso "Godmode LIGADO: imortal e mata com 1
+   golpe"). Os mobs continuam atacando, mas você não perde vida, mana nem
+   vigor. Aperte de novo para desligar (para sentir a dificuldade de
+   verdade). Não vai para o save.
+2. **Teleporte**: abra o mapa-múndi (**M**), mova a vista até o lugar e
+   clique com o **botão direito** nele (ou centralize a vista e aperte
+   **T**; gamepad: **Y**). O mapa fecha e você aparece no chão livre mais
+   próximo, com o aviso "Teleporte: célula (x, y)". Na névoa o mapa fica
+   escuro, mas o teleporte funciona igual — use a tabela de [O
+   mapa](#o-mapa) para se orientar.
+3. **Roteiro** (passe o mouse nos mobs para ver nome e level na placa):
+   - **Floresta funda** (longe das estradas, oeste): **Árvore Apodrecida**
+     (grande, lenta). Nos **acampamentos tribais** da Floresta (Presa-Rubra,
+     Toco Podre, Totem dos Uivos): **Guerreiro** e **Xamã Presa-Rubra** (o
+     xamã atira bolas de fogo vermelhas de longe).
+   - **Planícies** (leste do Bastião): Lobo Pardo, Goblin Pardo, **Javali
+     Selvagem** perto das estradas; **Bandoleiro** nos ermos e nas
+     profundezas.
+   - **Deserto** (sul): Chacal e Aranha das Areias na estrada; Esqueleto
+     das Areias, Orc do Deserto e **Múmia** mais longe; **Escorpião
+     Gigante** só nas profundezas (raro: poucos pontos); **Saqueador das
+     Dunas** nos acampamentos do Deserto.
+   - **Neve** (norte): Lobo da Neve, Aranha Gélida e Slime de Gelo na
+     estrada; Esqueleto Gélido e Troll do Gelo nos ermos; **Espectro
+     Gélido** (lança de gelo à distância) e **Yeti** nas profundezas;
+     Ruínas de Valgelo só com esqueletos e espectros.
+   - **Cratera** (extremo nordeste; entre pela Passagem das Cinzas ou pela
+     Garganta do Fim): Cão Infernal, Esqueleto de Cinzas, Morcego de Brasa
+     e Slime de Lava; nas bordas também Troll de Cinzas e **Golem de
+     Magma**; no **coração** (centro) o **Horror do Vazio** (magia sombria
+     de longe).
+4. **Loot**: mate um de cada (com o godmode é 1 golpe) e abra o corpo — vem
+   o **material do bioma** (ex.: Pelo de Yeti, Núcleo de Magma) + ouro,
+   além do loot por tier da região. O cadáver tem o tamanho do mob (1:1).
+5. **Sem godmode**: com F11 suba até o meio da faixa do bioma (ex.: nv 55
+   na Neve) e lute normalmente. Elites (Troll do Gelo, Yeti, Troll de
+   Cinzas, Golem de Magma, Horror do Vazio) são bem mais duros e aparecem
+   menos. Abaixo da faixa (ex.: nv 55 na cratera) a ideia é **não** dar
+   para vencer.
 
 ## Controles
 
@@ -416,11 +472,11 @@ ramos (colunas) de 5 talentos cada.
 3. A árvore completa abre com **`P`** (teclado) ou **`Start`** (controle).
 4. Tipos de talento:
    - **Ativo** (azul no modal): ensina uma magia/técnica. Ela vai para o
-	 primeiro slot vazio da barra; se a barra (5 slots) estiver cheia, a
-	 árvore abre pedindo para você escolher qual slot substituir.
+     primeiro slot vazio da barra; se a barra (5 slots) estiver cheia, a
+     árvore abre pedindo para você escolher qual slot substituir.
    - **Passivo** (verde): bônus permanente (+% de dano, crítico, defesa,
-	 HP/mana/stamina máximos, regeneração, velocidade, desconto no custo).
-	 Muitos têm vários **ranks** (ex.: 0/3) — cada rank soma o bônus de novo.
+     HP/mana/stamina máximos, regeneração, velocidade, desconto no custo).
+     Muitos têm vários **ranks** (ex.: 0/3) — cada rank soma o bônus de novo.
 5. Para comprar, o talento precisa: ter os **requisitos** (talentos acima dele
    ligados por linhas), o **level mínimo** e pontos suficientes (alguns custam 2).
 6. Cores na árvore: **dourado** = no máximo, **amarelo-claro** = comprado
@@ -725,7 +781,7 @@ entrando por escada). Visão geral (norte em cima):
    Lenhafria                  |  Campo dos Ossos                                   ~ (leste)
    ----------------------------------------------------------------------------
    DESERTO (nv 25–50)  Poço Amargo · Pedra do Sol · Oásis · SOLMORTO · Duna · Escorpião
-										 ~ mar (sul) ~
+                                         ~ mar (sul) ~
 ```
 
 | Bioma | Levels (estrada → longe) | Cidades | Vilarejos | Acampamentos tribais (hostis) | Entradas de dungeon (fechadas, parte 4) |
@@ -759,12 +815,12 @@ entrando por escada). Visão geral (norte em cima):
 lugar**:
 
 ```
-					[Caverna] (bem ao nordeste, trilha a partir da clareira NE)
-						|
+                    [Caverna] (bem ao nordeste, trilha a partir da clareira NE)
+                        |
  [Cemitério/Cripta]  [Norte]   [Nordeste]
-		  \            |           /
+          \            |           /
  [Oeste] -- estrada em anel em volta da muralha -- [Leste]
-		  /     ( CIDADE murada — zona segura )      \
+          /     ( CIDADE murada — zona segura )      \
  [Sudoeste]          [Sul]                     [Sudeste]
 ```
 
@@ -800,14 +856,14 @@ lugar**:
 - **Chefes** têm placa dourada, nome maior e uma **barra de vida grande no
   topo da tela** enquanto você luta com eles. Eles:
   - **entram em fúria** com pouca vida (ficam mais rápidos e atacam mais
-	rápido — Guerreiro abaixo de 50%, Necromante abaixo de 40%);
+    rápido — Guerreiro abaixo de 50%, Necromante abaixo de 40%);
   - **invocam esqueletos** de tempos em tempos enquanto você está perto
-	(Guerreiro: 1 por vez, até 2; Necromante: 2 por vez, até 4).
+    (Guerreiro: 1 por vez, até 2; Necromante: 2 por vez, até 4).
 - **Respawn**:
   - mobs normais: 90 s + 9 s por level acima do 1 (máximo 180 s);
   - elites (Troll, Troll das Cavernas): 300 s;
   - chefes: só **ao sair e entrar de novo na dungeon** (o mapa é recriado) —
-	ou depois de ~10 min se você ficar lá dentro.
+    ou depois de ~10 min se você ficar lá dentro.
 - Morrer dentro de uma dungeon leva você de volta à cidade.
 
 ## Baús
@@ -849,7 +905,7 @@ Cadeia completa (a seta indica pré-requisito):
 
 ```
 O problema dos ratos (Aldeã) ──► Carta urgente (Guarda) ──► Caçada de lobos (Guarda) ──┬──► O Guerreiro da Cripta (Guarda) ──┐
-																						│                                    │
+                                                                                        │                                    │
 Remédio de ervas (Curandeira, livre desde o início) ──────────────────────────────────┴──► O amuleto roubado (Curandeira) ──┴──► A sombra na caverna (Curandeira)
 ```
 
@@ -923,12 +979,13 @@ controles](#teclado-e-mouse). A névoa é salva no save (campo `map_fog`).
 Definidos em `data/mobs.json`; os spawners ficam nas cenas
 `scenes/world/world_<mapa>.tscn`. Respawn em [Dungeons e chefes](#dungeons-e-chefes).
 
-**Mundo grande (v7 parte 2)**: além dos 21 spawners das clareiras do
-Bastião (coluna "Onde" abaixo), há **491 spawners** espalhados pelos
-biomas. Ainda são **os mesmos mobs** (a parte 3 traz mobs próprios de
-cada bioma), escolhidos por bioma e distância da estrada a partir da
-lista `biome_mobs` de `data/world_layout.json` e com o level da região —
-um lobo na Neve é nv 40+. Para não pesar, um spawner só cria o mob quando
+**Mundo grande (v7 partes 2 e 3)**: além dos 21 spawners das clareiras
+do Bastião (coluna "Onde" abaixo), há **505 spawners** espalhados pelos
+biomas. Desde a parte 3 cada bioma usa **mobs próprios** (tabela em [Mobs
+por bioma](#mobs-por-bioma-v7-parte-3)); a Floresta mantém os mobs desta
+tabela perto das estradas e nos ermos. O mob de cada spawner é escolhido
+por bioma e distância da estrada a partir da lista `biome_mobs` de
+`data/world_layout.json`, com o level da região. Para não pesar, um spawner só cria o mob quando
 você está a até **40 tiles**; ao se afastar (48+ tiles) o mob fora de
 combate some sem deixar loot e volta quando você retornar.
 
@@ -958,6 +1015,57 @@ Cripta (nv 12–14) é bem mais forte que o da entrada (nv 5–7).
 
 O tempo de respawn automático usa o **level real** do mob (o sorteado;
 corrigido na v7 parte 2).
+
+### Mobs por bioma (v7 parte 3)
+
+28 mobs novos: **12 com arte nova** do PixelLab ("novo") e **16
+variantes** de mobs antigos recoloridas por código ("variante de …", 0
+gerações). Valores no **level base**; no jogo cada um nasce com o level da
+faixa onde está (coluna "Onde", com a faixa de level entre parênteses) e
+os números sobem/descem pela fórmula. "Spawners" = quantos pontos do mapa
+têm esse mob. Faixas: **estrada** (até 14 tiles da estrada), **ermos**
+(15–34), **profundezas** (35+), **acampamentos** tribais, **ruína**
+(Valgelo) e, na cratera, **passagens**, **bordas** e **coração**.
+
+| Bioma | Mob (`id`) | Origem | Nv base | Rank | HP | Dano | XP | Onde (faixa de level) | Spawners | Loot fixo |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Floresta | Árvore Apodrecida (`blighted_treant`) | novo, 48 px | 18 | normal | 420 | 29 | 330 | profundezas (11–20) | 4 | 2 Casca Apodrecida, 45 ouro, Erva Curativa (40%) |
+| Floresta | Guerreiro Presa-Rubra (`tribal_warrior`) | novo | 15 | normal | 220 | 17 | 210 | acampamentos (13–20) | 12 | Presa Rubra, 34 ouro, Poção de Cura (10%) |
+| Floresta | Xamã Presa-Rubra (`tribal_shaman`) | novo; **atira** bola de fogo | 16 | normal | 150 | 16 | 200 | acampamentos (13–20) | 3 | Osso Ritual, Presa Rubra (50%), 38 ouro, Poção de Mana (15%) |
+| Planícies | Lobo Pardo (`plains_wolf`) | variante de Lobo | 22 | normal | 200 | 23 | 175 | estrada, ermos, profundezas (10–35) | 47 | Pele de Lobo Pardo, 21 ouro |
+| Planícies | Goblin Pardo (`plains_goblin`) | variante de Goblin | 22 | normal | 131 | 15 | 109 | estrada, ermos (10–25) | 22 | Orelha de Goblin Pardo, 16 ouro |
+| Planícies | Javali Selvagem (`wild_boar`) | novo, quadrúpede | 14 | normal | 190 | 15 | 175 | estrada, ermos, profundezas (10–35) | 30 | Presa de Javali, 22 ouro |
+| Planícies | Bandoleiro (`bandit`) | novo | 20 | normal | 260 | 22 | 260 | ermos, profundezas (15–35) | 32 | Bolsa Roubada, 60 ouro, Poção de Cura Pequena (25%) |
+| Deserto | Chacal (`jackal`) | variante de Lobo; rápido | 37 | normal | 314 | 37 | 275 | estrada, ermos (25–40) | 12 | Pele de Chacal, 30 ouro |
+| Deserto | Aranha das Areias (`sand_spider`) | variante de Aranha | 37 | normal | 193 | 24 | 169 | estrada, ermos (25–40) | 21 | Seda das Areias, 15 ouro |
+| Deserto | Esqueleto das Areias (`sand_skeleton`) | variante de Esqueleto | 37 | normal | 443 | 32 | 362 | estrada, ermos, profundezas (25–50) | 11 | Osso Ressecado, 35 ouro |
+| Deserto | Orc do Deserto (`desert_orc`) | variante de Orc | 37 | normal | 556 | 45 | 521 | ermos, profundezas, acampamentos (30–50) | 15 | Presa de Orc do Deserto, 63 ouro |
+| Deserto | Múmia (`mummy`) | novo | 35 | normal | 540 | 44 | 490 | ermos, profundezas (30–50) | 22 | Bandagens de Múmia, 60 ouro, Poção de Cura (10%) |
+| Deserto | Escorpião Gigante (`giant_scorpion`) | novo, ~40 px | 38 | normal | 520 | 46 | 575 | profundezas (39–50) | 2 | Ferrão de Escorpião, 65 ouro, Poção de Vigor (10%) |
+| Deserto | Saqueador das Dunas (`nomad_raider`) | novo | 42 | normal | 640 | 52 | 620 | acampamentos (43–50) | 11 | Seda das Dunas, 120 ouro, Poção de Cura (20%) |
+| Neve | Lobo da Neve (`snow_wolf`) | variante de Lobo | 55 | normal | 727 | 65 | 636 | estrada, ermos, profundezas (40–70) | 21 | Pele de Lobo da Neve, 43 ouro |
+| Neve | Aranha Gélida (`frost_spider`) | variante de Aranha | 55 | normal | 345 | 43 | 302 | estrada, ermos (40–58) | 16 | Seda Gélida, 22 ouro |
+| Neve | Slime de Gelo (`ice_slime`) | variante de Slime; translúcido | 55 | normal | 447 | 43 | 298 | estrada, ermos (40–58) | 13 | Gel Congelado (70%), 15 ouro |
+| Neve | Esqueleto Gélido (`frost_skeleton`) | variante de Esqueleto | 55 | normal | 791 | 60 | 647 | ermos, profundezas, ruína (46–70) | 36 | Osso Gélido, 49 ouro |
+| Neve | Espectro Gélido (`frost_wraith`) | novo; **atira** lança de gelo | 60 | normal | 775 | 77 | 1000 | profundezas, ruína (57–70) | 32 | Essência Gélida, 110 ouro, Poção de Mana (20%) |
+| Neve | Troll do Gelo (`ice_troll`) | variante de Troll | 55 | **elite** | 1794 | 117 | 1579 | ermos, profundezas (46–70) | 14 | Couro de Troll do Gelo, 154 ouro |
+| Neve | Yeti (`yeti`) | novo, 48 px | 55 | **elite** | 2250 | 117 | 1980 | profundezas (57–70) | 9 | 2 Pelo de Yeti, 120 ouro, Poção de Cura (30%) |
+| Cataclismo | Cão Infernal (`hellhound`) | variante de Lobo | 85 | normal | 1358 | 153 | 1188 | passagens, bordas, coração (70–100) | 13 | Couro Infernal, 66 ouro |
+| Cataclismo | Esqueleto de Cinzas (`ash_skeleton`) | variante de Esqueleto | 85 | normal | 1626 | 130 | 1330 | passagens, bordas, coração (70–100) | 5 | Osso Carbonizado, 75 ouro |
+| Cataclismo | Morcego de Brasa (`ember_bat`) | variante de Morcego | 85 | normal | 390 | 53 | 319 | passagens, bordas (70–88) | 5 | Asa de Brasa (60%), 17 ouro |
+| Cataclismo | Slime de Lava (`lava_slime`) | variante de Slime | 85 | normal | 798 | 106 | 532 | passagens, bordas (70–88) | 5 | Gel de Lava (70%), 22 ouro |
+| Cataclismo | Troll de Cinzas (`ash_troll`) | variante de Troll das Cavernas | 85 | **elite** | 4921 | 216 | 4258 | bordas, coração (74–100) | 8 | 2 Couro de Troll de Cinzas, 308 ouro |
+| Cataclismo | Golem de Magma (`magma_golem`) | novo, 48 px | 85 | **elite** | 4990 | 220 | 4250 | bordas, coração (74–100) | 5 | Núcleo de Magma, 200 ouro, Poção de Cura (30%) |
+| Cataclismo | Horror do Vazio (`void_horror`) | novo, 48 px; **atira** magia sombria | 92 | **elite** | 3390 | 212 | 4230 | coração (86–100) | 4 | Tentáculo do Vazio, 220 ouro, Poção de Mana (30%) |
+
+- **Floresta perto da estrada e nos ermos**: os mobs antigos (Rato,
+  Morcego, Slime, Aranha, Lobo, Goblin, Goblin Arqueiro); nas
+  profundezas, Lobo, Goblins, Orc e Troll junto com a Árvore Apodrecida.
+  Orc e Troll também aparecem nas Planícies (ermos/profundezas).
+- **Elites** aparecem menos (peso menor na lista). A lista completa, com os
+  pesos, é o `biome_mobs` de `data/world_layout.json`.
+- Mobs com poucos spawners (Escorpião Gigante, Xamã, Horror do Vazio)
+  dependem do sorteio do gerador — ver [Pendências](docs/roadmap_v7.md#status-da-parte-3-2026-12-22).
 
 ## Regiões e level dos mobs (v7)
 
@@ -1091,6 +1199,13 @@ usam `loot_biome` floresta). Desde a v7 parte 2 o mundo tem regiões dos
   descartados), montada no atlas `assets/tiles/biome_tiles.png` por
   `tools/build_biome_tiles.py`. O mapa do mundo mistura os dois atlas (a
   cidade e a floresta usam o da v6).
+- **Mobs de bioma** (v7 parte 3): 12 mobs novos com arte própria do
+  PixelLab (133 gerações; sheets por `tools/build_pixellab.py`, retoques
+  por `tools/build_mobs_v7_n2.py`) e 16 variantes recoloridas por código a
+  partir das sheets dos mobs da v5/v6 (`tools/build_variants_v7.py`, 0
+  gerações). Os ícones dos 28 materiais novos também saíram por código
+  (`build_variants_v7.py`, `build_mobs_v7_n2.py`,
+  `tools/build_mobs_v7_n1_icons.py`).
 - **Criador de personagem** (v6): as cores são trocadas por um shader de
   paleta (`assets/shaders/palette_swap.gdshader`) — nenhuma arte nova.
 - **Projéteis e sprites de reserva**: pack **Dungeon Crawl Stone Soup
@@ -1116,19 +1231,23 @@ Scripts headless em `tools/` que jogam/inspecionam o jogo sem abrir janela
 e saem com código 0 (ok) ou 1 (falhou). Comandos completos, com o
 `APPDATA` isolado para **não tocar no seu save**, em
 [`docs/adding_content.md`](docs/adding_content.md#rodar-as-validações-headless).
-Resultado na entrega da v7 parte 2 (todas com **0 falhas**):
+Resultado na entrega da v7 parte 3 (todas com **0 falhas**):
 
 | Checagem | O que confere | Resultado |
 |---|---|---|
 | `check_tile_collisions.gd` | NPCs, spawners, baús, escadas e spawn points no centro de tile livre, fora das zonas seguras (mundo, Cripta, Caverna) | 0 problemas |
 | `check_paperdoll.gd` | camadas do paper doll de todo item (inclusive lendários) | ok |
-| `check_journey_v5.gd` | as 3 classes jogam cidade → Cripta → Caverna, save/load, chefes | 1041 ok |
+| `check_journey_v5.gd` | as 3 classes jogam cidade → Cripta → Caverna, save/load, chefes | 1069 ok |
 | `check_appearance_v6.gd` | criador de personagem e save antigo v1 | 171 ok |
-| `check_regions_v7.gd` | regiões, level/escala dos mobs, loot por tier, aviso, F11 | 770 ok |
+| `check_regions_v7.gd` | regiões, level/escala dos mobs, loot por tier, aviso, F11 | 784 ok |
 | `check_legendaries_v7.gd` | os 15 lendários: esquema, arte, efeitos, único por save | 406 ok |
 | `check_v7_integration.gd` | regiões × lendários no jogo real (drop, corpo, save, magia de área, loja) | 52 ok |
 | `check_overworld_v7.gd` | mundo grande: layout, tamanho, atlas, tudo alcançável a pé, regiões cobrindo o mapa, spawners, placas, "Em breve", Cripta/Caverna, migração do save | 197 ok |
 | `check_perf_v7.gd` | desempenho num mapa sintético 600 × 450 (tempo de frame andando de ponta a ponta, dormência, índice de regiões, minimapa, mapa-múndi, névoa). **Precisa de `--fixed-fps 60`** | 55 ok |
+| `check_mobs_v7_n1.gd` | (v7 parte 3) os 6 mobs novos de floresta, planícies e tribos: dados, nasce pelo spawner, anima nas 4 direções, placa com level, ataca (projétil do xamã), morre, cadáver 1:1, loot com o material | 295 ok |
+| `check_mobs_v7_n2.gd` | (v7 parte 3) idem para os 6 de deserto, neve e cataclismo (projéteis do Espectro e do Horror) | 223 ok |
+| `check_mobs_v7_v.gd` | (v7 parte 3) as 16 variantes: dados, sheet com a mesma silhueta da base e outras cores, anda, ataca, morre, cadáver, loot | 498 ok |
+| `sim_balance_v7.gd` | (v7 parte 3) **simulação** de balanceamento: tabela de cada pool de `biome_mobs` contra cavaleiro e mago do mesmo level e o cataclismo contra player abaixo da faixa; alerta se uma luta do mesmo level for impossível ou se o coração da cratera ficar vencível por um nv 55 | 0 alertas |
 
 O `check_perf_v7.gd` só roda com a opção `--fixed-fps 60` **antes** do
 `--script` (sem ela ele recusa e sai com código 1):
@@ -1136,6 +1255,11 @@ O `check_perf_v7.gd` só roda com a opção `--fixed-fps 60` **antes** do
 ```powershell
 & $godot --headless --fixed-fps 60 --path . --script res://tools/check_perf_v7.gd -- --save-path=$qa/
 ```
+
+O `sim_balance_v7.gd` não é uma checagem de regressão comum: ele imprime
+uma tabela (golpes para morrer, tempo para matar e **margem** de cada
+mob) para você ler ao mexer em stats/levels; só sai com código 1 se algum
+limite de sanidade falhar. Como ler a tabela: [`docs/adding_content.md`](docs/adding_content.md#rodar-a-simulação-de-balanceamento-sim_balance_v7gd).
 
 ## Estrutura do projeto
 
@@ -1146,34 +1270,34 @@ scenes/          Cenas .tscn (+ scripts de cena: player.gd, main.gd, UI)
   npcs/          npc.tscn genérico
   combat/        projectile.tscn, corpse.tscn
   world/         mapas world_overworld/crypt/cave (o overworld é gerado), TileMaps
-				 (*_tiles.tscn; town_tiles = fonte da cidade), spawner, baú, item no chão
+                 (*_tiles.tscn; town_tiles = fonte da cidade), spawner, baú, item no chão
   ui/            HUD, minimapa, mapa-múndi (world_map), MapRender, placas, barra de
-				 magias, inventário, diálogo, loja, loot, árvore de talentos, level-up,
-				 seleção de classe; helpers UIPause, UIFocus, ItemInfo/ItemDetails/
-				 ItemButton/ItemLabel
+                 magias, inventário, diálogo, loja, loot, árvore de talentos, level-up,
+                 seleção de classe; helpers UIPause, UIFocus, ItemInfo/ItemDetails/
+                 ItemButton/ItemLabel
 scripts/
   globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem,
-				 LegendaryRegistry, WorldRegions, MapFog) + SpriteLookup
+                 LegendaryRegistry, WorldRegions, MapFog) + SpriteLookup
   combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse, ItemEffects
   inventory/     Inventory, Equipment, ItemPickup
   enemies/       Enemy (IA)
   npcs/          NPC
   world/         WorldManager e Grid (autoloads), GridMover, GameMap, MapExit, SafeZone,
-				 EnemySpawner, BossBehavior, Chest
+                 EnemySpawner, BossBehavior, Chest
   visual/        CharacterVisual (paper doll das sheets PixelLab + fallback) e LpcAppearance
   vfx/           VFX (autoload): efeitos, auras, números de dano, tremor
 data/            JSON de conteúdo (items, mobs, spells, perks, quests, dialogues,
-				 shops, classes, chests, appearance, vfx, character_options,
-				 regions, loot_tiers, world_layout) + debug.json (modo de teste)
+                 shops, classes, chests, appearance, vfx, character_options,
+                 regions, loot_tiers, world_layout) + debug.json (modo de teste)
 assets/          chars/ (sheets PixelLab dos personagens), sprites/ (ícones,
-				 projéteis, fallbacks), tiles/ (atlas world_tiles + biome_tiles e
-				 fontes PixelLab em src_v6/ e src_biomes/),
-				 shaders/ (troca de paleta), ui/ (tema, texturas, fontes),
-				 vfx/ (texturas de partícula) e CREDITS.md
+                 projéteis, fallbacks), tiles/ (atlas world_tiles + biome_tiles e
+                 fontes PixelLab em src_v6/ e src_biomes/),
+                 shaders/ (troca de paleta), ui/ (tema, texturas, fontes),
+                 vfx/ (texturas de partícula) e CREDITS.md
 tools/           Scripts de geração/validação (sheets PixelLab, correções de sheet,
-				 atlas de tiles, TileMaps, dungeons, gerador do mundo
-				 build_overworld.gd, colisões/alinhamento, tema da UI, texturas de
-				 VFX, paper doll, aparência, jornada, mundo e desempenho headless)
+                 atlas de tiles, TileMaps, dungeons, gerador do mundo
+                 build_overworld.gd, colisões/alinhamento, tema da UI, texturas de
+                 VFX, paper doll, aparência, jornada, mundo e desempenho headless)
 docs/            Documentação
 ```
 
@@ -1184,7 +1308,7 @@ Documentação:
   input, validações).
 - [`docs/devlog.md`](docs/devlog.md) — histórico do desenvolvimento e decisões.
 - [`docs/roadmap_v7.md`](docs/roadmap_v7.md) — plano da v7 (mundo grande,
-  biomas, level por área, lendários) e status das partes 1 e 2
+  biomas, level por área, lendários) e status das partes 1 a 3
   (rodadas anteriores: [`roadmap_v6.md`](docs/roadmap_v6.md),
   [`roadmap_v5.md`](docs/roadmap_v5.md),
   [`roadmap_v4.md`](docs/roadmap_v4.md),
@@ -1203,33 +1327,37 @@ Documentação:
 8. ✅ Magias, ranged, skill-up + respawn de mobs
 9. ✅ Save/load JSON completo
 10. Mais conteúdo
-	- ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
-	- ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
-	- ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
-	  4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
-	- ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
-	  arredores da cidade, árvore de talentos, corpos lootáveis, animação
-	  LPC com paper doll, minimapa/placas/barra de chefe, gamepad
-	- ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
-	  personagens ~1 tile, inventário pausa, foco/scroll da loja no
-	  controle, tema medieval, descrição e comparação de itens, efeitos
-	  visuais nas magias, números de dano e tremor de tela
-	- ✅ 10f — Rodada v5: arte própria do PixelLab (paper doll do player
-	  com os 25 equipáveis visíveis, 6 NPCs, 14 mobs/chefes, 61 ícones),
-	  LPC removido
-	- ✅ 10g — Rodada v6: criador de personagem (pele, cabelo, roupa por
-	  troca de paleta), tiles do mapa PixelLab, armas com ângulo suave,
-	  escudo de perfil e corda do arco, mobs e ícones corrigidos por código,
-	  números de dano acima da cabeça, modo de teste (F10)
-	- ✅ 10h — Rodada v7, parte 1 (fundação): regiões com faixa de level,
-	  mob com level próprio e escala por fórmula, loot por tier, aviso de
-	  região perigosa, F11, 15 lendários únicos com efeitos elementais
-	- ✅ 10i — Rodada v7, parte 2 (mundo grande): overworld contínuo
-	  600 × 450 gerado por script, 5 biomas com cidades, vilarejos,
-	  acampamentos, estradas e cratera, tiles de bioma PixelLab, spawners
-	  dormentes, mapa-múndi com névoa, save v3
-	- ⏳ 10j — Rodada v7, partes 3–5: mobs e dungeons por bioma, vida nas
-	  cidades (ver `docs/roadmap_v7.md`)
+    - ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
+    - ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
+    - ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
+      4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
+    - ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
+      arredores da cidade, árvore de talentos, corpos lootáveis, animação
+      LPC com paper doll, minimapa/placas/barra de chefe, gamepad
+    - ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
+      personagens ~1 tile, inventário pausa, foco/scroll da loja no
+      controle, tema medieval, descrição e comparação de itens, efeitos
+      visuais nas magias, números de dano e tremor de tela
+    - ✅ 10f — Rodada v5: arte própria do PixelLab (paper doll do player
+      com os 25 equipáveis visíveis, 6 NPCs, 14 mobs/chefes, 61 ícones),
+      LPC removido
+    - ✅ 10g — Rodada v6: criador de personagem (pele, cabelo, roupa por
+      troca de paleta), tiles do mapa PixelLab, armas com ângulo suave,
+      escudo de perfil e corda do arco, mobs e ícones corrigidos por código,
+      números de dano acima da cabeça, modo de teste (F10)
+    - ✅ 10h — Rodada v7, parte 1 (fundação): regiões com faixa de level,
+      mob com level próprio e escala por fórmula, loot por tier, aviso de
+      região perigosa, F11, 15 lendários únicos com efeitos elementais
+    - ✅ 10i — Rodada v7, parte 2 (mundo grande): overworld contínuo
+      600 × 450 gerado por script, 5 biomas com cidades, vilarejos,
+      acampamentos, estradas e cratera, tiles de bioma PixelLab, spawners
+      dormentes, mapa-múndi com névoa, save v3
+    - ✅ 10j — Rodada v7, parte 3 (mobs por bioma): 12 mobs novos
+      PixelLab e 16 variantes por código, cada bioma com mobs e material
+      de loot próprios, `spawn_min` no gerador, simulação de
+      balanceamento, modo de teste com godmode (F12) e teleporte
+    - ⏳ 10k — Rodada v7, partes 4–5: dungeons por bioma, vida nas
+      cidades (ver `docs/roadmap_v7.md`)
 
 ## Solução de problemas
 
@@ -1281,9 +1409,13 @@ Documentação:
 - **Escolhi uma cor e ela quase não aparece**: a armadura inicial cobre a
   túnica e o elmo/gorro cobre o cabelo; tire a peça no inventário para ver.
   Peças equipadas nunca mudam de cor.
-- **Começou com 100000 de ouro / F10 dá ouro / F11 sobe level**: é o
-  modo de teste (`data/debug.json`, `"enabled": true`). Troque para
-  `false`.
+- **Começou com 100000 de ouro / F10 dá ouro / F11 sobe level / F12
+  deixa imortal / botão direito no mapa-múndi teleporta**: é o modo de
+  teste (`data/debug.json`, `"enabled": true`). Troque para `false`.
+- **Morro muito rápido na Neve/Cratera mesmo no level da faixa** (v7
+  parte 3): elites (Yeti, Trolls, Golem, Horror do Vazio) são feitos para
+  exigir poção/cura; o **mago** é o mais frágil no Cataclismo (pendência
+  conhecida). Para só olhar os mobs, use o godmode (F12).
 - **Mob com o mesmo nome muito mais forte que o normal**: é o level da
   região (v7). Veja o nível na placa; a sala do chefe e as partes fundas
   das dungeons têm faixa bem mais alta.

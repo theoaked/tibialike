@@ -950,7 +950,7 @@ aproximados observados na v5:
 | `make_item` (armadura/elmo nas rotações) | ≈ 6 |
 | `dress_animation` (vestir 1 item em 1 animação) | ≈ 6–10 |
 | Armadura/elmo completo (`make_item` + 5 animações) | ≈ 36–56 |
-| Mob/NPC inteiro (personagem + animações) | ≈ 5–15 |
+| Mob/NPC inteiro (personagem + animações) | ≈ 5–15 (v5); **≈ 10–12** na v7 parte 3 (walk + ataque + morte em pixminimax) |
 | Lote de 64 candidatos de ícone (ou de objetos de mapa) | ≈ 10 |
 | Tileset do mapa (`create_topdown_tileset`, modo **standard**) | **1** por tileset (v6) |
 | `take_apart` (arma "de mão" pelo PixelLab) | ≈ 26 + ≈ 10 do estado — por isso as armas são desenhadas em código |
@@ -1212,7 +1212,8 @@ animações.
 
 ### Receita (b): mob ou NPC novo (PixelLab)
 
-Exemplo: mob `ghoul`. Custo ≈ 5–15 gerações.
+Exemplo: mob `ghoul`. Custo ≈ 5–15 gerações (na v7 parte 3, **≈ 10–12
+por mob** — ver os custos reais logo abaixo).
 
 1. No PixelLab, crie o personagem (`create_character`) com o tamanho pelo
    **porte** — o quadro final fica maior que isso, mas a arte ocupa ~o
@@ -1257,6 +1258,45 @@ Exemplo: mob `ghoul`. Custo ≈ 5–15 gerações.
 Ids compostos herdam do "parente": `skeleton_archer` sem entrada usa a de
 `skeleton`. Sem entrada nenhuma, o mob cai no sprite estático ou no
 retângulo colorido — nada quebra.
+
+#### Custos reais da v7 parte 3 (12 mobs de bioma, 133 gerações)
+
+| Agente | Mobs | Gerações | Por mob |
+|---|---|---|---|
+| N1 | Guerreiro e Xamã Presa-Rubra, Árvore Apodrecida, Bandoleiro, Javali Selvagem, Saqueador das Dunas | 63 | ≈ 10,5 |
+| N2 | Múmia, Escorpião Gigante, Yeti, Espectro Gélido, Golem de Magma, Horror do Vazio | 70 | ≈ 11,7 |
+
+O que funcionou (use como modelo para um mob novo):
+
+- **Personagem**: `create_character` (v3) para humanoides de 32/48 px;
+  **Pro Flash** (`create_character_pro_flash`) para corpos estranhos
+  (escorpião, horror). Quadrúpede com template de animal (o Javali usou
+  `bear`).
+- **Animações** em **pixminimax** (mais barato): `walk` pelo template
+  `walking`; ataque (`slash` ou `cast`) e `death` custom; só sul, norte e
+  leste (oeste = espelho); `death` só no sul basta. Faça `estimate=true`
+  antes de cada lote.
+- **Retoque por código em vez de regerar**: quadros de magia cortados,
+  manchas soltas e transparência foram consertados no
+  `tools/build_mobs_v7_n2.py fix` (0 gerações) — rode-o **depois** do
+  `build_pixellab.py`; a marca `"v7_n2_fix"` no manifesto evita retocar
+  duas vezes. Se um walk lateral sair ruim, dá para trocar só a direção
+  (o Golem de Magma usa o walk sul do v3 e o leste/norte de um grupo
+  pixminimax: mova `animations/walkpm/<dir>` para `animations/walk/<dir>`
+  na pasta do ZIP antes do build).
+- **Ícone do material por código** (0 gerações): mapa de gradiente ou
+  recolor de um ícone parecido da v5 (`build_mobs_v7_n2.py icons`,
+  `tools/build_mobs_v7_n1_icons.py`).
+- **Defeitos que sobraram** (aceitos por custo; ver o roadmap): xamã perde
+  o cajado no cast lateral, rastro no golpe oeste do bandoleiro, cadáver
+  achatado do saqueador, javali de costas anda pouco, escorpião escuro na
+  areia, golem de costas parece de frente. Confira esses pontos (sobretudo
+  a direção norte e o cadáver) antes de aceitar um mob novo.
+
+Depois da arte: entrada em `data/mobs.json` com o `level` base ([Mob
+novo](#mob-novo), [level base](#ajustar-o-level-base-de-um-mob)),
+`appearance.json` (`native`), material em `items.json` com loot fixo, e
+[colocar no bioma](#colocar-um-mob-num-bioma-biome_mobs--spawn_min).
 
 ### Receita (b2): retocar uma sheet ou ícone por código (`fix_sheets_v6.py`)
 
@@ -1311,6 +1351,61 @@ Para **acrescentar** uma correção (ex.: clarear o `pl_mob_goblin`):
   o `plb_hair` a partir do ZIP, sem a limpeza. Se o cabelo for regerado
   de verdade no PixelLab, troque o `SRC_REV` antes (senão volta o cabelo
   antigo) e refaça as faixas de cor do criador (receita (d)).
+
+### Receita (b3): variante de mob por código (`build_variants_v7.py`)
+
+Um mob "novo" recolorindo um existente (Lobo → Lobo da Neve), **0
+gerações**. Mesma silhueta e animações da base; muda a cor, os stats, o
+nome e o material. Exemplo: `swamp_spider` (aranha do pântano, base
+`spider`).
+
+1. Em `tools/build_variants_v7.py`, no dicionário `VARIANTS`, copie a
+   entrada de uma variante da mesma base (ex.: `sand_spider`) e troque o
+   id, o nome, as cores e o material:
+   ```python
+   "swamp_spider": {
+       "base": "spider", "biome": "forest", "name": "Aranha do Pântano",
+       "groups": [
+           Group("corpo", [(0.24, "#2c3a1c"), (0.40, "#4f6a30"), (0.51, "#7d9a4e")],
+                 hue=(0, 40), sat=(0.25, 0.6), lum=(0.24, 0.6)),
+           # ... (copie os outros grupos da sand_spider e troque as cores)
+       ],
+       "mods": {"hp": 1.05}, "color": [0.35, 0.5, 0.25, 1.0],
+       "mat": {"id": "swamp_spider_silk", "base": "spider_silk", "name": "Seda do Pântano",
+               "description": "…", "ramp": [(0.06, "#1b2414"), (0.5, "#7d9a4e"), (0.8, "#d6e6b0")]},
+   },
+   ```
+   - `groups`: quais cores da base trocar (faixas `hue`/`sat`/`lum` em
+     HSV — copie as da variante parecida, que já acham a pelagem, o osso
+     etc.) e a **rampa** nova (pares luminância → cor, do escuro ao
+     claro). Contorno e sombras são mantidos sozinhos.
+   - `biome`: define o `level` base (meio da faixa: floresta 10,
+     planícies 22, deserto 37, neve 55, cataclismo 85 — `BIOME_LEVEL`).
+   - `mods`: multiplicadores de `hp`, `dmg`, `xp`, `speed` (e `defense`
+     somada) aplicados **depois** da escala pela fórmula. É aqui que se
+     balanceia uma variante — não edite os números direto no
+     `mobs.json`: a próxima execução sobrescreve.
+   - `"rank": "elite"` se for elite (veja `ice_troll`).
+   - `mat`: material novo (ícone recolorido a partir do ícone `base`).
+2. Rode só a nova, com prévia, e importe:
+   ```powershell
+   python tools/build_variants_v7.py swamp_spider --preview=C:/temp/prev
+   & $godot --headless --path . --import
+   ```
+   Grava `assets/chars/pl_mob_swamp_spider.png/.json`, o ícone
+   `assets/sprites/items/swamp_spider_silk.png` e as chaves novas em
+   `mobs.json`, `appearance.json` e `items.json` (`--no-data` = só as
+   imagens). Abra a prévia (base × variante, ampliada) e ajuste a rampa
+   até ficar bom.
+3. Para a checagem testar a variante, acrescente `"swamp_spider":
+   "spider"` no `VARIANTS` do `tools/check_mobs_v7_v.gd` (ela confere
+   silhueta igual, cores diferentes, ataque, morte, cadáver e loot) e
+   rode-a.
+4. [Coloque no bioma](#colocar-um-mob-num-bioma-biome_mobs--spawn_min).
+
+⚠️ A entrada é a sheet base **do git** em `SRC_REV = "0564d68"`. Se a base
+for regerada/corrigida depois, troque o `SRC_REV` para um commit com a
+sheet nova, senão a variante continua saindo da antiga.
 
 ### Receita (c): ícone novo (32×32)
 
@@ -1822,8 +1917,83 @@ lista (`metadata/mob_pool`). Para trocar:
    do seu pool.
 
 O **level** não vem daqui: vem da região onde o spawner está (faixa do
-bioma). Mob novo de bioma (parte 3): crie o mob ([Mob novo](#mob-novo)) e
-ponha o id na lista.
+bioma). Mob novo de bioma: veja a receita logo abaixo.
+
+### Colocar um mob num bioma (`biome_mobs` + `spawn_min`)
+
+Exemplo: pôr a `swamp_spider` nas profundezas da Floresta.
+
+1. **Escolha o pool** (a chave da lista): `<bioma>_road|wild|deep`
+   (distância da estrada), `forest_tribe`/`desert_tribe` (acampamentos),
+   `snow_ruin` (Valgelo), `cataclysm_pass|rim|core` (cratera). A faixa de
+   level de cada um está em `biomes`/`camps` do layout (ou na tabela do
+   README → [Mobs por bioma](../README.md#mobs-por-bioma-v7-parte-3)).
+   Escolha um pool cuja faixa combine com o `level` base do mob.
+2. **Ponha na lista** com um peso (elites com peso menor):
+   ```json
+   "forest_deep": [
+     { "mob_id": "wolf", "weight": 2 },
+     { "mob_id": "swamp_spider", "weight": 2 },
+     ...
+   ]
+   ```
+   ⚠️ **A ordem conta junto com o peso**: a seed do gerador é fixa, então
+   o mesmo número sorteado cai em outro mob se a ordem mudar. Em pool
+   pequeno (poucos spawners), quem vem primeiro pode decidir quem aparece.
+   Depois de gerar, confira quantos saíram:
+   ```powershell
+   (Select-String -Path scenes/world/world_overworld.tscn -Pattern 'mob_id = "swamp_spider"').Count
+   ```
+   Se saiu pouco, suba o peso ou mova o mob para cima na lista e gere de
+   novo.
+3. **Pool com poucos spawners?** Use `spawn_min` (mínimo de spawners por
+   pool) no `world_layout.json`:
+   ```json
+   "spawn_min": { "cataclysm_core": 10, "cataclysm_pass": 6, "forest_deep": 12 }
+   ```
+   O gerador completa o que falta **depois** de todos os outros, com um
+   RNG próprio (seed + 7) — os spawners que já existiam não mudam de
+   lugar. Se não houver espaço, aparece o aviso
+   `spawn_min: <pool> ficou com N de M`.
+4. **Gere o mundo de novo** ([Rodar o gerador](#rodar-o-gerador)) — sem
+   isso nada muda no jogo.
+5. Rode `check_overworld_v7.gd`, `check_tile_collisions.gd` e a
+   [simulação de balanceamento](#rodar-a-simulação-de-balanceamento-sim_balance_v7gd)
+   para ver se o mob cabe na faixa.
+6. Teste jogando: modo de teste, **F12** (godmode) e teleporte com o
+   **botão direito** no mapa-múndi (README → "Testar a v7 parte 3").
+
+### Rodar a simulação de balanceamento (`sim_balance_v7.gd`)
+
+Mostra, sem abrir o jogo, se cada mob de cada pool está forte ou fraco
+demais para um player do mesmo level. Rode depois de mexer em
+`mobs.json`, nos `mods` das variantes, em `biome_mobs` ou na fórmula do
+`enemy.gd` (com `$godot` e `$qa` como em [Rodar as validações
+headless](#rodar-as-validações-headless), `APPDATA` isolado):
+
+```powershell
+& $godot --headless --path . --script res://tools/sim_balance_v7.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+```
+
+Saída: uma linha de **skill estimado** por level e uma tabela
+`| pool | nv | mob | rank | HP | dano/cd | cav: … | mago: … |`. Em cada
+lado: HP do player, golpe que ele leva, golpes para morrer, tempo para
+morrer (s), tempo para matar o mob (s) e a **margem** (morrer ÷ matar).
+
+- **Margem > 1**: o player vence 1 × 1 sem curar. Mobs normais devem
+  ficar acima de 1 para o cavaleiro; elites podem ficar entre 0,5 e 1
+  (pedem poção).
+- No fim, o cataclismo contra cavaleiros **nv 55 e 65**: lá a ideia é
+  **perder** (proibitivo abaixo da faixa).
+- Alertas (`FALHOU: …`, sai com código 1): cavaleiro com margem < 1 num
+  normal (< 0,5 num elite) do mesmo level; coração da cratera vencível na
+  média por um nv 55; borda com todos os mobs vencíveis por um nv 55.
+  Fim sem problema: `sim_balance_v7: 0 alerta(s)`.
+- Para ajustar: variante → `mods` no `build_variants_v7.py` e rode-o de
+  novo; mob novo → `attack_damage`/`max_hp` no `mobs.json` (valem no
+  `level` base). O mago sai mais frágil que o cavaleiro; no cataclismo
+  isso é uma pendência conhecida.
 
 ### Novo bioma
 
@@ -2372,14 +2542,34 @@ New-Item -ItemType Directory -Force $qa | Out-Null
 #     recusa e sai com código 1).
 & $godot --headless --fixed-fps 60 --path . --script res://tools/check_perf_v7.gd -- --save-path=$qa/
 "código de saída: $LASTEXITCODE"
+
+# 13) Mobs de bioma (v7 parte 3): cada mob novo/variante nasce por um
+#     spawner, anima nas 4 direções, mostra o level na placa, ataca o
+#     player (projétil nos conjuradores), morre, deixa cadáver 1:1 e loot
+#     com o material. N1 = floresta/planícies/tribos, N2 = deserto/neve/
+#     cataclismo, V = as 16 variantes por código.
+& $godot --headless --path . --script res://tools/check_mobs_v7_n1.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+& $godot --headless --path . --script res://tools/check_mobs_v7_n2.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+& $godot --headless --path . --script res://tools/check_mobs_v7_v.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 14) Simulação de balanceamento (v7 parte 3): imprime a tabela de cada
+#     pool contra cavaleiro e mago do mesmo level; sai com 1 só se um
+#     limite de sanidade falhar ("sim_balance_v7: 0 alerta(s)" = ok).
+& $godot --headless --path . --script res://tools/sim_balance_v7.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
 ```
 
-Os passos 5 a 12 imprimem `FALHOU: <o quê>` para cada problema e saem com
-código 1 se algo falhar (0 = tudo certo). Na entrega da v7 parte 2 todos
-fecharam com **0 falhas**: jornada 1041 ok, aparência 171, regiões 770,
-lendários 406, integração 52, mundo 197, desempenho 55, paper doll ok e
-colisões 0. Rode o 11 (e o 2) sempre que rodar o `build_overworld.gd` ou
-mexer em `world_layout.json`, o 12 ao mexer em `enemy_spawner.gd`,
+Os passos 5 a 14 imprimem `FALHOU: <o quê>` para cada problema e saem com
+código 1 se algo falhar (0 = tudo certo). Na entrega da v7 parte 3 todos
+fecharam com **0 falhas**: jornada 1069 ok, aparência 171, regiões 784,
+lendários 406, integração 52, mundo 197, desempenho 55, mobs N1 295, N2
+223, variantes 498, simulação 0 alertas, paper doll ok e colisões 0. Rode
+o 11 (e o 2) sempre que rodar o `build_overworld.gd` ou mexer em
+`world_layout.json`, o 13 e o 14 ao mexer em mobs de bioma (`mobs.json`,
+sheets `pl_mob_*`, `build_variants_v7.py`), o 12 ao mexer em `enemy_spawner.gd`,
 `world_regions.gd`, `grid.gd`, minimapa ou mapa-múndi. Rode o 5 sempre
 que mexer em `assets/chars/` ou na seção `items`/`classes` do
 `appearance.json`, o 7 sempre que mexer em `data/character_options.json`,
@@ -2458,4 +2648,8 @@ Observações:
   partículas de VFX → `python tools/build_vfx_textures.py` + `--import`;
   ícones e camadas dos lendários → `python tools/build_legendaries.py`
   (+ `--import`; ver [Item lendário](#item-lendário-efeitos--arte-por-código));
+  variantes de mob por bioma → `python tools/build_variants_v7.py` (ver
+  [receita (b3)](#receita-b3-variante-de-mob-por-código-build_variants_v7py));
+  retoques/ícones dos mobs do N2 → `python tools/build_mobs_v7_n2.py`;
+  ícones dos materiais do N1 → `python tools/build_mobs_v7_n1_icons.py`;
   tema da UI → [Mudar o tema da UI](#mudar-o-tema-da-ui-cores-bordas-fonte).

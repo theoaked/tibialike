@@ -1146,11 +1146,154 @@ Checagens finais (todas 0 falhas, save isolado): aparência 171, jornada
 - Herdadas: loja vende lendário sem confirmação
   (`shop_panel.gd`, `_on_sell_pressed`); NPCs só no Bastião.
 
+## Rodada v7 — parte 3 — 2026-12-22
+
+### O que o usuário pediu
+
+A parte 3 do plano da v7 (`docs/roadmap_v7.md`, contrato "Parte 3 —
+Mobs por bioma"): trocar os mobs emprestados da parte 2 por **mobs
+próprios de cada bioma** — ~12 mobs novos marcantes gerados no PixelLab e
+o resto por **variantes por código** (recolor), cada um com level base no
+meio da faixa do bioma, loot fixo com material novo do bioma e ícone por
+código. Teto de gerações da parte: **240** (N1 110 + N2 130; V 0).
+Antes de começar, o usuário pediu um modo de teste melhor: **godmode
+(F12)** e **teleporte** pelo mapa-múndi (`febf0d3`).
+
+### Agentes e donos
+
+| Agente | Responsabilidade | Entregou | Gerações |
+|---|---|---|---|
+| **V — Variantes por código** | 16 variantes recoloridas de mobs existentes | `tools/build_variants_v7.py` (reprodutível, lê as sheets base do git em `0564d68`; `--no-data`, `--preview=`, ids; `mods` por variante), sheets `pl_mob_<variante>`, 16 materiais com ícone, `tools/check_mobs_v7_v.gd` | 0 |
+| **N1 — Floresta, planícies e tribos** | `tribal_warrior`, `tribal_shaman`, `blighted_treant`, `bandit`, `wild_boar`, `nomad_raider` | sheets PixelLab, 6 materiais com ícone por código, `tools/check_mobs_v7_n1.gd`, linha no CREDITS | **63** |
+| **N2 — Deserto, neve e cataclismo** | `mummy`, `giant_scorpion`, `yeti`, `frost_wraith`, `magma_golem`, `void_horror` | sheets PixelLab, `tools/build_mobs_v7_n2.py` (ícones + retoques, marca `v7_n2_fix`), `tools/check_mobs_v7_n2.gd`, linha no CREDITS | **70** |
+
+Os três só **acrescentaram** chaves em `mobs.json`/`appearance.json`/
+`items.json`; o coordenador juntou por JSON. A integração no mundo
+(`biome_mobs`, acampamentos, regerar o overworld) ficou para o QA.
+
+### Ordem de merge
+
+Na `main` local, sem push:
+
+1. `0564d68` — contrato da parte 3 (coordenador).
+2. `d1132e6` — V (`8cf7eb2`).
+3. `bc577af` — N2 (`a5d1eb0`).
+4. `339fca2` — N1 (`40f9c96`).
+5. Integração/QA (`aee38b9`, `2e4b60b`, `d614a3b`) + esta documentação —
+   merge a definir pelo coordenador.
+
+### Gerações gastas
+
+**133** (teto 240; saldo PixelLab ~895): N1 63 (≈ 10,5 por mob) e N2 70
+(≈ 11,7 por mob) — personagem `create_character` v3 ou Pro Flash (corpos
+estranhos: escorpião, horror) + `animate_character` em pixminimax (walk
+pelo template `walking`, ataque e morte custom). Variantes, ícones dos 28
+materiais, retoques de sheet, VFX e QA: 0.
+
+### Decisões e porquês
+
+- **Variantes por recolor com rampa por luminância** (V): trocar o matiz
+  mantendo o sombreamento e o contorno dá 16 mobs coerentes com a arte da
+  v5 sem gastar nada; a silhueta não muda (o Chacal não ficou "mais
+  magro" — aceitável). Entrada lida do git para o script ser
+  reprodutível, como o `fix_sheets_v6.py`.
+- **Stats das variantes pela fórmula + `mods`**: o level base é o meio da
+  faixa do bioma e os números saem da mesma fórmula do `enemy.gd`;
+  ajustes finos ficam em `mods` no script (não no JSON, que é regravado).
+- **Mobs novos só onde a silhueta importa**: humanoides das tribos,
+  árvore, javali, múmia, escorpião, yeti, espectro, golem e horror — o que
+  um recolor não resolve.
+- **pixminimax para animar** (mais barato que skeleton) — o problema da
+  "arma grudada" só importa no paper doll do player, não em mob.
+- **Retoque por código antes de regerar** (N2): quadros de magia
+  cortados e manchas soltas consertados no `build_mobs_v7_n2.py`; a marca
+  `v7_n2_fix` no manifesto evita retocar duas vezes.
+- **Pools em dados, `spawn_min` no gerador** (QA): o coração e as
+  passagens da cratera e a mata fechada recebiam poucos spawners pelo
+  sorteio por chunk; `_reinforce_spawners()` completa um mínimo por pool
+  **depois** de tudo, com RNG próprio (seed + 7), para não mexer nos 491
+  spawners anteriores. Total: 505.
+- **Ordem da lista conta**: com seed fixa, mudar a ordem muda qual mob
+  sai em cada spawner; o Horror do Vazio foi para o topo da lista do
+  coração (4 em vez de 1).
+- **Balanceamento por simulação, não no olho** (QA): o
+  `tools/sim_balance_v7.gd` usa as funções do jogo para montar a tabela
+  pool × mob contra cavaleiro e mago do mesmo level e o cataclismo contra
+  player abaixo da faixa, com alertas de sanidade.
+
+### QA
+
+Correções e integração (`aee38b9`, `2e4b60b`, `d614a3b`):
+
+- `biome_mobs`: cada bioma/faixa/acampamento/ruína/cratera com os mobs
+  próprios, elites com peso menor; overworld regerado (só mudaram os
+  `mob_id`; posições iguais). `spawn_min` {`cataclysm_core` 10,
+  `cataclysm_pass` 6, `forest_deep` 12} e Árvore Apodrecida com peso 3 na
+  mata fechada.
+- Balanceamento: Cão Infernal sem o +15% de dano (176 → 153), Lobo da
+  Neve −12% (74 → 65), Troll de Cinzas −5% (227 → 216), Escorpião
+  Gigante 52 → 46, Golem de Magma 240 → 220 — mobs normais não passam o
+  DPS dos elites; elites do cataclismo deixam ~6 golpes ao cavaleiro do
+  mesmo level.
+- VFX do `ice_lance` do Espectro Gélido (`data/vfx.json`: rastro
+  `ice_trail` + impacto novo `ice_shatter_small`); antes o `ice_lance`
+  não tinha entrada em `projectiles`.
+- `tools/build_mobs_v7_n1_icons.py`: o script dos ícones do N1 só existia
+  no scratchpad do agente; agora está no repositório e reproduz os PNGs
+  byte a byte.
+
+Checagens finais (todas 0 falhas, save isolado): aparência 171, jornada
+1069, lendários 406, mobs N1 295, N2 223, V 498, overworld 197, paper
+doll ok, desempenho 55 (`--fixed-fps 60`), regiões 784, colisões 0,
+integração 52, `sim_balance_v7` 0 alertas.
+
+### Lições aprendidas
+
+- **Script de arte tem que ir para o repositório**: os ícones do N1 foram
+  feitos por um script que ficou no scratchpad; sem ele não daria para
+  refazer. Todo PNG feito por código precisa do script em `tools/`.
+- **Sorteio com seed fixa engana em pool pequeno**: peso 2 de 8 não
+  garante nenhum mob num pool com 6 spawners. Contar os `mob_id` na cena
+  depois de gerar (e usar `spawn_min`/ordem) evita mob "sumido".
+- **Reforço com RNG próprio** preserva o resto do mapa: acrescentar
+  spawners no fim, com outra seed, não reembaralha o que já existia.
+- **Simular antes de jogar**: a tabela do sim achou variantes normais com
+  mais DPS que os elites (Cão Infernal) em segundos, sem precisar subir
+  um personagem até o nv 85.
+- **pixminimax barateia, mas pede revisão por direção**: os defeitos que
+  sobraram são quase todos na direção norte/oeste ou no cadáver — revise
+  essas antes de aceitar.
+
+### Pendências (v7 parte 3)
+
+- **Skill sem teto** (`scripts/combat/stats.gd:322`, `compute_damage`):
+  o bônus de dano por skill (`SKILL_DAMAGE_PER_LEVEL`) não tem limite;
+  em level alto pode desequilibrar (o sim só estima o skill).
+- **Mago frágil no cataclismo**: pela simulação, o mago do mesmo level
+  perde para vários mobs da cratera sem curar (o cavaleiro passa).
+- **Placas de nome sobrepostas** com mobs vizinhos
+  (`scenes/ui/nameplate.gd:124`) — mais visível agora, com mobs grandes
+  em grupo.
+- **Pools pequenos sensíveis ao sorteio**: Escorpião Gigante (2
+  spawners), Xamã Presa-Rubra (3), Horror do Vazio (4) dependem da seed,
+  do peso e da ordem na lista.
+- **Cor do projétil do xamã**: é o `fire_bolt` com cor vermelha; falta
+  conferir/ajustar em tela.
+- **Arte (ressalvas dos agentes)**: Xamã perde o cajado no cast lateral;
+  rastro no golpe para oeste do Bandoleiro; cadáver achatado do
+  Saqueador; Javali de costas anda pouco; Escorpião escuro demais na
+  areia; Golem de costas parece de frente; Chacal é só recolor do lobo
+  (não ficou mais magro); brasas das variantes do cataclismo são só cor
+  (sem emissão/luz real).
+- Herdadas da parte 2: travada de carga do overworld, transições em
+  escadinha, aviso de região que persiste, HUD sobre o minimapa grande,
+  loja vende lendário sem confirmação, NPCs só no Bastião.
+
 ## Próximos passos
 
-0. **v7 partes 3–5** (`docs/roadmap_v7.md`): mobs por bioma (editar
-   `biome_mobs` e gerar de novo), dungeons por bioma (abrir as entradas
-   reservadas), vida nas cidades; travada de carga do overworld;
+0. **v7 partes 4–5** (`docs/roadmap_v7.md`): dungeons por bioma (abrir
+   as entradas reservadas, chefes, loot do cataclismo), vida nas cidades;
+   teto do skill, mago no cataclismo; travada de carga do overworld;
    confirmação ao vender lendário.
 
 1. **Múltiplos saves** com slot picker na tela inicial (o save
