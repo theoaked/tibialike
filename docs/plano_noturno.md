@@ -21,7 +21,7 @@ Fila (fazer em ordem; marcar aqui ao concluir cada item):
    loot forte; cataclismo com o melhor loot.
 4. [x] (mesclada; falta docs) **v7 parte 5 — vida nas cidades**: NPCs (recolor de sheets
    existentes), lojas por cidade, barco no porto e carroças entre cidades.
-5. [ ] **Pendências**: travada de carga do overworld (chunks/cache),
+5. [x] (mesclada 2fe700f; QA v9 0efe216; checagens finais todas ok) **Pendências**: travada de carga do overworld (chunks/cache),
    placas de nome sobrepostas, confirmação ao vender lendário, tecla de
    teste que dá os 15 lendários, aviso de perigo que persiste, transições
    entre biomas, cor do projétil do xamã.
