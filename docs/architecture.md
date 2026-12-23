@@ -1,6 +1,13 @@
 # Arquitetura
 
-Visão geral de como o código está organizado e por quê. **v7 parte 2**:
+Visão geral de como o código está organizado e por quê. **v8**
+(controles e interface): HUD estilo Diablo sem janela de level-up (ver
+[HUD](#hud-agente-d)), ataque padrão como slot do `SpellCaster`
+(`primary`), [travar mira](#travar-mira-v8) e o [menu de
+personagem](#menu-de-personagem-v8) com abas e contrato de provedor.
+**v9** (começando): `PerkSystem`/`SpellDB` também leem `data/perks/*.json`
+e `data/spells/*.json`, e magias `"type": "ability"` rodam um script
+próprio (ver [`docs/roadmap_v9.md`](roadmap_v9.md)). **v7 parte 2**:
 um overworld contínuo de 600 × 450 células gerado por script
 (`tools/build_overworld.gd` + `data/world_layout.json`), regiões em
 escala com índice espacial, spawners dormentes, pré-render de mapa
@@ -133,6 +140,9 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
     `reset_with_gold()` (ação de diálogo `reset_perks`), `reset_state()`
     (partida nova / `apply_class`).
   - Ouve `EventBus.player_leveled_up` → `points += 1`.
+  - **v9**: além do `data/perks.json`, carrega e soma todo
+    `data/perks/*.json` (mesmo formato; um arquivo por grupo de ramos). O
+    `SpellDB` faz o mesmo com `data/spells/*.json`.
   - Signals locais: `points_changed`, `perks_changed`, `spell_needs_slot`.
   - `serialize()` / `deserialize(data, level)` (ver Save).
 
@@ -225,11 +235,11 @@ como `SpriteLookup.for_mob("rat")` ou `GridMover.new(self)`.
 | `inventory_changed()` | Player (relay de `Inventory.changed`) | QuestLog (quests `collect`) |
 | `equipment_changed(slot, item_id)` | Equipment | — (UI e Visual usam o signal local `Equipment.changed`) |
 | `spell_learned(spell_id)` | `SpellCaster.learn_spell` | — |
-| `loadout_changed()` | SpellCaster, PerkSystem, `Player.apply_class` | SpellBar, PerkTree |
-| `player_leveled_up(level)` | Player (relay de `Stats.leveled_up`) | PerkSystem (+1 ponto), PerkLevelUp (modal) |
+| `loadout_changed()` | SpellCaster (inclusive `set_primary`, v8), PerkSystem, `Player.apply_class` | SpellBar (redesenha também o slot do ataque padrão), PerkTree |
+| `player_leveled_up(level)` | Player (relay de `Stats.leveled_up`) | PerkSystem (+1 ponto), HUD (faixa "Nível N" + selo de pontos; v8 — a janela PerkLevelUp e o toast do Player foram removidos) |
 | `toast_requested(message)` | qualquer sistema | HUD (mensagem no topo) |
 | **`perk_purchased(perk_id, rank)`** | `PerkSystem.buy` | — (gancho) |
-| **`perk_tree_requested(place_spell_id)`** | PerkLevelUp ("Ver árvore") | PerkTree (abre; com id = modo "escolher slot") |
+| **`perk_tree_requested(place_spell_id)`** | HUD (`open_talents`, só se não houver CharacterMenu — fallback) | PerkTree (abre; com id = modo "escolher slot"; desde a v8 abre pela aba Talentos do menu) |
 | **`loot_requested(corpse)`** | `Corpse.interact()` | LootPanel |
 | **`loot_closed()`** | LootPanel | — |
 | **`map_changed(map_id)`** | WorldManager (depois de posicionar o player) | Minimapa (troca o fundo); v4: `Grid` (recalcula walkability/ocupação), Player (`grid_sync`: centraliza e reserva o tile), `VFX` (descarta efeitos atrasados, solta a câmera) |
@@ -248,8 +258,9 @@ de quem emite e quem escuta, e acrescente aqui.
 - **`scenes/main.tscn`** + `main.gd` — cena raiz: `World` (o mapa atual,
   começa como `world_overworld` desde a v7 parte 2), `Player`, `HUD`, `InventoryPanel`,
   `DialoguePanel`, `ShopPanel`. O Player instancia em runtime, ao lado dele,
-  `LootPanel`, `PerkTreePanel` e `PerkLevelUpPanel` (assim o agente de
-  sistemas não precisou editar `main.tscn`). O `main.gd` decide no boot entre
+  `LootPanel`, `PerkTreePanel` e (v8) `AttackPicker` (assim o agente de
+  sistemas não precisou editar `main.tscn`; o `PerkLevelUpPanel` saiu na
+  v8). O `main.gd` decide no boot entre
   auto-load do save e tela de seleção de classe, chama
   `WorldManager.attach_initial_map()` e trata F5/F9. **v6**: também o
   [modo de teste](#modo-de-teste-v6) (`data/debug.json`, tecla F10).
@@ -294,10 +305,13 @@ de quem emite e quem escuta, e acrescente aqui.
   cidade copiada para o overworld.
 - **`scenes/world/chest.tscn`** (`StaticBody2D` + `Sprite2D` + `Label`),
   `enemy_spawner.tscn`, `item_pickup.tscn`.
-- **UI** (`scenes/ui/`): `hud.tscn` (barras, `Nameplates`, `Minimap`,
-  `QuestTracker`, `BossBar`, `SpellBar`, `Crosshair`, `Toast`),
-  `inventory_panel`, `dialogue_panel`, `shop_panel`, `loot_panel`,
-  `perk_tree`, `perk_level_up`, `class_select`. Painéis que pausam o jogo
+- **UI** (`scenes/ui/`): `hud.tscn` (v8: `HPOrb`, `ManaOrb`, `XPLine`,
+  `LevelBadge`, `Gold`, `TalentSeal`, `LevelBanner`; e `Nameplates`,
+  `Minimap`, `QuestTracker`, `BossBar`, `SpellBar`, `Crosshair`, `Toast`,
+  `CharacterMenu`), `character_menu` (v8), `inventory_panel`,
+  `dialogue_panel`, `shop_panel`, `loot_panel`, `perk_tree`, `world_map`,
+  `class_select`; sem `.tscn`: `attack_picker.gd`, `skills_tab.gd`,
+  `quest_log_tab.gd` (v8). O `perk_level_up` foi apagado na v8. Painéis que pausam o jogo
   usam `process_mode = ALWAYS` e, desde a v4, pausam pelo `UIPause`
   (ver [UI da v4](#ui-v4-pausa-foco-tema-e-descrições)). O tema global
   vem do `project.godot` (`gui/theme/custom`); o HUD usa um tema próprio
@@ -333,6 +347,30 @@ de quem emite e quem escuta, e acrescente aqui.
   **Só o SpellCaster dispara a animação de magia** (`_play_visual`:
   `play_shoot` para projétil `ranged`, `play_attack` para trilha `melee`,
   `play_cast` no resto), com a direção da mira.
+  - **v8 — ataque padrão (`primary`)**: um slot à parte, disparado pela
+    ação `attack` (clique esquerdo / RT). Guarda um `spell_id`; vazio =
+    padrão da classe. API: `get_primary()` (valida: se a escolha deixou de
+    estar nas opções — reset da árvore, troca de classe — volta para
+    `class_default_primary(classe)`, que lê `primary_attack` do
+    `classes.json`, com `melee_strike` de reserva), `set_primary(id)`
+    (false se não está nas opções; emite `loadout_changed`),
+    `primary_options()` (magias com `"basic": true` que a classe pode
+    aprender + `PerkSystem.known_spells()`), `get_primary_spell()`,
+    `primary_is_melee()`, `get_primary_cooldown()` e `cast_primary()`.
+    Se o primário também está na barra, usa o cooldown daquele slot; senão
+    um cooldown próprio (`_primary_cd`). Magia `"type": "melee"` (o Golpe)
+    **não** é lançada aqui: `cast_primary` devolve false e o player faz o
+    golpe de sempre (`_try_attack`). O lançamento comum foi extraído para
+    `_cast_spell(id)` (devolve o cooldown ou -1), usado por `cast(slot)`
+    e `cast_primary()`. `serialize()` grava `primary`; save sem o campo fica
+    com o padrão da classe (o `apply_class` zera `primary` antes do load).
+  - **v8 — `gear_scale`** (opcional, padrão 1): fração do bônus do
+    equipamento (poder mágico ou ataque da trilha) que entra no dano, para
+    os ataques básicos não escalarem como magias.
+  - **v9 — `"type": "ability"`**: magia com lógica própria em
+    `"script": "res://scripts/abilities/<nome>.gd"`, que expõe
+    `static func cast(caster, spell, stats, dir, target)`. Detalhes em
+    [`docs/roadmap_v9.md`](roadmap_v9.md).
 
 - **`Equipment`** (`scripts/inventory/equipment.gd`) — 4 slots (`weapon`,
   `armor`, `helmet`, `shield`), guarda só o `item_id`; bônus lidos do
@@ -468,23 +506,33 @@ de quem emite e quem escuta, e acrescente aqui.
   de level (≤ −5 cinza, −4..−2 verde, −1..+1 amarelo, +2..+3 laranja,
   ≥ +4 vermelho). Elite: estrela/moldura prateada; boss: dourada dupla +
   nome maior. Visível se ferido, a ≤ 180 px, com mouse em cima, ou sempre
-  (boss).
+  (boss). **v8**: alvo da mira travada (grupo `target_locked`) fica sempre
+  visível, com moldura laranja na barra e setas ao lado do nome
+  (`is_locked()`).
 - **`Minimap`** (`scenes/ui/minimap.gd`) — fundo gerado do `TileMapLayer`
   no grupo `minimap_ground` (1 px por tile; desde a v7 parte 2 a **cor
   média** do tile via [`MapRender`](#maprender-minimapa-e-mapa-múndi), com
   fallback para a cor pela custom data `name` do TileSet; cache por mapa).
   Pontos: player, NPCs (`npc`), inimigos (`enemy`, cor por rank), saídas
   (`map_exit`) e marcadores de quest. Modos MINI → BIG → HIDDEN
-  (`toggle_minimap`, tecla **N** / L3 desde a v7 parte 2); no BIG, névoa
-  do `MapFog`.
+  (`toggle_minimap`, tecla **N**; no controle era L3 e desde a v8 é o
+  botão 15 — Share/Misc1); no BIG, névoa do `MapFog`. **v8**: `big_rect`
+  (Rect2 em coordenadas da tela do HUD) define onde fica o modo BIG; o HUD
+  calcula (`compute_big_map_rect`) o maior retângulo no meio da tela que
+  não encosta em nada de `HUD.reserved_rects()` e recalcula quando a
+  janela ou algum elemento muda de tamanho. Vazio = o antigo `BIG_SIZE`
+  centralizado.
 - **`WorldMap`** (`scenes/ui/world_map.gd/.tscn`, instanciado no
   `hud.tscn`) — mapa-múndi (v7 parte 2, ação `world_map`, tecla M / R3).
+  Desde a v8 é a aba `map` do [CharacterMenu](#menu-de-personagem-v8);
+  zoom do controle no analógico direito (`STICK_ZOOM_PER_SEC`).
   Ver [MapRender, minimapa e mapa-múndi](#maprender-minimapa-e-mapa-múndi).
 - **`Crosshair`** (`scenes/ui/crosshair.gd`) — `process_mode = ALWAYS`:
   com o jogo rodando esconde o cursor do sistema e desenha a mira; com a
   árvore **pausada** (qualquer painel via `UIPause`, mapa-múndi) some e
   devolve o cursor (`Input.MOUSE_MODE_VISIBLE`) para clicar na UI
-  (`f55d035`).
+  (`f55d035`). **v8**: com mira travada fica em cima do alvo, maior e
+  laranja.
 - **`QuestTarget`** (`scenes/ui/quest_target.gd`) — resolve para onde aponta
   o marcador de cada quest ativa: `completable` → NPC `giver_npc_id`;
   `talk` → NPC alvo; `kill` → spawner mais próximo do mob (ou mob vivo);
@@ -492,8 +540,35 @@ de quem emite e quem escuta, e acrescente aqui.
   outro mapa (`marker_map`) → `MapExit` cujo `target_map` leva até lá; alvo
   inexistente fora da cidade → saída para `overworld` (`HOME_MAP`; era
   `town`).
-- **HUD** (`scenes/ui/hud.gd`) — barras, tracker (cor de cada quest = cor do
+- **HUD** (`scenes/ui/hud.gd`) — tracker (cor de cada quest = cor do
   marcador), toast, barra do chefe (`_update_boss_bar`), alterna o minimapa.
+  **v8 (estilo Diablo, Agente H)**: o painel `StatsPanel` com barras saiu.
+  - `HPOrb` / `ManaOrb` (`scenes/ui/hud_orb.gd`): desenham 3 texturas
+    (`orb_back`, `orb_fill_hp`/`orb_fill_mana`, `orb_frame`, geradas por
+    `tools/build_ui_textures.py` → `hud_v8()`); o líquido é recortado de
+    cima conforme `set_values(cur, max, texto)`. Arco opcional
+    (`arc_side`, `set_arc`) — o orbe de vida usa para o **vigor**. Número
+    pequeno no orbe; texto completo no `tooltip_text`.
+  - `XPLine` (`scenes/ui/hud_xp_line.gd`): linha fina na base,
+    desenhada em código; a área de mouse é um pouco mais alta para o
+    tooltip.
+  - `LevelBadge` (número do nível), `Gold` (moeda `hud_coin` + número).
+  - **Level-up sem janela**: ouve `EventBus.player_leveled_up` →
+    `LevelBanner` ("Nível N" + "+1 ponto de talento…", tween que some
+    em ~3 s, não pausa) e `_refresh_talent_seal` com `call_deferred` (o
+    PerkSystem pode ainda não ter somado o ponto, depende da ordem dos
+    ouvintes). `TalentSeal` (TextureButton `talent_seal`) aparece com
+    `PerkSystem.points > 0`, pulsa em `_process` e chama `open_talents()`
+    → `CharacterMenu.open_tab("talents")` (fallback:
+    `perk_tree_requested`). Ouve também `PerkSystem.points_changed` e
+    `class_applied`.
+  - `reserved_rects()` / `compute_big_map_rect()` / `relayout_big_map()`:
+    ver Minimap acima.
+  - `_style_tooltips()`: copia `TooltipPanel`/`TooltipLabel` do tema
+    principal para o tema do HUD (que não tinha tooltip).
+  - Pendência: os orbes e a `XPLine` têm `mouse_filter = PASS` (para o
+    tooltip), então `gui_get_hovered_control()` não é null em cima deles
+    e o player não ataca ao clicar ali.
 
 ### Mundo (agente B)
 
@@ -538,11 +613,23 @@ de quem emite e quem escuta, e acrescente aqui.
 - **`LootPanel`** (`scenes/ui/loot_panel.*`) — abre em `loot_requested`,
   pausa; "Pegar" por item, "Pegar tudo", "Fechar" (B/Esc/E). v4: painel de
   detalhes ao lado e foco preservado ao pegar (`UIFocus.remember/restore`).
-- **`PerkLevelUp`** (`scenes/ui/perk_level_up.*`) — modal no level-up
-  (espera outro painel que esteja pausando fechar antes de abrir).
+- ~~`PerkLevelUp`~~ — modal de level-up, **apagado na v8** (o HUD
+  mostra a faixa e o selo).
 - **`PerkTree`** (`scenes/ui/perk_tree.*`) — tela da árvore (P/Start),
   nós por `col`/`row`, linhas de `requires`, painel de detalhes, barra de
-  magias no rodapé (trocar slots / colocar magia conhecida).
+  magias no rodapé (trocar slots / colocar magia conhecida). v8: aba
+  `talents` do CharacterMenu; botão "Ataque: …" abre o AttackPicker;
+  `tab_cancel()` sai do modo "escolher slot".
+- **`AttackPicker`** (`scenes/ui/attack_picker.gd`, v8, sem `.tscn`) —
+  CanvasLayer (layer 12) criado pelo player em `_spawn_ui`, grupo
+  `attack_picker`. `open_picker()` lista `SpellCaster.primary_options()`;
+  escolher = `set_primary` + toast. Pausa via UIPause e pode abrir por
+  cima do menu (devolve o foco ao fechar). Quem abre: clique no
+  `PrimarySlot` da `SpellBar` e o botão da PerkTree.
+- **`SpellBar`** (`scenes/ui/spell_bar.gd`) — barra de magias do HUD. v8:
+  o 1º filho é sempre o `PrimarySlot` (ataque padrão, moldura dourada,
+  legenda `[Clique · RT]`, clique abre o AttackPicker), seguido dos 5
+  slots do `loadout`. Só aparece com classe aplicada.
 - **`UIFocus`** (`scenes/ui/ui_focus.gd`) — helpers de foco para gamepad
   (`focus_first`, `find_first`, `focus_index`, `grab_deferred`,
   `is_joypad`; na v4, `remember`/`restore` — ver abaixo). O estilo de
@@ -739,6 +826,99 @@ Correção (`shop_panel.gd`, `loot_panel.gd`):
   muda (a comparação muda). É o que torna a comparação usável no controle,
   onde não há tooltip.
 
+## Menu de personagem (v8)
+
+`CharacterMenu` (`scenes/ui/character_menu.gd/.tscn`, `class_name
+CharacterMenu`, CanvasLayer layer 9, `process_mode = ALWAYS`,
+instanciado no `hud.tscn`, grupo `character_menu`) — **uma** janela com
+abas no lugar dos painéis separados de inventário, talentos e mapa.
+
+- **Abas** (`TAB_IDS`, nessa ordem): `inventory`, `talents`, `skills`,
+  `map`, `quests`. Botões de aba com `focus_mode = NONE` (o d-pad fica no
+  conteúdo; abas só por clique, `Q`/`E` ou LB/RB).
+- **Atalhos** (`SHORTCUTS`): `toggle_inventory` → `inventory`,
+  `toggle_perks` → `talents`, `world_map` → `map`. Fechado: abre na aba.
+  Aberto: atalho de outra aba troca; da aba atual fecha (`toggle_tab`).
+  `menu_tab_prev`/`menu_tab_next` trocam (pulando abas que recusam);
+  `ui_cancel` pergunta antes à aba (`tab_cancel`) e senão fecha.
+- **API**: `CharacterMenu.open_at(id)` (estática; usa
+  `CharacterMenu.instance()` = primeiro nó do grupo), `open_tab(id) ->
+  bool` (false se a aba não existe, outro modal está aberto ou a aba
+  recusou), `close()`, `toggle_tab(id)`, `next_tab()`/`prev_tab()`,
+  `is_open()`, `current_tab()`, `is_tab_open(id)`, `has_tab`,
+  `get_provider`, `get_page`. Signals locais `tab_changed(id)`, `opened`,
+  `closed`.
+- **Pausa**: o menu segura o `UIPause` enquanto está aberto (os painéis
+  embutidos **não** pausam sozinhos) e não abre se `UIPause.is_blocked`
+  (loja, diálogo, saque).
+- **Toasts**: com o menu aberto, `toast_requested` aparece no rodapé dele
+  (`Status`), porque o toast do HUD fica atrás.
+- A aba `talents` mostra "Talentos (N)" com pontos livres (ouve
+  `PerkSystem.points_changed`/`perks_changed`).
+
+### Contrato de aba ("provedor")
+
+Cada aba tem um **provedor**: um objeto que entrega o conteúdo e recebe
+avisos. Inventário, Talentos e Mapa continuam sendo os painéis antigos
+(`InventoryPanel` no `main.tscn`, `PerkTreePanel` criado pelo player,
+`WorldMap` no HUD): eles têm `const TAB_ID`, entram no grupo
+`character_menu_tab` e chamam `register_tab(TAB_ID, self)` (ou o menu os
+adota em `_adopt_existing`, deferred). O menu **move** o Control do
+conteúdo para dentro da página da aba (`MarginContainer`); a lógica fica
+toda no painel original, cujo CanvasLayer fica escondido. Skills
+(`skills_tab.gd`) e Missões (`quest_log_tab.gd`) são Controls criados
+pelo próprio menu (são provedor e conteúdo ao mesmo tempo).
+
+| Método do provedor | Obrigatório | Para quê |
+|---|---|---|
+| `get_tab_content() -> Control` | sim | o conteúdo da aba |
+| `attach_menu(menu)` | não | recebe o menu; a partir daí `open()/close()/is_open()` do painel passam a falar com o menu (compat com código e checagens antigas) |
+| `can_show_tab() -> bool` | não | false = não abre agora (ex.: mapa sem chão); `tab_unavailable_reason()` vira mensagem no rodapé |
+| `on_tab_shown()` / `on_tab_hidden()` | não | atualizar, pôr foco / limpar estado (ex.: desarmar o "Soltar") |
+| `tab_cancel() -> bool` | não | `Esc`/`B`: true = a aba consumiu (talentos saem do modo "escolher slot") |
+| `tab_input(event) -> bool` | não | teclas próprias (inventário: X/Delete soltar, Y ordenar; mapa: zoom, centralizar, teleporte de teste) |
+
+Sem menu (cena de teste sem HUD), os três painéis antigos ainda abrem
+sozinhos como antes, pausando via `UIPause`.
+
+- **Inventário** (`inventory_panel.gd`, refeito na v8): três colunas —
+  lista (linha por pilha; `sort_mode` `type`/`name`/`rarity`/`value`,
+  `filter` `all`/`equip`/`use`/`misc`/`quest`), boneco (`CharacterVisual`
+  em 4×, slots em `DOLL_SLOTS` em volta) e `ItemDetails` + ações. Soltar
+  pede confirmação (`DROP_CONFIRM_TIME` 3 s) e cai num tile livre ao
+  lado. Loja e saque continuam usando `ItemButton`/`ItemDetails`.
+- **Skills** (`skills_tab.gd`): lê tudo do `Stats` (`*_skill`, usos do
+  `serialize()`, `HITS_PER_SKILL_UP`, `SKILL_DAMAGE_PER_LEVEL`,
+  `get_mod("<trilha>_damage_pct")`, exemplo `compute_damage(100, trilha,
+  false)`) — nenhum número copiado.
+- **Missões** (`quest_log_tab.gd`): só lê `QuestLog`/`QuestDB`.
+
+## Travar mira (v8)
+
+Tudo em `scenes/player/player.gd` (ação `target_lock`, Tab / L3).
+
+- `cycle_target_lock()`: sem alvo, trava no inimigo de
+  `lock_candidates()` mais perto do **ponto de mira livre**
+  (`_free_aim_point`: mouse ou 150 px à frente do analógico/movimento);
+  com alvo, marca o atual como visitado (`_lock_visited`) e vai para o
+  mais perto ainda não visitado; sem nenhum, `release_target_lock()`.
+- `lock_candidates()`: grupo `enemy`, vivo (`Stats.is_dead`), até
+  `LOCK_RANGE` (320 px = 10 tiles) e **na tela** (`_on_screen`, rect
+  visível da viewport).
+- `_update_target_lock()` (todo `_physics_process`): solta se o alvo
+  morreu/sumiu, passou de `LOCK_BREAK_RANGE` (416 px ≈ 13 tiles) ou saiu
+  da tela. `apply_class` e a morte do player também soltam.
+- Com alvo, `get_aim_direction()`/`get_aim_point(range)` apontam para ele
+  — então ataque padrão, magias (inclusive "no ponto mirado") e golpe vão
+  nele sem mudar nada no SpellCaster.
+- **Indicadores**: `TargetMarker` (`scripts/combat/target_marker.gd`,
+  Node2D filho do inimigo — some junto com ele — com cantoneiras
+  pulsando e seta; tamanho pelo `visual_top` do `CharacterVisual` ou pelo
+  `body_size` do `mobs.json`); o inimigo entra no grupo `target_locked`
+  (a `Nameplate` lê); a `Crosshair` lê `player.get_locked_target()`.
+- API: `get_locked_target()`, `cycle_target_lock()`,
+  `release_target_lock()`, `lock_candidates()`.
+
 ## Efeitos visuais (v4)
 
 Tudo em `scripts/vfx/` + `data/vfx.json` + `assets/vfx/`. **Só visual**:
@@ -898,12 +1078,14 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 |---|---|---|
 | `move_up/down/left/right` | WASD + setas | analógico esquerdo (eixos 0/1) + d-pad |
 | `aim_up/down/left/right` | — (mouse) | analógico direito (eixos 2/3, deadzone 0,25) |
-| `attack` | botão esquerdo | RT (eixo 5) |
+| `attack` | botão esquerdo | RT (eixo 5) — dispara o **ataque padrão** (v8) |
 | `interact` | `E` | A (0) |
-| `toggle_inventory` | `I` | Back (4) |
-| `toggle_perks` | `P` | Start (6) |
-| `toggle_minimap` | `N` (era `M` até a v7 parte 1) | L3 (7) |
-| `world_map` (v7 parte 2) | `M` | R3 (8) |
+| `toggle_inventory` | `I` | Back (4) — v8: abre o menu na aba `inventory` |
+| `toggle_perks` | `P` | Start (6) — v8: aba `talents` |
+| `toggle_minimap` | `N` (era `M` até a v7 parte 1) | **Misc1/Share (15)** desde a v8 (era L3) |
+| `world_map` (v7 parte 2) | `M` | R3 (8) — v8: aba `map` |
+| `target_lock` (v8) | `Tab` | L3 (7) |
+| `menu_tab_prev` / `menu_tab_next` (v8) | `Q` / `E` | LB (9) / RB (10) |
 | `cast_1` … `cast_5` | `1` … `5` | X (2), Y (3), LT (eixo 4), LB (9), RB (10) |
 | `save_game` / `load_game` | `F5` / `F9` | — |
 | `ui_accept` | Enter, Espaço | A |
@@ -924,6 +1106,20 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 - `B` é só `ui_cancel` (fechar/cancelar). A magia 3 (`cast_3`) fica no `LT`
   (gatilho = eixo 4; conta só quando é apertado). Antes da QA da v3, o `B`
   acumulava as duas funções.
+- **Teclas repetidas de propósito (v8)**: `menu_tab_*` usa `Q`/`E` e
+  LB/RB, que também são `interact` (`E`) e `cast_4`/`cast_5` (LB/RB). Não
+  há conflito porque as ações de aba só são lidas pelo `CharacterMenu`
+  **aberto** (jogo pausado; o player não processa). O
+  `check_controls_v8.gd` ignora `ui_*` e `menu_tab_*` na busca de teclas
+  repetidas. O `CharacterMenu._ensure_input()` registra as duas ações em
+  runtime se o `project.godot` não as tiver.
+- **Mira travada (v8)**: com alvo travado, `get_aim_direction()` e
+  `get_aim_point()` apontam para ele (ver [Travar
+  mira](#travar-mira-v8)); `is_aiming_with_mouse()` devolve false.
+- **`Player.mouse_world_position()` (v8)**: posição do mouse no mundo a
+  partir do último `InputEventMouse` visto em `_input` (igual a
+  `get_global_mouse_position()` no jogo, mas também funciona com eventos
+  simulados nas checagens headless).
 
 ## Fórmulas de combate
 
@@ -962,23 +1158,29 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 ## Fluxo de level-up → talento
 
 1. `Stats.add_xp` → `leveled_up(lv)` (uma vez por level) → Player relaya
-   `EventBus.player_leveled_up` + toast.
-2. `PerkSystem._on_player_leveled_up` → `points += 1`.
-3. `PerkLevelUp` abre (se nada estiver pausando; senão espera) e lista
-   `PerkSystem.available_perks()`.
+   `EventBus.player_leveled_up` (desde a v8 **sem** toast — o HUD já
+   mostra a faixa; havia mensagem duplicada).
+2. Dois ouvintes: `PerkSystem._on_player_leveled_up` → `points += 1`; e o
+   **HUD** → faixa "Nível N" + selo de pontos (`TalentSeal`, deferred). O
+   jogo **não pausa** e nenhuma janela abre (a `PerkLevelUp` foi apagada
+   na v8).
+3. Clique no selo / `P` / Start → `CharacterMenu` na aba `talents`
+   (`PerkTree`).
 4. Comprar → `PerkSystem.buy(id)` → `apply_to_player()` (passivos →
    `Stats.set_modifiers`) e, se ativo, `SpellCaster.learn_spell`. Barra
    cheia → `spell_needs_slot` → a `PerkTree` abre em modo "escolher slot" e
    usa `SpellCaster.set_slot`.
-5. "Depois" fecha; `P`/Start abre a árvore a qualquer momento.
+5. Os pontos ficam guardados até serem gastos (o selo some com 0).
 6. **Reset** (Mestre Arcano, ação `reset_perks`): `reset_with_gold()` →
    cobra ouro → `reset_tree()` devolve `spent_points()`, limpa ranks e volta a
    barra ao loadout da classe.
 
 ## Fluxo de combate e magias
 
-1. `attack` (segurado) → `_try_attack()` respeitando o cooldown (ignora se o
-   mouse está sobre UI). Gasta stamina × `cost_multiplier`, toca `MeleeFX` e
+1. `attack` (segurado) → (v8) `Player._primary_attack()`: se o ataque
+   padrão é `melee` (Golpe) → `_try_attack()` respeitando o cooldown; senão
+   `SpellCaster.cast_primary()` (segue como o passo 2). Ignora se o
+   mouse está sobre UI. `_try_attack()`: Gasta stamina × `cost_multiplier`, toca `MeleeFX` e
    `Visual.play_attack(mira)`, e acerta cada `enemy` cujo tile está
    em `melee_cells(mira)` (v4; antes era a `MeleeArea`). **v7**: o acerto
    passa por `ItemEffects.deal_hit(player, alvo, dano)` em vez de
@@ -1119,7 +1321,8 @@ O arquivo só vira v3 no próximo save.
                "melee_uses", "magic_uses", "ranged_uses" },
     "inventory": { "slots": [{ "index", "item_id", "count" }], "gold" },
     "equipment": { "slots": { "weapon", "armor", "helmet", "shield" } },
-    "spells": { "loadout": ["heal_self", "whirlwind", "", "", ""] },
+    "spells": { "loadout": ["heal_self", "whirlwind", "", "", ""],
+                "primary": "melee_strike" },   // v8: ataque padrão
     "perks": { "ranks": { "k_weapon_training": 2, "k_whirlwind": 1 }, "points": 1 }
   },
   "quests": { "quests": { "<quest_id>": { "status": 0-3, "progress": n } } },
@@ -1137,7 +1340,9 @@ O arquivo só vira v3 no próximo save.
 ```
 
 `legendaries` (v7) e `map_fog` (v7 parte 2) são opcionais: save sem o
-campo = nenhum lendário encontrado / nada visitado.
+campo = nenhum lendário encontrado / nada visitado. `spells.primary` (v8)
+também: sem ele (ou com um id que sumiu do `spells.json`) fica o
+`primary_attack` da classe.
 
 **Ordem do load** (`SaveSystem.load_game`):
 
@@ -1924,7 +2129,8 @@ Comandos e passo a passo: `docs/adding_content.md`.
 - **Múltiplos slots de save** (hoje é 1 slot fixo).
 - **Penalidade de morte** (hoje só volta à cidade).
 - **Persistência fina do mundo**: itens no chão (ervas).
-- **Feedback**: ícone de buff/lentidão na HUD, painel de skills, sons.
+- **Feedback**: ícone de buff/lentidão na HUD, sons. (O painel de skills
+  veio na v8, aba Skills do menu.)
   (Auras/status no personagem já existem desde a v4.)
 - **Opções no jogo** (tremor de tela, volume) — hoje o tremor só desliga
   por configuração de projeto.

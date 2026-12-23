@@ -28,6 +28,7 @@ Sumário:
 [Descrição e raridade](#descrição-e-raridade-tier-de-item) ·
 [Item lendário](#item-lendário-efeitos--arte-por-código) ·
 [Magia](#magia-nova) ·
+[Ataque padrão (v8)](#ataque-padrão-novo-v8) ·
 [Efeito visual](#efeito-visual-novo-vfx) ·
 [Talento (perk)](#talento-perk) ·
 [Mob](#mob-novo) ·
@@ -65,6 +66,7 @@ Sumário:
 [Pesos de dungeon](#pesos-dos-tiles-de-uma-dungeon) ·
 [Tema da UI](#mudar-o-tema-da-ui-cores-bordas-fonte) ·
 [Input/gamepad](#adicionar-uma-ação-de-input-teclado--gamepad) ·
+[Aba nova no menu (v8)](#adicionar-uma-aba-nova-ao-menu-de-personagem-v8) ·
 [Validações](#rodar-as-validações-headless)
 
 ---
@@ -358,6 +360,13 @@ exige level.
      "fire_trail", "impact": "fire_explosion"}`. Ver [Efeito visual
      novo](#efeito-visual-novo-vfx). Sem `vfx`, a magia funciona igual,
      só com o anel/sprite simples.
+   - `gear_scale` (opcional, v8, padrão `1.0`): quanto do bônus do
+     equipamento (poder mágico ou ataque da trilha) entra no dano. `0.5` =
+     metade. Use em ataques fracos/baratos para não escalarem como as
+     magias de verdade (Faísca do Vento usa `0.5`, Flecha Simples `0.6`).
+   - `basic` (opcional, v8): `true` = é um **ataque básico** — aparece no
+     seletor do [ataque padrão](#ataque-padrão-novo-v8) para as classes de
+     `classes`, mesmo sem ser aprendido por talento. Ver abaixo.
 3. **Como o jogador ganha a magia** (uma das duas):
    - **Inicial**: em `data/classes.json`, ponha o id no `loadout` da classe
      (array de 5 posições; `""` = slot vazio). Só vale para partida nova.
@@ -370,6 +379,51 @@ exige level.
    - ícone da barra: `assets/sprites/spells/<spell_id>.png` (sem ele, a barra
      usa o sprite do `fx`).
 5. Teste: F5 → compre o talento (P) → aperte a tecla/botão do slot.
+
+> **v9**: dá para pôr magias novas num arquivo próprio em
+> `data/spells/<nome>.json` (mesmo formato do `spells.json`; o `SpellDB`
+> soma todos). E `"type": "ability"` + `"script":
+> "res://scripts/abilities/<nome>.gd"` roda uma lógica própria — ver
+> `docs/roadmap_v9.md`.
+
+### Ataque padrão novo (v8)
+
+O ataque padrão é o que sai no clique esquerdo / `RT`. Qualquer magia que
+o jogador conhece pode ser escolhida no seletor; os **ataques básicos**
+aparecem mesmo sem talento. Para criar um:
+
+1. Em `data/spells.json`, uma magia comum com `"basic": true` (e, de
+   preferência, custo baixo/zero e `gear_scale` < 1):
+   ```json
+   "stone_throw": {
+     "name": "Pedrada",
+     "type": "projectile",
+     "basic": true,
+     "resource": "stamina",
+     "cost": 2,
+     "damage": 6,
+     "gear_scale": 0.4,
+     "speed": 360,
+     "range": 220,
+     "cooldown": 0.5,
+     "skill_track": "ranged",
+     "color": [0.6, 0.55, 0.5],
+     "classes": ["knight"]
+   }
+   ```
+   Sem `classes` = todas as classes veem no seletor (é o caso do Golpe,
+   `melee_strike`). `"type": "melee"` é especial: não lança nada, o player
+   faz o golpe corpo a corpo de sempre (dano/custo de `melee_damage` e
+   `attack_stamina_cost` da classe).
+2. Para ser o **padrão de uma classe**, em `data/classes.json` ponha
+   `"primary_attack": "stone_throw"` na classe. Sem o campo (ou com um id
+   que não existe) a classe usa `melee_strike`. Saves antigos sem ataque
+   escolhido pegam esse padrão; saves que já escolheram outro mantêm.
+3. Ícone da barra: `assets/sprites/spells/<id>.png` (os três básicos da
+   v8 são desenhados por `tools/build_icons_v8.py`). Efeitos: `vfx` como
+   qualquer magia.
+4. Teste: F5, clique no 1º slot (dourado) da barra → escolha → segure o
+   clique. Rode o `check_controls_v8.gd` (passo 16 das validações).
 
 ## Efeito visual novo (VFX)
 
@@ -1746,7 +1800,10 @@ Em `data/classes.json` (a tela de seleção monta um card por entrada):
 `name`, `description`, `stats` (`max_hp`, `max_mana`, `max_stamina`,
 `mana_regen_per_sec`, `stamina_regen_per_sec`), `stats_per_level`,
 `melee_damage`, `attack_stamina_cost`, `loadout` (5 posições — as magias
-iniciais), `starting_equipment` (`{slot: item_id}`), `starting_inventory`.
+iniciais), `primary_attack` (v8: id do [ataque
+padrão](#ataque-padrão-novo-v8) da classe — `melee_strike`, `arrow_basic`,
+`wind_spark`…), `starting_equipment` (`{slot: item_id}`),
+`starting_inventory`.
 
 Para uma classe nova, também:
 - uma árvore em `data/perks.json` com a mesma chave;
@@ -2403,8 +2460,14 @@ Depois abra o jogo (F5) e confira inventário, loja, diálogo e HUD.
 2. Digite o nome (ex.: `dodge`) e clique em **Add**.
 3. Clique no **+** da ação e aperte a tecla. Clique no **+** de novo e
    aperte o botão no controle (ou escolha em *Joypad Buttons*/*Joypad
-   Axes*). Botões já usados: A, B, X, Y, LB, RB, LT, RT, Back, Start, L3;
-   **livres**: R3 e o botão Guide.
+   Axes*). Botões já usados: A, B, X, Y, LB, RB, LT, RT, Back, Start,
+   L3 (travar mira, v8), R3 (mapa) e Share/Misc1 (botão 15, minimapa,
+   v8); **livres**: o botão Guide e as paletas traseiras (botões 16–19,
+   nem todo controle tem). Com o jogo pausado (menus), LB/RB e `Q`/`E`
+   já trocam de aba — ações que só valem com o jogo pausado podem
+   repetir botões de jogo; nesse caso, ponha um prefixo e inclua-o na
+   exceção do `_check_input_map` do `tools/check_controls_v8.gd` (hoje
+   `ui_*` e `menu_tab_*`).
 4. No script: `Input.is_action_pressed("dodge")` (polling) ou
    `event.is_action_pressed("dodge")` em `_unhandled_input`.
 5. Se a ação abrir um painel, trate `ui_cancel` para fechar e chame
@@ -2425,6 +2488,72 @@ Depois abra o jogo (F5) e confira inventário, loja, diálogo e HUD.
 Para um **6º slot de magia**: crie `cast_6` (tecla `6` + um botão livre),
 aumente `SpellCaster.MAX_SLOTS` (`scripts/combat/spell_caster.gd`) para 6 e
 acrescente o nome do botão em `PAD_BUTTONS` (`scenes/ui/spell_bar.gd`).
+
+## Adicionar uma aba nova ao menu de personagem (v8)
+
+O menu (`scenes/ui/character_menu.gd`) mostra uma aba para cada
+**provedor** registrado. Uma aba nova (ex.: "Bestiário") precisa de 3
+coisas:
+
+1. **O id e o nome** em `character_menu.gd`: acrescente em `TAB_IDS` (a
+   ordem da lista é a ordem das abas e do Q/E) e em `TAB_NAMES`:
+   ```gdscript
+   const TAB_IDS: Array[String] = ["inventory", "talents", "skills", "map", "quests", "bestiary"]
+   const TAB_NAMES := { ..., "bestiary": "Bestiário" }
+   ```
+2. **O provedor**. Jeito mais simples (igual à aba Skills): um script que
+   é o próprio conteúdo, criado pelo menu. Crie
+   `scenes/ui/bestiary_tab.gd` (no Godot, com tabs):
+   ```gdscript
+   extends VBoxContainer
+   ## Aba "bestiary" do menu de personagem.
+
+   const TAB_ID := "bestiary"
+
+   func _init() -> void:
+       name = "BestiaryTab"
+       size_flags_horizontal = Control.SIZE_EXPAND_FILL
+       size_flags_vertical = Control.SIZE_EXPAND_FILL
+       # monte os Labels/botões aqui
+
+   # Obrigatório: o Control que vai dentro da aba.
+   func get_tab_content() -> Control:
+       return self
+
+   # Opcional: chamado sempre que a aba aparece (atualize e ponha o foco
+   # no primeiro botão para o controle navegar).
+   func on_tab_shown() -> void:
+       pass
+   ```
+   e registre no `_ready` do menu, junto das outras:
+   ```gdscript
+   register_tab("bestiary", (load("res://scenes/ui/bestiary_tab.gd") as GDScript).new())
+   ```
+   Se a aba já é um **painel que existe sozinho** (como o inventário), em
+   vez disso o painel declara `const TAB_ID := "bestiary"`, faz
+   `add_to_group("character_menu_tab")` no `_ready` e se registra com
+   `CharacterMenu.instance().register_tab(TAB_ID, self)` (deferred) — o
+   menu move o conteúdo dele para a aba. Veja `world_map.gd`
+   (`_register_with_menu`, `attach_menu`).
+3. **(Opcional) atalho**: crie a ação no Input Map (ver [ação de
+   input](#adicionar-uma-ação-de-input-teclado--gamepad)) e acrescente em
+   `SHORTCUTS` (`"toggle_bestiary": "bestiary"`). Sem atalho, a aba abre
+   por clique ou Q/E / LB/RB.
+
+Métodos opcionais do provedor (o menu só chama se existirem):
+`attach_menu(menu)`, `can_show_tab() -> bool` (+
+`tab_unavailable_reason() -> String`), `on_tab_shown()`,
+`on_tab_hidden()`, `tab_cancel() -> bool` (Esc/B: true = a aba tratou)
+e `tab_input(event) -> bool` (teclas próprias). Tabela completa em
+`docs/architecture.md` → Menu de personagem (v8).
+
+Cuidados:
+- **Não pause** o jogo na aba: o menu já segura o `UIPause`.
+- Não use `Q`, `E`, LB, RB, `Esc`/B nem os atalhos das outras abas dentro
+  da aba — o menu os trata antes do `tab_input`.
+- Para abrir a aba de outro lugar: `CharacterMenu.open_at("bestiary")`.
+- Acrescente a aba no `tools/check_menu_v8.gd` (ex.: `open_at` devolve
+  true e o conteúdo aparece) e na tabela do README.
 
 ## Adicionar um sistema com estado salvável
 
@@ -2560,10 +2689,38 @@ New-Item -ItemType Directory -Force $qa | Out-Null
 #     limite de sanidade falhar ("sim_balance_v7: 0 alerta(s)" = ok).
 & $godot --headless --path . --script res://tools/sim_balance_v7.gd -- --save-path=$qa/
 "código de saída: $LASTEXITCODE"
+
+# 15) HUD (v8): orbes, arco de vigor, linha de XP, level-up sem janela
+#     (faixa + selo), selo abre os talentos, nada se sobrepõe e o
+#     minimapa grande não cobre o HUD (1280x720 e 1920x1080).
+& $godot --headless --path . --script res://tools/check_hud_v8.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 16) Controles (v8): ataque padrão por classe, seletor, save/load,
+#     Faísca/Flecha Simples/Golpe, travar mira (Tab e L3) e input map sem
+#     teclas repetidas.
+& $godot --headless --path . --script res://tools/check_controls_v8.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 17) Menu de personagem (v8): atalhos, troca de aba, Esc/B, pausa, API,
+#     inventário em lista com boneco, Skills, Missões, loja e saque.
+& $godot --headless --path . --script res://tools/check_menu_v8.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
 ```
 
-Os passos 5 a 14 imprimem `FALHOU: <o quê>` para cada problema e saem com
-código 1 se algo falhar (0 = tudo certo). Na entrega da v7 parte 3 todos
+Os passos 15 e 17 também tiram **screenshots** se você rodar **sem**
+`--headless` (abre uma janela) e passar `--shots=<pasta>` depois do `--`
+— ex.: `& $godot --path . --script res://tools/check_menu_v8.gd --
+--save-path=$qa/ --shots=$qa/shots/` (um print de cada aba em 1280×720;
+o do HUD salva o normal, o level-up com pontos e o mapa grande, também em
+1920×1080). Abra os PNGs para conferir o visual.
+
+Os passos 5 a 17 imprimem `FALHOU: <o quê>` para cada problema e saem com
+código 1 se algo falhar (0 = tudo certo). Na v8: controles 81 ok, menu 119
+ok, HUD 0 falhas. Rode o 15 ao mexer no `hud.gd`/`hud.tscn`, minimapa ou
+texturas do HUD; o 16 ao mexer em `player.gd`, `spell_caster.gd`,
+`spells.json`/`classes.json` (ataques básicos) ou no Input Map; o 17 ao
+mexer no menu, inventário, árvore, mapa-múndi, loja ou saque. Na entrega da v7 parte 3 todos
 fecharam com **0 falhas**: jornada 1069 ok, aparência 171, regiões 784,
 lendários 406, integração 52, mundo 197, desempenho 55, mobs N1 295, N2
 223, variantes 498, simulação 0 alertas, paper doll ok e colisões 0. Rode

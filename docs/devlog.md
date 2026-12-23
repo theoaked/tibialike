@@ -20,6 +20,7 @@ inteiro.
 | 2026-12-22 | rodada v6 (10g) | Acabamento da arte com 17 gerações: criador de personagem por troca de paleta (pele, cabelo, roupa; save v2), tiles do mapa PixelLab (mesmo layout), armas com ângulo suave e contorno, escudo 3/4, corda do arco, gorro/manto retocados, mobs e ícones corrigidos por código, números de dano acima da cabeça/placa, retratos = paper doll, modo de teste (F10) | `3c14878` … `0c1aae4` |
 | 2026-12-22 | rodada v7 parte 1 (10h) | Fundação do mundo grande, 0 gerações: regiões com faixa de level/bioma/tier (`WorldRegions`), mob com level próprio e escala por fórmula, loot por tier com bônus de level, aviso de região perigosa, F11; 15 lendários únicos com efeitos (`ItemEffects`, `LegendaryRegistry`), arte por código | `ec3218f` … `4db19fa` |
 | 2026-12-22 | rodada v7 parte 2 (10i) | Mundo grande, 28 gerações: overworld contínuo 600 × 450 gerado por script (`build_overworld.gd` + `world_layout.json`) com 5 biomas, cidade da v6 colada (Bastião do Carvalho), 4 cidades + porto + ruína, 17 vilarejos, 6 acampamentos, 11 entradas "Em breve", 54 regiões, 512 spawners; atlas de biomas PixelLab; spawners dormentes, índice de regiões, `MapRender`, mapa-múndi (M) com névoa (`MapFog`), minimapa na N; save v3 com migração; cursor visível em menus | `35dc04d` … `b1baed5` |
+| 2026-12-22 | rodada v8 (10k) | Controles e interface, 0 gerações: HUD estilo Diablo (orbes, arco de vigor, linha de XP), level-up sem janela (faixa "Nível N" + selo de pontos), minimapa grande sem cobrir o HUD; ataque padrão como slot do `SpellCaster` (Golpe, Flecha Simples, Faísca do Vento, ou qualquer magia conhecida); travar mira (Tab / L3); menu de personagem com abas (Inventário em lista com boneco, Talentos, Skills, Mapa, Missões) | `f0a878e` … `edb1563` |
 
 As etapas 1–9 seguiram o roadmap original do README: cada uma adicionou um
 sistema mínimo jogável, sempre com conteúdo em JSON e comunicação por
@@ -1289,9 +1290,134 @@ integração 52, `sim_balance_v7` 0 alertas.
   escadinha, aviso de região que persiste, HUD sobre o minimapa grande,
   loja vende lendário sem confirmação, NPCs só no Bastião.
 
+## Rodada v8 — 2026-12-22
+
+### O que o usuário pediu
+
+Controles e interface (`docs/roadmap_v8.md`), antes da parte 4 da v7:
+ataque padrão (clique / RT) remapeável como qualquer ataque, com padrão
+por classe (Paladino = flecha simples; Mago = "impulso de ar + faísca",
+magia fraca); level-up só com mensagem + indicador de pontos, sem janela;
+barras de vida/vigor/mana/XP refeitas e discretas (Diablo); inventário em
+**lista** com o equipamento em volta de um **boneco**; um menu que explique
+os **skills**; **um menu de personagem só, com abas** (atalhos abrem na aba
+certa); e **travar mira** num alvo.
+
+### Agentes e donos
+
+| Agente | Responsabilidade | Entregou | Gerações |
+|---|---|---|---|
+| **H — HUD** | `hud.gd`/`hud.tscn` (menos a barra de magias), aposentar o `perk_level_up` | `hud_orb.gd`, `hud_xp_line.gd`, texturas em `build_ui_textures.py` → `hud_v8()`, faixa "Nível N" + `TalentSeal`, `Minimap.big_rect` calculado pelo HUD, `tools/check_hud_v8.gd` (com `--shots=`) | 0 |
+| **K — Combate e controles** | `player.gd`, `spell_caster.gd`, `spells.json`, `classes.json`, `spell_bar.gd`, `[input]` | `SpellCaster.primary` (+ `basic`, `gear_scale`, `primary_attack`), `attack_picker.gd`, Golpe/Flecha Simples/Faísca do Vento (VFX em `vfx.json`, ícones em `tools/build_icons_v8.py`), travar mira + `target_marker.gd`, minimapa do controle para o botão 15, `tools/check_controls_v8.gd` (81 ok) | 0 |
+| **M — Menu de personagem** | `character_menu.*` novo, inventário, árvore, mapa-múndi, abas novas | `CharacterMenu` com contrato de provedor, inventário refeito (lista, ordenar/filtrar, boneco, soltar), `skills_tab.gd`, `quest_log_tab.gd`, zoom do mapa no analógico direito, `tools/check_menu_v8.gd` (119 ok) | 0 |
+
+### Ordem de merge
+
+Na `main` local, sem push:
+
+1. `f0a878e` — contrato da v8 (coordenador).
+2. `6fc179c` — H (`5c11b3f`).
+3. `bc3c62a` — K (`2c33ba4`).
+4. `aa358c6` — M (`2007879`, `85ecea0`; este ajustou `check_perf_v7` e
+   `check_journey_v5` ao menu com abas).
+5. `edb1563` — ajustes do coordenador: tirou o toast "Você subiu para o
+   level N!" do `player.gd` (duplicava a faixa do HUD), **apagou** o
+   `perk_level_up.*` (o H tinha deixado um stub inerte para não quebrar o
+   player e as checagens antigas) e fez o `check_controls_v8` ignorar
+   `menu_tab_*` na busca de teclas repetidas.
+6. Esta documentação.
+
+Logo depois, já como começo da v9 (`1e77505`, `b224863`): `PerkSystem` e
+`SpellDB` também leem `data/perks/*.json` e `data/spells/*.json`, e o
+`SpellCaster` ganhou `"type": "ability"` (magia com script próprio).
+
+### Gerações gastas
+
+**0** PixelLab. Orbes, selos e moeda por `build_ui_textures.py`; ícones dos
+três ataques básicos e o projétil da Faísca por `build_icons_v8.py`; VFX
+da Faísca em `vfx.json`.
+
+### Decisões e porquês
+
+- **Ataque padrão = um slot a mais do SpellCaster**, não um caso especial
+  no player: o clique usa a mesma rotina de lançar (`_cast_spell`), então
+  qualquer magia vira ataque padrão de graça. O Golpe é uma "magia" do
+  tipo `melee` que o SpellCaster recusa e o player trata — o corpo a corpo
+  antigo continua igual (dano, custo, 3 tiles).
+- **Básicos com `basic: true`** aparecem no seletor sem talento; os
+  outros são `PerkSystem.known_spells()`. Escolha inválida (reset da
+  árvore) volta sozinha para o padrão da classe em `get_primary()`, sem
+  precisar de migração.
+- **`gear_scale`**: a Faísca custa 0 e sai a cada 0,45 s; com o poder
+  mágico inteiro ela passaria o Magic Bolt em level alto.
+- **Travar mira só no que está na tela** e soltar ao sair dela: evita
+  atirar em algo que o jogador não vê. Ciclo "sem repetir os visitados" e
+  soltar no fim dá um jeito de destravar com o mesmo botão.
+- **Mira travada pela própria API de mira** (`get_aim_direction` /
+  `get_aim_point`): SpellCaster, golpe e crosshair já perguntavam ao
+  player, então nada mais precisou mudar.
+- **L3 para travar, minimapa no Share (15)**: o roadmap descartou R3 (é o
+  mapa); L3 é fácil de apertar no meio da luta, e o minimapa é usado
+  menos. Controle sem Share ainda tem `N` no teclado.
+- **Menu adota os painéis antigos** em vez de reescrevê-los: o contrato de
+  provedor (`get_tab_content`, `attach_menu`, `on_tab_shown`…) move o
+  Control para dentro da aba e mantém `open()/close()/is_open()` falando
+  com o menu — loja, saque, checagens antigas e o HUD do H continuaram
+  funcionando.
+- **H dependia de M via `has_method`**: `open_talents()` usa o
+  `CharacterMenu` se existir, senão a árvore antiga; os dois puderam
+  trabalhar em paralelo.
+- **Ações de aba repetem teclas de jogo** (`E`, LB/RB) de propósito: só
+  valem com o menu aberto e o jogo pausado.
+- **Zoom do mapa no analógico direito**: LB/RB passaram a trocar de aba.
+
+### QA
+
+Cada agente rodou as `check_*.gd` (perf com `--fixed-fps 60`) com save
+isolado, mais a sua checagem nova: controles 81 ok, menu 119 ok, HUD 0
+falhas (1280×720 e 1920×1080, com screenshots).
+
+### Lições aprendidas
+
+- **Dois avisos para o mesmo evento**: o player já mandava um toast no
+  level-up e o HUD novo pôs a faixa; só apareceu juntando os dois. Ao
+  trocar a forma de avisar algo, procure todos os ouvintes do signal
+  (`player_leveled_up`) e todos os `toast_requested` do mesmo assunto.
+- **Stub para aposentar arquivo de outro dono**: o H não podia mexer no
+  `player.gd` (do K), então deixou o `perk_level_up` inerte; o coordenador
+  apagou depois do merge. Funciona, mas precisa entrar na lista do
+  coordenador.
+- **Checagem de teclas repetidas precisa saber de contexto**: ações que só
+  valem com o jogo pausado (`ui_*`, `menu_tab_*`) podem repetir teclas de
+  jogo — o conflito no `project.godot` era esperado no contrato.
+- **Evento simulado não move o cursor do SO**: `get_global_mouse_position()`
+  ignora `InputEventMouse` falso nas checagens headless; guardar a posição
+  do último evento (`mouse_world_position`) deixou o mesmo código testável.
+- **`mouse_filter` de HUD decorativo**: para ter tooltip, orbes e linha de
+  XP passaram a capturar o mouse — e o player trata "mouse sobre Control"
+  como "não atacar". Ver pendências.
+
+### Pendências (v8)
+
+- **Clique sobre o orbe ou a linha de XP não ataca**: eles têm
+  `mouse_filter = PASS` (tooltip) e o `player.gd` ignora o `attack` quando
+  `gui_get_hovered_control()` não é null. Solução provável: ignorar
+  Controls do HUD que não são botões, ou tooltip sem capturar clique.
+- **Inventário mostra "outra classe"** em equipáveis que a classe não usa
+  (também na loja). Vai sumir na v9, quando o personagem deixar de ter
+  classe (`docs/roadmap_v9.md`).
+- O slot dourado do ataque padrão só abre o seletor pelo **mouse**; no
+  controle o caminho é o botão "Ataque: …" da aba Talentos.
+- Herdadas: travada de carga do overworld, placas de nome sobrepostas,
+  loja vende lendário sem confirmação, aviso de região que persiste,
+  transições entre biomas, cor do projétil do xamã, skill sem teto, mago
+  frágil no cataclismo.
+
 ## Próximos passos
 
-0. **v7 partes 4–5** (`docs/roadmap_v7.md`): dungeons por bioma (abrir
+0. **v9** (`docs/roadmap_v9.md`): personagem sem classe e árvore livre
+   (tira o "outra classe"); depois as **v7 partes 4–5**
+   (`docs/roadmap_v7.md`): dungeons por bioma (abrir
    as entradas reservadas, chefes, loot do cataclismo), vida nas cidades;
    teto do skill, mago no cataclismo; travada de carga do overworld;
    confirmação ao vender lendário.
@@ -1300,7 +1426,8 @@ integração 52, `sim_balance_v7` 0 alertas.
    alternativo para testes já existe).
 2. **Penalidade de morte** — perder parte do XP/ouro ou deixar um corpo do
    player para recuperar (estilo Tibia).
-3. **Feedback** — ícones de buff/lentidão na HUD, painel de skills, sons.
+3. **Feedback** — ícones de buff/lentidão na HUD, sons (o painel de
+   skills veio na v8).
 4. **Menu de opções** — tremor de tela, volume, escala da UI.
 5. **Arte (pendências da v6)** — transições de terreno e autotile de
    parede (ou um tileset com transição), flores menores e grama com mais

@@ -105,3 +105,44 @@ scratchpad). `--import` 2× (class_name novo precisa de `--import` antes de
 `--script`), `--quit-after 600`, todas as checagens `tools/check_*.gd`
 (perf com `--fixed-fps 60`) + a nova do agente. Screenshots reais (janela)
 na subpasta própria, conferidos com Read.
+
+## Status da entrega
+
+Concluída em 2026-12-22, **0 gerações** PixelLab. Merges na `main` local
+(sem push): H `6fc179c`, K `bc3c62a`, M `aa358c6`; ajustes do coordenador
+`edb1563`; docs nesta entrega.
+
+| Pedido | Status | Onde |
+|---|---|---|
+| 1. Ataque padrão remapeável | ✅ slot `primary` do `SpellCaster` (`get_primary`/`set_primary`/`primary_options`/`cast_primary`), salvo no save; seletor `AttackPicker` pelo 1º slot da barra (mouse) ou botão "Ataque: …" da aba Talentos | `spell_caster.gd`, `attack_picker.gd`, `spell_bar.gd` |
+| 2. Paladino = flecha simples | ✅ `arrow_basic` (Flecha Simples, 4 stamina, `gear_scale` 0,6) | `spells.json`, `classes.json` (`primary_attack`) |
+| 3. Mago = impulso de ar + faísca | ✅ `wind_spark` (Faísca do Vento, 0 mana, curto e rápido, VFX próprio); Cavaleiro = `melee_strike` (Golpe) | `spells.json`, `vfx.json`, `build_icons_v8.py` |
+| 4. Level-up sem janela | ✅ faixa "Nível N" + selo de pontos (clique / P abre Talentos); `perk_level_up.*` apagado; toast duplicado removido | `hud.gd`, `edb1563` |
+| 5. Barras estilo Diablo | ✅ orbes de vida/mana, arco de vigor, linha de XP, números no tooltip | `hud_orb.gd`, `hud_xp_line.gd`, `build_ui_textures.py` → `hud_v8()` |
+| 6. Inventário em lista + boneco | ✅ lista com ordenar/filtrar, boneco com slots em volta, detalhes, usar/equipar/soltar (X/Delete 2×) | `inventory_panel.gd` |
+| 7. Menu de skills | ✅ aba Skills (nível, progresso, bônus, como sobe) | `skills_tab.gd` |
+| 8. Menu único com abas | ✅ `CharacterMenu` (Inventário, Talentos, Skills, Mapa, Missões); I/Back, P/Start, M/R3; Q/E e LB/RB; Esc/B | `character_menu.gd` |
+| 9. Travar mira | ✅ `target_lock` (Tab / L3), troca de alvo, solta ao morrer/longe/fora da tela, marcador + placa + crosshair | `player.gd`, `target_marker.gd` |
+| H3. Minimapa grande sem sobrepor | ✅ `Minimap.big_rect` calculado pelo HUD | `hud.gd`, `minimap.gd` |
+
+Mudanças de controle a saber: o **minimapa no controle saiu do L3** (agora
+botão 15, Share/Misc1; `N` no teclado continua); o **zoom do mapa-múndi no
+controle** foi para o analógico direito (LB/RB trocam de aba).
+
+Checagens novas: `check_hud_v8.gd` (0 falhas, `--shots=` opcional),
+`check_controls_v8.gd` (81 ok), `check_menu_v8.gd` (119 ok); as antigas
+continuam 0 falhas (`check_perf_v7` e `check_journey_v5` ajustados ao
+menu).
+
+Pendências:
+
+- Clique com o mouse **em cima de um orbe ou da linha de XP** não ataca
+  (eles capturam o mouse para o tooltip).
+- O inventário (e a loja) mostram **"outra classe"** em equipáveis de outra
+  classe — some na v9 (personagem sem classe).
+- No controle, o seletor de ataque só abre pela aba Talentos.
+
+Documentação: README (controles, HUD, menu, ataque padrão, travar mira,
+checagens), `docs/architecture.md`, `docs/adding_content.md` (campos
+`basic`/`gear_scale`/`primary_attack`, aba nova no menu) e
+`docs/devlog.md` (Rodada v8).
