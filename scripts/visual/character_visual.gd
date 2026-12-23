@@ -292,7 +292,8 @@ func _rebuild() -> void:
 		return
 	var names: Array = _base_layers.duplicate()
 	for slot in EQUIP_ORDER:
-		var item_id := String(_equipped.get(slot, ""))
+		# v9 (T2): transmutado em mob = sem camadas de equipamento.
+		var item_id := "" if _morph_active and not _morph_mob.is_empty() else String(_equipped.get(slot, ""))
 		if native:
 			names.append_array(LpcAppearance.native_slot_layers(item_id, slot, _slot_defaults))
 		elif not item_id.is_empty():
@@ -323,6 +324,7 @@ func _rebuild() -> void:
 	_rig.position = Vector2(0, roundf(_foot_y - foot * lpc_scale))
 	if _fallback_body:
 		_fallback_body.visible = false
+	_apply_morph_tint()
 	_apply_frame()
 
 func _clear_rig() -> void:
@@ -574,3 +576,60 @@ func _npc_look(delta: float) -> void:
 
 func _emit_death() -> void:
 	death_finished.emit()
+
+# ---------------------------------------------------------------------------
+# Transmutação (v9, Agente T2 — scripts/abilities/transmutation.gd)
+# ---------------------------------------------------------------------------
+
+var _morph_active := false
+var _morph_mob := ""
+var _morph_tint := Color.WHITE
+var _morph_prev_scale := Vector2.ONE
+
+## Vira o mob `mob_id` (sheet/sprite dele, sem equipamento) com `tint` e
+## escala `s`; `mob_id` vazio = mantém a arte atual e só tinge/escala
+## (sombra). `unmorph()` volta ao normal.
+func morph(mob_id: String, tint: Color = Color.WHITE, s: float = 1.0) -> void:
+	if not _morph_active:
+		_morph_prev_scale = scale
+	_morph_active = true
+	_morph_mob = mob_id
+	_morph_tint = tint
+	scale = _morph_prev_scale * s
+	if mob_id.is_empty():
+		_apply_morph_tint()
+		return
+	var e := LpcAppearance.mob_entry(mob_id)
+	if e.is_empty():
+		_setup_static(SpriteLookup.for_mob_fallback(mob_id), true, static_scale_for_mob(mob_id))
+		_apply_morph_tint()
+	else:
+		_set_base(e)
+
+func unmorph() -> void:
+	if not _morph_active:
+		return
+	_morph_active = false
+	_morph_mob = ""
+	_morph_tint = Color.WHITE
+	scale = _morph_prev_scale
+	match kind:
+		"player":
+			var cls := GameState.player_class if not GameState.player_class.is_empty() else "knight"
+			set_class(cls)
+		"enemy":
+			_setup_enemy()
+	_apply_morph_tint()
+
+func is_morphed() -> bool:
+	return _morph_active
+
+func morph_mob() -> String:
+	return _morph_mob
+
+func _apply_morph_tint() -> void:
+	var c := _morph_tint if _morph_active else Color.WHITE
+	for l: Dictionary in _layers:
+		(l["sprite"] as Sprite2D).modulate = c
+	if _static != null:
+		_static.modulate = c

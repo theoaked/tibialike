@@ -123,6 +123,8 @@ func _ready() -> void:
 	inventory.changed.connect(EventBus.inventory_changed.emit)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	call_deferred("_spawn_ui")
+	# v9 (T2): passivos mágicos (escudo de mana, esquiva, ressurreição...).
+	load("res://scripts/abilities/arcane_hooks.gd").attach(self)
 	# Stats base, loadout de magias e inventário inicial vêm da classe via
 	# apply_class() / grant_starting_inventory(), chamados pelo Main após
 	# escolha do jogador ou load do save.

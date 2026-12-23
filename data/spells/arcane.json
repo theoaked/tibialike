@@ -1,0 +1,953 @@
+{
+ "fire_form": {
+  "name": "Forma Ígnea",
+  "type": "ability",
+  "script": "res://scripts/abilities/transmutation.gd",
+  "skill": "elemental",
+  "resource": "mana",
+  "cost": 50,
+  "cooldown": 45,
+  "skill_track": "magic",
+  "color": [
+   1.0,
+   0.5,
+   0.15
+  ],
+  "description": "Vira um elemental de fogo por 15 s: aura que queima os inimigos próximos e magias mais fortes.",
+  "form": {
+   "id": "fire_elemental",
+   "name": "Forma Ígnea",
+   "mob": "lava_slime",
+   "tint": [
+    1.0,
+    0.75,
+    0.45,
+    1.0
+   ],
+   "scale": 1.0,
+   "duration": 15,
+   "mods": {
+    "magic_damage_pct": 0.15,
+    "defense": 3
+   },
+   "aura": {
+    "every": 1.0,
+    "radius": 72,
+    "dps": 7,
+    "element": "fire"
+   },
+   "fx": "fire_form_burst"
+  },
+  "vfx": {
+   "cast": "fire_cast"
+  }
+ },
+ "arcane_strike": {
+  "name": "Golpe Arcano",
+  "type": "ability",
+  "script": "res://scripts/abilities/arcane_strike.gd",
+  "skill": "elemental",
+  "resource": "mana",
+  "cost": 12,
+  "cooldown": 1.2,
+  "skill_track": "magic",
+  "color": [
+   0.55,
+   0.6,
+   1.0
+  ],
+  "description": "Golpe corpo a corpo carregado de raio nos 3 tiles da frente; cada acerto devolve mana.",
+  "strike": {
+   "damage": 18,
+   "melee_scale": 0.6,
+   "mana_per_hit": 4,
+   "element": "lightning",
+   "fx": "arcane_slash"
+  }
+ },
+ "mana_shield": {
+  "name": "Escudo de Mana",
+  "type": "buff",
+  "skill": "elemental",
+  "resource": "mana",
+  "cost": 30,
+  "cooldown": 25,
+  "skill_track": "magic",
+  "color": [
+   0.45,
+   0.6,
+   1.0
+  ],
+  "description": "Por 12 s, metade do dano recebido sai da mana em vez da vida.",
+  "vfx": {
+   "cast": "arcane_cast",
+   "aura": "mana_shield_aura"
+  },
+  "buff": {
+   "duration": 12.0,
+   "mana_shield_pct": 0.5
+  }
+ },
+ "spellblade": {
+  "name": "Lâmina Encantada",
+  "type": "buff",
+  "skill": "elemental",
+  "resource": "mana",
+  "cost": 35,
+  "cooldown": 30,
+  "skill_track": "magic",
+  "color": [
+   0.6,
+   0.5,
+   1.0
+  ],
+  "description": "Encanta a própria arma: golpes e magias mais fortes e mais críticos por 12 s.",
+  "vfx": {
+   "cast": "arcane_cast",
+   "aura": "spellblade_aura"
+  },
+  "buff": {
+   "duration": 12.0,
+   "melee_damage_pct": 0.25,
+   "magic_damage_pct": 0.15,
+   "crit_chance": 0.05
+  }
+ },
+ "spectral_blades": {
+  "name": "Armas Espectrais",
+  "type": "ability",
+  "script": "res://scripts/abilities/summon.gd",
+  "skill": "elemental",
+  "resource": "mana",
+  "cost": 40,
+  "cooldown": 30,
+  "skill_track": "magic",
+  "color": [
+   0.6,
+   0.75,
+   1.0
+  ],
+  "description": "Conjura 2 espadas espectrais que voam e golpeiam seus inimigos por 20 s.",
+  "summon": {
+   "kind": "spectral_blades",
+   "name": "Arma Espectral",
+   "draw": "blade",
+   "count": 2,
+   "limit": 2,
+   "hp": 40,
+   "damage": 7,
+   "attack_cooldown": 0.8,
+   "speed": 170,
+   "duration": 20,
+   "tint": [
+    0.6,
+    0.8,
+    1.0,
+    1.0
+   ],
+   "element": "lightning",
+   "fx": "summon_arcane"
+  },
+  "vfx": {
+   "cast": "arcane_cast"
+  }
+ },
+ "chain_lightning": {
+  "name": "Corrente de Raios",
+  "type": "ability",
+  "script": "res://scripts/abilities/chain.gd",
+  "skill": "elemental",
+  "resource": "mana",
+  "cost": 30,
+  "cooldown": 3.0,
+  "skill_track": "magic",
+  "color": [
+   0.7,
+   0.8,
+   1.0
+  ],
+  "range": 280,
+  "description": "Raio que salta entre até 4 inimigos próximos, perdendo um pouco de força a cada salto.",
+  "chain": {
+   "mode": "chain",
+   "damage": 26,
+   "element": "lightning",
+   "jumps": 3,
+   "radius": 120,
+   "falloff": 0.85,
+   "color": [
+    0.72,
+    0.8,
+    1.0
+   ]
+  },
+  "vfx": {
+   "cast": "arcane_cast"
+  }
+ },
+ "mimic": {
+  "name": "Mimetismo",
+  "type": "ability",
+  "script": "res://scripts/abilities/transmutation.gd",
+  "skill": "elemental",
+  "resource": "mana",
+  "cost": 45,
+  "cooldown": 40,
+  "skill_track": "magic",
+  "color": [
+   0.8,
+   0.5,
+   1.0
+  ],
+  "range": 280,
+  "description": "Vira o inimigo mirado por 15 s e herda o ataque e a passiva dele (ex.: projétil de gelo do Espectro, pele de pedra do Golem).",
+  "form": {
+   "id": "mimic",
+   "mob": "target",
+   "tint": [
+    0.95,
+    0.85,
+    1.0,
+    1.0
+   ],
+   "scale": 1.0,
+   "duration": 15,
+   "mods": {},
+   "fx": "transmute_burst"
+  },
+  "vfx": {
+   "cast": "arcane_cast"
+  }
+ },
+ "cataclysm": {
+  "name": "Explosão em Cadeia",
+  "type": "ability",
+  "script": "res://scripts/abilities/chain.gd",
+  "skill": "elemental",
+  "resource": "mana",
+  "cost": 55,
+  "cooldown": 10,
+  "skill_track": "magic",
+  "color": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "range": 260,
+  "description": "Explosão no ponto mirado; cada inimigo atingido explode de novo e espalha o fogo (2 gerações).",
+  "chain": {
+   "mode": "explosion",
+   "damage": 38,
+   "element": "fire",
+   "radius": 64,
+   "sub_radius": 56,
+   "pct": 0.6,
+   "depth": 2,
+   "fx": "chain_explosion"
+  },
+  "vfx": {
+   "cast": "fire_cast"
+  }
+ },
+ "gargoyle_form": {
+  "name": "Forma de Gárgula",
+  "type": "ability",
+  "script": "res://scripts/abilities/transmutation.gd",
+  "skill": "elemental",
+  "resource": "mana",
+  "cost": 30,
+  "cooldown": 40,
+  "skill_track": "magic",
+  "color": [
+   0.6,
+   0.6,
+   0.65
+  ],
+  "description": "Vira uma gárgula de pedra por 6 s: quase imóvel, mas quase imune a dano e regenerando vida.",
+  "form": {
+   "id": "gargoyle",
+   "name": "Forma de Gárgula",
+   "mob": "magma_golem",
+   "tint": [
+    0.55,
+    0.58,
+    0.62,
+    1.0
+   ],
+   "scale": 0.85,
+   "duration": 6,
+   "mods": {
+    "move_speed_pct": -0.9,
+    "damage_reduction_pct": 0.6,
+    "defense": 10,
+    "hp_regen": 6.0
+   },
+   "fx": "stone_burst"
+  },
+  "vfx": {
+   "cast": "arcane_cast"
+  }
+ },
+ "raise_skeleton": {
+  "name": "Erguer Esqueleto",
+  "type": "ability",
+  "script": "res://scripts/abilities/summon.gd",
+  "skill": "shadow",
+  "resource": "mana",
+  "cost": 35,
+  "cooldown": 8,
+  "skill_track": "magic",
+  "color": [
+   0.85,
+   0.85,
+   0.75
+  ],
+  "description": "Ergue um esqueleto guerreiro que segue você e ataca seus alvos por 90 s.",
+  "summon": {
+   "kind": "skeleton",
+   "name": "Esqueleto",
+   "mob": "skeleton",
+   "count": 1,
+   "hp": 70,
+   "damage": 8,
+   "attack_cooldown": 1.2,
+   "speed": 120,
+   "duration": 90,
+   "defense": 2,
+   "tint": [
+    0.85,
+    0.95,
+    0.8,
+    1.0
+   ],
+   "element": "shadow",
+   "fx": "summon_rise"
+  },
+  "vfx": {
+   "cast": "dark_cast"
+  }
+ },
+ "life_drain": {
+  "name": "Dreno de Vida",
+  "type": "ability",
+  "script": "res://scripts/abilities/drain.gd",
+  "skill": "shadow",
+  "resource": "mana",
+  "cost": 20,
+  "cooldown": 2.5,
+  "skill_track": "magic",
+  "color": [
+   0.6,
+   0.15,
+   0.4
+  ],
+  "range": 240,
+  "description": "Feixe sombrio que fere o alvo e devolve metade do dano como vida.",
+  "drain": {
+   "damage": 22,
+   "heal_pct": 0.5,
+   "element": "shadow",
+   "color": [
+    0.75,
+    0.2,
+    0.45
+   ],
+   "fx": "drain_glow"
+  },
+  "vfx": {
+   "cast": "dark_cast"
+  }
+ },
+ "summon_spectre": {
+  "name": "Invocar Espectro",
+  "type": "ability",
+  "script": "res://scripts/abilities/summon.gd",
+  "skill": "shadow",
+  "resource": "mana",
+  "cost": 50,
+  "cooldown": 15,
+  "skill_track": "magic",
+  "color": [
+   0.6,
+   0.4,
+   0.95
+  ],
+  "description": "Invoca um espectro que dispara projéteis sombrios nos seus inimigos por 60 s.",
+  "summon": {
+   "kind": "spectre",
+   "name": "Espectro",
+   "mob": "frost_wraith",
+   "count": 1,
+   "hp": 55,
+   "damage": 10,
+   "attack_cooldown": 1.5,
+   "speed": 130,
+   "duration": 60,
+   "tint": [
+    0.75,
+    0.55,
+    1.0,
+    0.85
+   ],
+   "scale": 0.9,
+   "ranged": {
+    "range": 230,
+    "speed": 260,
+    "fx": "dark_bolt",
+    "color": [
+     0.6,
+     0.25,
+     0.85
+    ]
+   },
+   "fx": "summon_rise"
+  },
+  "vfx": {
+   "cast": "dark_cast"
+  }
+ },
+ "weakness_curse": {
+  "name": "Maldição da Fraqueza",
+  "type": "ability",
+  "script": "res://scripts/abilities/curse.gd",
+  "skill": "shadow",
+  "resource": "mana",
+  "cost": 25,
+  "cooldown": 8,
+  "skill_track": "magic",
+  "color": [
+   0.55,
+   0.2,
+   0.6
+  ],
+  "range": 260,
+  "description": "Amaldiçoa os inimigos na área: causam 30% menos dano e perdem defesa por 8 s.",
+  "curse": {
+   "name": "Fraqueza",
+   "radius": 80,
+   "duration": 8,
+   "weaken_pct": 0.3,
+   "defense": -3,
+   "fx": "curse_area",
+   "status": "curse_status"
+  },
+  "vfx": {
+   "cast": "dark_cast"
+  }
+ },
+ "slowing_hex": {
+  "name": "Maldição da Lentidão",
+  "type": "ability",
+  "script": "res://scripts/abilities/curse.gd",
+  "skill": "shadow",
+  "resource": "mana",
+  "cost": 25,
+  "cooldown": 10,
+  "skill_track": "magic",
+  "color": [
+   0.4,
+   0.3,
+   0.7
+  ],
+  "range": 260,
+  "description": "Prende os inimigos na área com sombras: ficam bem mais lentos e sofrem dano sombrio por 8 s.",
+  "curse": {
+   "name": "Lentidão",
+   "radius": 90,
+   "duration": 8,
+   "slow": 0.45,
+   "dps": 4,
+   "element": "shadow",
+   "fx": "hex_area",
+   "status": "curse_status"
+  },
+  "vfx": {
+   "cast": "dark_cast"
+  }
+ },
+ "mana_theft": {
+  "name": "Roubo de Mana",
+  "type": "ability",
+  "script": "res://scripts/abilities/drain.gd",
+  "skill": "shadow",
+  "resource": "mana",
+  "cost": 5,
+  "cooldown": 4,
+  "skill_track": "magic",
+  "color": [
+   0.35,
+   0.45,
+   1.0
+  ],
+  "range": 240,
+  "description": "Arranca a energia do alvo: dano sombrio e devolve mana (mais que o custo).",
+  "drain": {
+   "damage": 14,
+   "mana_pct": 0.8,
+   "mana_flat": 10,
+   "element": "shadow",
+   "color": [
+    0.35,
+    0.5,
+    1.0
+   ],
+   "fx": "drain_glow"
+  },
+  "vfx": {
+   "cast": "dark_cast"
+  }
+ },
+ "shadow_form": {
+  "name": "Forma de Sombra",
+  "type": "ability",
+  "script": "res://scripts/abilities/transmutation.gd",
+  "skill": "shadow",
+  "resource": "mana",
+  "cost": 35,
+  "cooldown": 35,
+  "skill_track": "magic",
+  "color": [
+   0.25,
+   0.2,
+   0.35
+  ],
+  "description": "Vira sombra por 5 s: intangível (inimigos perdem você de vista, projéteis atravessam) e mais rápido.",
+  "form": {
+   "id": "shadow",
+   "name": "Forma de Sombra",
+   "mob": "",
+   "tint": [
+    0.25,
+    0.2,
+    0.4,
+    0.55
+   ],
+   "scale": 1.0,
+   "duration": 5,
+   "mods": {
+    "untargetable": 1.0,
+    "move_speed_pct": 0.4
+   },
+   "fx": "shadow_burst"
+  },
+  "vfx": {
+   "cast": "dark_cast"
+  }
+ },
+ "summon_wolf": {
+  "name": "Chamar Lobo",
+  "type": "ability",
+  "script": "res://scripts/abilities/summon.gd",
+  "skill": "nature",
+  "resource": "mana",
+  "cost": 35,
+  "cooldown": 10,
+  "skill_track": "magic",
+  "color": [
+   0.6,
+   0.5,
+   0.35
+  ],
+  "description": "Chama um lobo que segue você e morde seus alvos por 90 s.",
+  "summon": {
+   "kind": "wolf",
+   "name": "Lobo",
+   "mob": "wolf",
+   "count": 1,
+   "hp": 60,
+   "damage": 9,
+   "attack_cooldown": 0.9,
+   "speed": 160,
+   "duration": 90,
+   "tint": [
+    0.85,
+    1.0,
+    0.8,
+    1.0
+   ],
+   "fx": "summon_nature"
+  },
+  "vfx": {
+   "cast": "nature_cast"
+  }
+ },
+ "wolf_form": {
+  "name": "Forma de Lobo",
+  "type": "ability",
+  "script": "res://scripts/abilities/transmutation.gd",
+  "skill": "nature",
+  "resource": "mana",
+  "cost": 30,
+  "cooldown": 30,
+  "skill_track": "magic",
+  "color": [
+   0.55,
+   0.5,
+   0.4
+  ],
+  "description": "Vira lobo por 20 s: bem mais rápido, golpes mais fortes e mordida automática em quem estiver colado.",
+  "form": {
+   "id": "wolf",
+   "name": "Forma de Lobo",
+   "mob": "wolf",
+   "tint": [
+    0.9,
+    1.0,
+    0.85,
+    1.0
+   ],
+   "scale": 1.0,
+   "duration": 20,
+   "mods": {
+    "move_speed_pct": 0.35,
+    "melee_damage_pct": 0.3
+   },
+   "attack": {
+    "kind": "bite",
+    "every": 0.9,
+    "damage": 12
+   },
+   "fx": "nature_burst"
+  },
+  "vfx": {
+   "cast": "nature_cast"
+  }
+ },
+ "bear_form": {
+  "name": "Forma de Urso",
+  "type": "ability",
+  "script": "res://scripts/abilities/transmutation.gd",
+  "skill": "nature",
+  "resource": "mana",
+  "cost": 30,
+  "cooldown": 30,
+  "skill_track": "magic",
+  "color": [
+   0.5,
+   0.35,
+   0.2
+  ],
+  "description": "Vira urso por 20 s: muito mais vida e resistência, um pouco mais lento, patada automática.",
+  "form": {
+   "id": "bear",
+   "name": "Forma de Urso",
+   "mob": "yeti",
+   "tint": [
+    0.62,
+    0.42,
+    0.26,
+    1.0
+   ],
+   "scale": 0.8,
+   "duration": 20,
+   "mods": {
+    "max_hp": 60.0,
+    "defense": 6,
+    "damage_reduction_pct": 0.2,
+    "move_speed_pct": -0.1
+   },
+   "attack": {
+    "kind": "bite",
+    "every": 1.3,
+    "damage": 16
+   },
+   "fx": "nature_burst"
+  },
+  "vfx": {
+   "cast": "nature_cast"
+  }
+ },
+ "summon_bear": {
+  "name": "Chamar Urso",
+  "type": "ability",
+  "script": "res://scripts/abilities/summon.gd",
+  "skill": "nature",
+  "resource": "mana",
+  "cost": 50,
+  "cooldown": 20,
+  "skill_track": "magic",
+  "color": [
+   0.5,
+   0.35,
+   0.2
+  ],
+  "description": "Chama um urso pardo resistente que protege você por 90 s.",
+  "summon": {
+   "kind": "bear",
+   "name": "Urso",
+   "mob": "yeti",
+   "count": 1,
+   "hp": 140,
+   "damage": 13,
+   "attack_cooldown": 1.4,
+   "speed": 110,
+   "duration": 90,
+   "defense": 4,
+   "tint": [
+    0.62,
+    0.42,
+    0.26,
+    1.0
+   ],
+   "scale": 0.8,
+   "fx": "summon_nature"
+  },
+  "vfx": {
+   "cast": "nature_cast"
+  }
+ },
+ "storm_totem": {
+  "name": "Totem da Tempestade",
+  "type": "ability",
+  "script": "res://scripts/abilities/summon.gd",
+  "skill": "nature",
+  "resource": "mana",
+  "cost": 35,
+  "cooldown": 12,
+  "skill_track": "magic",
+  "color": [
+   0.6,
+   0.7,
+   1.0
+  ],
+  "range": 200,
+  "description": "Ergue um totem por 20 s que lança raios no inimigo mais próximo a cada 1,5 s.",
+  "summon": {
+   "kind": "storm_totem",
+   "name": "Totem da Tempestade",
+   "draw": "totem",
+   "static": true,
+   "at_aim": true,
+   "count": 1,
+   "hp": 80,
+   "damage": 14,
+   "duration": 20,
+   "tint": [
+    0.55,
+    0.7,
+    1.0,
+    1.0
+   ],
+   "pulse": {
+    "kind": "strike",
+    "every": 1.5,
+    "radius": 170,
+    "targets": 1
+   },
+   "fx": "totem_raise"
+  },
+  "vfx": {
+   "cast": "nature_cast"
+  }
+ },
+ "lightning_call": {
+  "name": "Chamado do Trovão",
+  "type": "ability",
+  "script": "res://scripts/abilities/chain.gd",
+  "skill": "nature",
+  "resource": "mana",
+  "cost": 30,
+  "cooldown": 4,
+  "skill_track": "magic",
+  "color": [
+   0.7,
+   0.8,
+   1.0
+  ],
+  "range": 280,
+  "description": "Raios do céu caem em até 3 inimigos perto do ponto mirado.",
+  "chain": {
+   "mode": "strike",
+   "damage": 28,
+   "element": "lightning",
+   "radius": 96,
+   "targets": 3,
+   "color": [
+    0.75,
+    0.85,
+    1.0
+   ],
+   "fx": "storm_mark"
+  },
+  "vfx": {
+   "cast": "nature_cast"
+  }
+ },
+ "raven_form": {
+  "name": "Forma de Corvo",
+  "type": "ability",
+  "script": "res://scripts/abilities/transmutation.gd",
+  "skill": "nature",
+  "resource": "mana",
+  "cost": 25,
+  "cooldown": 30,
+  "skill_track": "magic",
+  "color": [
+   0.2,
+   0.2,
+   0.25
+  ],
+  "description": "Vira corvo por 15 s: esquiva de 35% dos golpes e voa mais rápido.",
+  "form": {
+   "id": "raven",
+   "name": "Forma de Corvo",
+   "mob": "bat",
+   "tint": [
+    0.25,
+    0.25,
+    0.32,
+    1.0
+   ],
+   "scale": 1.1,
+   "duration": 15,
+   "mods": {
+    "dodge_chance": 0.35,
+    "move_speed_pct": 0.2
+   },
+   "fx": "feather_burst"
+  },
+  "vfx": {
+   "cast": "nature_cast"
+  }
+ },
+ "spirit_crows": {
+  "name": "Revoada de Corvos",
+  "type": "ability",
+  "script": "res://scripts/abilities/summon.gd",
+  "skill": "nature",
+  "resource": "mana",
+  "cost": 30,
+  "cooldown": 15,
+  "skill_track": "magic",
+  "color": [
+   0.2,
+   0.2,
+   0.3
+  ],
+  "description": "Invoca 3 corvos espirituais rápidos que bicam seus inimigos por 20 s.",
+  "summon": {
+   "kind": "crows",
+   "name": "Corvo",
+   "mob": "bat",
+   "count": 3,
+   "limit": 3,
+   "hp": 25,
+   "damage": 5,
+   "attack_cooldown": 0.8,
+   "speed": 190,
+   "duration": 20,
+   "tint": [
+    0.3,
+    0.3,
+    0.42,
+    1.0
+   ],
+   "fx": "feather_burst"
+  },
+  "vfx": {
+   "cast": "nature_cast"
+  }
+ },
+ "healing_circle": {
+  "name": "Círculo de Cura",
+  "type": "ability",
+  "script": "res://scripts/abilities/heal_area.gd",
+  "skill": "holy",
+  "resource": "mana",
+  "cost": 35,
+  "cooldown": 6,
+  "skill_track": "magic",
+  "color": [
+   0.5,
+   1.0,
+   0.6
+  ],
+  "description": "Cura você e seus aliados num raio de 3 tiles.",
+  "heal": {
+   "amount": 40,
+   "radius": 96,
+   "fx": "heal_circle"
+  },
+  "vfx": {
+   "cast": "heal_cast"
+  }
+ },
+ "renew": {
+  "name": "Renovar",
+  "type": "ability",
+  "script": "res://scripts/abilities/heal_area.gd",
+  "skill": "holy",
+  "resource": "mana",
+  "cost": 25,
+  "cooldown": 12,
+  "skill_track": "magic",
+  "color": [
+   0.6,
+   1.0,
+   0.5
+  ],
+  "description": "Bênção que cura aos poucos: vida por segundo em você e nos aliados próximos por 10 s.",
+  "heal": {
+   "amount": 0,
+   "radius": 96,
+   "hot": 4.0,
+   "hot_duration": 10,
+   "fx": "renew_burst"
+  },
+  "vfx": {
+   "cast": "holy_cast"
+  }
+ },
+ "guardian_aura": {
+  "name": "Aura Protetora",
+  "type": "buff",
+  "skill": "holy",
+  "resource": "mana",
+  "cost": 35,
+  "cooldown": 30,
+  "skill_track": "magic",
+  "color": [
+   1.0,
+   0.92,
+   0.6
+  ],
+  "description": "Por 12 s: mais defesa, menos dano recebido e regeneração de vida.",
+  "vfx": {
+   "cast": "holy_cast",
+   "aura": "guardian_aura"
+  },
+  "buff": {
+   "duration": 12.0,
+   "defense": 6,
+   "damage_reduction_pct": 0.1,
+   "hp_regen": 1.0
+  }
+ },
+ "town_portal": {
+  "name": "Portal",
+  "type": "ability",
+  "script": "res://scripts/abilities/portal.gd",
+  "skill": "holy",
+  "resource": "mana",
+  "cost": 40,
+  "cooldown": 60,
+  "skill_track": "magic",
+  "color": [
+   0.55,
+   0.75,
+   1.0
+  ],
+  "description": "Abre um portal para uma cidade ou vilarejo que você já visitou. Cancelar devolve a mana.",
+  "portal": {
+   "kinds": [
+    "city",
+    "village",
+    "port"
+   ],
+   "return_time": 60
+  },
+  "vfx": {
+   "cast": "holy_cast"
+  }
+ }
+}
