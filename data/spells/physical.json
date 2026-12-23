@@ -1,0 +1,666 @@
+{
+	"warrior_charge": {
+		"name": "Investida",
+		"description": "Avança até 4 tiles em linha reta na direção da mira (para antes de paredes e criaturas) e golpeia o inimigo à frente: 18 de dano + arma e atordoa por 1,2 s. Escala com Lâminas.",
+		"type": "ability",
+		"script": "res://scripts/abilities/movement.gd",
+		"skill": "blades",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 25,
+		"cooldown": 8,
+		"mode": "charge",
+		"tiles": 4,
+		"damage": 18,
+		"stun": 1.2,
+		"gear_scale": 0.8,
+		"vfx": {
+			"cast": "dash_dust"
+		}
+	},
+	"warrior_flame_blade": {
+		"name": "Lâmina Flamejante",
+		"description": "Encanta a arma com fogo por 20 s: +25% do dano como fogo e 35% de chance de queimar (5/s por 3 s). Vale para golpes, flechas e áreas. Escala com Lâminas.",
+		"type": "ability",
+		"script": "res://scripts/abilities/weapon_enchant.gd",
+		"skill": "blades",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 30,
+		"cooldown": 25,
+		"element": "fire",
+		"pct": 0.25,
+		"duration": 20,
+		"on_hit": {
+			"kind": "burn",
+			"chance": 0.35,
+			"dps": 5,
+			"duration": 3
+		},
+		"vfx": {
+			"cast": "fire_cast"
+		}
+	},
+	"warrior_riposte": {
+		"name": "Contra-ataque",
+		"description": "Postura de 4 s: recebe 20% menos dano e revida cada golpe corpo a corpo recebido (80% de 16 + arma). Escala com Lâminas.",
+		"type": "ability",
+		"script": "res://scripts/abilities/counter.gd",
+		"skill": "blades",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 20,
+		"cooldown": 12,
+		"duration": 4,
+		"reduce": 0.2,
+		"counter_mult": 0.8,
+		"damage": 16,
+		"vfx": {
+			"cast": "iron_skin_cast"
+		}
+	},
+	"warrior_execution": {
+		"name": "Golpe Executor",
+		"description": "Golpe pesado no arco à frente: 30 de dano + arma; dano dobrado em inimigos com 30% de vida ou menos. Escala com Lâminas.",
+		"type": "ability",
+		"script": "res://scripts/abilities/strike.gd",
+		"skill": "blades",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 30,
+		"cooldown": 6,
+		"mode": "front",
+		"damage": 30,
+		"execute": {
+			"threshold": 0.3,
+			"mult": 2.0
+		},
+		"vfx_swing": "heavy_swing"
+	},
+	"knight_taunt": {
+		"name": "Provocação",
+		"description": "Desafia os inimigos a até 5 tiles: por 5 s eles perseguem só você (mesmo de longe) e causam 15% menos dano. Escala com Defesa.",
+		"type": "ability",
+		"script": "res://scripts/abilities/shout.gd",
+		"skill": "defense",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 20,
+		"cooldown": 12,
+		"taunt": {
+			"radius": 160,
+			"duration": 5,
+			"weaken": 0.15
+		},
+		"vfx_cast": "taunt_shout",
+		"radius": 160
+	},
+	"knight_shield_wall": {
+		"name": "Muralha de Escudo",
+		"description": "Ergue o escudo por 6 s: +6 de defesa e 20% menos dano, mas anda 20% mais devagar. Escala com Defesa.",
+		"type": "ability",
+		"script": "res://scripts/abilities/shout.gd",
+		"skill": "defense",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 30,
+		"cooldown": 18,
+		"self_buff": {
+			"defense": 6,
+			"damage_reduction_pct": 0.2,
+			"move_speed_pct": -0.2
+		},
+		"duration": 6,
+		"aura_vfx": "shield_wall_aura",
+		"vfx": {
+			"cast": "iron_skin_cast"
+		}
+	},
+	"knight_shield_bash": {
+		"name": "Golpe de Escudo",
+		"description": "Bate com o escudo no arco à frente: 10 + sua defesa total de dano e atordoa por 1,5 s. Escala com Defesa.",
+		"type": "ability",
+		"script": "res://scripts/abilities/strike.gd",
+		"skill": "defense",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 20,
+		"cooldown": 7,
+		"mode": "front",
+		"damage": 10,
+		"defense_scale": 1.0,
+		"gear_scale": 0.0,
+		"stun": 1.5,
+		"vfx_swing": "shield_bash_swing",
+		"vfx_hit": "shield_bash_hit"
+	},
+	"paladin_consecrate": {
+		"name": "Arma Consagrada",
+		"description": "Abençoa a arma por 20 s: +25% do dano como sagrado e rouba 4% do dano como vida. Escala com Magia Sagrada.",
+		"type": "ability",
+		"script": "res://scripts/abilities/weapon_enchant.gd",
+		"skill": "holy",
+		"skill_track": "melee",
+		"resource": "mana",
+		"cost": 25,
+		"cooldown": 25,
+		"element": "holy",
+		"pct": 0.25,
+		"duration": 20,
+		"on_hit": {
+			"kind": "lifesteal",
+			"pct": 0.04
+		},
+		"vfx": {
+			"cast": "holy_cast"
+		}
+	},
+	"paladin_devotion_aura": {
+		"name": "Aura de Devoção",
+		"description": "Aura de grupo por 15 s em você e aliados a até 5 tiles: +4 de defesa e +1,5 de vida por segundo. Escala com Magia Sagrada.",
+		"type": "ability",
+		"script": "res://scripts/abilities/shout.gd",
+		"skill": "holy",
+		"skill_track": "melee",
+		"resource": "mana",
+		"cost": 30,
+		"cooldown": 30,
+		"party_buff": {
+			"defense": 4,
+			"hp_regen": 1.5
+		},
+		"duration": 15,
+		"radius": 160,
+		"aura_vfx": "devotion_aura",
+		"vfx_cast": "holy_impact",
+		"vfx": {
+			"cast": "holy_cast"
+		}
+	},
+	"paladin_hammer": {
+		"name": "Martelo da Justiça",
+		"description": "Golpe sagrado no ponto mirado (até 5 tiles, raio 1,2 tile): 26 de dano + arma, cura 25% do dano causado; +50% contra mortos-vivos. Escala com Magia Sagrada.",
+		"type": "ability",
+		"script": "res://scripts/abilities/strike.gd",
+		"skill": "holy",
+		"skill_track": "melee",
+		"resource": "mana",
+		"cost": 22,
+		"cooldown": 6,
+		"mode": "aim_area",
+		"damage": 26,
+		"range": 160,
+		"radius": 40,
+		"heal_pct": 0.25,
+		"bonus_vs_tag": {
+			"mob_ids": [
+				"skeleton",
+				"necromancer",
+				"skeleton_warrior",
+				"frost_skeleton",
+				"sand_skeleton",
+				"ash_skeleton",
+				"mummy",
+				"frost_wraith"
+			],
+			"mult": 1.5
+		},
+		"vfx_area": "holy_hammer",
+		"vfx": {
+			"cast": "holy_cast"
+		}
+	},
+	"paladin_divine_shield": {
+		"name": "Escudo Divino",
+		"description": "Proteção divina por 4 s: 50% menos dano e cura 20 + 10% da vida máxima. Escala com Magia Sagrada.",
+		"type": "ability",
+		"script": "res://scripts/abilities/shout.gd",
+		"skill": "holy",
+		"skill_track": "melee",
+		"resource": "mana",
+		"cost": 35,
+		"cooldown": 40,
+		"self_buff": {
+			"damage_reduction_pct": 0.5
+		},
+		"duration": 4,
+		"heal": {
+			"flat": 20,
+			"pct": 0.1
+		},
+		"aura_vfx": "divine_shield_aura",
+		"vfx": {
+			"cast": "holy_cast"
+		}
+	},
+	"barbarian_war_cry": {
+		"name": "Grito Bárbaro",
+		"description": "Grito de grupo por 10 s (você e aliados a até 5 tiles): +20% de dano corpo a corpo e +10% de velocidade. Inimigos a até 3 tiles ficam 40% mais lentos por 2 s. Escala com Armas Pesadas.",
+		"type": "ability",
+		"script": "res://scripts/abilities/shout.gd",
+		"skill": "heavy",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 25,
+		"cooldown": 20,
+		"party_buff": {
+			"melee_damage_pct": 0.2,
+			"move_speed_pct": 0.1
+		},
+		"duration": 10,
+		"radius": 160,
+		"enemy_debuff": {
+			"radius": 96,
+			"slow": 0.6,
+			"slow_duration": 2
+		},
+		"aura_vfx": "battle_cry_aura",
+		"vfx": {
+			"cast": "battle_cry_cast"
+		}
+	},
+	"barbarian_whirl": {
+		"name": "Turbilhão",
+		"description": "Gira 3 vezes em 0,9 s acertando todos os 8 tiles em volta: 14 + arma de dano por giro. Escala com Armas Pesadas.",
+		"type": "ability",
+		"script": "res://scripts/abilities/strike.gd",
+		"skill": "heavy",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 35,
+		"cooldown": 6,
+		"mode": "spin",
+		"ticks": 3,
+		"interval": 0.3,
+		"damage": 14,
+		"gear_scale": 0.6
+	},
+	"barbarian_blood_rage": {
+		"name": "Fúria Sangrenta",
+		"description": "Fúria por 15 s: +15% de dano corpo a corpo, +15% do dano como sangue, rouba 8% do dano como vida e 30% de chance de sangrar (4/s por 4 s). Escala com Armas Pesadas.",
+		"type": "ability",
+		"script": "res://scripts/abilities/weapon_enchant.gd",
+		"skill": "heavy",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 30,
+		"cooldown": 30,
+		"element": "blood",
+		"pct": 0.15,
+		"duration": 15,
+		"self_buff": {
+			"melee_damage_pct": 0.15
+		},
+		"on_hit": [
+			{
+				"kind": "lifesteal",
+				"pct": 0.08
+			},
+			{
+				"kind": "burn",
+				"chance": 0.3,
+				"dps": 4,
+				"duration": 4
+			}
+		],
+		"vfx": {
+			"cast": "battle_cry_cast"
+		}
+	},
+	"barbarian_leap": {
+		"name": "Salto Esmagador",
+		"description": "Salta por cima de obstáculos até o ponto mirado (até 4 tiles) e esmaga o chão: 22 + arma de dano em 1,5 tile e lentidão de 50% por 2 s. Escala com Armas Pesadas.",
+		"type": "ability",
+		"script": "res://scripts/abilities/movement.gd",
+		"skill": "heavy",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 30,
+		"cooldown": 12,
+		"mode": "leap",
+		"range": 128,
+		"radius": 48,
+		"damage": 22,
+		"slow": {
+			"factor": 0.5,
+			"duration": 2
+		}
+	},
+	"monk_flurry": {
+		"name": "Rajada de Golpes",
+		"description": "5 socos rápidos no arco à frente em 0,6 s, cada um com 45% de 16 + arma. Escala com Punhos.",
+		"type": "ability",
+		"script": "res://scripts/abilities/strike.gd",
+		"skill": "unarmed",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 25,
+		"cooldown": 6,
+		"mode": "flurry",
+		"hits": 5,
+		"interval": 0.12,
+		"hit_mult": 0.45,
+		"damage": 16
+	},
+	"monk_wind_step": {
+		"name": "Passo do Vento",
+		"description": "Rola até 3 tiles na direção da mira; por 1,5 s recebe 50% menos dano e anda 30% mais rápido. Não quebra a invisibilidade. Escala com Punhos.",
+		"type": "ability",
+		"script": "res://scripts/abilities/movement.gd",
+		"skill": "unarmed",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 15,
+		"cooldown": 6,
+		"mode": "roll",
+		"tiles": 3,
+		"self_buff": {
+			"damage_reduction_pct": 0.5,
+			"move_speed_pct": 0.3
+		},
+		"buff_duration": 1.5,
+		"buff_vfx": "wind_step_aura",
+		"keeps_stealth": true,
+		"vfx": {
+			"cast": "wind_spark_cast"
+		}
+	},
+	"monk_thunder_fists": {
+		"name": "Punhos do Trovão",
+		"description": "Carrega os punhos/arma com raio por 15 s: +20% do dano como raio e 25% de chance de corrente em até 2 inimigos próximos (50% do dano). Escala com Punhos.",
+		"type": "ability",
+		"script": "res://scripts/abilities/weapon_enchant.gd",
+		"skill": "unarmed",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 25,
+		"cooldown": 25,
+		"element": "lightning",
+		"pct": 0.2,
+		"duration": 15,
+		"on_hit": {
+			"kind": "chain",
+			"chance": 0.25,
+			"jumps": 2,
+			"pct": 0.5,
+			"radius": 96
+		},
+		"vfx": {
+			"cast": "wind_spark_cast"
+		}
+	},
+	"monk_counter_palm": {
+		"name": "Palma Refletora",
+		"description": "Apara por 1,5 s: 60% menos dano e revida cada golpe corpo a corpo com 150% de 18 + arma, atordoando por 0,8 s. Escala com Punhos.",
+		"type": "ability",
+		"script": "res://scripts/abilities/counter.gd",
+		"skill": "unarmed",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 20,
+		"cooldown": 10,
+		"duration": 1.5,
+		"reduce": 0.6,
+		"counter_mult": 1.5,
+		"damage": 18,
+		"stun": 0.8,
+		"aura_vfx": "parry_stance",
+		"vfx": {
+			"cast": "iron_skin_cast"
+		}
+	},
+	"archer_multishot": {
+		"name": "Disparo Múltiplo",
+		"description": "Dispara 5 flechas em leque de 40°, cada uma com 11 + arco de dano. Escala com Arquearia.",
+		"type": "ability",
+		"script": "res://scripts/abilities/volley.gd",
+		"skill": "archery",
+		"skill_track": "ranged",
+		"resource": "stamina",
+		"cost": 25,
+		"cooldown": 5,
+		"mode": "multishot",
+		"count": 5,
+		"spread_deg": 40,
+		"damage": 11,
+		"speed": 380,
+		"range": 320,
+		"fx": "arrow_shot",
+		"color": [
+			0.85,
+			0.7,
+			0.3
+		],
+		"vfx": {
+			"cast": "bow_cast",
+			"trail": "arrow_trail",
+			"impact": "arrow_impact"
+		}
+	},
+	"archer_arrow_rain": {
+		"name": "Chuva de Flechas",
+		"description": "3 ondas de flechas no ponto mirado (até 8 tiles, raio 2 tiles), cada onda com 12 + arco de dano em todos na área. Escala com Arquearia.",
+		"type": "ability",
+		"script": "res://scripts/abilities/volley.gd",
+		"skill": "archery",
+		"skill_track": "ranged",
+		"resource": "stamina",
+		"cost": 35,
+		"cooldown": 12,
+		"mode": "rain",
+		"waves": 3,
+		"interval": 0.45,
+		"radius": 64,
+		"range": 260,
+		"damage": 12,
+		"gear_scale": 0.7,
+		"vfx": {
+			"cast": "bow_cast"
+		}
+	},
+	"archer_frost_arrows": {
+		"name": "Flechas Congelantes",
+		"description": "Pontas de gelo por 20 s: +15% do dano como gelo e 40% de chance de deixar o alvo 40% mais lento por 2 s. Escala com Arquearia.",
+		"type": "ability",
+		"script": "res://scripts/abilities/weapon_enchant.gd",
+		"skill": "archery",
+		"skill_track": "ranged",
+		"resource": "stamina",
+		"cost": 25,
+		"cooldown": 25,
+		"element": "ice",
+		"pct": 0.15,
+		"duration": 20,
+		"on_hit": {
+			"kind": "slow",
+			"chance": 0.4,
+			"factor": 0.6,
+			"duration": 2
+		},
+		"vfx": {
+			"cast": "ice_cast"
+		}
+	},
+	"archer_snare_trap": {
+		"name": "Armadilha de Laço",
+		"description": "Arma um laço no tile mirado (até 5 tiles; máx. 2, dura 40 s). Quem pisar leva 10 + arco de dano e fica preso por 3 s. Escala com Arquearia.",
+		"type": "ability",
+		"script": "res://scripts/abilities/traps.gd",
+		"skill": "archery",
+		"skill_track": "ranged",
+		"resource": "stamina",
+		"cost": 20,
+		"cooldown": 8,
+		"kind": "snare",
+		"damage": 10,
+		"stun": 3,
+		"lifetime": 40,
+		"max": 2,
+		"range": 160,
+		"gear_scale": 0.5,
+		"vfx_trigger": "trap_snap"
+	},
+	"thief_vanish": {
+		"name": "Sumir",
+		"description": "Fica invisível por 6 s: os inimigos perdem você de vista e param de perseguir; anda 15% mais rápido. Atacar ou usar outra habilidade revela — o primeiro acerto causa +60% de dano. Escala com Furtividade.",
+		"type": "ability",
+		"script": "res://scripts/abilities/invisibility.gd",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 30,
+		"cooldown": 20,
+		"duration": 6,
+		"speed_pct": 0.15,
+		"bonus_pct": 0.6,
+		"keeps_stealth": true
+	},
+	"thief_poison_blade": {
+		"name": "Lâmina Envenenada",
+		"description": "Envenena a arma por 20 s: +10% do dano como veneno e 50% de chance de envenenar (5/s por 5 s, ignora defesa). Não quebra a invisibilidade. Escala com Furtividade.",
+		"type": "ability",
+		"script": "res://scripts/abilities/weapon_enchant.gd",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 20,
+		"cooldown": 25,
+		"element": "poison",
+		"pct": 0.1,
+		"duration": 20,
+		"on_hit": {
+			"kind": "burn",
+			"element": "poison",
+			"chance": 0.5,
+			"dps": 5,
+			"duration": 5
+		},
+		"keeps_stealth": true
+	},
+	"thief_pickpocket": {
+		"name": "Furto",
+		"description": "Golpe rápido no arco à frente (8 + arma) que furta ouro de cada inimigo atingido (3 + 1,5 × nível do mob; uma vez por mob). Invisível, ganha o bônus da emboscada. Escala com Furtividade.",
+		"type": "ability",
+		"script": "res://scripts/abilities/strike.gd",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 10,
+		"cooldown": 4,
+		"mode": "front",
+		"damage": 8,
+		"gear_scale": 0.5,
+		"steal_gold": {
+			"min": 3,
+			"per_level": 1.5
+		},
+		"vfx_swing": "quick_swing",
+		"keeps_stealth": true
+	},
+	"thief_caltrops": {
+		"name": "Estrepes",
+		"description": "Espalha estrepes envenenados no tile mirado (máx. 3, duram 30 s). Ao pisar: 6 + arma de dano, lentidão de 50% por 3 s e veneno (4/s por 5 s) em 1,2 tile. Escala com Furtividade.",
+		"type": "ability",
+		"script": "res://scripts/abilities/traps.gd",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 20,
+		"cooldown": 8,
+		"kind": "caltrops",
+		"damage": 6,
+		"radius": 40,
+		"slow": {
+			"factor": 0.5,
+			"duration": 3
+		},
+		"poison": {
+			"dps": 4,
+			"duration": 5
+		},
+		"lifetime": 30,
+		"max": 3,
+		"range": 160,
+		"gear_scale": 0.4,
+		"vfx_trigger": "caltrops_burst",
+		"keeps_stealth": true
+	},
+	"assassin_shadow_step": {
+		"name": "Passo Sombrio",
+		"description": "Some e reaparece nas costas do inimigo mais perto da mira (até 5 tiles; sem inimigo, pisca até lá). Por 3 s: +25% de crítico e o próximo Golpe pelas Costas vale como pelas costas. Não quebra a invisibilidade. Escala com Furtividade.",
+		"type": "ability",
+		"script": "res://scripts/abilities/movement.gd",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 20,
+		"cooldown": 10,
+		"mode": "shadowstep",
+		"range": 160,
+		"buff_duration": 3,
+		"self_buff": {
+			"crit_chance": 0.25
+		},
+		"buff_vfx": "shadow_aura",
+		"keeps_stealth": true
+	},
+	"assassin_backstab": {
+		"name": "Golpe pelas Costas",
+		"description": "Estocada no arco à frente: 22 + arma de dano; ×2 se você estiver invisível, acabou de usar Passo Sombrio ou o alvo estiver lento/atordoado. Escala com Lâminas.",
+		"type": "ability",
+		"script": "res://scripts/abilities/strike.gd",
+		"skill": "blades",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 25,
+		"cooldown": 5,
+		"mode": "front",
+		"damage": 22,
+		"backstab_mult": 2.0,
+		"vfx_swing": "quick_swing"
+	},
+	"assassin_hemorrhage": {
+		"name": "Hemorragia",
+		"description": "Corte profundo no arco à frente: 12 + arma de dano e sangramento forte (6/s por 6 s, ignora defesa). Escala com Furtividade.",
+		"type": "ability",
+		"script": "res://scripts/abilities/strike.gd",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 20,
+		"cooldown": 8,
+		"mode": "front",
+		"damage": 12,
+		"bleed": {
+			"dps": 6,
+			"duration": 6
+		},
+		"vfx_swing": "quick_swing",
+		"vfx_hit": "hit_blood"
+	},
+	"assassin_shadow_blade": {
+		"name": "Lâmina Sombria",
+		"description": "Envolve a arma em sombra por 15 s: +25% do dano como sombra, +5% de crítico e 30% de chance de corroer (5/s por 3 s). Escala com Furtividade.",
+		"type": "ability",
+		"script": "res://scripts/abilities/weapon_enchant.gd",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 25,
+		"cooldown": 25,
+		"element": "shadow",
+		"pct": 0.25,
+		"duration": 15,
+		"self_buff": {
+			"crit_chance": 0.05
+		},
+		"on_hit": {
+			"kind": "burn",
+			"element": "shadow",
+			"chance": 0.3,
+			"dps": 5,
+			"duration": 3
+		},
+		"keeps_stealth": true
+	}
+}

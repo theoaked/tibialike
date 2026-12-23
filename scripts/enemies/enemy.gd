@@ -279,9 +279,15 @@ func _think(left: float) -> void:
 		_target = get_tree().get_first_node_in_group("player")
 	if _target == null:
 		return
+	# v9 (T1, scripts/abilities): alvo invisível = perde o aggro e não vê;
+	# provocado (meta v9_taunted) persegue mesmo fora do aggro_range.
+	var taunted := has_meta(&"v9_taunted")
+	if _target.has_meta(&"v9_invisible") and not taunted:
+		_path.clear()
+		return
 	var to_target := _target.global_position - global_position
 	var distance := to_target.length()
-	if distance > aggro_range:
+	if distance > aggro_range and not taunted:
 		_path.clear()
 		return
 	var my := _mover.cell
