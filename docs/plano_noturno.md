@@ -19,7 +19,7 @@ Fila (fazer em ordem; marcar aqui ao concluir cada item):
 3. [x] (mesclada 9e30d2a; falta docs) **v7 parte 4 — dungeons por bioma**: abrir as 11 entradas "Em breve"
    com dungeons geradas (gerador de dungeons atual), chefes por bioma e
    loot forte; cataclismo com o melhor loot.
-4. [ ] **v7 parte 5 — vida nas cidades**: NPCs (recolor de sheets
+4. [x] (mesclada; falta docs) **v7 parte 5 — vida nas cidades**: NPCs (recolor de sheets
    existentes), lojas por cidade, barco no porto e carroças entre cidades.
 5. [ ] **Pendências**: travada de carga do overworld (chunks/cache),
    placas de nome sobrepostas, confirmação ao vender lendário, tecla de
