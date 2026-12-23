@@ -113,13 +113,15 @@ const TIERS := {
 ## Laranja dos lendários fora do pergaminho (borda do slot, brilho no chão).
 const LEGENDARY_COLOR := Color(1.0, 0.55, 0.1)
 
-## Raridade do item: campo opcional `tier` no items.json; senão, itens de
-## missão = "quest" e o resto pelo valor (≤50 comum, ≤200 incomum, ≤500
-## raro, acima épico).
+## Raridade do item: campo `rarity` (v12: common/uncommon/rare/epic/
+## legendary) ou o antigo `tier` (katanas da v11); senão, itens de missão =
+## "quest" e o resto pelo valor (≤50 comum, ≤200 incomum, ≤500 raro, acima
+## épico).
 func tier(item_id: String) -> String:
 	var item: Dictionary = _items.get(item_id, {})
-	if String(item.get("rarity", "")) == "legendary":
-		return "legendary"
+	var rarity := String(item.get("rarity", ""))
+	if TIERS.has(rarity):
+		return rarity
 	if item.has("tier"):
 		return String(item["tier"])
 	if item.get("type") == "quest":
@@ -187,6 +189,11 @@ func describe(item_id: String, class_id: String = "", sell_ratio: float = 0.5) -
 			var biome := String(item.get("biome", ""))
 			lines.append("[color=%s]%s · [b][color=%s]%s[/color][/b] · %s[/color]" % [COLOR_MUTED, kind,
 				tier_color(item_id), tier_name, String(BIOME_NAMES.get(biome, biome.capitalize()))])
+		elif item.has("biome"):
+			# v12: itens de bioma mostram de onde vêm.
+			var b := String(item["biome"])
+			lines.append("[color=%s]%s · [color=%s]%s[/color] · %s[/color]" % [COLOR_MUTED, kind,
+				tier_color(item_id), tier_name, String(BIOME_NAMES.get(b, b.capitalize()))])
 		else:
 			lines.append("[color=%s]%s · %s[/color]" % [COLOR_MUTED, kind, tier_name])
 	if not eq.is_empty():

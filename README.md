@@ -1150,6 +1150,43 @@ quase todas essas peças (ver [NPCs, lojas e viagem](#npcs-lojas-e-viagem)),
 e os chefes e baús das 11 dungeons novas dão as melhores (Montante e
 Couraça de Obsidiana, Cajado do Necromante, Arco Longo…).
 
+### Variedade de itens por bioma (v12)
+
+**224 itens novos** em todos os slots, de todos os tipos de arma e dos 5
+biomas, com **raridade** (Comum, Incomum, Raro, Épico; Lendário continua
+só os 15 da v7). O nome do item vem na cor da raridade e o tooltip diz o
+bioma ("Botas · Raro · Neve").
+
+| Bioma | Itens | Tiers | Materiais |
+|---|---|---|---|
+| Floresta | 44 | 1–3 | couro de cervo, musgo, carvalho, espinheiro, âmbar, pele de lobo |
+| Planícies | 47 | 2–3 | milícia de Altarrubra, bronze, trigal, corvo, tormenta |
+| Deserto | 43 | 3–4 | dunas, sol, quitina de escorpião, escaravelho, nômade |
+| Neve | 46 | 4 | glacial, geada, pele de iéti, runas |
+| Cataclismo | 44 | 5 | obsidiana, magma, metal estelar, vazio, cinzas |
+
+- Por slot: 78 armas (todos os 11 tipos), 29 de mão oposta (10 escudos, 5
+  escudos pesados, 14 focos com magias), 21 armaduras, 23 elmos, 15
+  calças, 15 botas, 15 luvas, 15 ombreiras, 13 cintos.
+- Por raridade: 38 comuns, 74 incomuns, 82 raros, 30 épicos.
+- **Escolhas de build**: os raros e épicos trazem bônus diferentes —
+  crítico, velocidade, vida, mana, regeneração, poder/dano mágico,
+  redução de custo, resistência — e alguns um efeito leve de elemento
+  (fogo, gelo, raio, veneno, sagrado, sombra), queimadura, lentidão,
+  roubo de vida ou corrente. Todos ficam abaixo dos lendários do mesmo
+  tipo.
+- **Onde achar**: as lojas de cada bioma vendem os comuns e incomuns do
+  bioma (raros e épicos não são vendidos); os baús das
+  masmorras dão os épicos (ex.: Cajado da Raiz-Mãe na Toca das Raízes,
+  Espada Longa do Barão Corvo no Forte, Coroa do Faraó Esquecido na
+  Tumba, Cota de Escamas do Wyrm Branco no Wyrm); e os mobs de cada região
+  derrubam os itens do bioma e do tier dela.
+- Arte: quase tudo por cor a partir dos itens existentes; 47 ícones de
+  formas novas (elmos de chifres, turbantes, capuzes, elmos de crista,
+  diademas, cimitarras, tridentes, escudos pipa, broquéis, totens,
+  ampulhetas, cristais, fragmentos de estrela, casacos de pele, chapéus)
+  saíram de um único lote do PixelLab (10 gerações).
+
 ### Tipos de arma e mão oposta (v11)
 
 Toda arma e todo item de mão oposta têm um **tipo** (`equip.weapon_type`

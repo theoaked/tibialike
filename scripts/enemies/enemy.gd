@@ -587,7 +587,7 @@ func _add_region_loot(out: Array) -> void:
 	if region.is_empty() or WorldRegions.is_safe(region):
 		return
 	var plv := _player_level()
-	var extra := WorldRegions.roll_tier_loot(WorldRegions.tier(region), rank, level, plv)
+	var extra := WorldRegions.roll_tier_loot(WorldRegions.tier(region), rank, level, plv, null, WorldRegions.loot_biome(region))
 	var leg := WorldRegions.roll_legendary(region, rank, level, plv)
 	if not leg.is_empty():
 		extra.append({"item_id": leg, "count": 1})

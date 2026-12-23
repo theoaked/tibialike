@@ -149,4 +149,13 @@ Meta: **muitos itens novos**, em todos os slots e tipos de arma.
   `boots: ["plb_boots"]` (pode tirar os dois das `layers` da classe) e z
   das sheets novas: calças 10, botas 11, cinto 15, luvas 16, ombreiras 17.
 
+- **Agente I (variedade)** — feito na branch dele (ver `docs/devlog.md`,
+  "Rodada v12 — parte I"): 224 itens novos com `rarity` e `biome` em todos
+  os slots e tipos de arma, 5 biomas, tiers 1–5 (`tools/build_items_v12.py`);
+  177 por cor + 47 ícones de forma nova (1 lote PixelLab, 10 gerações);
+  lojas/baús/loot por bioma (`roll_tier_loot` filtra por bioma);
+  `tools/check_v12_items.gd`. Para o catálogo (fase 3): raridade =
+  `ItemDB.tier(id)`, bioma = campo `biome`, origem = lojas, baús e
+  `loot_tiers.json` (entradas com `biome`).
+
 (resto preenchido na integração)

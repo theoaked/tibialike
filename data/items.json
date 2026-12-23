@@ -1105,5 +1105,2643 @@
 		"effects": [
 			{"type": "passive", "mods": {"max_hp": 30, "max_stamina": 15}}
 		]
+	},
+	"deer_hunter_knife": {
+		"name": "Faca de Caçador de Cervo",
+		"description": "Faca curta de cabo de chifre, boa para esfolar e melhor ainda para golpes rápidos.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 4 }
+	},
+	"thorn_dagger": {
+		"name": "Adaga do Espinheiro",
+		"description": "Lâmina esverdeada temperada em seiva de espinheiro. O corte arde por um bom tempo.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "forest",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 8 },
+		"effects": [
+			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.15, "dps": 2, "duration": 3.0}
+		]
+	},
+	"warden_sword": {
+		"name": "Espada do Guarda-Florestal",
+		"description": "Espada simples e confiável, com o cabo enrolado em couro tingido de musgo.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 7 }
+	},
+	"moss_spear": {
+		"name": "Lança Musgosa",
+		"description": "Haste de freixo coberta de musgo. Mantém lobos e javalis a dois passos de distância.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 4 }
+	},
+	"swamp_trident": {
+		"name": "Tridente do Brejo",
+		"description": "Três pontas enferrujadas de verde, usadas pelos pescadores do brejo contra o que sai da água.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 8 }
+	},
+	"woodcutter_axe": {
+		"name": "Machado de Lenhador",
+		"description": "Machado de cortar lenha que serve muito bem para cortar outras coisas.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 4 }
+	},
+	"bramble_axe": {
+		"name": "Machado do Espinheiro",
+		"description": "Cabeça de machado verde-escura com farpas no gume. Cada golpe deixa veneno do bosque.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "forest",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 9 },
+		"effects": [
+			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.12, "dps": 2, "duration": 3.0}
+		]
+	},
+	"oak_maul": {
+		"name": "Marreta de Carvalho",
+		"description": "Um tronco de carvalho com cintas de ferro. Pesada, lenta e muito convincente.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 5 }
+	},
+	"rootmother_staff": {
+		"name": "Cajado da Raiz-Mãe",
+		"description": "Galho vivo arrancado da Raiz-Mãe. Ainda brota folhas e cura quem o segura.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "forest",
+		"value": 800,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "nature", "attack": 2, "magic_power": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"hp_regen": 0.5}},
+			{"type": "elemental", "element": "poison", "pct": 0.08}
+		]
+	},
+	"moss_wand": {
+		"name": "Varinha de Musgo",
+		"description": "Graveto verde com uma gota de orvalho que nunca evapora. Primeira varinha de muitos druidas.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "skill": "nature", "attack": 1, "magic_power": 3 }
+	},
+	"amber_wand": {
+		"name": "Varinha de Âmbar",
+		"description": "Âmbar antigo com um inseto preso dentro, que brilha quando a magia passa.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "attack": 1, "magic_power": 5 }
+	},
+	"antler_bow": {
+		"name": "Arco de Chifre de Cervo",
+		"description": "Arco curto reforçado com lascas de chifre. Leve e mais forte do que parece.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 5, "ranged": true }
+	},
+	"ranger_bow": {
+		"name": "Arco do Patrulheiro",
+		"description": "Arco dos patrulheiros do Bastião, pintado para sumir entre as folhas.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "forest",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 9, "ranged": true },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}}
+		]
+	},
+	"howling_longsword": {
+		"name": "Espada Longa do Uivo",
+		"description": "Lâmina longa de aço cinzento como pelo de lobo. Assobia ao cortar o ar.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "attack": 10 }
+	},
+	"lumber_greataxe": {
+		"name": "Machado de Dois Gumes do Lenhador",
+		"description": "Machado de derrubar carvalhos. Pesa como um, também.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "attack": 10 }
+	},
+	"fallen_leaf_katana": {
+		"name": "Katana da Folha Caída",
+		"description": "Katana de um andarilho que se perdeu na floresta. A guarda tem a forma de uma folha.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "forest",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "katana", "attack": 9 }
+	},
+	"oak_kite_shield": {
+		"name": "Escudo Pipa de Carvalho",
+		"description": "Escudo comprido de tábuas de carvalho com uma cruz vermelha pintada.",
+		"type": "shield",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 2 }
+	},
+	"bark_shield": {
+		"name": "Escudo de Casca",
+		"description": "Casca grossa de árvore antiga sobre madeira. Fica mais dura a cada chuva.",
+		"type": "shield",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 3 }
+	},
+	"owl_idol": {
+		"name": "Ídolo da Coruja",
+		"description": "Coruja entalhada que os anciãos deixam na janela. Chama corvos espirituais.",
+		"type": "focus",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "nature", "magic_power": 2, "grants_spells": ["spirit_crows"] }
+	},
+	"grove_totem": {
+		"name": "Totem do Bosque",
+		"description": "Totem pintado das tribos da floresta. Os lobos e a tempestade atendem a quem o carrega.",
+		"type": "focus",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "nature", "magic_power": 4, "grants_spells": ["summon_wolf", "storm_totem"] }
+	},
+	"redfang_totem": {
+		"name": "Totem da Presa-Rubra",
+		"description": "Máscara de guerra do Acampamento Presa-Rubra, enfeitada de penas. Cheira a fumaça e sangue.",
+		"type": "focus",
+		"rarity": "rare",
+		"biome": "forest",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "nature", "magic_power": 5, "grants_spells": ["summon_wolf", "wolf_form"] },
+		"effects": [
+			{"type": "passive", "mods": {"hp_regen": 0.3}}
+		]
+	},
+	"deer_leather_armor": {
+		"name": "Armadura de Couro de Cervo",
+		"description": "Couro claro de cervo, macio e silencioso. Ideal para quem caça na mata.",
+		"type": "armor",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 3 }
+	},
+	"bear_hide_coat": {
+		"name": "Gibão de Pele de Urso",
+		"description": "Gibão pesado de pele de urso com gola de pelo. Esquenta e segura garras.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 5 }
+	},
+	"moss_robe": {
+		"name": "Túnica de Musgo",
+		"description": "Túnica tecida com fibras de musgo e linho. Os druidas juram que ela respira.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 2, "magic_power": 5 }
+	},
+	"thornguard_mail": {
+		"name": "Cota do Espinheiro",
+		"description": "Cota de malha entremeada de ramos de espinheiro vivo, que fecham as feridas de quem a veste.",
+		"type": "armor",
+		"rarity": "rare",
+		"biome": "forest",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"hp_regen": 0.4}}
+		]
+	},
+	"hunter_hat": {
+		"name": "Chapéu de Caçador",
+		"description": "Chapéu de couro com uma pena verde. Protege do sol e da garoa.",
+		"type": "helmet",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1 }
+	},
+	"wolf_pelt_hood": {
+		"name": "Capuz de Pele de Lobo",
+		"description": "Capuz forrado de pelo de lobo. A cabeça do lobo fica de fora, para assustar.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1 }
+	},
+	"ranger_hood": {
+		"name": "Capuz do Patrulheiro",
+		"description": "Capuz verde dos patrulheiros. Sombra no rosto, olhos atentos.",
+		"type": "helmet",
+		"rarity": "rare",
+		"biome": "forest",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}}
+		]
+	},
+	"moss_hood": {
+		"name": "Capuz de Musgo",
+		"description": "Capuz desgrenhado de musgo e folhas. Aprendizes de druida usam como primeira veste.",
+		"type": "helmet",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 2 }
+	},
+	"deer_leather_pants": {
+		"name": "Calças de Couro de Cervo",
+		"description": "Calças de couro claro, costuradas à mão nas aldeias do bosque.",
+		"type": "legs",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 1 }
+	},
+	"moss_trousers": {
+		"name": "Calças de Linho Musgoso",
+		"description": "Linho tingido de verde com bolsos cheios de ervas secas.",
+		"type": "legs",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 1, "magic_power": 1 }
+	},
+	"mossiron_greaves": {
+		"name": "Grevas de Ferro Musgoso",
+		"description": "Grevas de ferro velho onde o musgo cresceu entre as placas. Ainda aguentam.",
+		"type": "legs",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 3 }
+	},
+	"deer_leather_boots": {
+		"name": "Botas de Couro de Cervo",
+		"description": "Botas macias de couro de cervo. Pisam leve sobre folhas secas.",
+		"type": "boots",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.03}}
+		]
+	},
+	"silent_moss_boots": {
+		"name": "Botas de Musgo Silencioso",
+		"description": "Solado de musgo prensado: você atravessa a mata sem acordar um passarinho.",
+		"type": "boots",
+		"rarity": "rare",
+		"biome": "forest",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.06}}
+		]
+	},
+	"woodcutter_boots": {
+		"name": "Botas Ferradas do Lenhador",
+		"description": "Botas com biqueira de ferro, feitas para não perder um dedo no trabalho.",
+		"type": "boots",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.01}}
+		]
+	},
+	"deer_leather_gloves": {
+		"name": "Luvas de Couro de Cervo",
+		"description": "Luvas finas que deixam sentir a corda do arco.",
+		"type": "gloves",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015}}
+		]
+	},
+	"archer_bracers": {
+		"name": "Braçadeiras do Arqueiro",
+		"description": "Braçadeiras verdes que protegem o antebraço da corda e firmam a mira.",
+		"type": "gloves",
+		"rarity": "rare",
+		"biome": "forest",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.03, "ranged_damage_pct": 0.04}}
+		]
+	},
+	"thorn_gauntlets": {
+		"name": "Manoplas do Espinheiro",
+		"description": "Manoplas de ferro esverdeado com espinhos nos nós dos dedos.",
+		"type": "gloves",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01}}
+		]
+	},
+	"deer_pauldrons": {
+		"name": "Ombreiras de Couro de Cervo",
+		"description": "Ombreiras simples de couro claro, presas por tiras.",
+		"type": "shoulders",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 1 }
+	},
+	"wolf_pelt_mantle": {
+		"name": "Manto de Pele de Lobo",
+		"description": "Pele de lobo cinzento jogada sobre os ombros. Quente e intimidadora.",
+		"type": "shoulders",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 1 }
+	},
+	"druid_mantle": {
+		"name": "Manto do Druida",
+		"description": "Capa curta de folhas costuradas com fios de âmbar. A mana volta mais depressa.",
+		"type": "shoulders",
+		"rarity": "rare",
+		"biome": "forest",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 1, "magic_power": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"mana_regen": 0.4}}
+		]
+	},
+	"vine_belt": {
+		"name": "Cinto de Cipó",
+		"description": "Cipó trançado que segura as calças e um cantil. Sempre cheira a mato.",
+		"type": "belt",
+		"rarity": "common",
+		"biome": "forest",
+		"value": 25,
+		"stack": false,
+		"equip": { "slot": "belt" },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 5, "max_stamina": 5}}
+		]
+	},
+	"deer_leather_belt": {
+		"name": "Cinto de Couro de Cervo",
+		"description": "Cinto largo de couro claro com alças para poções.",
+		"type": "belt",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 10, "max_stamina": 8}}
+		]
+	},
+	"amber_belt": {
+		"name": "Cinturão de Âmbar",
+		"description": "Achado na Mina dos Anões Perdidos: placas de âmbar com runas de vigor anãs.",
+		"type": "belt",
+		"rarity": "epic",
+		"biome": "forest",
+		"value": 800,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 30, "max_stamina": 10, "hp_regen": 0.6}}
+		]
+	},
+	"militia_sword": {
+		"name": "Espada da Milícia",
+		"description": "Espada de série forjada para a milícia de Altarrubra. Feia, mas não quebra.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 7 }
+	},
+	"bronze_gladius": {
+		"name": "Gládio de Bronze",
+		"description": "Espada curta de bronze polido, herança dos antigos legionários das planícies.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 7 }
+	},
+	"altar_blade": {
+		"name": "Lâmina Rubra do Altar",
+		"description": "Lâmina avermelhada consagrada no altar de Altarrubra. Esquenta quando corta.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 11 },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.06}
+		]
+	},
+	"raven_dagger": {
+		"name": "Adaga do Corvo",
+		"description": "Adaga negra dos espiões do Barão Corvo. Procura sempre o ponto fraco.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 11 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.03}}
+		]
+	},
+	"bronze_dagger": {
+		"name": "Punhal de Bronze",
+		"description": "Punhal de bronze, barato e afiado, vendido em toda feira das planícies.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 7 }
+	},
+	"harbor_trident": {
+		"name": "Tridente do Cais",
+		"description": "Tridente de pesca dos estivadores do Porto da Bruma. Alcança longe.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 10 }
+	},
+	"wheat_spear": {
+		"name": "Lança do Trigal",
+		"description": "Lança de camponês com haste cor de palha. Defendeu muita colheita.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 8 }
+	},
+	"ash_axe": {
+		"name": "Machado Cinzento",
+		"description": "Machado de ferro escurecido nas fogueiras das Planícies de Cinza.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 8 }
+	},
+	"crimson_greataxe": {
+		"name": "Machado de Batalha Rubro",
+		"description": "Machado enorme de lâmina vermelha. Os bandidos fogem só de ver.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "attack": 13 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.04}}
+		]
+	},
+	"militia_warhammer": {
+		"name": "Martelo da Milícia",
+		"description": "Martelo de cabo curto pintado de vermelho, padrão da guarda de Altarrubra.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 10 }
+	},
+	"bishop_hammer": {
+		"name": "Martelo do Bispo Ossudo",
+		"description": "Cabeça de osso branco e prata do Bispo Ossudo. Cada golpe soa como um sino.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "plains",
+		"value": 800,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 14 },
+		"effects": [
+			{"type": "passive", "mods": {"hp_regen": 0.4}},
+			{"type": "elemental", "element": "holy", "pct": 0.1}
+		]
+	},
+	"baron_longsword": {
+		"name": "Espada Longa do Barão Corvo",
+		"description": "A espada do Barão Corvo, negra como as penas do seu brasão. Bebe o sangue que derrama.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "plains",
+		"value": 800,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "attack": 14 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.03}
+		]
+	},
+	"wheat_staff": {
+		"name": "Cajado do Trigal",
+		"description": "Cajado de pastor enfeitado com espigas secas. Os camponeses dizem que dá sorte.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "nature", "attack": 2, "magic_power": 8 }
+	},
+	"storm_wand": {
+		"name": "Varinha da Tormenta",
+		"description": "Orbe azul que estala com faíscas. Cheira a chuva antes da tempestade.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "attack": 2, "magic_power": 8 },
+		"effects": [
+			{"type": "elemental", "element": "lightning", "pct": 0.06}
+		]
+	},
+	"ash_bow": {
+		"name": "Arco de Freixo Cinzento",
+		"description": "Freixo escurecido pelas cinzas das planícies. Firme e de puxada suave.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 8, "ranged": true }
+	},
+	"raven_longbow": {
+		"name": "Arco Longo do Corvo",
+		"description": "Arco longo negro dos batedores do Forte dos Bandidos.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 11, "ranged": true },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}}
+		]
+	},
+	"militia_kite_shield": {
+		"name": "Escudo Pipa da Milícia",
+		"description": "Escudo comprido com a cruz vermelha da milícia de Altarrubra.",
+		"type": "shield",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 3 }
+	},
+	"altar_kite_shield": {
+		"name": "Escudo Pipa de Altarrubra",
+		"description": "Escudo de oficial, com bordas douradas e a cruz do altar. Abençoado pelos sacerdotes.",
+		"type": "shield",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.02}}
+		]
+	},
+	"bronze_buckler": {
+		"name": "Broquel de Bronze",
+		"description": "Escudo redondo e pequeno de bronze. Leve, ótimo para aparar golpes.",
+		"type": "shield",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 3 }
+	},
+	"bronze_tower_shield": {
+		"name": "Escudo-Torre de Bronze",
+		"description": "Parede de bronze para a linha de frente. Pesado, mas nada passa.",
+		"type": "shield",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 9 }
+	},
+	"wheat_prayer_book": {
+		"name": "Livro de Orações do Trigal",
+		"description": "Livro gasto de orações das capelas do campo. Renova as forças e abençoa.",
+		"type": "focus",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "holy", "magic_power": 4, "grants_spells": ["renew", "blessing"] }
+	},
+	"storm_tome": {
+		"name": "Tomo da Tempestade",
+		"description": "Tomo de capa azul que estala com raios presos. Chama o trovão sobre os inimigos.",
+		"type": "focus",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "nature", "magic_power": 6, "grants_spells": ["lightning_call", "storm_totem"] },
+		"effects": [
+			{"type": "passive", "mods": {"mana_regen": 0.3}}
+		]
+	},
+	"militia_mail": {
+		"name": "Cota da Milícia",
+		"description": "Cota de malha cinzenta com faixa vermelha. Uniforme de quem guarda as estradas.",
+		"type": "armor",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 5 }
+	},
+	"bronze_cuirass": {
+		"name": "Couraça de Bronze",
+		"description": "Couraça de bronze martelado, com o peito moldado como o de um herói antigo.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 9 }
+	},
+	"ash_wanderer_coat": {
+		"name": "Casaco Cinzento do Andarilho",
+		"description": "Casaco comprido de lã cinza, feito para atravessar as planícies no vento.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 5 }
+	},
+	"crimson_altar_robe": {
+		"name": "Manto Rubro do Altar",
+		"description": "Manto dos sacerdotes de Altarrubra, bordado a ouro. A magia sai mais forte.",
+		"type": "armor",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 4, "magic_power": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.04}}
+		]
+	},
+	"bronze_crest_helm": {
+		"name": "Elmo de Crista de Bronze",
+		"description": "Elmo de bronze com crista de crina vermelha. Bonito e resistente.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 2 }
+	},
+	"centurion_helm": {
+		"name": "Elmo do Centurião Rubro",
+		"description": "Elmo dourado de crista rubra dos antigos centuriões. Inspira quem luta ao lado.",
+		"type": "helmet",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 10}}
+		]
+	},
+	"wanderer_hat": {
+		"name": "Chapéu do Andarilho",
+		"description": "Chapéu de aba larga com uma pena cinza. Companheiro de estrada.",
+		"type": "helmet",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1 }
+	},
+	"black_plume_hat": {
+		"name": "Chapéu de Pluma Negra",
+		"description": "Chapéu de duelista com plumas negras e vermelhas. Quem o usa nunca erra a estocada.",
+		"type": "helmet",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}}
+		]
+	},
+	"crimson_tiara": {
+		"name": "Tiara de Ouro Rubro",
+		"description": "Aro fino de ouro com uma ametista, das sacerdotisas do altar.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 3 }
+	},
+	"raider_horned_helm": {
+		"name": "Elmo Chifrudo do Saqueador",
+		"description": "Elmo de saqueador com chifres de boi. Mais barulho que proteção — mas protege.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 3 }
+	},
+	"militia_greaves": {
+		"name": "Grevas da Milícia",
+		"description": "Grevas de ferro escuro da milícia, amarradas com tiras vermelhas.",
+		"type": "legs",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 3 }
+	},
+	"wheat_trousers": {
+		"name": "Calças de Linho do Trigal",
+		"description": "Calças cor de palha, com remendos bordados por avós caprichosas.",
+		"type": "legs",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 1, "magic_power": 2 }
+	},
+	"bronze_greaves": {
+		"name": "Grevas de Bronze",
+		"description": "Grevas de bronze polido que brilham ao sol das planícies.",
+		"type": "legs",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 4 }
+	},
+	"courier_boots": {
+		"name": "Botas do Mensageiro",
+		"description": "Botas dos mensageiros do reino, com asinhas de bronze nos tornozelos.",
+		"type": "boots",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.06}}
+		]
+	},
+	"bronze_boots": {
+		"name": "Botas de Bronze",
+		"description": "Botas pesadas com caneleiras de bronze.",
+		"type": "boots",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.01}}
+		]
+	},
+	"raven_boots": {
+		"name": "Botas do Corvo",
+		"description": "Botas negras de couro macio. Silenciosas como uma ave noturna.",
+		"type": "boots",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.05, "crit_chance": 0.01}}
+		]
+	},
+	"militia_gauntlets": {
+		"name": "Manoplas da Milícia",
+		"description": "Manoplas de ferro escurecido do equipamento padrão da milícia.",
+		"type": "gloves",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01}}
+		]
+	},
+	"bronze_gauntlets": {
+		"name": "Manoplas de Bronze",
+		"description": "Manoplas de bronze com dedos articulados.",
+		"type": "gloves",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01}}
+		]
+	},
+	"crimson_silk_gloves": {
+		"name": "Luvas de Seda Rubra",
+		"description": "Seda vermelha com bordados de ouro. Canalizam magia com precisão.",
+		"type": "gloves",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 1, "magic_power": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01, "cost_reduction_pct": 0.04}}
+		]
+	},
+	"militia_pauldrons": {
+		"name": "Ombreiras da Milícia",
+		"description": "Ombreiras de ferro com o tecido vermelho da milícia por baixo.",
+		"type": "shoulders",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 2 }
+	},
+	"bronze_pauldrons": {
+		"name": "Ombreiras de Bronze",
+		"description": "Ombreiras redondas de bronze martelado.",
+		"type": "shoulders",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 3 }
+	},
+	"raven_feather_mantle": {
+		"name": "Manto de Penas de Corvo",
+		"description": "Capa curta de penas negras. Dizem que os corvos sussurram feitiços a quem a veste.",
+		"type": "shoulders",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 2, "magic_power": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 15}}
+		]
+	},
+	"straw_belt": {
+		"name": "Cinto de Palha Trançada",
+		"description": "Palha trançada bem firme. Coisa de camponês, mas segura tudo.",
+		"type": "belt",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 10, "max_stamina": 8}}
+		]
+	},
+	"militia_belt": {
+		"name": "Cinturão da Milícia",
+		"description": "Cinturão vermelho com fivela de ferro e o brasão de Altarrubra.",
+		"type": "belt",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 10, "max_stamina": 8}}
+		]
+	},
+	"baron_belt": {
+		"name": "Cinturão do Barão",
+		"description": "O cinturão negro do Barão Corvo, com uma caveira de corvo na fivela.",
+		"type": "belt",
+		"rarity": "epic",
+		"biome": "plains",
+		"value": 800,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 30, "max_stamina": 10, "crit_chance": 0.02}}
+		]
+	},
+	"dune_scimitar": {
+		"name": "Cimitarra das Dunas",
+		"description": "Lâmina curva dos cavaleiros das dunas. Corta como o vento quente.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 10 }
+	},
+	"caliph_scimitar": {
+		"name": "Cimitarra do Califa",
+		"description": "Cimitarra cerimonial gravada com versos de fogo. Ainda corta como no primeiro dia.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 11 },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.06}
+		]
+	},
+	"stinger_dagger": {
+		"name": "Adaga do Ferrão",
+		"description": "Feita do ferrão de um escorpião gigante. O veneno ainda escorre da ponta.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 11 },
+		"effects": [
+			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.15, "dps": 3, "duration": 3.0}
+		]
+	},
+	"nomad_knife": {
+		"name": "Faca do Nômade",
+		"description": "Faca curva de uso diário dos nômades: corta corda, pão e inimigos.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "desert",
+		"value": 335,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 10 }
+	},
+	"sandstone_spear": {
+		"name": "Lança de Arenito",
+		"description": "Ponta de arenito afiado em haste de palmeira. Leve e traiçoeira.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 10 }
+	},
+	"sunset_spear": {
+		"name": "Lança do Sol Poente",
+		"description": "Lança da guarda de Solmorto, com ponta que reflete o sol como brasa.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 11 },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.06}
+		]
+	},
+	"nomad_axe": {
+		"name": "Machado do Nômade",
+		"description": "Machado de lâmina larga e cabo envolto em pano para não queimar as mãos.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 11 }
+	},
+	"crescent_greataxe": {
+		"name": "Machado Lunar das Dunas",
+		"description": "Duas lâminas em meia-lua cor de areia. Rodopia como uma tempestade.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "attack": 12 }
+	},
+	"pharaoh_hammer": {
+		"name": "Martelo do Faraó",
+		"description": "Martelo dourado da guarda de um faraó esquecido. O sol ainda o abençoa.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 13 },
+		"effects": [
+			{"type": "elemental", "element": "holy", "pct": 0.06}
+		]
+	},
+	"red_sun_katana": {
+		"name": "Katana do Sol Rubro",
+		"description": "Katana de lâmina dourada trazida de muito longe por uma caravana. Rara como chuva.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "katana", "attack": 11 }
+	},
+	"scarab_wand": {
+		"name": "Varinha do Escaravelho",
+		"description": "Escaravelho de pedra verde no topo de uma haste de ébano.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "attack": 2, "magic_power": 7 }
+	},
+	"mirage_staff": {
+		"name": "Cajado da Miragem",
+		"description": "Cristal verde que tremula como miragem. A mana volta como água no oásis.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "attack": 2, "magic_power": 11 },
+		"effects": [
+			{"type": "passive", "mods": {"mana_regen": 0.4}}
+		]
+	},
+	"blazing_sun_staff": {
+		"name": "Cajado do Sol Ardente",
+		"description": "Encontrado na tumba do Rei Sem Nome: um sol de vidro que nunca esfria.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "desert",
+		"value": 1615,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "attack": 3, "magic_power": 14 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.04}},
+			{"type": "elemental", "element": "fire", "pct": 0.1}
+		]
+	},
+	"dune_bow": {
+		"name": "Arco das Dunas",
+		"description": "Arco de chifre e madeira de palmeira, com a corda protegida da areia.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 10, "ranged": true }
+	},
+	"chitin_bow": {
+		"name": "Arco de Quitina",
+		"description": "Arco feito de carapaça de escorpião. As flechas saem envenenadas.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 11, "ranged": true },
+		"effects": [
+			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.12, "dps": 3, "duration": 3.0}
+		]
+	},
+	"dune_buckler": {
+		"name": "Broquel das Dunas",
+		"description": "Broquel de bronze com rebites, leve o bastante para lutar sob o sol.",
+		"type": "shield",
+		"rarity": "common",
+		"biome": "desert",
+		"value": 335,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 4 }
+	},
+	"scarab_buckler": {
+		"name": "Broquel do Escaravelho",
+		"description": "Broquel com um escaravelho de ouro no centro. Afasta o mau-olhado e as flechas.",
+		"type": "shield",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.02}}
+		]
+	},
+	"sandstone_wall": {
+		"name": "Muralha de Arenito",
+		"description": "Um escudo-torre de pedra e bronze. Pesa como uma parede — e serve como uma.",
+		"type": "shield",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 9 }
+	},
+	"dune_hourglass": {
+		"name": "Ampulheta das Dunas",
+		"description": "Ampulheta de areia do deserto que escorre ao contrário. Rouba o tempo e a mana dos inimigos.",
+		"type": "focus",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "shadow", "magic_power": 5, "grants_spells": ["slowing_hex", "mana_theft"] }
+	},
+	"scarab_relic": {
+		"name": "Relíquia do Escaravelho",
+		"description": "Escaravelho sagrado dos sacerdotes da Pedra do Sol. Protege e renova.",
+		"type": "focus",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "holy", "magic_power": 6, "grants_spells": ["guardian_aura", "renew"] },
+		"effects": [
+			{"type": "passive", "mods": {"hp_regen": 0.3}}
+		]
+	},
+	"nomad_robe": {
+		"name": "Manto do Nômade",
+		"description": "Manto largo cor de areia que guarda o frescor durante o dia e o calor à noite.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 3, "magic_power": 6 }
+	},
+	"chitin_cuirass": {
+		"name": "Couraça de Quitina",
+		"description": "Placas de carapaça de escorpião gigante. Mais leve que aço e quase tão dura.",
+		"type": "armor",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 10 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.03}}
+		]
+	},
+	"solar_mail": {
+		"name": "Cota Solar",
+		"description": "Cota de escamas douradas dos guardas de Solmorto.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 7 }
+	},
+	"pharaoh_wraps": {
+		"name": "Ataduras do Faraó Esquecido",
+		"description": "Ataduras douradas tiradas da tumba. Sussurram feitiços em uma língua morta.",
+		"type": "armor",
+		"rarity": "epic",
+		"biome": "desert",
+		"value": 1615,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 5, "magic_power": 8 },
+		"effects": [
+			{"type": "passive", "mods": {"mana_regen": 0.6, "magic_damage_pct": 0.05}}
+		]
+	},
+	"nomad_turban": {
+		"name": "Turbante do Nômade",
+		"description": "Turbante branco com uma pedra vermelha. Protege do sol e da areia.",
+		"type": "helmet",
+		"rarity": "common",
+		"biome": "desert",
+		"value": 335,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 2 }
+	},
+	"silk_dune_turban": {
+		"name": "Turbante de Seda das Dunas",
+		"description": "Seda fina enrolada com arte, usada pelos alquimistas de Solmorto.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 3 }
+	},
+	"sultan_turban": {
+		"name": "Turbante do Sultão",
+		"description": "Turbante dourado com um rubi. A mente fica clara como o céu do deserto.",
+		"type": "helmet",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"mana_regen": 0.3}}
+		]
+	},
+	"forgotten_pharaoh_crown": {
+		"name": "Coroa do Faraó Esquecido",
+		"description": "A coroa do Rei Sem Nome. Quem a usa sente o poder — e o peso — de mil anos.",
+		"type": "helmet",
+		"rarity": "epic",
+		"biome": "desert",
+		"value": 1615,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.05, "max_mana": 15}}
+		]
+	},
+	"nomad_trousers": {
+		"name": "Calças Largas do Nômade",
+		"description": "Calças largas de linho, para andar na areia sem assar.",
+		"type": "legs",
+		"rarity": "common",
+		"biome": "desert",
+		"value": 335,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 2, "magic_power": 2 }
+	},
+	"chitin_greaves": {
+		"name": "Grevas de Quitina",
+		"description": "Grevas de carapaça de escorpião, presas com tendões secos.",
+		"type": "legs",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 10}}
+		]
+	},
+	"sandstalker_pants": {
+		"name": "Calças do Espreitador",
+		"description": "Couro cor de areia: deitado na duna, ninguém o vê.",
+		"type": "legs",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 3 }
+	},
+	"sandwalker_sandals": {
+		"name": "Sandálias do Caminhante",
+		"description": "Sandálias de solado largo que não afundam na areia fofa.",
+		"type": "boots",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.03}}
+		]
+	},
+	"dune_runner_boots": {
+		"name": "Botas do Corredor das Dunas",
+		"description": "Botas douradas dos mensageiros das caravanas. Correm mais que camelo.",
+		"type": "boots",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.07}}
+		]
+	},
+	"chitin_boots": {
+		"name": "Botas de Quitina",
+		"description": "Botas pesadas com placas de carapaça. Escorpiões pensam duas vezes.",
+		"type": "boots",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.01}}
+		]
+	},
+	"nomad_hand_wraps": {
+		"name": "Faixas de Mão do Nômade",
+		"description": "Faixas de pano enroladas nas mãos. Firmam a pegada na lâmina.",
+		"type": "gloves",
+		"rarity": "common",
+		"biome": "desert",
+		"value": 335,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015}}
+		]
+	},
+	"chitin_claws": {
+		"name": "Garras de Quitina",
+		"description": "Manoplas com pontas de ferrão. Golpes certeiros abrem a guarda do inimigo.",
+		"type": "gloves",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.03}}
+		]
+	},
+	"scarab_silk_gloves": {
+		"name": "Luvas de Seda do Escaravelho",
+		"description": "Seda verde com escaravelhos bordados em ouro.",
+		"type": "gloves",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 1, "magic_power": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01}}
+		]
+	},
+	"solar_pauldrons": {
+		"name": "Ombreiras Solares",
+		"description": "Ombreiras douradas em forma de sol nascente.",
+		"type": "shoulders",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 3 }
+	},
+	"nomad_shawl": {
+		"name": "Xale do Nômade",
+		"description": "Xale de lã de camelo com franjas. Esquenta a noite fria do deserto.",
+		"type": "shoulders",
+		"rarity": "common",
+		"biome": "desert",
+		"value": 335,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 2, "magic_power": 4 }
+	},
+	"chitin_pauldrons": {
+		"name": "Ombreiras de Quitina",
+		"description": "Ombreiras de carapaça com espinhos. Desviam golpes como um escudo.",
+		"type": "shoulders",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.02}}
+		]
+	},
+	"nomad_sash": {
+		"name": "Faixa do Nômade",
+		"description": "Faixa larga de pano listrado amarrada na cintura.",
+		"type": "belt",
+		"rarity": "common",
+		"biome": "desert",
+		"value": 335,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 15, "max_stamina": 10}}
+		]
+	},
+	"scarab_belt": {
+		"name": "Cinto do Escaravelho",
+		"description": "Cinto de placas verdes com um escaravelho de ouro na fivela. Guarda mana extra.",
+		"type": "belt",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 15, "max_stamina": 10, "max_mana": 20}}
+		]
+	},
+	"scorpion_queen_belt": {
+		"name": "Cinturão da Rainha Escórpia",
+		"description": "Tirado da câmara da Rainha Escórpia. A fivela é a cabeça dela.",
+		"type": "belt",
+		"rarity": "epic",
+		"biome": "desert",
+		"value": 1615,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 40, "max_stamina": 12, "hp_regen": 0.5}}
+		]
+	},
+	"glacial_dagger": {
+		"name": "Adaga Glacial",
+		"description": "Lâmina de gelo azul que não derrete nem no fogo da forja.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 12 }
+	},
+	"rime_katana": {
+		"name": "Katana da Geada",
+		"description": "Katana coberta de geada eterna. O corte congela o sangue nas veias.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "snow",
+		"value": 1615,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "katana", "attack": 14 },
+		"effects": [
+			{"type": "elemental", "element": "ice", "pct": 0.08},
+			{"type": "on_hit", "kind": "slow", "chance": 0.15, "factor": 0.75, "duration": 1.5}
+		]
+	},
+	"runic_sword": {
+		"name": "Espada Rúnica",
+		"description": "Espada dos runistas de Fortefrio, com runas de gelo que brilham no escuro.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 13 },
+		"effects": [
+			{"type": "elemental", "element": "ice", "pct": 0.06}
+		]
+	},
+	"winter_sword": {
+		"name": "Espada do Inverno",
+		"description": "Aço branco como a neve, forjado na Forja do Gelo Eterno.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 12 }
+	},
+	"glacial_trident": {
+		"name": "Tridente Glacial",
+		"description": "Tridente dos pescadores do Cabo Gelado. Quem é atingido fica lento de frio.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 13 },
+		"effects": [
+			{"type": "on_hit", "kind": "slow", "chance": 0.15, "factor": 0.75, "duration": 1.5}
+		]
+	},
+	"yeti_hunter_spear": {
+		"name": "Lança do Caçador de Iétis",
+		"description": "Lança comprida de ponta larga, feita para manter um iéti longe.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 12 }
+	},
+	"frost_axe": {
+		"name": "Machado da Geada",
+		"description": "Machado com runas de gelo azul-claro. Corta lenha congelada como manteiga.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 13 }
+	},
+	"north_greataxe": {
+		"name": "Machado de Guerra do Norte",
+		"description": "O machado dos clãs do norte, de aço azulado e cabo de freixo negro.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "attack": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.04}}
+		]
+	},
+	"glacier_hammer": {
+		"name": "Martelo da Geleira",
+		"description": "Martelo de ferro azul que soa como gelo partindo.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 14 }
+	},
+	"runic_greatsword": {
+		"name": "Montante Rúnico",
+		"description": "Espada de duas mãos com runas de proteção ao longo da lâmina.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "attack": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.02}}
+		]
+	},
+	"eternal_ice_wand": {
+		"name": "Varinha de Gelo Eterno",
+		"description": "Uma chama azul e fria presa na ponta. Gela os dedos de quem a segura.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "attack": 2, "magic_power": 9 }
+	},
+	"rune_staff": {
+		"name": "Cajado das Runas",
+		"description": "Cajado de freixo negro com um cristal rúnico. Padrão dos runistas de Fortefrio.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "attack": 3, "magic_power": 12 }
+	},
+	"frost_lich_staff": {
+		"name": "Cajado do Arquilich Gélido",
+		"description": "O cajado do Arquilich Gélido. A caveira ainda sussurra o nome do inverno.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "snow",
+		"value": 1615,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "shadow", "attack": 3, "magic_power": 14 },
+		"effects": [
+			{"type": "elemental", "element": "ice", "pct": 0.1},
+			{"type": "on_hit", "kind": "slow", "chance": 0.15, "factor": 0.75, "duration": 1.5}
+		]
+	},
+	"yeti_bone_bow": {
+		"name": "Arco de Osso de Iéti",
+		"description": "Arco feito com o fêmur de um iéti. Duro de puxar, forte no disparo.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 12, "ranged": true }
+	},
+	"winter_longbow": {
+		"name": "Arco Longo do Inverno",
+		"description": "Arco longo de teixo congelado. As flechas deixam um rastro de geada.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 13, "ranged": true },
+		"effects": [
+			{"type": "on_hit", "kind": "slow", "chance": 0.12, "factor": 0.75, "duration": 1.5}
+		]
+	},
+	"glacial_shield": {
+		"name": "Escudo Glacial",
+		"description": "Escudo de aço azulado com bordas de gelo que nunca derretem.",
+		"type": "shield",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 5 }
+	},
+	"frostsilver_kite": {
+		"name": "Escudo Pipa de Prata Gélida",
+		"description": "Escudo comprido de prata fosca, com a cruz dos guardiões de Valgelo.",
+		"type": "shield",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 10}}
+		]
+	},
+	"runic_bastion": {
+		"name": "Bastião Rúnico",
+		"description": "Escudo pesado gravado com runas de muralha. Os golpes perdem a força ao bater nele.",
+		"type": "shield",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 11 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.02}}
+		]
+	},
+	"north_tower_shield": {
+		"name": "Escudo-Torre do Norte",
+		"description": "Escudo-torre de ferro branco, usado nas muralhas de Fortefrio.",
+		"type": "shield",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 10 }
+	},
+	"blizzard_orb": {
+		"name": "Orbe da Nevasca",
+		"description": "Orbe com uma nevasca em miniatura girando dentro.",
+		"type": "focus",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "elemental", "magic_power": 6, "grants_spells": ["ice_lance", "frost_nova", "mana_shield"] }
+	},
+	"frost_hourglass": {
+		"name": "Ampulheta Gélida",
+		"description": "Ampulheta de neve azul. Congela o tempo ao redor por um instante.",
+		"type": "focus",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "elemental", "magic_power": 7, "grants_spells": ["frost_nova", "arcane_shield"] },
+		"effects": [
+			{"type": "passive", "mods": {"mana_regen": 0.3}}
+		]
+	},
+	"arcane_druse": {
+		"name": "Drusa Arcana",
+		"description": "Aglomerado de cristais violeta tirado das cavernas geladas. Zune com raios.",
+		"type": "focus",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "elemental", "magic_power": 7, "grants_spells": ["chain_lightning", "arcane_strike"] },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 15}}
+		]
+	},
+	"yeti_fur_coat": {
+		"name": "Casaco de Pele de Iéti",
+		"description": "Casaco pesado de pele branca. Ninguém morre de frio dentro dele.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 8 }
+	},
+	"north_hunter_cloak": {
+		"name": "Manto do Caçador do Norte",
+		"description": "Couro negro com gola de pele, dos caçadores que seguem os lobos da neve.",
+		"type": "armor",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 9 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}}
+		]
+	},
+	"glacial_plate": {
+		"name": "Armadura de Placas Glacial",
+		"description": "Placas de aço azul-gelo, frias ao toque mesmo junto à fogueira.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 10 }
+	},
+	"runic_robe": {
+		"name": "Túnica Rúnica",
+		"description": "Túnica azul-escura bordada com runas de prata.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 4, "magic_power": 7 }
+	},
+	"white_wyrm_scale": {
+		"name": "Cota de Escamas do Wyrm Branco",
+		"description": "Escamas brancas do Wyrm, mais duras que aço. O frio não atravessa.",
+		"type": "armor",
+		"rarity": "epic",
+		"biome": "snow",
+		"value": 1615,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 25, "damage_reduction_pct": 0.04}}
+		]
+	},
+	"fortefrio_horned_helm": {
+		"name": "Elmo Chifrudo de Fortefrio",
+		"description": "Elmo de aço com chifres de carneiro da montanha, tradição dos guardas do norte.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 3 }
+	},
+	"yeti_fur_hood": {
+		"name": "Capuz de Pele de Iéti",
+		"description": "Capuz branco e felpudo. Esconde você na neve.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 2 }
+	},
+	"wool_lined_hood": {
+		"name": "Capuz Forrado de Lã",
+		"description": "Capuz de couro forrado de lã de carneiro. Simples e quente.",
+		"type": "helmet",
+		"rarity": "common",
+		"biome": "snow",
+		"value": 680,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 2 }
+	},
+	"runic_horned_helm": {
+		"name": "Elmo de Chifres Rúnicos",
+		"description": "Elmo de chifres com runas de vigor gravadas na testa.",
+		"type": "helmet",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 15}}
+		]
+	},
+	"runist_hat": {
+		"name": "Chapéu do Runista",
+		"description": "Chapéu pontudo azul-escuro com runas de prata.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 3 }
+	},
+	"glacial_greaves": {
+		"name": "Grevas Glaciais",
+		"description": "Grevas de placas azul-gelo, com o metal mais claro nas juntas.",
+		"type": "legs",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 5 }
+	},
+	"yeti_leggings": {
+		"name": "Perneiras de Pele de Iéti",
+		"description": "Perneiras felpudas de pele branca, para atravessar nevascas.",
+		"type": "legs",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 4 }
+	},
+	"runic_leggings": {
+		"name": "Calças Rúnicas",
+		"description": "Calças de lã azul bordadas com runas que guardam mana.",
+		"type": "legs",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 2, "magic_power": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 15}}
+		]
+	},
+	"yeti_boots": {
+		"name": "Botas de Pele de Iéti",
+		"description": "Botas largas e felpudas que não escorregam no gelo.",
+		"type": "boots",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.03}}
+		]
+	},
+	"glacial_boots": {
+		"name": "Botas Glaciais",
+		"description": "Botas de placas azul-gelo com cravos na sola.",
+		"type": "boots",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.01}}
+		]
+	},
+	"snowstrider_boots": {
+		"name": "Botas do Andarilho da Neve",
+		"description": "Botas encantadas que deslizam sobre a neve como patins.",
+		"type": "boots",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.07}}
+		]
+	},
+	"yeti_mittens": {
+		"name": "Luvas de Pele de Iéti",
+		"description": "Luvas grossas de pele. Os dedos agradecem.",
+		"type": "gloves",
+		"rarity": "common",
+		"biome": "snow",
+		"value": 680,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015}}
+		]
+	},
+	"glacial_gauntlets": {
+		"name": "Manoplas Glaciais",
+		"description": "Manoplas de aço azulado que deixam geada no que tocam.",
+		"type": "gloves",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01}}
+		]
+	},
+	"runic_gloves": {
+		"name": "Luvas Rúnicas",
+		"description": "Luvas de seda azul com runas de concentração nas palmas.",
+		"type": "gloves",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 2, "magic_power": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01, "cost_reduction_pct": 0.04}}
+		]
+	},
+	"glacial_pauldrons": {
+		"name": "Ombreiras Glaciais",
+		"description": "Ombreiras de placas azul-gelo com bordas esbranquiçadas.",
+		"type": "shoulders",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 4 }
+	},
+	"yeti_mantle": {
+		"name": "Manto de Pele de Iéti",
+		"description": "Pele branca de iéti sobre os ombros. Quente como uma lareira.",
+		"type": "shoulders",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 3 }
+	},
+	"rune_mantle": {
+		"name": "Manto das Runas",
+		"description": "Capa curta azul com runas de prata. As magias pesam menos na mente.",
+		"type": "shoulders",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 2, "magic_power": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"mana_regen": 0.4}}
+		]
+	},
+	"yeti_fur_belt": {
+		"name": "Cinto de Pele de Iéti",
+		"description": "Cinto forrado de pele branca, com fivela de prata.",
+		"type": "belt",
+		"rarity": "uncommon",
+		"biome": "snow",
+		"value": 850,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 20, "max_stamina": 12}}
+		]
+	},
+	"runic_belt": {
+		"name": "Cinturão Rúnico",
+		"description": "Cinturão com placas rúnicas que guardam o calor do corpo.",
+		"type": "belt",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 20, "max_stamina": 12, "stamina_regen": 1.0}}
+		]
+	},
+	"obsidian_dagger": {
+		"name": "Adaga de Obsidiana",
+		"description": "Lasca de vidro vulcânico afiada como nenhum aço consegue ser.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.03}}
+		]
+	},
+	"magma_fang": {
+		"name": "Presa de Magma",
+		"description": "Adaga de rocha derretida que nunca esfria. Queima ao entrar.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 16 },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.1},
+			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.15, "dps": 4, "duration": 3.0}
+		]
+	},
+	"star_katana": {
+		"name": "Katana Estelar",
+		"description": "Forjada com metal da estrela caída. A lâmina zune com raios presos.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "katana", "attack": 16 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}},
+			{"type": "elemental", "element": "lightning", "pct": 0.08}
+		]
+	},
+	"obsidian_scimitar": {
+		"name": "Cimitarra de Obsidiana",
+		"description": "Lâmina curva de obsidiana negra, achada na borda da cratera.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}}
+		]
+	},
+	"magma_sword": {
+		"name": "Espada de Magma",
+		"description": "A lâmina brilha como brasa viva. Cada golpe deixa um rastro de fogo.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 16 },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.1},
+			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.15, "dps": 4, "duration": 3.0}
+		]
+	},
+	"ash_spear": {
+		"name": "Lança das Cinzas",
+		"description": "Lança enegrecida pela chuva de cinzas da cratera.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.04}}
+		]
+	},
+	"void_axe": {
+		"name": "Machado do Vazio",
+		"description": "Machado de runas violetas que puxam a luz para dentro.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 16 },
+		"effects": [
+			{"type": "elemental", "element": "shadow", "pct": 0.06}
+		]
+	},
+	"magma_greataxe": {
+		"name": "Machado de Batalha Magmático",
+		"description": "Duas lâminas de magma solidificado. O chão chia onde ele toca.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "attack": 17 },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.1},
+			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.15, "dps": 4, "duration": 3.0}
+		]
+	},
+	"star_hammer": {
+		"name": "Martelo Estelar",
+		"description": "Cabeça de metal estelar que solta raios a cada impacto.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 17 },
+		"effects": [
+			{"type": "elemental", "element": "lightning", "pct": 0.08},
+			{"type": "on_hit", "kind": "chain", "chance": 0.15, "jumps": 1, "pct": 0.3, "radius": 80}
+		]
+	},
+	"obsidian_maul": {
+		"name": "Malho de Obsidiana",
+		"description": "Um bloco de obsidiana num cabo de ferro negro. Simples e devastador.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 16 }
+	},
+	"cinder_greatsword": {
+		"name": "Montante das Cinzas",
+		"description": "Espada enorme coberta de cinzas que nunca assentam.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "attack": 16 },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.05}
+		]
+	},
+	"star_wand": {
+		"name": "Varinha Estelar",
+		"description": "Uma pequena estrela presa numa haste de prata.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "attack": 3, "magic_power": 12 },
+		"effects": [
+			{"type": "elemental", "element": "lightning", "pct": 0.06}
+		]
+	},
+	"magma_staff": {
+		"name": "Cajado de Magma",
+		"description": "Cajado de rocha vulcânica com um coração de lava pulsando no topo.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "attack": 3, "magic_power": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.05}},
+			{"type": "elemental", "element": "fire", "pct": 0.1}
+		]
+	},
+	"abyss_staff": {
+		"name": "Cajado do Abismo",
+		"description": "Cajado de ossos violeta do Abismo. Sussurra quando a lua some.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "shadow", "attack": 3, "magic_power": 14 },
+		"effects": [
+			{"type": "elemental", "element": "shadow", "pct": 0.06}
+		]
+	},
+	"meteor_bow": {
+		"name": "Arco do Meteoro",
+		"description": "Arco de madeira petrificada pelo impacto da estrela. As flechas chegam em chamas.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 14, "ranged": true },
+		"effects": [
+			{"type": "elemental", "element": "fire", "pct": 0.1},
+			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.12, "dps": 4, "duration": 3.0}
+		]
+	},
+	"obsidian_bow": {
+		"name": "Arco de Obsidiana",
+		"description": "Arco negro com lascas de obsidiana nas pontas.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 14, "ranged": true },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}}
+		]
+	},
+	"obsidian_shield": {
+		"name": "Escudo de Obsidiana",
+		"description": "Escudo de vidro vulcânico com o coração em brasa.",
+		"type": "shield",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 7 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.02}}
+		]
+	},
+	"magma_bastion": {
+		"name": "Bastião de Magma",
+		"description": "Escudo pesado de rocha negra rachada por veios de lava.",
+		"type": "shield",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 13 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.03, "max_hp": 20}}
+		]
+	},
+	"void_crystal": {
+		"name": "Cristal do Vazio",
+		"description": "Estilhaço do Vazio que zumbe na mão. Chama espectros e bebe vida.",
+		"type": "focus",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "shadow", "magic_power": 9, "grants_spells": ["summon_spectre", "life_drain", "shadow_form"] },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 20}}
+		]
+	},
+	"shadow_prism": {
+		"name": "Prisma Sombrio",
+		"description": "Cristal violeta que dobra a luz. Amaldiçoa quem estiver diante dele.",
+		"type": "focus",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "shadow", "magic_power": 8, "grants_spells": ["weakness_curse", "slowing_hex"] }
+	},
+	"star_fragment": {
+		"name": "Fragmento Estelar",
+		"description": "Pedaço ainda quente da estrela caída. Faz chover fogo do céu.",
+		"type": "focus",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "elemental", "magic_power": 9, "grants_spells": ["meteor", "chain_lightning", "cataclysm"] },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.04}}
+		]
+	},
+	"comet_shard": {
+		"name": "Lasca de Cometa",
+		"description": "Fragmento azul de um cometa que caiu junto com a estrela.",
+		"type": "focus",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "elemental", "magic_power": 8, "grants_spells": ["ice_lance", "chain_lightning"] }
+	},
+	"obsidian_mail": {
+		"name": "Cota de Obsidiana",
+		"description": "Cota de malha de anéis de vidro negro. Leve, fria e dura.",
+		"type": "armor",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 10 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}}
+		]
+	},
+	"magma_plate": {
+		"name": "Armadura de Magma",
+		"description": "Placas de rocha negra com lava correndo nas juntas. Quente por dentro, mortal por fora.",
+		"type": "armor",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 13 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 25, "damage_reduction_pct": 0.04}}
+		]
+	},
+	"star_robe": {
+		"name": "Manto Estelar",
+		"description": "Tecido escuro salpicado de pontos de luz, como o céu antes da queda.",
+		"type": "armor",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 5, "magic_power": 9 },
+		"effects": [
+			{"type": "passive", "mods": {"mana_regen": 0.6, "max_mana": 20}}
+		]
+	},
+	"cinder_robe": {
+		"name": "Túnica das Cinzas",
+		"description": "Túnica de lã cinza com brasas presas na barra. Nunca pega fogo.",
+		"type": "armor",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 5, "magic_power": 8 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.04}}
+		]
+	},
+	"ash_horned_helm": {
+		"name": "Elmo Chifrudo de Cinzas",
+		"description": "Elmo enegrecido com chifres retorcidos. Achado num guerreiro petrificado.",
+		"type": "helmet",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 15}}
+		]
+	},
+	"star_circlet": {
+		"name": "Diadema Estelar",
+		"description": "Diadema dourado com uma gema que guarda a luz da estrela.",
+		"type": "helmet",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"mana_regen": 0.5, "magic_damage_pct": 0.04}}
+		]
+	},
+	"obsidian_helm": {
+		"name": "Elmo de Obsidiana",
+		"description": "Elmo fechado de obsidiana polida. O reflexo do inimigo é a última coisa que ele vê.",
+		"type": "helmet",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.02}}
+		]
+	},
+	"void_hat": {
+		"name": "Chapéu do Vazio",
+		"description": "Chapéu violeta com estrelas que não são deste céu.",
+		"type": "helmet",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 15}}
+		]
+	},
+	"obsidian_greaves": {
+		"name": "Grevas de Obsidiana",
+		"description": "Grevas negras e lisas de vidro vulcânico.",
+		"type": "legs",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 7 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 10}}
+		]
+	},
+	"magma_greaves": {
+		"name": "Grevas de Magma",
+		"description": "Grevas de rocha negra com veios de lava acesa.",
+		"type": "legs",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 7 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 15, "damage_reduction_pct": 0.03}}
+		]
+	},
+	"star_leggings": {
+		"name": "Calças Estelares",
+		"description": "Tecido escuro com pontos de luz que se movem como constelações.",
+		"type": "legs",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 3, "magic_power": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"mana_regen": 0.3}}
+		]
+	},
+	"obsidian_boots": {
+		"name": "Botas de Obsidiana",
+		"description": "Botas pesadas de placas negras, firmes no chão rachado da cratera.",
+		"type": "boots",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.01, "max_hp": 10}}
+		]
+	},
+	"blazing_cinder_boots": {
+		"name": "Botas das Cinzas Ardentes",
+		"description": "Botas que deixam pegadas em brasa. Correm como fogo no capim seco.",
+		"type": "boots",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.08, "stamina_regen": 1.0}}
+		]
+	},
+	"void_boots": {
+		"name": "Botas do Vazio",
+		"description": "Botas violeta que parecem pisar um palmo acima do chão.",
+		"type": "boots",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.06}}
+		]
+	},
+	"obsidian_gauntlets": {
+		"name": "Manoplas de Obsidiana",
+		"description": "Manoplas negras com nós de vidro afiado.",
+		"type": "gloves",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02}}
+		]
+	},
+	"magma_gauntlets": {
+		"name": "Manoplas de Magma",
+		"description": "Manoplas de rocha incandescente. Seus golpes queimam.",
+		"type": "gloves",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.03}},
+			{"type": "elemental", "element": "fire", "pct": 0.05}
+		]
+	},
+	"star_gloves": {
+		"name": "Luvas Estelares",
+		"description": "Luvas de seda escura com constelações bordadas em prata.",
+		"type": "gloves",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 2, "magic_power": 7 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01, "cost_reduction_pct": 0.05}}
+		]
+	},
+	"obsidian_pauldrons": {
+		"name": "Ombreiras de Obsidiana",
+		"description": "Ombreiras negras com bordas cortantes.",
+		"type": "shoulders",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.02}}
+		]
+	},
+	"magma_pauldrons": {
+		"name": "Ombreiras de Magma",
+		"description": "Ombreiras de rocha vulcânica que fumegam sem parar.",
+		"type": "shoulders",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 20, "damage_reduction_pct": 0.03}}
+		]
+	},
+	"void_mantle": {
+		"name": "Manto do Vazio",
+		"description": "Capa curta que parece feita de noite sem estrelas.",
+		"type": "shoulders",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 3, "magic_power": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 20}}
+		]
+	},
+	"obsidian_belt": {
+		"name": "Cinturão de Obsidiana",
+		"description": "Placas de obsidiana presas em couro negro de cão infernal.",
+		"type": "belt",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 25, "max_stamina": 15, "damage_reduction_pct": 0.02}}
+		]
+	},
+	"star_belt": {
+		"name": "Cinturão Estelar",
+		"description": "Cinturão de metal estelar que pulsa no ritmo do coração da cratera.",
+		"type": "belt",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 40, "max_stamina": 15, "max_mana": 20, "hp_regen": 0.5}}
+		]
 	}
 }

@@ -257,6 +257,12 @@ func _check_items_data() -> void:
 		var eq: Dictionary = db.get_equip(String(id))
 		if String(eq.get("slot", "")) != "weapon" or RECLASS.has(id) or NEW_ITEMS.has(id):
 			continue
+		# v12 (I): itens de variedade têm `rarity` e `weapon_type` explícitos
+		# (conferidos em tools/check_v12_items.gd); a dedução arco/cajado é
+		# só para os itens antigos.
+		var rar := String(db.get_item(String(id)).get("rarity", ""))
+		if not rar.is_empty() and rar != "legendary":
+			continue
 		var want := "bow" if bool(eq.get("ranged", false)) else "staff"
 		_check(WeaponTypes.of_item(String(id)) == want, "%s → %s" % [id, want])
 	for id in ["wooden_shield", "iron_shield", "legend_dawn_aegis"]:
