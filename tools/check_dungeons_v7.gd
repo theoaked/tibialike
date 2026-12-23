@@ -178,6 +178,9 @@ func _unpause() -> void:
 	paused = false
 
 func _tank() -> void:
+	# v9: o Stats recalcula max_hp pelas skills; o godmode do modo de teste
+	# garante que o player não morre para os mobs nv 90+ durante a checagem.
+	load("res://scripts/globals/debug_mode.gd").godmode = true
 	var st: Node = _player().get_node("Stats")
 	st.max_hp = 50000000
 	st.hp = st.max_hp
