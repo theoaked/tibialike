@@ -36,15 +36,23 @@ var time_left := 0.0
 ## `end()` antecipado anular exatamente o que sobrou).
 var mods_left := 0.0
 var mob_id := ""
+## Segundos desde o início (desfazer só depois de MIN_TOGGLE_AGE, senão
+## segurar o botão do ataque padrão transformaria e desfaria na sequência).
+var age := 0.0
+const MIN_TOGGLE_AGE := 0.4
 
 static func cast(caster: Node, p_spell: Dictionary, stats: Node, _dir: Vector2, target: Vector2) -> void:
 	var f: Dictionary = p_spell.get("form", {})
 	if f.is_empty() or not (caster is Node2D):
 		return
-	if active_on(caster) != null:
-		U.refund(caster, stats, p_spell)
-		U.toast("Você já está transformado.")
-		return
+	# v10: a MESMA forma de novo desfaz (SpellCaster → `toggle_off`, sem
+	# custo nem recarga); OUTRA forma substitui a atual.
+	var current := active_on(caster)
+	if current != null:
+		if same_form(current, p_spell):
+			U.refund(caster, stats, p_spell)
+			return
+		current.call("end", true)
 	f = f.duplicate(true)
 	var mob := String(f.get("mob", ""))
 	if mob == "target":
@@ -58,6 +66,19 @@ static func cast(caster: Node, p_spell: Dictionary, stats: Node, _dir: Vector2, 
 	node.name = "Transmutation"
 	caster.add_child(node)
 	node.call("start", f, p_spell, stats)
+
+## Usada pelo SpellCaster antes da recarga/custo: se `spell` é a forma
+## ativa, desfaz e devolve true (o lançamento vira "destransformar").
+static func toggle_off(caster: Node, spell: Dictionary) -> bool:
+	var n := active_on(caster)
+	if n == null or not same_form(n, spell) or float(n.get("age")) < MIN_TOGGLE_AGE:
+		return false
+	n.call("end")
+	U.toast("Transformação desfeita.")
+	return true
+
+static func same_form(n: Node, spell: Dictionary) -> bool:
+	return String((n.get("spell") as Dictionary).get("name", "")) == String(spell.get("name", "?"))
 
 ## Forma ativa no `who` (nó "Transmutation") ou null.
 static func active_on(who: Node) -> Node:
@@ -142,6 +163,7 @@ static func _add(mods: Dictionary, key: String, v: float) -> void:
 func _process(delta: float) -> void:
 	time_left -= delta
 	mods_left -= delta
+	age += delta
 	if time_left <= 0.0:
 		end()
 		return
@@ -155,7 +177,9 @@ func _process(delta: float) -> void:
 ## mesma duração; se a forma acabar antes (morte, `end()` direto), um buff
 ## com os valores negados pelo tempo que faltava anula o resto (API pública
 ## do Stats, sem mexer na lista interna).
-func end() -> void:
+## `swapping` = outra forma vai entrar logo em seguida (sem desfazer o
+## visual nem o clarão, que a forma nova refaz).
+func end(swapping: bool = false) -> void:
 	if is_queued_for_deletion():
 		return
 	var st := get_parent().get_node_or_null("Stats") if get_parent() else null
@@ -168,8 +192,10 @@ func end() -> void:
 	time_left = 0.0
 	mods_left = 0.0
 	var vis := get_parent().get_node_or_null("Visual") if get_parent() else null
-	if vis and vis.has_method("unmorph"):
+	if vis and vis.has_method("unmorph") and not swapping:
 		vis.call("unmorph")
-	if get_parent() is Node2D:
+	if get_parent() is Node2D and not swapping:
 		U.spawn_fx("transmute_burst", (get_parent() as Node2D).global_position)
+	# Sai do nome "Transmutation" já: a forma nova (mesmo frame) usa o nome.
+	name = "TransmutationOld"
 	queue_free()

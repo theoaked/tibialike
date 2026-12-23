@@ -587,53 +587,43 @@ func _build() -> void:
 	_hint_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	vbox.add_child(_hint_label)
 
+	# v10: blocos quadrados (ícone + nome + tecla) numa faixa só:
+	# [Ataque padrão] | [Barra: 5 slots] | [Fora da barra (rola)] [Fechar].
 	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 6)
+	bar.add_theme_constant_override("separation", 10)
 	vbox.add_child(bar)
 	# v8 (Agente K): ataque padrão (clique / RT) — abre o AttackPicker.
-	_primary_button = Button.new()
-	_primary_button.name = "Primary"
-	_primary_button.custom_minimum_size = Vector2(190, 36)
-	_primary_button.clip_text = true
-	_primary_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_primary_button = _make_tile("Primary")
 	_primary_button.pressed.connect(func():
 		var picker := get_tree().get_first_node_in_group("attack_picker")
 		if picker:
 			picker.open_picker())
-	bar.add_child(_primary_button)
-	var bar_label := Label.new()
-	bar_label.text = "Barra:"
-	bar.add_child(bar_label)
+	bar.add_child(_tile_section("Ataque padrão", _primary_button))
+	bar.add_child(VSeparator.new())
 	_slots_row = HBoxContainer.new()
-	_slots_row.add_theme_constant_override("separation", 6)
-	bar.add_child(_slots_row)
+	_slots_row.add_theme_constant_override("separation", 4)
 	for i in SpellCaster.MAX_SLOTS:
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(172, 36)
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var b := _make_tile("Slot%d" % (i + 1))
 		b.pressed.connect(_on_slot_pressed.bind(i))
 		_slots_row.add_child(b)
-
-	var extra := HBoxContainer.new()
-	extra.add_theme_constant_override("separation", 6)
-	vbox.add_child(extra)
-	var extra_label := Label.new()
-	extra_label.text = "Fora da barra:"
-	extra.add_child(extra_label)
+	bar.add_child(_tile_section("Barra (atalhos)", _slots_row))
+	bar.add_child(VSeparator.new())
 	var extra_scroll := ScrollContainer.new()
 	extra_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	extra_scroll.follow_focus = true
 	extra_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	extra_scroll.custom_minimum_size = Vector2(0, 40)
-	extra.add_child(extra_scroll)
+	extra_scroll.custom_minimum_size = Vector2(TILE_SIZE.x + 8, TILE_SIZE.y + 10)
 	_extra_row = HBoxContainer.new()
-	_extra_row.add_theme_constant_override("separation", 6)
+	_extra_row.add_theme_constant_override("separation", 4)
 	extra_scroll.add_child(_extra_row)
+	var extra := _tile_section("Fora da barra — clique para equipar", extra_scroll)
+	extra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(extra)
 	_close_button = Button.new()
 	_close_button.text = "Fechar (P / Esc)"
+	_close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_close_button.pressed.connect(close)
-	extra.add_child(_close_button)
+	bar.add_child(_close_button)
 
 ## Recria os botões dos ramos (as árvores podem ter mudado: load, dados).
 func _rebuild_branches() -> void:
@@ -1093,25 +1083,91 @@ func _tree_of(perk_id: String) -> String:
 			return id
 	return ""
 
+# --- Blocos da barra (v10) ----------------------------------------------------
+
+const TILE_SIZE := Vector2(80, 70)
+
+## Título pequeno em cima de um grupo de blocos.
+func _tile_section(title: String, content: Control) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	var l := Label.new()
+	l.text = title
+	l.theme_type_variation = &"MutedLabel"
+	l.add_theme_font_size_override("font_size", 13)
+	v.add_child(l)
+	v.add_child(content)
+	return v
+
+## Bloco quadrado: tecla em cima, ícone no meio, nome (até 2 linhas) embaixo.
+static func _make_tile(node_name: String) -> Button:
+	var b := Button.new()
+	b.name = node_name
+	b.custom_minimum_size = TILE_SIZE
+	var v := VBoxContainer.new()
+	v.name = "Face"
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 3
+	v.offset_right = -3
+	v.offset_top = 2
+	v.offset_bottom = -2
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	var key := Label.new()
+	key.name = "Key"
+	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	key.add_theme_font_size_override("font_size", 12)
+	key.add_theme_color_override("font_color", Color(0.98, 0.84, 0.45))
+	key.add_theme_constant_override("outline_size", 3)
+	key.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	key.clip_text = true
+	key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(key)
+	var icon := TextureRect.new()
+	icon.name = "Icon"
+	icon.custom_minimum_size = Vector2(28, 28)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(icon)
+	var nm := Label.new()
+	nm.name = "Name"
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nm.max_lines_visible = 2
+	nm.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	nm.add_theme_font_size_override("font_size", 11)
+	nm.add_theme_constant_override("line_spacing", -3)
+	nm.add_theme_color_override("font_color", Color(0.96, 0.92, 0.84))
+	nm.add_theme_constant_override("outline_size", 3)
+	nm.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.03, 0.9))
+	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(nm)
+	return b
+
+static func _set_tile(b: Button, key_text: String, spell_id: String, label: String) -> void:
+	(b.get_node("Face/Key") as Label).text = key_text
+	(b.get_node("Face/Icon") as TextureRect).texture = SpriteLookup.for_spell(spell_id) if not spell_id.is_empty() else null
+	(b.get_node("Face/Name") as Label).text = label
+
+
 func _refresh_loadout() -> void:
 	var caster := _caster()
 	if caster == null:
 		return
 	var prim := caster.get_primary()
-	_primary_button.text = "Ataque: %s" % String(SpellDB.get_spell(prim).get("name", prim))
-	_primary_button.icon = SpriteLookup.for_spell(prim)
-	_primary_button.expand_icon = true
-	_primary_button.tooltip_text = "Ataque padrão (clique / RT). Aperte para trocar."
-	fit_font(_primary_button, -1, 14, _primary_button.custom_minimum_size.x - 58.0)
+	var prim_name := String(SpellDB.get_spell(prim).get("name", prim))
+	_set_tile(_primary_button, InputHints.hint("attack"), prim, prim_name)
+	_primary_button.tooltip_text = "Ataque: %s\nAtaque padrão (%s). Aperte para trocar." % [prim_name, InputHints.hint("attack")]
 	for i in _slots_row.get_child_count():
 		var b: Button = _slots_row.get_child(i)
 		var sid := caster.get_spell_id(i)
 		var nm := "—" if sid.is_empty() else String(SpellDB.get_spell(sid).get("name", sid))
-		b.text = "%d: %s" % [i + 1, nm]
-		b.tooltip_text = b.text
-		fit_font(b, -1, 14, b.custom_minimum_size.x - 58.0)
-		b.icon = SpriteLookup.for_spell(sid) if not sid.is_empty() else null
-		b.expand_icon = true
+		var keys := InputHints.hint("cast_%d" % (i + 1))
+		_set_tile(b, keys, sid, nm)
+		b.tooltip_text = "Slot %d (%s): %s" % [i + 1, keys, nm]
 		if not _place_spell.is_empty():
 			b.modulate = COLOR_AVAILABLE
 		elif i == _swap_from:
@@ -1127,14 +1183,14 @@ func _refresh_loadout() -> void:
 			off_bar.append(sid)
 	if off_bar.is_empty():
 		var l := Label.new()
-		l.text = "—"
+		l.text = "— (tudo equipado)"
 		l.theme_type_variation = &"MutedLabel"
 		_extra_row.add_child(l)
 	for sid in off_bar:
-		var b := Button.new()
-		b.text = "+ " + String(SpellDB.get_spell(sid).get("name", sid))
-		b.icon = SpriteLookup.for_spell(sid)
-		b.expand_icon = true
+		var nm := String(SpellDB.get_spell(sid).get("name", sid))
+		var b := _make_tile("Extra_" + sid)
+		_set_tile(b, "+ equipar", sid, nm)
+		b.tooltip_text = "%s — clique e depois escolha o slot da barra." % nm
 		if sid == _place_spell:
 			b.modulate = COLOR_AVAILABLE
 		b.pressed.connect(_enter_place_mode.bind(sid))

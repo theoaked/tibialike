@@ -51,6 +51,8 @@ var primary: String = ""
 var _cooldowns: Array[float] = []
 # Cooldown do ataque padrão quando ele NÃO está na barra.
 var _primary_cd: float = 0.0
+## Cache de `_try_toggle_off`: caminho do script → Script com toggle_off (ou null).
+var _toggle_scripts: Dictionary = {}
 
 func _ready() -> void:
 	set_loadout(loadout)
@@ -130,6 +132,8 @@ func cast_primary() -> bool:
 	var slot := loadout.find(id)
 	if slot != -1:
 		return cast(slot)
+	if _try_toggle_off(id):
+		return true
 	if _primary_cd > 0.0:
 		return false
 	var cd := _cast_spell(id)
@@ -233,10 +237,12 @@ func effective_cost(spell: Dictionary) -> float:
 func cast(slot: int) -> bool:
 	if slot < 0 or slot >= loadout.size():
 		return false
-	if _cooldowns[slot] > 0.0:
-		return false
 	var spell_id := loadout[slot]
 	if spell_id.is_empty():
+		return false
+	if _try_toggle_off(spell_id):
+		return true
+	if _cooldowns[slot] > 0.0:
 		return false
 	var cd := _cast_spell(spell_id)
 	if cd < 0.0:
@@ -278,6 +284,26 @@ func _cast_spell(spell_id: String) -> float:
 	VFX.spawn(VFX.spell_vfx(spell, "cast"), (owner_node as Node2D).global_position, {"dir": dir, "target": owner_node})
 	EventBus.spell_cast.emit(spell_id, owner_node)
 	return float(spell.get("cooldown", 0.5))
+
+## v10: habilidade "liga/desliga" (ex: transmutação). Se o script da
+## habilidade tem `static func toggle_off(caster, spell) -> bool` e ele
+## devolve true, o lançamento só desligou o efeito: sem custo e sem recarga.
+func _try_toggle_off(spell_id: String) -> bool:
+	var spell := SpellDB.get_spell(spell_id)
+	if String(spell.get("type", "")) != "ability":
+		return false
+	var path := String(spell.get("script", ""))
+	if not _toggle_scripts.has(path):
+		var script: Script = load(path) as Script if ResourceLoader.exists(path) else null
+		var has := false
+		if script:
+			for m in script.get_script_method_list():
+				if String(m.get("name", "")) == "toggle_off":
+					has = true
+					break
+		_toggle_scripts[path] = script if has else null
+	var s: Script = _toggle_scripts[path]
+	return s != null and bool(s.call("toggle_off", get_parent(), spell))
 
 ## v9: habilidade com lógica própria. A magia tem `"type": "ability"` e
 ## `"script": "res://scripts/abilities/<nome>.gd"`; o script expõe

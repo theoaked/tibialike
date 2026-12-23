@@ -839,6 +839,27 @@ Dano/cura mostrados são os valores base, antes do `skill_mult` da skill
   knight/mage/paladin saíram). Save migrado perde-as da barra. Ficaram
   como reserva para um ramo futuro.
 
+### Ajustes v10 (combate e menu)
+
+- **Transformações** (lobo, urso, forma ígnea, gárgula, sombra, corvo,
+  Mimetismo): apertar a mesma habilidade de novo **desfaz** a forma (sem
+  custo, mesmo em recarga); outra transformação **substitui** a atual. As
+  formas não atacam sozinhas: o ataque/aura delas virou bônus de dano.
+- **Dash e rolamento** na direção em que você está **andando** (parado:
+  para onde está virado). Rolamento = **sem receber dano** durante a
+  animação. Rolamento: Guerreiro (Rolamento de Combate), Arqueiro
+  (Cambalhota), Assassino (Rolamento Furtivo), Monge (Passo do Vento).
+  Dash: Cavaleiro (Arremetida), Bárbaro (Arrancada Brutal), Ladrão
+  (Disparada). Script `scripts/abilities/evade.gd`, movimento em
+  `Player.start_dash`.
+- **Inimigos perseguem mais longe**: depois de engajar seguem até
+  aggro × 2,2 (`Enemy.CHASE_MULT`) e o leash do spawner vale × 2
+  (`EnemySpawner.LEASH_MULT`).
+- **Aba Talentos**: ataque padrão, barra e "fora da barra" em blocos
+  quadrados com a **tecla e o botão do controle** de cada slot (lidos do
+  Input Map por `InputHints`).
+- Checagem: `tools/check_v10.gd`.
+
 ### Ataque padrão
 
 É o que sai ao **segurar o clique esquerdo** (ou `RT`). Desde a v8 ele é um
@@ -1410,7 +1431,7 @@ painel de fundo cobrindo o mundo.
 | Acima do orbe de vida | **Selo de pontos** (só aparece com pontos livres; pulsa). O número = pontos de **talento**; a **bolinha azul** = há pontos de **skill** (v9). Clique nele (ou `P`): abre a aba Talentos, ou a aba **Skills** se só houver pontos de skill |
 | Canto inferior direito | **Orbe de mana** (azul) e, acima dele, o **ouro** (moeda + número) |
 | Base da tela (linha fina, de ponta a ponta) | **XP** até o próximo nível |
-| Centro de baixo | Barra de magias: o **1º slot (moldura dourada) é o [ataque padrão](#ataque-padrão)** (`[Clique · RT]`, clique para trocar), depois os 5 slots com tecla e botão do controle, ícone, nome, custo e recarga. Slot vazio = "—" |
+| Centro de baixo | Barra de magias compacta (v10, blocos 40×40): o **1º slot (moldura dourada) é o [ataque padrão](#ataque-padrão)** (clique para trocar), depois os 5 slots com ícone, tecla no canto e linha de recarga; nome, custo e botão do controle no tooltip. Slot vazio = "—" |
 | Superior direito | **Minimapa** e, abaixo dele, o **tracker de quests** |
 | Topo central | **Barra do chefe** (nome, nível e vida) quando você está lutando com um chefe; avisos curtos ("toasts") logo abaixo; **aviso vermelho** "Região perigosa: … (Nv X–Y)" ao entrar numa região muito acima do seu level (v7); faixa **"Nível N"** ao subir de nível (some sozinha, não pausa) |
 | Sobre os inimigos | **Placa** com nome, nível e vida (v9: placas que se cobririam se **empilham** para cima, no máx. 3 andares) |

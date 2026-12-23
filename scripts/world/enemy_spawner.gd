@@ -51,6 +51,9 @@ const RESPAWN_ELITE := 300.0
 const RESPAWN_BOSS := 600.0
 ## Volta pro spawn um pouco mais rápido do que anda.
 const RETURN_SPEED_MULT := 1.4
+## v10: os mobs perseguem bem mais longe antes de voltar pro spawn
+## (leash efetivo = leash_range × LEASH_MULT; vale pros mapas já gerados).
+const LEASH_MULT := 2.0
 ## Se ficar preso voltando (parede/árvore), teleporta depois disto.
 const RETURN_STUCK_TIME := 4.0
 ## Mapa com o maior lado (em células) até isto: spawners sempre ativos.
@@ -301,7 +304,7 @@ func _physics_process(delta: float) -> void:
 		_returning = false
 		return
 	if not _returning:
-		if mob.global_position.distance_to(global_position) > leash_range or _in_safe_zone(mob.global_position):
+		if mob.global_position.distance_to(global_position) > leash_range * LEASH_MULT or _in_safe_zone(mob.global_position):
 			_start_return(mob)
 		return
 	_return_time += delta
@@ -314,6 +317,8 @@ func _physics_process(delta: float) -> void:
 func _start_return(mob: CharacterBody2D) -> void:
 	_returning = true
 	_return_time = 0.0
+	if mob.has_method("disengage"):
+		mob.disengage()
 	# Tempo de sobra pra andar de volta pela grade (mob lento longe de casa
 	# não teleporta à toa); mínimo RETURN_STUCK_TIME.
 	var speed := float(mob.get("move_speed")) if mob.get("move_speed") != null else 60.0

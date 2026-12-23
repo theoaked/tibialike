@@ -377,7 +377,7 @@ func _check_buy() -> void:
 	(pt._slots_row.get_child(4) as Button).pressed.emit()
 	await _wait(2)
 	_check(caster.get_spell_id(4) == sid and pt._place_spell == "", "magia colocada no slot 5")
-	_check(pt._primary_button.text.begins_with("Ataque:"), "botão Ataque continua lá")
+	_check(pt._primary_button.tooltip_text.begins_with("Ataque:"), "botão Ataque continua lá")
 	pt._primary_button.pressed.emit()
 	await _wait(2)
 	var picker: Node = get_first_node_in_group("attack_picker")

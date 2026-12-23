@@ -111,6 +111,14 @@ var current_cell: Vector2i:
 		return _mover.cell if _mover else Grid.world_to_cell(global_position)
 var _mover: GridMover
 var _facing := Vector2i(0, 1)
+## v10 — dash/rolamento (`start_dash`): passos rápidos na direção do
+## movimento, sem controle até acabar. Rolamento = invencível e gira o visual.
+var _dash_dir := Vector2i.ZERO
+var _dash_left := 0
+var _dash_speed := 0.0
+var _dash_roll := false
+var _dash_time := 0.0
+var _dash_dur := 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -190,6 +198,10 @@ func _grid_move(delta: float) -> void:
 	var left := _mover.tick(delta)
 	if left >= 0.0:
 		stepped.emit(_mover.cell)
+	if is_dashing():
+		_dash_tick(delta, left)
+		velocity = _mover.velocity()
+		return
 	if not _mover.moving:
 		var d := get_input_dir()
 		if d != Vector2i.ZERO:
@@ -202,6 +214,90 @@ func _grid_move(delta: float) -> void:
 				# Encadeia: o tempo que sobrou do passo anterior já conta.
 				_mover.tick(left)
 	velocity = _mover.velocity()
+
+# --- Dash / rolamento (v10) ---------------------------------------------------
+
+## Começa um dash (ou rolamento, `roll`) de até `tiles` tiles a
+## `tiles_per_s`, na direção em que o jogador está andando (parado: para
+## onde está virado). Para antes de parede/criatura. false = nem 1 tile livre.
+func start_dash(tiles: int, tiles_per_s: float, roll: bool) -> bool:
+	if is_dashing() or tiles <= 0:
+		return false
+	var d := get_input_dir()
+	if d == Vector2i.ZERO:
+		d = _facing if _facing != Vector2i.ZERO else Vector2i(0, 1)
+	var from_cell := _mover.cell
+	if not Grid.can_step(from_cell, d, self):
+		return false
+	_facing = d
+	_last_move_dir = Vector2(d).normalized()
+	_dash_dir = d
+	_dash_left = tiles
+	_dash_speed = tiles_per_s * Grid.TILE
+	_dash_roll = roll
+	_dash_time = 0.0
+	_dash_dur = tiles / tiles_per_s * (Grid.DIAGONAL_COST if (d.x != 0 and d.y != 0) else 1.0)
+	if roll:
+		stats.invulnerable = true
+	_visual_call("face", [Vector2(d)])
+	return true
+
+func is_dashing() -> bool:
+	return _dash_dir != Vector2i.ZERO
+
+func is_rolling() -> bool:
+	return is_dashing() and _dash_roll
+
+func _dash_tick(delta: float, left: float) -> void:
+	_dash_time += delta
+	# Trava de segurança: nunca fica preso no dash (nem invencível).
+	if _dash_time > _dash_dur * 2.0 + 0.5:
+		_end_dash()
+		return
+	if _mover.moving:
+		_update_roll_visual()
+		return
+	if _dash_left <= 0 or not _mover.try_step(_dash_dir, _dash_speed):
+		_end_dash()
+		return
+	_dash_left -= 1
+	VFX.spawn("dash_dust", global_position, {"dir": -Vector2(_dash_dir)})
+	if left > 0.0:
+		_mover.tick(left)
+	_update_roll_visual()
+
+## Rolamento: o visual dá uma volta inteira em torno do centro do corpo.
+func _update_roll_visual() -> void:
+	if not _dash_roll:
+		return
+	var vis := get_node_or_null("Visual") as Node2D
+	if vis == null:
+		return
+	if not vis.has_meta("roll_base"):
+		vis.set_meta("roll_base", vis.position)
+		var top := float(vis.call("visual_top")) if vis.has_method("visual_top") else NAN
+		vis.set_meta("roll_h", 24.0 if is_nan(top) else clampf(absf(top - vis.position.y) * 0.5, 8.0, 40.0))
+	var base: Vector2 = vis.get_meta("roll_base")
+	var h: float = vis.get_meta("roll_h", 24.0)
+	var t := clampf(_dash_time / maxf(_dash_dur, 0.05), 0.0, 1.0)
+	var rot := t * TAU * (1.0 if _dash_dir.x >= 0 else -1.0)
+	var pivot := Vector2(0, -h)
+	vis.rotation = rot
+	vis.position = base + pivot - pivot.rotated(rot)
+
+func _end_dash() -> void:
+	if _dash_roll:
+		stats.invulnerable = false
+		var vis := get_node_or_null("Visual") as Node2D
+		if vis:
+			vis.rotation = 0.0
+			if vis.has_meta("roll_base"):
+				vis.position = vis.get_meta("roll_base")
+				vis.remove_meta("roll_base")
+				vis.remove_meta("roll_h")
+	_dash_dir = Vector2i.ZERO
+	_dash_left = 0
+	_dash_roll = false
 
 ## Passo na direção `d`. Diagonal bloqueada tenta os ortogonais (o eixo
 ## mais inclinado primeiro) pra não "grudar" em quina com o analógico.
@@ -227,6 +323,8 @@ func is_moving() -> bool:
 
 ## Centraliza no tile livre mais próximo e reserva (teleportes).
 func grid_sync() -> void:
+	if is_dashing():
+		_end_dash()
 	if _mover:
 		_mover.sync()
 		velocity = Vector2.ZERO

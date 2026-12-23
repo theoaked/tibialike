@@ -113,6 +113,21 @@
 					"warrior_arcane_temper"
 				],
 				"min_level": 9
+			},
+			"warrior_roll": {
+				"name": "Rolamento de Combate",
+				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano.",
+				"type": "active",
+				"spell": "warrior_roll",
+				"skill": "blades",
+				"max_rank": 1,
+				"cost": 1,
+				"col": 1,
+				"row": 1,
+				"requires": [
+					"warrior_weapon_mastery"
+				],
+				"min_level": 2
 			}
 		}
 	},
@@ -231,6 +246,21 @@
 					"knight_shield_wall"
 				],
 				"min_level": 10
+			},
+			"knight_dash": {
+				"name": "Arremetida",
+				"description": "Arranca 3 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Por 2 s recebe 20% menos dano.",
+				"type": "active",
+				"spell": "knight_dash",
+				"skill": "defense",
+				"max_rank": 1,
+				"cost": 1,
+				"col": 1,
+				"row": 1,
+				"requires": [
+					"knight_shield_training"
+				],
+				"min_level": 2
 			}
 		}
 	},
@@ -464,6 +494,21 @@
 					"barbarian_leap"
 				],
 				"min_level": 9
+			},
+			"barbarian_dash": {
+				"name": "Arrancada Brutal",
+				"description": "Arranca 4 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas.",
+				"type": "active",
+				"spell": "barbarian_dash",
+				"skill": "heavy",
+				"max_rank": 1,
+				"cost": 1,
+				"col": 1,
+				"row": 1,
+				"requires": [
+					"barbarian_brute"
+				],
+				"min_level": 2
 			}
 		}
 	},
@@ -503,7 +548,7 @@
 			},
 			"monk_wind_step": {
 				"name": "Passo do Vento",
-				"description": "Rola até 3 tiles na direção da mira; por 1,5 s recebe 50% menos dano e anda 30% mais rápido. Não quebra a invisibilidade. Escala com Punhos.",
+				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado); durante o rolamento não recebe dano e depois, por 1,5 s, recebe 50% menos dano e anda 30% mais rápido. Não quebra a invisibilidade. Escala com Punhos.",
 				"type": "active",
 				"spell": "monk_wind_step",
 				"skill": "unarmed",
@@ -697,6 +742,21 @@
 					"archer_trapper"
 				],
 				"min_level": 7
+			},
+			"archer_roll": {
+				"name": "Cambalhota",
+				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano.",
+				"type": "active",
+				"spell": "archer_roll",
+				"skill": "archery",
+				"max_rank": 1,
+				"cost": 1,
+				"col": 2,
+				"row": 1,
+				"requires": [
+					"archer_marksman"
+				],
+				"min_level": 2
 			}
 		}
 	},
@@ -813,6 +873,21 @@
 					"thief_shadow_walker"
 				],
 				"min_level": 8
+			},
+			"thief_dash": {
+				"name": "Disparada",
+				"description": "Arranca 5 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Não quebra a invisibilidade.",
+				"type": "active",
+				"spell": "thief_dash",
+				"skill": "stealth",
+				"max_rank": 1,
+				"cost": 1,
+				"col": 1,
+				"row": 1,
+				"requires": [
+					"thief_nimble"
+				],
+				"min_level": 2
 			}
 		}
 	},
@@ -928,6 +1003,21 @@
 					"assassin_shadow_blade"
 				],
 				"min_level": 9
+			},
+			"assassin_roll": {
+				"name": "Rolamento Furtivo",
+				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano. Não quebra a invisibilidade.",
+				"type": "active",
+				"spell": "assassin_roll",
+				"skill": "stealth",
+				"max_rank": 1,
+				"cost": 1,
+				"col": 1,
+				"row": 1,
+				"requires": [
+					"assassin_precision"
+				],
+				"min_level": 2
 			}
 		}
 	}

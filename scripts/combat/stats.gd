@@ -297,6 +297,9 @@ func refresh() -> void:
 func take_damage(amount: int, source: Node = null) -> void:
 	if is_dead or amount <= 0:
 		return
+	# v10: quadros de invencibilidade (rolamento do player).
+	if invulnerable:
+		return
 	# Modo de teste (F12): player imortal e golpe dele mata na hora.
 	if DebugMode.godmode:
 		if DebugMode.is_player(self):
@@ -314,6 +317,9 @@ func take_damage(amount: int, source: Node = null) -> void:
 	if hp == 0:
 		is_dead = true
 		died.emit()
+
+## v10: enquanto true, `take_damage` ignora todo dano (rolamento).
+var invulnerable := false
 
 func heal(amount: int) -> void:
 	if amount <= 0 or hp >= max_hp:

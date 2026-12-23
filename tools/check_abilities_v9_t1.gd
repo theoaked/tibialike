@@ -93,7 +93,8 @@ func _run() -> void:
 	for t in TREES:
 		for nid in _g("PerkSystem").get_nodes(t):
 			var n: Dictionary = _g("PerkSystem").get_nodes(t)[nid]
-			if String(n.get("type", "")) == "active":
+			# v10: dash/rolamento (evade.gd) são conferidos em check_v10.gd.
+			if String(n.get("type", "")) == "active" and not String(_g("SpellDB").get_spell(String(n["spell"])).get("script", "")).ends_with("evade.gd"):
 				all_ids.append(String(n["spell"]))
 	var missing: Array = all_ids.filter(func(s): return not _tested.has(s))
 	_check(missing.is_empty(), "todas as %d habilidades testadas (faltando: %s)" % [all_ids.size(), missing])
@@ -153,7 +154,8 @@ func _check_data() -> void:
 				_:
 					bad.append("%s tipo inválido" % nid)
 		_check(bad.is_empty(), "%s: nós válidos %s" % [t, bad])
-		_check(actives >= 2 and actives <= 4, "%s: %d ativos (2–4)" % [t, actives])
+		# v10: +1 ativo (dash/rolamento) em alguns ramos.
+		_check(actives >= 2 and actives <= 5, "%s: %d ativos (2–5)" % [t, actives])
 		# Todos alcançáveis seguindo `requires` (sem ciclo).
 		var have := {}
 		for i in 10:

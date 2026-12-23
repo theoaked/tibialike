@@ -54,6 +54,9 @@ const PATH_REFRESH_STEPS := 4
 const REPATH_FAIL_WAIT := 0.35
 ## Mob à distância recua se o alvo chegar mais perto que isto (tiles).
 const RANGED_MIN_TILES := 4
+## v10: depois de engajar (alvo entrou no aggro_range), persegue até
+## aggro_range × CHASE_MULT antes de desistir.
+const CHASE_MULT := 2.2
 ## Colisão (CharacterBody2D) no máximo deste tamanho — cabe no tile. Só
 ## serve pra projéteis/áreas; o movimento é pela grade.
 const MAX_COLLISION := 26.0
@@ -287,7 +290,10 @@ func _think(left: float) -> void:
 		return
 	var to_target := _target.global_position - global_position
 	var distance := to_target.length()
-	if distance > aggro_range and not taunted:
+	if distance <= aggro_range:
+		_engaged = true
+	elif not taunted and (not _engaged or distance > aggro_range * CHASE_MULT):
+		_engaged = false
 		_path.clear()
 		return
 	var my := _mover.cell
@@ -327,6 +333,12 @@ func _pick_target() -> Node2D:
 			best = a
 			best_d = d
 	return best
+
+## v10: perseguindo (alvo já entrou no aggro). O leash do spawner zera.
+var _engaged := false
+
+func disengage() -> void:
+	_engaged = false
 
 func _try_attack(to_target: Vector2) -> void:
 	if _attack_cd > 0.0:

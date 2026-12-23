@@ -344,9 +344,9 @@
 	},
 	"monk_wind_step": {
 		"name": "Passo do Vento",
-		"description": "Rola até 3 tiles na direção da mira; por 1,5 s recebe 50% menos dano e anda 30% mais rápido. Não quebra a invisibilidade. Escala com Punhos.",
+		"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado); durante o rolamento não recebe dano e depois, por 1,5 s, recebe 50% menos dano e anda 30% mais rápido. Não quebra a invisibilidade. Escala com Punhos.",
 		"type": "ability",
-		"script": "res://scripts/abilities/movement.gd",
+		"script": "res://scripts/abilities/evade.gd",
 		"skill": "unarmed",
 		"skill_track": "melee",
 		"resource": "stamina",
@@ -363,7 +363,8 @@
 		"keeps_stealth": true,
 		"vfx": {
 			"cast": "wind_spark_cast"
-		}
+		},
+		"speed": 12.0
 	},
 	"monk_thunder_fists": {
 		"name": "Punhos do Trovão",
@@ -660,6 +661,116 @@
 			"chance": 0.3,
 			"dps": 5,
 			"duration": 3
+		},
+		"keeps_stealth": true
+	},
+	"warrior_roll": {
+		"name": "Rolamento de Combate",
+		"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano.",
+		"type": "ability",
+		"script": "res://scripts/abilities/evade.gd",
+		"skill": "blades",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 15,
+		"cooldown": 4.0,
+		"mode": "roll",
+		"tiles": 3,
+		"speed": 12.0,
+		"keeps_stealth": true,
+		"vfx": {
+			"cast": "dash_dust"
+		}
+	},
+	"archer_roll": {
+		"name": "Cambalhota",
+		"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano.",
+		"type": "ability",
+		"script": "res://scripts/abilities/evade.gd",
+		"skill": "archery",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 15,
+		"cooldown": 3.5,
+		"mode": "roll",
+		"tiles": 3,
+		"speed": 12.0,
+		"keeps_stealth": true,
+		"vfx": {
+			"cast": "dash_dust"
+		}
+	},
+	"assassin_roll": {
+		"name": "Rolamento Furtivo",
+		"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano. Não quebra a invisibilidade.",
+		"type": "ability",
+		"script": "res://scripts/abilities/evade.gd",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 15,
+		"cooldown": 4.0,
+		"mode": "roll",
+		"tiles": 3,
+		"speed": 12.0,
+		"keeps_stealth": true,
+		"vfx": {
+			"cast": "dash_dust"
+		}
+	},
+	"knight_dash": {
+		"name": "Arremetida",
+		"description": "Arranca 3 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Por 2 s recebe 20% menos dano.",
+		"type": "ability",
+		"script": "res://scripts/abilities/evade.gd",
+		"skill": "defense",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 15,
+		"cooldown": 5.0,
+		"mode": "dash",
+		"tiles": 3,
+		"speed": 18.0,
+		"vfx": {
+			"cast": "dash_dust"
+		},
+		"self_buff": {
+			"damage_reduction_pct": 0.2
+		},
+		"buff_duration": 2.0
+	},
+	"barbarian_dash": {
+		"name": "Arrancada Brutal",
+		"description": "Arranca 4 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas.",
+		"type": "ability",
+		"script": "res://scripts/abilities/evade.gd",
+		"skill": "heavy",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 15,
+		"cooldown": 5.0,
+		"mode": "dash",
+		"tiles": 4,
+		"speed": 18.0,
+		"vfx": {
+			"cast": "dash_dust"
+		}
+	},
+	"thief_dash": {
+		"name": "Disparada",
+		"description": "Arranca 5 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Não quebra a invisibilidade.",
+		"type": "ability",
+		"script": "res://scripts/abilities/evade.gd",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 12,
+		"cooldown": 4.0,
+		"mode": "dash",
+		"tiles": 5,
+		"speed": 18.0,
+		"vfx": {
+			"cast": "dash_dust"
 		},
 		"keeps_stealth": true
 	}

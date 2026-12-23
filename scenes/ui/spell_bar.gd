@@ -11,8 +11,6 @@ extends HBoxContainer
 ## v10: slots compactos (só ícone + tecla; nome/custo no tooltip).
 const SLOT_SIZE := Vector2(40, 40)
 const ICON_SIZE := Vector2(32, 32)
-## Botão do gamepad de cada slot (ver ações cast_N no project.godot).
-const PAD_BUTTONS := ["X", "Y", "LT", "LB", "RB"]
 const PRIMARY_BORDER := Color(0.95, 0.78, 0.35)
 const SLOT_BORDER := Color(0.55, 0.45, 0.3)
 
@@ -70,8 +68,9 @@ func _build_slots() -> void:
 	_build_primary_slot()
 	for i in _caster.loadout.size():
 		var spell_id: String = _caster.loadout[i]
-		var pad: String = (" · " + PAD_BUTTONS[i]) if i < PAD_BUTTONS.size() else ""
-		var built := _make_slot(spell_id, str(i + 1), pad)
+		var action := "cast_%d" % (i + 1)
+		var pad := InputHints.pad(action)
+		var built := _make_slot(spell_id, InputHints.key(action), (" · " + pad) if not pad.is_empty() else "")
 		var panel: PanelContainer = built[0]
 		if spell_id.is_empty():
 			panel.modulate = Color(0.4, 0.4, 0.4)
@@ -84,7 +83,7 @@ func _build_primary_slot() -> void:
 	if GameState.player_class.is_empty():
 		return
 	var spell_id := _caster.get_primary()
-	var built := _make_slot(spell_id, "", "Clique · RT")
+	var built := _make_slot(spell_id, "", InputHints.hint("attack"))
 	_primary_panel = built[0]
 	_primary_bar = built[1]
 	_primary_panel.name = "PrimarySlot"

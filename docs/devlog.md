@@ -1706,6 +1706,24 @@ Pedidos do usuário depois de testar a versão da noite:
   no canto e linha de recarga; nome, custo e tecla do controle no
   tooltip.
 
+Segunda leva (mesma manhã):
+
+- **Transformação liga/desliga**: a mesma habilidade desfaz a forma (via
+  `toggle_off` do script, chamado pelo `SpellCaster` antes da recarga e do
+  custo; só depois de 0,4 s para segurar o botão não desfazer na hora);
+  outra forma substitui a atual (`end(true)`, sem o clarão/unmorph).
+- **Dash e rolamento** (`evade.gd` + `Player.start_dash`): passos rápidos
+  na grade pelo `GridMover`, na direção do movimento; rolamento liga
+  `Stats.invulnerable` e gira o visual em volta do centro. 6 nós novos
+  (guerreiro, arqueiro, assassino: rolamento; cavaleiro, bárbaro,
+  ladrão: dash) e o Passo do Vento do monge passou para o rolamento novo.
+  Ícones recoloridos por código (0 gerações).
+- **Perseguição**: `Enemy.CHASE_MULT` 2,2 (engajado só desiste longe) e
+  `EnemySpawner.LEASH_MULT` 2.
+- **Aba Talentos**: blocos quadrados 84×80 com tecla/controle
+  (`InputHints`, lido do Input Map); a barra do HUD também usa.
+- `tools/check_v10.gd` (64 ok).
+
 ## Próximos passos
 
 0. **Decisões do usuário** (ver `docs/resumo_manha.md`): chefes fáceis
