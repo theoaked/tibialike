@@ -69,7 +69,6 @@ const AttackPickerScript := preload("res://scenes/ui/attack_picker.gd")
 const UI_SCENES := {
 	"LootPanel": "res://scenes/ui/loot_panel.tscn",
 	"PerkTreePanel": "res://scenes/ui/perk_tree.tscn",
-	"PerkLevelUpPanel": "res://scenes/ui/perk_level_up.tscn",
 }
 
 enum AimSource { MOUSE, PAD }
@@ -579,11 +578,10 @@ func _on_damaged(amount: int, source: Node) -> void:
 func _on_enemy_killed(_enemy: Node, xp_reward: int) -> void:
 	stats.add_xp(xp_reward)
 
-## Cada level dá 1 ponto de perk (PerkSystem ouve player_leveled_up) e o
-## modal de level-up (PerkLevelUpPanel) abre.
+## Cada level dá 1 ponto de perk (PerkSystem ouve player_leveled_up); o HUD
+## mostra a faixa "Nível N" e o selo de pontos (v8, sem janela modal).
 func _on_leveled_up(new_level: int) -> void:
 	EventBus.player_leveled_up.emit(new_level)
-	EventBus.toast_requested.emit("Você subiu para o level %d!" % new_level)
 
 const SKILL_NAMES := {"melee": "corpo a corpo", "magic": "magia", "ranged": "distância"}
 

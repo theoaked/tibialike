@@ -203,7 +203,8 @@ func _check_input_map() -> void:
 	var dup: Array[String] = []
 	for action in InputMap.get_actions():
 		var a := String(action)
-		if a.begins_with("ui_"):
+		# ui_* e menu_tab_* só valem com UI aberta (jogo pausado): podem repetir teclas de jogo.
+		if a.begins_with("ui_") or a.begins_with("menu_tab_"):
 			continue
 		for e in InputMap.action_get_events(action):
 			var key := ""
