@@ -153,8 +153,8 @@ func equip_stats(item_id: String) -> Dictionary:
 	}
 
 ## Descrição completa em BBCode (RichTextLabel): nome na cor da raridade,
-## tipo/slot, stats, classes permitidas (vermelho se não for a classe
-## `class_id`, padrão = classe do player), efeito de uso, valor de venda e
+## tipo/slot, stats, a skill que escala o item (v9: sem trava de classe;
+## `class_id` ficou só por compatibilidade), efeito de uso, valor de venda e
 ## a descrição/lore. `sell_ratio` = fração do valor que a loja paga.
 func describe(item_id: String, class_id: String = "", sell_ratio: float = 0.5) -> String:
 	if not _items.has(item_id):

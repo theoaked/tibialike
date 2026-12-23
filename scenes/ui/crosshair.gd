@@ -40,8 +40,8 @@ func _target_position() -> Vector2:
 	# v8: mira travada — a crosshair fica em cima do alvo (e muda de cor).
 	_locked = false
 	if player and player.has_method("get_locked_target"):
-		var locked: Node2D = player.get_locked_target()
-		if locked:
+		var locked: Variant = player.get_locked_target()
+		if is_instance_valid(locked) and locked is Node2D:
 			_locked = true
 			return locked.get_global_transform_with_canvas().origin + Vector2(0, -6)
 	if player and player.has_method("is_aiming_with_mouse") and not player.is_aiming_with_mouse():

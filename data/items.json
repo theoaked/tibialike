@@ -174,7 +174,7 @@
 	},
 	"leather_armor": {
 		"name": "Armadura de Couro",
-		"description": "Proteção básica que qualquer classe pode vestir.",
+		"description": "Proteção básica que qualquer aventureiro pode vestir.",
 		"type": "armor",
 		"value": 40,
 		"stack": false,
@@ -206,7 +206,7 @@
 	},
 	"leather_cap": {
 		"name": "Gorro de Couro",
-		"description": "Melhor que nada. Qualquer classe pode usar.",
+		"description": "Melhor que nada. Qualquer um pode usar.",
 		"type": "helmet",
 		"value": 15,
 		"stack": false,
@@ -549,7 +549,7 @@
 	},
 	"legend_crater_heart": {
 		"name": "Couraça do Coração da Cratera",
-		"description": "Placas de rocha derretida ainda incandescentes por dentro. Qualquer classe pode vestir — se aguentar o calor.",
+		"description": "Placas de rocha derretida ainda incandescentes por dentro. Qualquer um pode vestir — se aguentar o calor.",
 		"lore": "Arrancada do centro da cratera, onde o chão ainda pulsa como um coração.",
 		"type": "armor",
 		"rarity": "legendary",

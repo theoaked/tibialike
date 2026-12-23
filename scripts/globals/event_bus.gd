@@ -28,10 +28,9 @@ signal quest_progress(quest_id: String, current: int, total: int)
 signal quest_completable(quest_id: String)
 signal quest_completed(quest_id: String)
 
-# Magias / skill-up. SpellCaster emite spell_cast quando consegue lançar.
-# Stats emite skill_changed quando uma trilha (melee/magic/ranged) sobe.
+# Magias. SpellCaster emite spell_cast quando consegue lançar. (v9: o antigo
+# skill_changed saiu — skills mudam por pontos, ver Stats.skills_changed.)
 signal spell_cast(spell_id: String, caster: Node)
-signal skill_changed(track: String, level: int)
 
 # Save/load. Main emite após gravar/carregar com sucesso. HUD escuta pra
 # mostrar toast ("Jogo salvo!").
