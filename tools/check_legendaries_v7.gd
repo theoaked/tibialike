@@ -81,6 +81,10 @@ func _power(eq: Dictionary) -> int:
 	return int(eq.get("defense", 0)) + int(eq.get("magic_power", 0))
 
 func _kind(eq: Dictionary) -> String:
+	# v11: mão oposta compara dentro do tipo (escudo pesado e foco têm faixas
+	# próprias — o Escudo Bastião defende mais que a Égide, mas é pesado).
+	if String(eq.get("slot", "")) == "shield":
+		return String(eq.get("weapon_type", "shield"))
 	if String(eq.get("slot", "")) != "weapon":
 		return String(eq.get("slot", ""))
 	if eq.get("ranged", false):
@@ -235,6 +239,10 @@ func _check_combat(ids: Array) -> void:
 		var element := String(el["element"])
 		# passivos no Stats
 		var mods: Dictionary = IE.passive_mods_of(effects)
+		# v11: o peso do tipo (espada longa/machado de batalha) entra no mesmo canal.
+		var tm: Dictionary = WeaponTypes.item_mods(id)
+		for k in tm:
+			mods[k] = float(mods.get(k, 0.0)) + float(tm[k])
 		var mods_ok := true
 		for k in mods:
 			mods_ok = mods_ok and is_equal_approx(pst.get_equip_modifiers().get(k, 0.0), float(mods[k]))

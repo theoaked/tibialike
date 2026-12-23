@@ -29,7 +29,8 @@ extends Node
 ## a habilidade escala por essa skill.
 ##
 ## Magias: as conhecidas = magias da base (`known_spells` do
-## classes.json/adventurer) + magias dos perks ativos comprados. A barra (SpellCaster.loadout, 5 slots) é um subconjunto delas;
+## classes.json/adventurer) + magias dos perks ativos comprados + (v11) as
+## dos focos mágicos equipados (`grants_spells`). A barra (SpellCaster.loadout, 5 slots) é um subconjunto delas;
 ## se a barra está cheia ao comprar um perk ativo, `spell_needs_slot` pede
 ## pra UI (PerkTree) escolher o slot a substituir.
 ##
@@ -225,6 +226,8 @@ func _grant_spell(spell_id: String) -> void:
 	spell_needs_slot.emit(spell_id)
 
 ## Magias que o player conhece: as da base (todo personagem) + perks ativos.
+## v11: + as dos focos equipados (`equip.grants_spells`) enquanto estiverem
+## equipados (Equipment.granted_spells).
 func known_spells() -> Array[String]:
 	var out: Array[String] = []
 	for id in PlayerClassDB.base_known_spells():
@@ -235,6 +238,12 @@ func known_spells() -> Array[String]:
 		if String(p.get("type", "")) == "active" and int(ranks[perk_id]) > 0:
 			var sid := String(p.get("spell", ""))
 			if not sid.is_empty() and not out.has(sid):
+				out.append(sid)
+	var p := _player()
+	var eq := p.get_node_or_null("Equipment") as Equipment if p else null
+	if eq:
+		for sid in eq.granted_spells():
+			if not out.has(sid):
 				out.append(sid)
 	return out
 

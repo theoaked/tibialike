@@ -11,7 +11,13 @@
 				{ "item_id": "small_mana_potion", "weight": 5 },
 				{ "item_id": "stamina_potion", "weight": 3 },
 				{ "item_id": "leather_cap", "weight": 1, "rare": true },
-				{ "item_id": "wooden_shield", "weight": 1, "rare": true }
+				{ "item_id": "wooden_shield", "weight": 1, "rare": true },
+				{ "item_id": "rusty_dagger", "weight": 1, "rare": true },
+				{ "item_id": "hunting_spear", "weight": 0.7, "rare": true },
+				{ "item_id": "hatchet", "weight": 0.7, "rare": true },
+				{ "item_id": "war_maul", "weight": 0.5, "rare": true },
+				{ "item_id": "apprentice_wand", "weight": 0.7, "rare": true },
+				{ "item_id": "apprentice_tome", "weight": 0.5, "rare": true }
 			]
 		},
 		"2": {
@@ -26,7 +32,14 @@
 				{ "item_id": "mana_potion", "weight": 2 },
 				{ "item_id": "iron_helmet", "weight": 1, "rare": true },
 				{ "item_id": "iron_shield", "weight": 1, "rare": true },
-				{ "item_id": "iron_sword", "weight": 1, "rare": true }
+				{ "item_id": "iron_sword", "weight": 1, "rare": true },
+				{ "item_id": "iron_dagger", "weight": 1, "rare": true },
+				{ "item_id": "iron_spear", "weight": 0.7, "rare": true },
+				{ "item_id": "bearded_axe", "weight": 0.7, "rare": true },
+				{ "item_id": "ember_wand", "weight": 0.6, "rare": true },
+				{ "item_id": "frost_orb", "weight": 0.4, "rare": true },
+				{ "item_id": "ember_stone", "weight": 0.4, "rare": true },
+				{ "item_id": "ashigaru_katana", "weight": 0.15, "rare": true }
 			]
 		},
 		"3": {
@@ -43,7 +56,12 @@
 				{ "item_id": "wizard_hat", "weight": 1, "rare": true },
 				{ "item_id": "crypt_blade", "weight": 0.5, "rare": true },
 				{ "item_id": "bone_staff", "weight": 0.5, "rare": true },
-				{ "item_id": "bone_bow", "weight": 0.5, "rare": true }
+				{ "item_id": "bone_bow", "weight": 0.5, "rare": true },
+				{ "item_id": "knight_longsword", "weight": 0.5, "rare": true },
+				{ "item_id": "iron_warhammer", "weight": 0.5, "rare": true },
+				{ "item_id": "tower_shield", "weight": 0.5, "rare": true },
+				{ "item_id": "shadow_fang", "weight": 0.4, "rare": true },
+				{ "item_id": "ashigaru_katana", "weight": 0.2, "rare": true }
 			]
 		},
 		"4": {
@@ -60,7 +78,14 @@
 				{ "item_id": "elven_bow", "weight": 1, "rare": true },
 				{ "item_id": "obsidian_plate", "weight": 0.3, "rare": true },
 				{ "item_id": "shadow_robe", "weight": 0.3, "rare": true },
-				{ "item_id": "ranger_mail", "weight": 0.3, "rare": true }
+				{ "item_id": "ranger_mail", "weight": 0.3, "rare": true },
+				{ "item_id": "dragoon_spear", "weight": 0.5, "rare": true },
+				{ "item_id": "runic_axe", "weight": 0.5, "rare": true },
+				{ "item_id": "void_wand", "weight": 0.5, "rare": true },
+				{ "item_id": "necro_tome", "weight": 0.3, "rare": true },
+				{ "item_id": "sun_relic", "weight": 0.3, "rare": true },
+				{ "item_id": "bastion_shield", "weight": 0.3, "rare": true },
+				{ "item_id": "moonlit_katana", "weight": 0.08, "rare": true }
 			]
 		},
 		"5": {
@@ -79,7 +104,13 @@
 				{ "item_id": "hunter_longbow", "weight": 1, "rare": true },
 				{ "item_id": "obsidian_plate", "weight": 1, "rare": true },
 				{ "item_id": "shadow_robe", "weight": 1, "rare": true },
-				{ "item_id": "ranger_mail", "weight": 1, "rare": true }
+				{ "item_id": "ranger_mail", "weight": 1, "rare": true },
+				{ "item_id": "thunder_hammer", "weight": 0.8, "rare": true },
+				{ "item_id": "bastion_shield", "weight": 0.8, "rare": true },
+				{ "item_id": "necro_tome", "weight": 0.8, "rare": true },
+				{ "item_id": "sun_relic", "weight": 0.8, "rare": true },
+				{ "item_id": "shadow_fang", "weight": 0.6, "rare": true },
+				{ "item_id": "moonlit_katana", "weight": 0.15, "rare": true }
 			]
 		}
 	},

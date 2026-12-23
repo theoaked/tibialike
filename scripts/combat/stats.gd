@@ -102,6 +102,7 @@ const TRACK_DEFAULT_SKILL := {"melee": "blades", "ranged": "archery", "magic": "
 ## inofensivos, mas nunca deixa o player imortal.
 const DEFENSE_REDUCTION_PER_POINT := 0.5
 ## Multiplicador do acerto crítico (chance vem do modificador `crit_chance`).
+## v11: o tipo da arma pode trocar no golpe (`crit_mult` em weapon_types.json).
 const CRIT_MULTIPLIER := 1.5
 ## Teto da redução de custo (`cost_reduction_pct`) — nunca de graça.
 const MAX_COST_REDUCTION := 0.6
@@ -408,7 +409,10 @@ func xp_to_next_level() -> int:
 ## entra (×1) — quem chama multiplica por skill_mult (habilidades T1/T2).
 ## Também aceita Array de skills (usa a mais alta — ataques básicos).
 ## `allow_crit = false` dá o valor sem sortear crítico (UI/testes).
-func compute_damage(base: int, track: String, allow_crit: bool = true, skill_id: Variant = "") -> int:
+## v11 — crítico por arma (golpe corpo a corpo): `crit_bonus` soma à chance
+## e `crit_mult` > 0 troca o multiplicador (katana ×2,25); 0 = CRIT_MULTIPLIER.
+func compute_damage(base: int, track: String, allow_crit: bool = true, skill_id: Variant = "",
+		crit_bonus: float = 0.0, crit_mult: float = 0.0) -> int:
 	var trk := track
 	if SKILL_INFO.has(track):
 		trk = String(SKILL_INFO[track]["track"])
@@ -423,9 +427,9 @@ func compute_damage(base: int, track: String, allow_crit: bool = true, skill_id:
 		mult += (skill_mult(sk) - 1.0) + get_mod(sk + "_damage_pct")
 	var dmg := float(base) * maxf(0.0, mult)
 	last_hit_crit = false
-	var crit := get_mod("crit_chance")
+	var crit := get_mod("crit_chance") + crit_bonus
 	if allow_crit and crit > 0.0 and randf() < crit:
-		dmg *= CRIT_MULTIPLIER
+		dmg *= crit_mult if crit_mult > 0.0 else CRIT_MULTIPLIER
 		last_hit_crit = true
 	return int(round(dmg))
 

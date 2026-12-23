@@ -97,7 +97,7 @@ const COLOR_MUTED := "#6e5638"
 const COLOR_EFFECT := "#1f4f9a"
 const TYPE_NAMES := {
 	"weapon": "Arma", "armor": "Armadura", "helmet": "Elmo", "shield": "Escudo",
-	"potion": "Poção", "misc": "Material", "quest": "Item de missão", "currency": "Moeda",
+	"focus": "Foco mágico", "potion": "Poção", "misc": "Material", "quest": "Item de missão", "currency": "Moeda",
 }
 ## Raridade (tier) → [nome, cor]. Sem campo `tier` no items.json, o tier
 ## sai do `value` (ver `tier()`).
@@ -167,7 +167,11 @@ func describe(item_id: String, class_id: String = "", sell_ratio: float = 0.5) -
 	var type := String(item.get("type", "misc"))
 	var kind := String(TYPE_NAMES.get(type, type.capitalize()))
 	var eq := get_equip(item_id)
-	if type == "weapon" and not eq.is_empty():
+	# v11: arma / mão oposta mostram o tipo (Espada, Faca, Escudo pesado...).
+	var wt_name := WeaponTypes.type_name(item_id) if not eq.is_empty() else ""
+	if not wt_name.is_empty():
+		kind = wt_name
+	elif type == "weapon" and not eq.is_empty():
 		if eq.get("ranged", false):
 			kind = "Arma à distância"
 		elif int(eq.get("magic_power", 0)) > int(eq.get("attack", 0)):
@@ -193,6 +197,8 @@ func describe(item_id: String, class_id: String = "", sell_ratio: float = 0.5) -
 		var sk := Equipment.item_skill(item_id)
 		if Stats.SKILL_INFO.has(sk):
 			lines.append("Escala com: [b]%s[/b]" % String(Stats.SKILL_INFO[sk]["name"]))
+		for line: String in weapon_type_lines(item_id):
+			lines.append(line)
 	for line: String in ItemEffects.describe_lines(get_effects(item_id)):
 		lines.append(line)
 	if is_legendary(item_id):
@@ -211,6 +217,87 @@ func describe(item_id: String, class_id: String = "", sell_ratio: float = 0.5) -
 	if not lore.is_empty():
 		lines.append("[i][color=%s]“%s”[/color][/i]" % [COLOR_MUTED, _esc(lore)])
 	return "\n".join(lines)
+
+## v11 — linhas do tipo da arma/mão oposta (tooltip): mãos, velocidade do
+## golpe, dano por golpe, crítico, alcance, atordoar, peso, bloqueio e as
+## habilidades do foco. Vazio se o item não tem tipo.
+func weapon_type_lines(item_id: String) -> Array[String]:
+	var out: Array[String] = []
+	var type_id := WeaponTypes.of_item(item_id)
+	if type_id.is_empty():
+		return out
+	var t := WeaponTypes.get_type(type_id)
+	var hands_txt := ""
+	if String(t.get("slot", "")) == "shield":
+		hands_txt = "mão oposta"
+	elif WeaponTypes.is_two_handed(item_id):
+		hands_txt = "2 mãos"
+	else:
+		hands_txt = "1 mão"
+	if WeaponTypes.can_offhand(item_id):
+		hands_txt += " · também na mão oposta (com outra faca: golpes alternados, recarga ×%s)" % _num(WeaponTypes.dual_wield_mult())
+	out.append("Tipo: [b]%s[/b] · %s" % [String(t.get("name", type_id)), hands_txt])
+	if WeaponTypes.is_melee(item_id):
+		var cd := WeaponTypes.cooldown(item_id)
+		out.append("Velocidade do golpe: [b]%s[/b] (%s s · %s golpes/s)" % [speed_name(cd), _num(cd), _num(1.0 / cd)])
+		var atk := int(get_equip(item_id).get("attack", 0))
+		var base := int(PlayerClassDB.base_def().get("melee_damage", MELEE_BASE))
+		out.append("Dano por golpe: [b]~%d[/b] (sem skill)" % int(round((base + atk) * WeaponTypes.hit_mult(item_id))))
+		var crit := float(t.get("crit_chance", 0.0))
+		if crit > 0.0:
+			var mult := float(t.get("crit_mult", 0.0))
+			out.append("[color=%s]Crítico do golpe +%s%s[/color]" % [COLOR_EFFECT, _pct(crit),
+				(" (dano ×%s)" % _num(mult)) if mult > 0.0 else ""])
+		if int(t.get("reach", 0)) >= 2:
+			out.append("[color=%s]Alcance: %d tiles em linha à frente[/color]" % [COLOR_EFFECT, int(t["reach"])])
+		if float(t.get("stun_chance", 0.0)) > 0.0:
+			out.append("[color=%s]%s de chance de atordoar (%s s)[/color]" % [COLOR_EFFECT, _pct(t["stun_chance"]), _num(t.get("stun_time", 0.0))])
+	elif String(t.get("slot", "")) == "weapon":
+		out.append("[color=%s]Não golpeia: o ataque básico corpo a corpo vira soco.[/color]" % COLOR_MUTED)
+	var cdm := float(t.get("cooldown_mult", 1.0))
+	if cdm > 1.0:
+		out.append("[color=%s]Golpes %s mais lentos[/color]" % [COLOR_BAD, _pct(cdm - 1.0)])
+	var mods := WeaponTypes.item_mods(item_id)
+	var ms := float(mods.get("move_speed_pct", 0.0))
+	if ms < 0.0:
+		out.append("[color=%s]Pesado: você anda %s mais devagar[/color]" % [COLOR_BAD, _pct(-ms)])
+	elif ms > 0.0:
+		out.append("[color=%s]Você anda %s mais rápido[/color]" % [COLOR_GOOD, _pct(ms)])
+	var dr := float(mods.get("damage_reduction_pct", 0.0))
+	if dr > 0.0:
+		out.append("[color=%s]Bloqueia %s do dano recebido[/color]" % [COLOR_GOOD, _pct(dr)])
+	var spells := WeaponTypes.granted_spells(item_id)
+	if not spells.is_empty():
+		var names: Array[String] = []
+		for sid in spells:
+			names.append(String(SpellDB.get_spell(sid).get("name", sid)) if SpellDB.has_spell(sid) else sid)
+		out.append("[color=%s]Habilidades (enquanto equipado): [b]%s[/b][/color]" % [COLOR_EFFECT, ", ".join(names)])
+	return out
+
+## Golpe base do player (fallback; o valor real é o `melee_damage` da base
+## `adventurer` em classes.json) usado na estimativa do tooltip.
+const MELEE_BASE := 16
+
+## Nome da velocidade pela recarga do golpe.
+static func speed_name(cooldown: float) -> String:
+	if cooldown <= 0.42:
+		return "muito rápida"
+	if cooldown <= 0.58:
+		return "rápida"
+	if cooldown <= 0.72:
+		return "média"
+	if cooldown <= 0.9:
+		return "lenta"
+	return "muito lenta"
+
+static func _num(v) -> String:
+	var f := float(v)
+	if is_equal_approx(f, round(f)):
+		return str(int(round(f)))
+	return ("%.2f" % f).rstrip("0").replace(".", ",")
+
+static func _pct(v) -> String:
+	return "%d%%" % int(round(float(v) * 100.0))
 
 ## "restaura 25 HP e 20 de mana".
 func describe_use_effect(effect: Dictionary) -> String:

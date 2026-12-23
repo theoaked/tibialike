@@ -137,8 +137,16 @@ static func passive_mods_of(effects: Array) -> Dictionary:
 					mods["crit_chance"] = float(mods.get("crit_chance", 0.0)) + float(e.get("chance", 0.0))
 	return mods
 
+## v11: soma também os `mods` dos tipos equipados (peso da arma/escudo
+## pesado = `move_speed_pct` negativo, bloqueio) — Equipment.type_mods.
 static func passive_mods(holder: Node) -> Dictionary:
-	return passive_mods_of(equipped_effects(holder))
+	var mods := passive_mods_of(equipped_effects(holder))
+	var eq := holder.get_node_or_null("Equipment") as Equipment if holder != null and is_instance_valid(holder) else null
+	if eq:
+		var tm := eq.type_mods()
+		for k in tm:
+			mods[k] = float(mods.get(k, 0.0)) + float(tm[k])
+	return mods
 
 # --- Combate -----------------------------------------------------------------------
 
