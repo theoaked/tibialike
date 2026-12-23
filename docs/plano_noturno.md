@@ -16,7 +16,7 @@ Fila (fazer em ordem; marcar aqui ao concluir cada item):
    invisibilidade, encantamentos, mais variedade): coordenador faz antes o
    carregamento de `data/perks/*.json` e `data/spells/*.json`; agentes S,
    T1, T2, U; depois QA (balanceamento) + docs.
-3. [ ] **v7 parte 4 — dungeons por bioma**: abrir as 11 entradas "Em breve"
+3. [x] (mesclada 9e30d2a; falta docs) **v7 parte 4 — dungeons por bioma**: abrir as 11 entradas "Em breve"
    com dungeons geradas (gerador de dungeons atual), chefes por bioma e
    loot forte; cataclismo com o melhor loot.
 4. [ ] **v7 parte 5 — vida nas cidades**: NPCs (recolor de sheets

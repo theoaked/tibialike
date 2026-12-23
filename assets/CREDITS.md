@@ -68,6 +68,11 @@ O visual do jogo vem de:
   saíram **por código**, sem gerar nada (`tools/build_mobs_v7_n1_icons.py`):
   mapa de gradiente/pintura sobre os ícones PixelLab da v5 (presa de orc,
   osso, couro de troll); a bolsa é desenhada do zero (CC0). Mesmos termos de serviço do PixelLab.
+- **Chefes das dungeons (v7 parte 4)**: 10 chefes são sheets de mobs PixelLab
+  existentes editadas por código (`tools/build_bosses_v7.py`: recolor,
+  ampliação nearest e contorno); o **Wyrm Branco** é arte própria gerada com
+  **PixelLab** (personagem `78e615dc-d37d-4eb5-bec4-a690c10b9aaf`, 13
+  gerações). Mesmos termos de serviço do PixelLab.
 - **Tiles do mapa (v6)**: arte própria gerada com **PixelLab** na mesma
   conta, em 2026-12-22 — `tiles/world_tiles.png`, montado por
   `tools/build_tiles_v6.py` a partir de `tiles/src_v6/`. Ver a seção
