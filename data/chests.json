@@ -7,9 +7,9 @@
 			{ "item_id": "mana_potion", "count": 2 }
 		],
 		"by_class": {
-			"knight": [{ "item_id": "crypt_blade", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }],
-			"mage": [{ "item_id": "bone_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }],
-			"paladin": [{ "item_id": "bone_bow", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }]
+			"knight": [{ "item_id": "crypt_blade", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_warhammer", "count": 1 }],
+			"mage": [{ "item_id": "bone_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }, { "item_id": "frost_orb", "count": 1 }],
+			"paladin": [{ "item_id": "bone_bow", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_spear", "count": 1 }]
 		}
 	},
 	"cave_reward": {
@@ -21,9 +21,9 @@
 			{ "item_id": "dark_essence", "count": 2 }
 		],
 		"by_class": {
-			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }],
-			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }],
-			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }]
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "thunder_hammer", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "necro_tome", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }, { "item_id": "dragoon_spear", "count": 1 }]
 		}
 	},
 	"dg_raizes_reward": {
@@ -31,9 +31,9 @@
 		"gold": 400,
 		"items": [{ "item_id": "health_potion", "count": 3 }, { "item_id": "mana_potion", "count": 2 }],
 		"by_class": {
-			"knight": [{ "item_id": "crypt_blade", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }],
-			"mage": [{ "item_id": "bone_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }],
-			"paladin": [{ "item_id": "bone_bow", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }]
+			"knight": [{ "item_id": "crypt_blade", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "bearded_axe", "count": 1 }],
+			"mage": [{ "item_id": "bone_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }, { "item_id": "ember_wand", "count": 1 }],
+			"paladin": [{ "item_id": "bone_bow", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_dagger", "count": 1 }]
 		}
 	},
 	"dg_mina_reward": {
@@ -41,9 +41,9 @@
 		"gold": 600,
 		"items": [{ "item_id": "health_potion", "count": 3 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "stamina_potion", "count": 2 }],
 		"by_class": {
-			"knight": [{ "item_id": "battle_axe", "count": 1 }, { "item_id": "chain_mail", "count": 1 }],
-			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "mage_robe", "count": 1 }],
-			"paladin": [{ "item_id": "elven_bow", "count": 1 }, { "item_id": "chain_mail", "count": 1 }]
+			"knight": [{ "item_id": "battle_axe", "count": 1 }, { "item_id": "chain_mail", "count": 1 }, { "item_id": "iron_warhammer", "count": 1 }],
+			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "mage_robe", "count": 1 }, { "item_id": "ember_stone", "count": 1 }],
+			"paladin": [{ "item_id": "elven_bow", "count": 1 }, { "item_id": "chain_mail", "count": 1 }, { "item_id": "iron_spear", "count": 1 }]
 		}
 	},
 	"dg_catacumbas_reward": {
@@ -51,9 +51,9 @@
 		"gold": 900,
 		"items": [{ "item_id": "health_potion", "count": 4 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "dark_essence", "count": 1 }],
 		"by_class": {
-			"knight": [{ "item_id": "battle_axe", "count": 1 }, { "item_id": "plate_armor", "count": 1 }],
-			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }],
-			"paladin": [{ "item_id": "elven_bow", "count": 1 }, { "item_id": "chain_mail", "count": 1 }]
+			"knight": [{ "item_id": "battle_axe", "count": 1 }, { "item_id": "plate_armor", "count": 1 }, { "item_id": "knight_longsword", "count": 1 }],
+			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }, { "item_id": "frost_orb", "count": 1 }],
+			"paladin": [{ "item_id": "elven_bow", "count": 1 }, { "item_id": "chain_mail", "count": 1 }, { "item_id": "shadow_fang", "count": 1 }]
 		}
 	},
 	"dg_forte_reward": {
@@ -61,9 +61,9 @@
 		"gold": 1300,
 		"items": [{ "item_id": "health_potion", "count": 4 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "stolen_pouch", "count": 3 }],
 		"by_class": {
-			"knight": [{ "item_id": "plate_armor", "count": 1 }, { "item_id": "iron_shield", "count": 1 }],
-			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "mage_robe", "count": 1 }],
-			"paladin": [{ "item_id": "elven_bow", "count": 1 }, { "item_id": "iron_shield", "count": 1 }]
+			"knight": [{ "item_id": "plate_armor", "count": 1 }, { "item_id": "iron_shield", "count": 1 }, { "item_id": "tower_shield", "count": 1 }],
+			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "mage_robe", "count": 1 }, { "item_id": "ember_wand", "count": 1 }],
+			"paladin": [{ "item_id": "elven_bow", "count": 1 }, { "item_id": "iron_shield", "count": 1 }, { "item_id": "iron_dagger", "count": 1 }]
 		}
 	},
 	"dg_farol_reward": {
@@ -71,9 +71,9 @@
 		"gold": 1500,
 		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 4 }],
 		"by_class": {
-			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }],
-			"mage": [{ "item_id": "necro_staff", "count": 1 }],
-			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }]
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "ashigaru_katana", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "void_wand", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "dragoon_spear", "count": 1 }]
 		}
 	},
 	"dg_tumba_reward": {
@@ -81,9 +81,9 @@
 		"gold": 2200,
 		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 5 }, { "item_id": "mummy_wrappings", "count": 3 }],
 		"by_class": {
-			"knight": [{ "item_id": "obsidian_plate", "count": 1 }],
-			"mage": [{ "item_id": "shadow_robe", "count": 1 }],
-			"paladin": [{ "item_id": "ranger_mail", "count": 1 }]
+			"knight": [{ "item_id": "obsidian_plate", "count": 1 }, { "item_id": "runic_axe", "count": 1 }],
+			"mage": [{ "item_id": "shadow_robe", "count": 1 }, { "item_id": "sun_relic", "count": 1 }],
+			"paladin": [{ "item_id": "ranger_mail", "count": 1 }, { "item_id": "shadow_fang", "count": 1 }]
 		}
 	},
 	"dg_ninho_reward": {
@@ -91,9 +91,9 @@
 		"gold": 2000,
 		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 5 }, { "item_id": "scorpion_stinger", "count": 3 }],
 		"by_class": {
-			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }],
-			"mage": [{ "item_id": "necro_staff", "count": 1 }],
-			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }]
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "bastion_shield", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "necro_tome", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "dragoon_spear", "count": 1 }]
 		}
 	},
 	"dg_cripta_gelo_reward": {
@@ -101,9 +101,9 @@
 		"gold": 3200,
 		"items": [{ "item_id": "health_potion", "count": 6 }, { "item_id": "mana_potion", "count": 6 }, { "item_id": "frost_essence", "count": 2 }],
 		"by_class": {
-			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }],
-			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }],
-			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }]
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "thunder_hammer", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "void_wand", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }, { "item_id": "runic_axe", "count": 1 }]
 		}
 	},
 	"dg_wyrm_reward": {
@@ -111,9 +111,9 @@
 		"gold": 3600,
 		"items": [{ "item_id": "health_potion", "count": 6 }, { "item_id": "mana_potion", "count": 6 }, { "item_id": "yeti_fur", "count": 3 }],
 		"by_class": {
-			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }],
-			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }],
-			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }]
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "moonlit_katana", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "necro_tome", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }, { "item_id": "shadow_fang", "count": 1 }]
 		}
 	},
 	"dg_coracao_reward": {
@@ -121,9 +121,9 @@
 		"gold": 8000,
 		"items": [{ "item_id": "health_potion", "count": 10 }, { "item_id": "mana_potion", "count": 10 }, { "item_id": "dark_essence", "count": 5 }, { "item_id": "magma_core", "count": 3 }],
 		"by_class": {
-			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_shield", "count": 1 }],
-			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }],
-			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }]
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_shield", "count": 1 }, { "item_id": "bastion_shield", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }, { "item_id": "sun_relic", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "thunder_hammer", "count": 1 }]
 		}
 	},
 	"dg_abismo_reward": {
@@ -131,9 +131,9 @@
 		"gold": 7500,
 		"items": [{ "item_id": "health_potion", "count": 10 }, { "item_id": "mana_potion", "count": 10 }, { "item_id": "dark_essence", "count": 5 }, { "item_id": "void_tendril", "count": 3 }],
 		"by_class": {
-			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_shield", "count": 1 }],
-			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }],
-			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }]
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_shield", "count": 1 }, { "item_id": "moonlit_katana", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }, { "item_id": "void_wand", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "moonlit_katana", "count": 1 }]
 		}
 	}
 }

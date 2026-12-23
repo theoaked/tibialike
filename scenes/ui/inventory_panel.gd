@@ -8,7 +8,8 @@ extends CanvasLayer
 ##    (Tudo, Equipáveis, Consumíveis, Materiais, Missão).
 ##  - **Equipamento**: o boneco do player (CharacterVisual com a aparência e
 ##    o equipamento atuais) com os slots em volta — elmo em cima, arma à
-##    esquerda, escudo à direita, armadura embaixo — e o bônus total.
+##    esquerda, mão oposta (escudo, foco ou faca) à direita, armadura
+##    embaixo — e o bônus total.
 ##  - **Detalhes** (ItemDetails: descrição + comparação com o equipado) e os
 ##    botões de ação do item selecionado: Usar/Equipar/Desequipar e Soltar.
 ##
@@ -20,6 +21,10 @@ extends CanvasLayer
 ##    principal; botões "Usar/Equipar" e "Soltar" ao lado dos detalhes.
 ##  - Soltar: o item vai para um tile livre ao lado do player (some ao
 ##    trocar de mapa, como qualquer item no chão). Itens de missão não saem.
+##  - v11 — Mão oposta: faca selecionada na mochila ganha o botão "Mão
+##    oposta" (atalho R no teclado / R3 no controle) que a equipa na mão
+##    oposta (dual wield, precisa de faca na mão principal). Equipar
+##    normal (A/Enter/duplo clique) põe na mão principal.
 ##
 ## Embutido no menu: o conteúdo (`get_tab_content`) é movido para a página
 ## da aba; este CanvasLayer fica escondido e `open()/close()/is_open()`
@@ -78,6 +83,7 @@ var _equip_stats_label: Label
 var _gold_label: Label
 var _sel_label: Label
 var _use_btn: Button
+var _offhand_btn: Button
 var _drop_btn: Button
 var _doll_anchor: Node2D
 var _doll: CharacterVisual
@@ -146,10 +152,14 @@ func tab_input(event: InputEvent) -> bool:
 			JOY_BUTTON_Y:
 				cycle_sort()
 				return true
+			JOY_BUTTON_RIGHT_STICK:
+				return equip_selected_offhand()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if (event as InputEventKey).physical_keycode == KEY_DELETE:
 			drop_selected()
 			return true
+		if (event as InputEventKey).physical_keycode == KEY_R:
+			return equip_selected_offhand()
 	return false
 
 # --- Abrir / fechar (compat) -------------------------------------------------
@@ -345,6 +355,14 @@ func _build() -> void:
 	_use_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_use_btn.pressed.connect(use_selected)
 	actions.add_child(_use_btn)
+	_offhand_btn = Button.new()
+	_offhand_btn.name = "Offhand"
+	_offhand_btn.text = "Mão oposta"
+	_offhand_btn.tooltip_text = "Equipar esta faca na mão oposta (R / R3)"
+	_offhand_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_offhand_btn.pressed.connect(equip_selected_offhand)
+	_offhand_btn.visible = false
+	actions.add_child(_offhand_btn)
 	_drop_btn = Button.new()
 	_drop_btn.name = "Drop"
 	_drop_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -353,7 +371,7 @@ func _build() -> void:
 	var hint := Label.new()
 	hint.theme_type_variation = &"MutedLabel"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.text = "A / Enter / duplo clique: usar ou equipar · X / Delete: soltar · Y: ordenar"
+	hint.text = "A / Enter / duplo clique: usar ou equipar · R / R3: faca na mão oposta · X / Delete: soltar · Y: ordenar"
 	right.add_child(hint)
 	_refresh_actions()
 
@@ -613,6 +631,11 @@ static func item_summary(item_id: String) -> Dictionary:
 	if ItemDB.is_equipable(item_id):
 		var eq := ItemDB.get_equip(item_id)
 		var parts: Array[String] = [String(Equipment.SLOT_NAMES.get(String(eq.get("slot", "")), "Equipável"))]
+		# v11: arma/mão oposta mostram o tipo e as mãos ("Faca · 1 mão").
+		var wt := WeaponTypes.type_name(item_id)
+		if not wt.is_empty():
+			var hands := "mão oposta" if String(eq.get("slot", "")) == "shield" else ("2 mãos" if WeaponTypes.is_two_handed(item_id) else "1 mão")
+			parts = [wt, hands]
 		var st := ItemDB.equip_stats(item_id)
 		for k: String in st:
 			if int(st[k]) != 0:
@@ -761,6 +784,7 @@ func _refresh_actions() -> void:
 		return
 	var id := selected_item()
 	var kind := String(_selected.get("kind", ""))
+	_refresh_offhand_btn(id, kind)
 	if id.is_empty():
 		_sel_label.text = "Nenhum item selecionado."
 		_use_btn.text = "Usar"
@@ -788,6 +812,30 @@ func _refresh_actions() -> void:
 	var is_quest := String(item.get("type", "")) == "quest"
 	_drop_btn.disabled = is_quest
 	_drop_btn.text = "Confirmar: soltar?" if _drop_armed == String(_selected["key"]) else ("Soltar" if not is_quest else "Item de missão")
+
+## v11: botão "Mão oposta" só aparece para faca na mochila; desabilitado
+## (com o motivo no tooltip) se a mão principal não tem faca.
+func _refresh_offhand_btn(id: String, kind: String) -> void:
+	if _offhand_btn == null:
+		return
+	var show := kind == "bag" and not id.is_empty() and WeaponTypes.can_offhand(id)
+	_offhand_btn.visible = show
+	if not show:
+		return
+	var reason := equipment.offhand_block_reason(id) if equipment else "Sem equipamento."
+	_offhand_btn.disabled = not reason.is_empty()
+	_offhand_btn.tooltip_text = reason if not reason.is_empty() else "Equipar esta faca na mão oposta (R / R3)"
+
+## Equipa a faca selecionada na mochila na mão oposta (dual wield). false
+## se a seleção não é uma faca da mochila (o atalho segue adiante).
+func equip_selected_offhand() -> bool:
+	if String(_selected.get("kind", "")) != "bag" or equipment == null:
+		return false
+	var id := selected_item()
+	if id.is_empty() or not WeaponTypes.can_offhand(id):
+		return false
+	equipment.equip_offhand_from_inventory(int(_selected["index"]))
+	return true
 
 func use_selected() -> void:
 	match String(_selected.get("kind", "")):

@@ -145,3 +145,21 @@ Reclassificados (sem item novo): `rusty_sword`/`iron_sword`/`crypt_blade`/
 `legend_thornfang`/`legend_sunscorch` → sword; `obsidian_greatsword`/
 `legend_starfall` → longsword; `battle_axe`/`legend_frostbite` → greataxe;
 cajados → staff; arcos → bow; escudos → shield.
+
+## Status
+
+- **Agente W — feito** (branch do agente, sem push). Números finais em
+  `data/weapon_types.json` e na seção "Tipos de arma e mão oposta (v11)" do
+  README; regras e decisões no `docs/devlog.md` (Rodada v11 — parte W);
+  como adicionar arma/tipo em `docs/adding_content.md` (Tipo de arma novo).
+  - Dano por golpe = (golpe base 16 + `attack`) × recarga ÷ 0,6 × `dps_mult`; vigor
+    do golpe ∝ recarga. `attack` dos itens antigos não mudou.
+  - Faca na mão oposta fica no slot `shield`; a camada pedida ao A é
+    `plb_<id>_off` (ou `pl_off` no appearance.json) para `rusty_dagger`,
+    `iron_dagger` e `shadow_fang` — `LpcAppearance.native_slot_layers` já
+    escolhe essa camada quando o item do slot `shield` é uma faca.
+  - `tools/check_weapons_v11.gd` cobre dados, ordem, simulação de DPS (0
+    alertas), regras, save, UI, loja e kit.
+  - Até a arte do A entrar, `check_paperdoll` (sem `pl`) e o trecho de
+    ícones do `check_journey_v5` acusam os 25 itens novos.
+- **Agente A** — arte (em paralelo).

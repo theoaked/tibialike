@@ -1724,6 +1724,87 @@ Segunda leva (mesma manhã):
   (`InputHints`, lido do Input Map); a barra do HUD também usa.
 - `tools/check_v10.gd` (64 ok).
 
+## Rodada v11 — parte W (regras, dados e UI de armas) — 2026-12-23
+
+Pedido: classes de armas (faca, katana, espada, lança, varinha, machado de
+1 mão; espada longa, cajado, machado de batalha, martelo de batalha e arco
+de 2 mãos) e mão oposta (escudo, escudo pesado, foco mágico); faca mais
+rápida e mais fraca por golpe que espada, que é mais rápida e mais fraca
+que espada longa; katana rara; pesado = mais lento e deixa o personagem
+mais lento. Contrato em `docs/roadmap_v11.md`.
+
+### O que entrou
+
+- `data/weapon_types.json` + `WeaponTypes` (`scripts/inventory/weapon_types.gd`,
+  estático com cache): mãos, recarga, `dps_mult`, crítico do golpe
+  (`crit_chance`/`crit_mult`), `reach`, `stun_chance`/`stun_time`,
+  `cooldown_mult` (escudo pesado), `mods` (peso/bloqueio), skill padrão.
+- `equip.weapon_type` em toda arma/mão oposta (25 reclassificados) e 25
+  itens novos com os ids do roadmap.
+- `Equipment`: regras de 2 mãos (devolve a outra mão; recusa sem espaço),
+  dual wield (faca na oposta só com faca na principal; `get_attack(track,
+  "off")`), `melee_profile()`, `type_mods()`, `granted_spells()` (focos →
+  barra ao equipar, `sanitize_loadout` ao tirar), correção de save antigo
+  (2 mãos + escudo → escudo na mochila).
+- Player: recarga/dano por golpe/vigor pelo tipo, golpes alternados no dual
+  wield, lança em linha, martelo atordoa (`AbilityUtil.stun`), crítico por
+  arma (`Stats.compute_damage(..., crit_bonus, crit_mult)`).
+- `PerkSystem.known_spells()` inclui as magias dos focos equipados.
+- Peso: `ItemEffects.passive_mods` soma `Equipment.type_mods()` no canal de
+  passivos de equipamento (substituído inteiro a cada troca/load).
+- UI: "Mão oposta" no boneco, botão "Mão oposta" + R / R3 para a faca,
+  resumo da linha com tipo e mãos, tooltip com tipo, mãos, velocidade,
+  dano por golpe, crítico, alcance, atordoar, peso, bloqueio e habilidades.
+- Lojas (ferreiros: armas e escudos; lojas de magia: varinhas e focos),
+  baús das dungeons (1 item novo por classe antiga) e loot por tier.
+- `LpcAppearance.native_slot_layers`: faca na mão oposta usa `pl_off` ou
+  `plb_<id>_off` (arte do Agente A).
+- `tools/check_weapons_v11.gd` (dados, ordem, simulação de DPS, regras em
+  jogo, save, UI, loja, kit).
+
+### Decisões e porquês
+
+- **`attack` é a força comparável, o tipo dá o ritmo**: dano por golpe =
+  (golpe base 16 + attack) × recarga ÷ 0,6 × `dps_mult`. Assim o DPS de armas do mesmo
+  tier fica parecido sem precisar reescrever o `attack` dos itens antigos
+  (e as habilidades que somam o `attack` da arma não ficam desbalanceadas
+  por armas lentas com números enormes). O golpe base (16) também escala
+  com a recarga — senão a faca, com 2,6 golpes/s, ganharia o golpe base
+  2,6 vezes por segundo.
+- **Vigor ∝ recarga**: 14 × recarga ÷ 0,6 por golpe — o mesmo vigor por
+  segundo em toda arma (a faca não drena o vigor em 3 s).
+- **2 mãos rendem 5–10% a mais por segundo** que a espada (sem
+  escudo/foco). Dual wield de facas ≈ 1,1–1,2× espada (sem escudo).
+- **Armadura pesa mais em golpes pequenos** (a defesa tira um valor fixo
+  por golpe): com defesa 6 a faca cai ~9% abaixo da média da família e a
+  espada longa ~10% acima — ainda dentro dos ±15% da simulação.
+- **Simulação** (ataque 8, skill 10): sem defesa, DPS das lâminas 59–65
+  (faca 59, katana 64, espada 62, espada longa 65) e das pesadas 62–68
+  (machado 62, machado de batalha 68, martelo 65); dual wield 74 (1,2×
+  espada).
+- **Kit inicial**: `equip_direct` deixa a arma ganhar — Armas Pesadas +
+  Defesa recebe o Machado de Batalha (agora de 2 mãos) e o escudo vai para
+  a mochila.
+- **Tirar a faca principal** com outra na oposta passa a da oposta para a
+  principal (em vez de deixar um dual wield inválido).
+- **Focos põem as magias na barra** ao equipar (slots livres) — sem isso o
+  jogador não perceberia que ganhou a habilidade.
+
+### Checagens antigas ajustadas (regra mudou de propósito)
+
+- `check_journey_v5.gd`: o paladino não equipa mais escudo depois do arco
+  (arco é de 2 mãos).
+- `check_legendaries_v7.gd`: a mão oposta compara o lendário com o melhor
+  comum do mesmo tipo (o Escudo Bastião, pesado, defende mais que a Égide);
+  os passivos esperados somam o peso do tipo (Mordida-de-Gelo −7%, Queda
+  Estelar −4%).
+
+### Pendências
+
+- Arte dos 25 itens novos (camada `pl`, ícone e `plb_<id>_off` das 3
+  facas) é do Agente A: até o merge dele, `check_paperdoll` e o trecho de
+  ícones do `check_journey_v5` acusam os itens novos.
+
 ## Próximos passos
 
 0. **Decisões do usuário** (ver `docs/resumo_manha.md`): chefes fáceis

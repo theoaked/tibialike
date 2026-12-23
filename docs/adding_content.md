@@ -117,18 +117,32 @@ Sumário:
      "type": "weapon",
      "value": 300,
      "stack": false,
-     "equip": { "slot": "weapon", "attack": 10, "classes": ["knight", "paladin"] }
+     "equip": { "slot": "weapon", "weapon_type": "sword", "skill": "blades", "attack": 10 }
    }
    ```
 2. Campos de `equip`:
-   - `slot` (obrigatório): `weapon`, `armor`, `helmet` ou `shield`.
+   - `slot` (obrigatório): `weapon`, `armor`, `helmet` ou `shield` (na tela,
+     `shield` é a **mão oposta**: escudo, foco mágico ou faca do dual wield).
+   - `weapon_type` (v11, armas e mão oposta): id de `data/weapon_types.json`
+     — `dagger`, `katana`, `sword`, `wand`, `spear`, `axe`, `longsword`,
+     `staff`, `greataxe`, `warhammer`, `bow`, `shield`, `heavy_shield` ou
+     `focus`. Decide mãos, velocidade e dano por golpe, crítico, alcance,
+     atordoar e peso (ver [Tipo de arma novo](#tipo-de-arma-novo-v11)).
+     Sem o campo o tipo é deduzido (arco, cajado, espada ou escudo), mas a
+     checagem `check_weapons_v11.gd` exige o campo em todo item novo.
+   - `skill`: skill que escala o item (sem o campo, a `skill` do tipo).
+   - `grants_spells` (v11, focos): lista de ids de magia (`data/spells.json`
+     / `data/spells/*.json`) que o item **ensina enquanto equipado** — entram
+     nas magias conhecidas, vão para os slots livres da barra ao equipar e
+     saem dela ao desequipar.
+   - `move_speed_pct` (v11, opcional): peso próprio do item, somado ao do
+     tipo (ex.: `-0.03` = anda 3% mais devagar).
    - `attack`: soma no dano corpo a corpo (e nas magias da trilha `melee`).
    - `"ranged": true`: o `attack` passa a contar **só** para a trilha
      `ranged` (Disparo, Tiro Triplo, Flecha Sagrada, Chuva de Flechas) — use em arcos.
    - `defense`: cada 2 pontos reduzem 1 de dano recebido (mínimo 1).
    - `magic_power`: soma no dano e na cura das magias da trilha `magic`.
-   - `classes`: quem pode equipar (`knight`, `mage`, `paladin`). Sem o campo
-     ou com lista vazia = todas.
+   - `classes`: OBSOLETO desde a v9 (sem trava de classe; ignorado).
 3. Use `"stack": false` (equipamento não empilha — a troca de equipamento
    conta com isso).
 4. **Aparência no personagem**: gere a camada do item e ligue em
@@ -146,6 +160,46 @@ Sumário:
 
 > Os bônus são lidos do JSON na hora; mudar o `attack` de um item já vale
 > para quem está com ele equipado (inclusive em saves antigos).
+
+### Tipo de arma novo (v11)
+
+Os tipos ficam em `data/weapon_types.json` (lidos por
+`scripts/inventory/weapon_types.gd`, classe `WeaponTypes`). Para criar um
+tipo novo (ex.: `rapier`), acrescente em `types`:
+
+```json
+"rapier": { "name": "Florete", "slot": "weapon", "hands": 1, "cooldown": 0.48, "dps_mult": 0.95, "crit_chance": 0.1, "skill": "blades", "family": "blades" }
+```
+
+- `slot`: `weapon` (mão principal) ou `shield` (mão oposta).
+- `hands`: 1 ou 2. Com 2, equipar devolve a mão oposta (e vice-versa).
+- `offhand: true`: a arma também vai na mão oposta (dual wield), mas só
+  com outra arma `offhand` na principal — hoje só a faca.
+- `cooldown`: recarga do golpe (s). `dps_mult`: fator de dano por segundo.
+  O **dano por golpe** = (golpe base + `attack`) × `cooldown` ÷
+  `reference_cooldown` (0,6) × `dps_mult` — golpe base = `melee_damage` da
+  base `adventurer` em `classes.json` (16); golpe lento = golpe maior; o DPS
+  fica ≈ (16 + `attack`) ÷ 0,6 × `dps_mult`. Mantenha o `dps_mult` perto do da família
+  (±15%; armas de 2 mãos ~+10%) e rode a simulação.
+- `crit_chance` / `crit_mult`: crítico só no golpe (somado à chance do
+  personagem; `crit_mult` troca o ×1,5 padrão).
+- `reach`: tiles em linha à frente (lança = 2). Sem o campo = arco de 3.
+- `stun_chance` / `stun_time`: chance de atordoar no golpe e duração.
+- `melee: false`: não golpeia (arco — o golpe vira soco).
+- `cooldown_mult` (mão oposta): multiplica a recarga do golpe (escudo
+  pesado 1,1).
+- `mods`: modificadores do Stats enquanto equipado (`move_speed_pct`
+  negativo = peso; `damage_reduction_pct` = bloqueio).
+- `skill`: skill padrão de itens do tipo sem `skill` própria.
+- Rótulo/tooltip saem sozinhos do `name` e dos campos acima.
+- **Arte**: a camada na mão vem do `pl` do item no `data/appearance.json`
+  (receita a2). Faca na **mão oposta** usa `pl_off` do item ou, sem o
+  campo, a sheet `plb_<id>_off` (`LpcAppearance.native_slot_layers`); sem
+  nenhuma das duas, a mão oposta fica vazia no desenho.
+
+Depois rode `tools/check_weapons_v11.gd` (dados, ordem faca < espada <
+espada longa no golpe e o inverso na velocidade, simulação de DPS sem
+alertas, regras de mão, focos, peso, save e UI).
 
 ## Descrição e raridade (tier) de item
 

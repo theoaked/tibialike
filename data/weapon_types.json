@@ -1,0 +1,21 @@
+{
+	"_doc": "Tipos de arma e de mão oposta (v11). Cada item equipável aponta para um tipo com `equip.weapon_type` em data/items.json (sem o campo, o tipo é deduzido: arco, cajado, espada ou escudo). Campos: name (pt-BR), slot (weapon = mão principal, shield = mão oposta), hands (1 ou 2; 2 mãos devolve o item da mão oposta), offhand (true = também vai na mão oposta: dual wield, só com outro do mesmo tipo na mão principal), cooldown (recarga do golpe em s), dps_mult (dano por segundo da família; o dano POR GOLPE = (golpe base + attack) × cooldown / reference_cooldown × dps_mult, então golpe lento = golpe maior com DPS parecido), crit_chance (soma ao crítico só no golpe), crit_mult (multiplicador do crítico do golpe; sem o campo = Stats.CRIT_MULTIPLIER), reach (tiles em linha à frente; sem o campo = arco de 3 tiles), stun_chance / stun_time (chance de atordoar no golpe e duração em s), melee (false = não golpeia com o item: arco vira soco), cooldown_mult (mão oposta: multiplica a recarga do golpe), mods (modificadores do Stats enquanto equipado, ex. move_speed_pct = peso), skill (skill padrão se o item não tiver `skill`), family (agrupa a simulação de DPS). O custo de vigor do golpe também escala com cooldown / reference_cooldown (mesmo vigor por segundo).",
+	"reference_cooldown": 0.6,
+	"dual_wield_cooldown_mult": 0.8,
+	"types": {
+		"dagger": { "name": "Faca", "slot": "weapon", "hands": 1, "offhand": true, "cooldown": 0.38, "dps_mult": 0.95, "crit_chance": 0.08, "skill": "blades", "family": "blades" },
+		"katana": { "name": "Katana", "slot": "weapon", "hands": 1, "cooldown": 0.45, "dps_mult": 0.85, "crit_chance": 0.2, "crit_mult": 2.25, "skill": "blades", "family": "blades" },
+		"sword": { "name": "Espada", "slot": "weapon", "hands": 1, "cooldown": 0.55, "dps_mult": 1.0, "crit_chance": 0.05, "skill": "blades", "family": "blades" },
+		"wand": { "name": "Varinha", "slot": "weapon", "hands": 1, "cooldown": 0.5, "dps_mult": 1.0, "skill": "elemental", "family": "magic" },
+		"spear": { "name": "Lança", "slot": "weapon", "hands": 1, "cooldown": 0.65, "dps_mult": 1.0, "reach": 2, "skill": "blades", "family": "spear" },
+		"axe": { "name": "Machado", "slot": "weapon", "hands": 1, "cooldown": 0.7, "dps_mult": 1.03, "skill": "heavy", "family": "heavy" },
+		"longsword": { "name": "Espada longa", "slot": "weapon", "hands": 2, "cooldown": 0.85, "dps_mult": 1.06, "crit_chance": 0.05, "skill": "heavy", "family": "blades", "mods": { "move_speed_pct": -0.04 } },
+		"staff": { "name": "Cajado", "slot": "weapon", "hands": 2, "cooldown": 0.8, "dps_mult": 1.0, "skill": "elemental", "family": "magic" },
+		"greataxe": { "name": "Machado de batalha", "slot": "weapon", "hands": 2, "cooldown": 1.0, "dps_mult": 1.13, "skill": "heavy", "family": "heavy", "mods": { "move_speed_pct": -0.07 } },
+		"warhammer": { "name": "Martelo de batalha", "slot": "weapon", "hands": 2, "cooldown": 1.1, "dps_mult": 1.08, "stun_chance": 0.25, "stun_time": 0.8, "skill": "heavy", "family": "heavy", "mods": { "move_speed_pct": -0.09 } },
+		"bow": { "name": "Arco", "slot": "weapon", "hands": 2, "melee": false, "skill": "archery", "family": "ranged" },
+		"shield": { "name": "Escudo", "slot": "shield", "skill": "defense" },
+		"heavy_shield": { "name": "Escudo pesado", "slot": "shield", "cooldown_mult": 1.1, "skill": "defense", "mods": { "move_speed_pct": -0.06, "damage_reduction_pct": 0.05 } },
+		"focus": { "name": "Foco mágico", "slot": "shield", "skill": "elemental" }
+	}
+}

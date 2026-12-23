@@ -65,6 +65,8 @@ const LOCK_BREAK_RANGE := 416.0
 const LOCK_GROUP := "target_locked"
 const TargetMarkerScript := preload("res://scripts/combat/target_marker.gd")
 const AttackPickerScript := preload("res://scenes/ui/attack_picker.gd")
+## v11: atordoar do martelo de batalha (mesmo efeito das habilidades).
+const AbilityUtil := preload("res://scripts/abilities/ability_util.gd")
 
 const UI_SCENES := {
 	"LootPanel": "res://scenes/ui/loot_panel.tscn",
@@ -89,6 +91,10 @@ const UNARMED_BONUS := 3
 @onready var equipment: Equipment = $Equipment
 @onready var melee_fx: Node2D = $MeleeFX
 var _attack_cd: float = 0.0
+## v11 — dual wield: o próximo golpe é da mão oposta? / mão do último golpe
+## ("main" | "off"; testes e visual).
+var _off_hand_next := false
+var last_attack_hand := "main"
 var _spawn_position: Vector2
 
 var _aim_source: AimSource = AimSource.MOUSE
@@ -539,9 +545,22 @@ func _primary_attack() -> void:
 		spell_caster.cast_primary()
 
 func _try_attack() -> void:
-	if not stats.spend_stamina(attack_stamina_cost * stats.cost_multiplier()):
+	# v11: recarga, dano por golpe, crítico, alcance e atordoar vêm do tipo
+	# da arma (Equipment.melee_profile / data/weapon_types.json). O vigor do
+	# golpe escala com a recarga (mesmo vigor por segundo em toda arma).
+	var prof := equipment.melee_profile()
+	var cd := float(prof["cooldown"])
+	if not stats.spend_stamina(attack_stamina_cost * cd / attack_cooldown * stats.cost_multiplier()):
 		return
-	_attack_cd = attack_cooldown
+	_attack_cd = cd
+	# Dual wield: os golpes alternam as mãos; o da oposta usa o ataque dela.
+	var hand := "main"
+	if bool(prof["dual"]):
+		hand = "off" if _off_hand_next else "main"
+		_off_hand_next = not _off_hand_next
+	else:
+		_off_hand_next = false
+	last_attack_hand = hand
 	# FX visual: arco na direção da mira — feedback do swing mesmo se não
 	# acertar nada.
 	var dir := get_aim_direction()
@@ -553,28 +572,49 @@ func _try_attack() -> void:
 		if not (body is Node2D) or not body.has_node("Stats"):
 			continue
 		if Grid.cell_of(body) in cells:
-			# Crítico sorteado por alvo.
-			var dmg := stats.compute_damage(melee_base_damage(), "melee", true, equipment.melee_skill())
+			# Crítico sorteado por alvo (chance/multiplicador da arma somados).
+			var dmg := stats.compute_damage(melee_base_damage(hand), "melee", true, equipment.melee_skill(),
+				float(prof["crit_chance"]), float(prof["crit_mult"]))
 			# v7: efeitos dos itens equipados (lendários) — ver ItemEffects.
 			ItemEffects.deal_hit(self, body, dmg)
 			hit_any = true
+			# v11: martelo de batalha — chance de atordoar.
+			var stun_chance := float(prof["stun_chance"])
+			if stun_chance > 0.0 and is_instance_valid(body) and not (body.get_node("Stats") as Stats).is_dead 					and (ItemEffects.force_procs or randf() < stun_chance):
+				AbilityUtil.stun(body, float(prof["stun_time"]))
 
-## Dano base do golpe corpo a corpo (antes da skill): base + ataque da arma
-## (sem arma: + UNARMED_BONUS). A skill é a da arma (Equipment.melee_skill).
-func melee_base_damage() -> int:
+## Dano base do golpe corpo a corpo (antes da skill): (base + ataque da arma)
+## × fator do tipo (sem arma: + UNARMED_BONUS, fator 1). A skill é a da arma
+## (Equipment.melee_skill). v11: fator = recarga / recarga de referência ×
+## dps_mult (WeaponTypes.hit_mult) — faca bate menos e mais rápido que a
+## espada longa, com dano por segundo parecido. `hand = "off"` usa o ataque
+## da faca da mão oposta.
+func melee_base_damage(hand: String = "main") -> int:
 	var w := equipment.get_item("weapon")
 	var bonus := UNARMED_BONUS if w.is_empty() else 0
-	return melee_damage + equipment.get_attack("melee") + bonus
+	var raw := melee_damage + equipment.get_attack("melee", hand) + bonus
+	return int(round(raw * float(equipment.melee_profile()["hit_mult"])))
 
 ## Tiles que o golpe melee acerta: o tile vizinho na direção `aim` (8
 ## direções) e os 2 vizinhos dele em volta do player (arco de 3 tiles —
 ## ex.: mirando à direita acerta direita, direita-cima e direita-baixo).
+## v11: lança (`reach` 2) acerta 2 tiles em LINHA na direção mirada (o
+## segundo só se o primeiro não for parede).
 func melee_cells(aim: Vector2) -> Array[Vector2i]:
 	var d := Grid.dir8(aim)
 	if d == Vector2i.ZERO:
 		d = _facing
-	var i := Grid.DIRS8_RING.find(d)
 	var c := get_cell()
+	var reach := int(equipment.melee_profile()["reach"]) if equipment else 0
+	if reach >= 2:
+		var line: Array[Vector2i] = []
+		for k in range(1, reach + 1):
+			var cell := c + d * k
+			line.append(cell)
+			if Grid.has_map() and not Grid.is_walkable(cell):
+				break
+		return line
+	var i := Grid.DIRS8_RING.find(d)
 	var out: Array[Vector2i] = [c + d]
 	if i >= 0:
 		out.append(c + Grid.DIRS8_RING[(i + 1) % 8])

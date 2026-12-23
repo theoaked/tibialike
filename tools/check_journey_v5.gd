@@ -183,7 +183,8 @@ func _journey(cls: String) -> void:
 	var swaps := {
 		"knight": ["iron_helmet", "plate_armor", "iron_sword", "iron_shield"],
 		# v9: o kit do paladino (Arquearia+Defesa) já traz o escudo de madeira.
-		"paladin": ["leather_cap", "ranger_mail", "elven_bow", "iron_shield"],
+		# v11: arco é de 2 mãos — escudo não entra junto (check_weapons_v11).
+		"paladin": ["leather_cap", "ranger_mail", "elven_bow"],
 		"mage": ["wizard_hat", "mage_robe", "arcane_staff"],
 	}
 	for it in swaps[cls]:

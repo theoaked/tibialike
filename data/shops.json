@@ -23,7 +23,17 @@
 			{ "item_id": "plate_armor", "price": 1200 },
 			{ "item_id": "iron_helmet", "price": 250 },
 			{ "item_id": "wooden_shield", "price": 50 },
-			{ "item_id": "iron_shield", "price": 380 }
+			{ "item_id": "iron_shield", "price": 380 },
+			{ "item_id": "rusty_dagger", "price": 30 },
+			{ "item_id": "iron_dagger", "price": 280 },
+			{ "item_id": "hunting_spear", "price": 60 },
+			{ "item_id": "iron_spear", "price": 340 },
+			{ "item_id": "hatchet", "price": 60 },
+			{ "item_id": "bearded_axe", "price": 340 },
+			{ "item_id": "war_maul", "price": 90 },
+			{ "item_id": "iron_warhammer", "price": 760 },
+			{ "item_id": "knight_longsword", "price": 720 },
+			{ "item_id": "tower_shield", "price": 520 }
 		]
 	},
 	"healer_shop": {
@@ -46,7 +56,12 @@
 			{ "item_id": "oak_staff", "price": 60 },
 			{ "item_id": "arcane_staff", "price": 900 },
 			{ "item_id": "mage_robe", "price": 400 },
-			{ "item_id": "wizard_hat", "price": 300 }
+			{ "item_id": "wizard_hat", "price": 300 },
+			{ "item_id": "apprentice_wand", "price": 60 },
+			{ "item_id": "ember_wand", "price": 360 },
+			{ "item_id": "apprentice_tome", "price": 80 },
+			{ "item_id": "frost_orb", "price": 440 },
+			{ "item_id": "ember_stone", "price": 440 }
 		]
 	},
 	"altarrubra_forja": {
@@ -62,7 +77,13 @@
 			{ "item_id": "chain_mail", "price": 400 },
 			{ "item_id": "plate_armor", "price": 1200 },
 			{ "item_id": "iron_helmet", "price": 250 },
-			{ "item_id": "iron_shield", "price": 380 }
+			{ "item_id": "iron_shield", "price": 380 },
+			{ "item_id": "iron_dagger", "price": 280 },
+			{ "item_id": "iron_spear", "price": 340 },
+			{ "item_id": "bearded_axe", "price": 340 },
+			{ "item_id": "knight_longsword", "price": 720 },
+			{ "item_id": "iron_warhammer", "price": 760 },
+			{ "item_id": "tower_shield", "price": 520 }
 		]
 	},
 	"altarrubra_botica": {
@@ -78,7 +99,10 @@
 			{ "item_id": "arcane_staff", "price": 900 },
 			{ "item_id": "bone_staff", "price": 760 },
 			{ "item_id": "mage_robe", "price": 400 },
-			{ "item_id": "wizard_hat", "price": 300 }
+			{ "item_id": "wizard_hat", "price": 300 },
+			{ "item_id": "ember_wand", "price": 360 },
+			{ "item_id": "frost_orb", "price": 440 },
+			{ "item_id": "ember_stone", "price": 440 }
 		]
 	},
 	"porto_armas": {
@@ -94,7 +118,12 @@
 			{ "item_id": "chain_mail", "price": 400 },
 			{ "item_id": "iron_helmet", "price": 250 },
 			{ "item_id": "wooden_shield", "price": 50 },
-			{ "item_id": "iron_shield", "price": 380 }
+			{ "item_id": "iron_shield", "price": 380 },
+			{ "item_id": "iron_dagger", "price": 280 },
+			{ "item_id": "iron_spear", "price": 340 },
+			{ "item_id": "bearded_axe", "price": 340 },
+			{ "item_id": "ashigaru_katana", "price": 960 },
+			{ "item_id": "tower_shield", "price": 520 }
 		]
 	},
 	"porto_ervas": {
@@ -108,7 +137,9 @@
 			{ "item_id": "stamina_potion", "price": 35 },
 			{ "item_id": "arcane_staff", "price": 900 },
 			{ "item_id": "mage_robe", "price": 400 },
-			{ "item_id": "wizard_hat", "price": 300 }
+			{ "item_id": "wizard_hat", "price": 300 },
+			{ "item_id": "ember_wand", "price": 360 },
+			{ "item_id": "frost_orb", "price": 440 }
 		]
 	},
 	"solmorto_forja": {
@@ -122,7 +153,13 @@
 			{ "item_id": "iron_helmet", "price": 250 },
 			{ "item_id": "iron_shield", "price": 380 },
 			{ "item_id": "obsidian_greatsword", "price": 2000 },
-			{ "item_id": "hunter_longbow", "price": 2000 }
+			{ "item_id": "hunter_longbow", "price": 2000 },
+			{ "item_id": "shadow_fang", "price": 840 },
+			{ "item_id": "dragoon_spear", "price": 960 },
+			{ "item_id": "runic_axe", "price": 960 },
+			{ "item_id": "knight_longsword", "price": 720 },
+			{ "item_id": "thunder_hammer", "price": 1800 },
+			{ "item_id": "bastion_shield", "price": 1400 }
 		]
 	},
 	"solmorto_alquimia": {
@@ -138,7 +175,10 @@
 			{ "item_id": "arcane_staff", "price": 900 },
 			{ "item_id": "wizard_hat", "price": 300 },
 			{ "item_id": "necro_staff", "price": 2000 },
-			{ "item_id": "shadow_robe", "price": 2200 }
+			{ "item_id": "shadow_robe", "price": 2200 },
+			{ "item_id": "void_wand", "price": 1000 },
+			{ "item_id": "necro_tome", "price": 1300 },
+			{ "item_id": "sun_relic", "price": 1300 }
 		]
 	},
 	"fortefrio_forja": {
@@ -152,7 +192,12 @@
 			{ "item_id": "crypt_blade", "price": 700 },
 			{ "item_id": "plate_armor", "price": 1150 },
 			{ "item_id": "iron_helmet", "price": 240 },
-			{ "item_id": "iron_shield", "price": 360 }
+			{ "item_id": "iron_shield", "price": 360 },
+			{ "item_id": "shadow_fang", "price": 840 },
+			{ "item_id": "dragoon_spear", "price": 960 },
+			{ "item_id": "runic_axe", "price": 960 },
+			{ "item_id": "thunder_hammer", "price": 1800 },
+			{ "item_id": "bastion_shield", "price": 1400 }
 		]
 	},
 	"fortefrio_runas": {
@@ -168,7 +213,11 @@
 			{ "item_id": "shadow_robe", "price": 2100 },
 			{ "item_id": "arcane_staff", "price": 850 },
 			{ "item_id": "mage_robe", "price": 380 },
-			{ "item_id": "wizard_hat", "price": 290 }
+			{ "item_id": "wizard_hat", "price": 290 },
+			{ "item_id": "void_wand", "price": 1000 },
+			{ "item_id": "frost_orb", "price": 440 },
+			{ "item_id": "necro_tome", "price": 1300 },
+			{ "item_id": "sun_relic", "price": 1300 }
 		]
 	},
 	"vila_floresta": {
@@ -183,7 +232,12 @@
 			{ "item_id": "oak_staff", "price": 60 },
 			{ "item_id": "leather_cap", "price": 30 },
 			{ "item_id": "leather_armor", "price": 80 },
-			{ "item_id": "wooden_shield", "price": 50 }
+			{ "item_id": "wooden_shield", "price": 50 },
+			{ "item_id": "rusty_dagger", "price": 30 },
+			{ "item_id": "hunting_spear", "price": 60 },
+			{ "item_id": "hatchet", "price": 60 },
+			{ "item_id": "apprentice_wand", "price": 60 },
+			{ "item_id": "apprentice_tome", "price": 80 }
 		]
 	},
 	"vila_planicies": {
@@ -198,7 +252,10 @@
 			{ "item_id": "iron_sword", "price": 320 },
 			{ "item_id": "leather_armor", "price": 80 },
 			{ "item_id": "iron_helmet", "price": 260 },
-			{ "item_id": "wooden_shield", "price": 50 }
+			{ "item_id": "wooden_shield", "price": 50 },
+			{ "item_id": "iron_dagger", "price": 280 },
+			{ "item_id": "hunting_spear", "price": 60 },
+			{ "item_id": "war_maul", "price": 90 }
 		]
 	},
 	"vila_deserto": {
@@ -213,7 +270,10 @@
 			{ "item_id": "elven_bow", "price": 950 },
 			{ "item_id": "chain_mail", "price": 420 },
 			{ "item_id": "iron_helmet", "price": 260 },
-			{ "item_id": "iron_shield", "price": 390 }
+			{ "item_id": "iron_shield", "price": 390 },
+			{ "item_id": "iron_spear", "price": 340 },
+			{ "item_id": "bearded_axe", "price": 340 },
+			{ "item_id": "ember_stone", "price": 440 }
 		]
 	},
 	"vila_neve": {
@@ -228,7 +288,9 @@
 			{ "item_id": "chain_mail", "price": 430 },
 			{ "item_id": "plate_armor", "price": 1250 },
 			{ "item_id": "mage_robe", "price": 420 },
-			{ "item_id": "wizard_hat", "price": 320 }
+			{ "item_id": "wizard_hat", "price": 320 },
+			{ "item_id": "iron_warhammer", "price": 760 },
+			{ "item_id": "frost_orb", "price": 440 }
 		]
 	}
 }

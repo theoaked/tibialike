@@ -122,7 +122,7 @@
 		"type": "weapon",
 		"value": 20,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "blades", "attack": 3 }
+		"equip": { "slot": "weapon", "weapon_type": "sword", "skill": "blades", "attack": 3 }
 	},
 	"iron_sword": {
 		"name": "Espada de Ferro",
@@ -130,7 +130,7 @@
 		"type": "weapon",
 		"value": 150,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "blades", "attack": 7 }
+		"equip": { "slot": "weapon", "weapon_type": "sword", "skill": "blades", "attack": 7 }
 	},
 	"battle_axe": {
 		"name": "Machado de Batalha",
@@ -138,7 +138,7 @@
 		"type": "weapon",
 		"value": 400,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "heavy", "attack": 12 }
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "skill": "heavy", "attack": 12 }
 	},
 	"oak_staff": {
 		"name": "Cajado de Carvalho",
@@ -146,7 +146,7 @@
 		"type": "weapon",
 		"value": 30,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "nature", "attack": 1, "magic_power": 4 }
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "nature", "attack": 1, "magic_power": 4 }
 	},
 	"arcane_staff": {
 		"name": "Cajado Arcano",
@@ -154,7 +154,7 @@
 		"type": "weapon",
 		"value": 450,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "elemental", "attack": 2, "magic_power": 10 }
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "elemental", "attack": 2, "magic_power": 10 }
 	},
 	"short_bow": {
 		"name": "Arco Curto",
@@ -162,7 +162,7 @@
 		"type": "weapon",
 		"value": 40,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "archery", "attack": 4, "ranged": true }
+		"equip": { "slot": "weapon", "weapon_type": "bow", "skill": "archery", "attack": 4, "ranged": true }
 	},
 	"elven_bow": {
 		"name": "Arco Élfico",
@@ -170,7 +170,7 @@
 		"type": "weapon",
 		"value": 450,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "archery", "attack": 9, "magic_power": 2, "ranged": true }
+		"equip": { "slot": "weapon", "weapon_type": "bow", "skill": "archery", "attack": 9, "magic_power": 2, "ranged": true }
 	},
 	"leather_armor": {
 		"name": "Armadura de Couro",
@@ -234,7 +234,7 @@
 		"type": "shield",
 		"value": 25,
 		"stack": false,
-		"equip": { "slot": "shield", "defense": 2 }
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 2 }
 	},
 	"iron_shield": {
 		"name": "Escudo de Ferro",
@@ -242,7 +242,7 @@
 		"type": "shield",
 		"value": 180,
 		"stack": false,
-		"equip": { "slot": "shield", "defense": 5 }
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 5 }
 	},
 	"crypt_blade": {
 		"name": "Lâmina da Cripta",
@@ -250,7 +250,7 @@
 		"type": "weapon",
 		"value": 350,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "blades", "attack": 10 }
+		"equip": { "slot": "weapon", "weapon_type": "sword", "skill": "blades", "attack": 10 }
 	},
 	"bone_staff": {
 		"name": "Cajado de Osso",
@@ -258,7 +258,7 @@
 		"type": "weapon",
 		"value": 350,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "shadow", "attack": 2, "magic_power": 7 }
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "shadow", "attack": 2, "magic_power": 7 }
 	},
 	"bone_bow": {
 		"name": "Arco de Osso",
@@ -266,7 +266,7 @@
 		"type": "weapon",
 		"value": 350,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "archery", "attack": 7, "magic_power": 1, "ranged": true }
+		"equip": { "slot": "weapon", "weapon_type": "bow", "skill": "archery", "attack": 7, "magic_power": 1, "ranged": true }
 	},
 	"obsidian_greatsword": {
 		"name": "Montante de Obsidiana",
@@ -274,7 +274,7 @@
 		"type": "weapon",
 		"value": 900,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "heavy", "attack": 16 }
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "skill": "heavy", "attack": 16 }
 	},
 	"necro_staff": {
 		"name": "Cajado do Necromante",
@@ -282,7 +282,7 @@
 		"type": "weapon",
 		"value": 900,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "shadow", "attack": 3, "magic_power": 15 }
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "shadow", "attack": 3, "magic_power": 15 }
 	},
 	"hunter_longbow": {
 		"name": "Arco Longo do Caçador",
@@ -290,7 +290,7 @@
 		"type": "weapon",
 		"value": 900,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "archery", "attack": 13, "magic_power": 3, "ranged": true }
+		"equip": { "slot": "weapon", "weapon_type": "bow", "skill": "archery", "attack": 13, "magic_power": 3, "ranged": true }
 	},
 	"obsidian_plate": {
 		"name": "Couraça de Obsidiana",
@@ -346,7 +346,7 @@
 		"biome": "forest",
 		"value": 2500,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "blades", "attack": 18 },
+		"equip": { "slot": "weapon", "weapon_type": "sword", "skill": "blades", "attack": 18 },
 		"effects": [
 			{"type": "elemental", "element": "poison", "pct": 0.2},
 			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.35, "dps": 3, "duration": 4.0}
@@ -361,7 +361,7 @@
 		"biome": "forest",
 		"value": 2500,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "archery", "attack": 15, "magic_power": 4, "ranged": true },
+		"equip": { "slot": "weapon", "weapon_type": "bow", "skill": "archery", "attack": 15, "magic_power": 4, "ranged": true },
 		"effects": [
 			{"type": "elemental", "element": "poison", "pct": 0.15},
 			{"type": "on_hit", "kind": "slow", "chance": 0.3, "factor": 0.7, "duration": 2.0}
@@ -390,7 +390,7 @@
 		"biome": "plains",
 		"value": 3200,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "elemental", "attack": 3, "magic_power": 17 },
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "elemental", "attack": 3, "magic_power": 17 },
 		"effects": [
 			{"type": "elemental", "element": "lightning", "pct": 0.25},
 			{"type": "on_hit", "kind": "chain", "chance": 0.35, "jumps": 2, "pct": 0.5, "radius": 96}
@@ -405,7 +405,7 @@
 		"biome": "plains",
 		"value": 3000,
 		"stack": false,
-		"equip": { "slot": "shield", "defense": 8 },
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 8 },
 		"effects": [
 			{"type": "passive", "element": "holy", "mods": {"damage_reduction_pct": 0.06, "hp_regen": 0.5}}
 		]
@@ -433,7 +433,7 @@
 		"biome": "desert",
 		"value": 4000,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "blades", "attack": 20 },
+		"equip": { "slot": "weapon", "weapon_type": "sword", "skill": "blades", "attack": 20 },
 		"effects": [
 			{"type": "elemental", "element": "fire", "pct": 0.25},
 			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.4, "dps": 5, "duration": 3.0}
@@ -448,7 +448,7 @@
 		"biome": "desert",
 		"value": 4000,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "archery", "attack": 17, "magic_power": 3, "ranged": true },
+		"equip": { "slot": "weapon", "weapon_type": "bow", "skill": "archery", "attack": 17, "magic_power": 3, "ranged": true },
 		"effects": [
 			{"type": "elemental", "element": "poison", "pct": 0.2},
 			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.35, "dps": 4, "duration": 4.0},
@@ -479,7 +479,7 @@
 		"biome": "snow",
 		"value": 5000,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "heavy", "attack": 22 },
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "skill": "heavy", "attack": 22 },
 		"effects": [
 			{"type": "elemental", "element": "ice", "pct": 0.25},
 			{"type": "on_hit", "kind": "slow", "chance": 0.5, "factor": 0.55, "duration": 2.5}
@@ -494,7 +494,7 @@
 		"biome": "snow",
 		"value": 5000,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "elemental", "attack": 3, "magic_power": 20 },
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "elemental", "attack": 3, "magic_power": 20 },
 		"effects": [
 			{"type": "elemental", "element": "ice", "pct": 0.25},
 			{"type": "on_hit", "kind": "slow", "chance": 0.4, "factor": 0.6, "duration": 2.0}
@@ -523,7 +523,7 @@
 		"biome": "cataclysm",
 		"value": 8000,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "heavy", "attack": 28 },
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "skill": "heavy", "attack": 28 },
 		"effects": [
 			{"type": "elemental", "element": "fire", "pct": 0.3},
 			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.5, "dps": 8, "duration": 3.0},
@@ -540,7 +540,7 @@
 		"biome": "cataclysm",
 		"value": 8000,
 		"stack": false,
-		"equip": { "slot": "weapon", "skill": "shadow", "attack": 4, "magic_power": 25 },
+		"equip": { "slot": "weapon", "weapon_type": "staff", "skill": "shadow", "attack": 4, "magic_power": 25 },
 		"effects": [
 			{"type": "elemental", "element": "shadow", "pct": 0.3},
 			{"type": "on_hit", "kind": "chain", "chance": 0.3, "jumps": 3, "pct": 0.4, "radius": 96},
@@ -756,5 +756,207 @@
 		"type": "misc",
 		"value": 85,
 		"stack": true
+	},
+	"rusty_dagger": {
+		"name": "Faca Enferrujada",
+		"description": "Faca curta e gasta, mas rápida na mão. Com outra faca na mão principal, vai na mão oposta e os golpes se alternam entre as duas.",
+		"type": "weapon",
+		"value": 15,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "skill": "blades", "attack": 3 }
+	},
+	"iron_dagger": {
+		"name": "Adaga de Ferro",
+		"description": "Adaga equilibrada de lâmina dupla. Golpes leves e muito rápidos; em par, uma em cada mão, ninguém acompanha o ritmo.",
+		"type": "weapon",
+		"value": 140,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "skill": "blades", "attack": 7 }
+	},
+	"shadow_fang": {
+		"name": "Presa Sombria",
+		"description": "Lâmina negra e fina como um caco de noite. Encontra as frestas da armadura e acerta críticos com facilidade.",
+		"type": "weapon",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "skill": "blades", "attack": 11 }
+	},
+	"ashigaru_katana": {
+		"name": "Katana do Andarilho",
+		"description": "Lâmina curva de aço dobrado, trazida de terras distantes. Corta menos que uma espada, mas é mais veloz e seus críticos são devastadores.",
+		"type": "weapon",
+		"tier": "rare",
+		"value": 480,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "katana", "skill": "blades", "attack": 8 }
+	},
+	"moonlit_katana": {
+		"name": "Katana do Luar",
+		"description": "Dizem que foi temperada sob a lua cheia: a lâmina brilha prateada no escuro. Rara, rápida e mortal nos acertos críticos.",
+		"type": "weapon",
+		"tier": "epic",
+		"value": 1400,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "katana", "skill": "blades", "attack": 12 }
+	},
+	"hunting_spear": {
+		"name": "Lança de Caça",
+		"description": "Haste de freixo com ponta de ferro. Acerta 2 tiles em linha à frente: dá para ferir o inimigo antes que ele chegue perto.",
+		"type": "weapon",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "skill": "blades", "attack": 4 }
+	},
+	"iron_spear": {
+		"name": "Lança de Ferro",
+		"description": "Lança de soldado, comprida e firme. Acerta 2 tiles em linha à frente.",
+		"type": "weapon",
+		"value": 170,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "skill": "blades", "attack": 8 }
+	},
+	"dragoon_spear": {
+		"name": "Lança do Dragão",
+		"description": "Ponta forjada em forma de cabeça de dragão. Acerta 2 tiles em linha à frente com a força de uma investida.",
+		"type": "weapon",
+		"value": 480,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "skill": "blades", "attack": 12 }
+	},
+	"hatchet": {
+		"name": "Machadinha",
+		"description": "Machado de uma mão, de lenhador. Mais lento que uma espada, mas cada golpe pesa mais; deixa a outra mão livre para um escudo.",
+		"type": "weapon",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "skill": "heavy", "attack": 4 }
+	},
+	"bearded_axe": {
+		"name": "Machado Barbado",
+		"description": "Lâmina longa que desce pelo cabo, boa para puxar escudos. Uma mão, golpes fortes.",
+		"type": "weapon",
+		"value": 170,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "skill": "heavy", "attack": 8 }
+	},
+	"runic_axe": {
+		"name": "Machado Rúnico",
+		"description": "Runas anãs gravadas no aço brilham a cada golpe. Uma mão, golpes fortes.",
+		"type": "weapon",
+		"value": 480,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "skill": "heavy", "attack": 12 }
+	},
+	"apprentice_wand": {
+		"name": "Varinha de Aprendiz",
+		"description": "Galho polido com um cristal na ponta. Pouco dano no golpe, mas soma poder mágico e deixa a mão oposta livre para um foco.",
+		"type": "weapon",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "skill": "elemental", "attack": 1, "magic_power": 2 }
+	},
+	"ember_wand": {
+		"name": "Varinha de Brasa",
+		"description": "Varinha de madeira chamuscada que nunca esfria. Uma mão; combine com um foco na mão oposta.",
+		"type": "weapon",
+		"value": 180,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "skill": "elemental", "attack": 1, "magic_power": 5 }
+	},
+	"void_wand": {
+		"name": "Varinha do Vazio",
+		"description": "Osso escuro que parece engolir a luz em volta. Uma mão; poder mágico alto para magias sombrias.",
+		"type": "weapon",
+		"value": 500,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "skill": "shadow", "attack": 2, "magic_power": 8 }
+	},
+	"knight_longsword": {
+		"name": "Espada Longa do Cavaleiro",
+		"description": "Espada de duas mãos dos cavaleiros do reino. Golpes lentos e pesados; ocupa as duas mãos e pesa um pouco no passo.",
+		"type": "weapon",
+		"value": 360,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "skill": "heavy", "attack": 10 }
+	},
+	"war_maul": {
+		"name": "Marreta de Guerra",
+		"description": "Cabeça de pedra presa num cabo grosso. Duas mãos, muito lenta e pesada, mas cada golpe pode atordoar.",
+		"type": "weapon",
+		"value": 45,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "skill": "heavy", "attack": 4 }
+	},
+	"iron_warhammer": {
+		"name": "Martelo de Guerra",
+		"description": "Martelo de ferro maciço. Duas mãos, golpes enormes que podem atordoar; deixa o passo mais lento.",
+		"type": "weapon",
+		"value": 380,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "skill": "heavy", "attack": 10 }
+	},
+	"thunder_hammer": {
+		"name": "Martelo do Trovão",
+		"description": "O impacto ressoa como trovão e faz o chão tremer. Duas mãos, golpes devastadores com chance de atordoar.",
+		"type": "weapon",
+		"value": 900,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "skill": "heavy", "attack": 15 }
+	},
+	"tower_shield": {
+		"name": "Escudo Torre",
+		"description": "Escudo alto que cobre o corpo inteiro. Muita defesa e bloqueia parte do dano, mas deixa o golpe e o passo mais lentos.",
+		"type": "shield",
+		"value": 260,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 8 }
+	},
+	"bastion_shield": {
+		"name": "Escudo Bastião",
+		"description": "Muralha de aço reforçado. Defesa altíssima e bloqueio, ao custo de golpes e passos mais lentos.",
+		"type": "shield",
+		"value": 700,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 11 }
+	},
+	"apprentice_tome": {
+		"name": "Grimório de Aprendiz",
+		"description": "Livro de feitiços básicos com as margens rabiscadas. Na mão oposta, ensina a Seta de Fogo enquanto estiver equipado.",
+		"type": "focus",
+		"value": 40,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "elemental", "magic_power": 2, "grants_spells": ["fire_bolt"] }
+	},
+	"frost_orb": {
+		"name": "Orbe de Gelo",
+		"description": "Esfera de gelo que nunca derrete. Na mão oposta, dá a Lança de Gelo e a Nova de Gelo enquanto estiver equipada.",
+		"type": "focus",
+		"value": 220,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "elemental", "magic_power": 4, "grants_spells": ["ice_lance", "frost_nova"] }
+	},
+	"ember_stone": {
+		"name": "Pedra de Brasa",
+		"description": "Pedra vulcânica que pulsa como um coração em brasa. Na mão oposta, dá a Seta de Fogo e o Meteoro enquanto estiver equipada.",
+		"type": "focus",
+		"value": 220,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "elemental", "magic_power": 4, "grants_spells": ["fire_bolt", "meteor"] }
+	},
+	"necro_tome": {
+		"name": "Tomo Necrótico",
+		"description": "Capa de couro estranho e páginas que sussurram. Na mão oposta, dá Dreno de Vida, Erguer Esqueleto e Maldição da Fraqueza enquanto estiver equipado.",
+		"type": "focus",
+		"value": 650,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "shadow", "magic_power": 6, "grants_spells": ["life_drain", "raise_skeleton", "weakness_curse"] }
+	},
+	"sun_relic": {
+		"name": "Relíquia Solar",
+		"description": "Disco dourado de um templo esquecido, morno como o sol do meio-dia. Na mão oposta, dá Grande Cura, Bênção e Círculo de Cura enquanto estiver equipada.",
+		"type": "focus",
+		"value": 650,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "holy", "magic_power": 5, "defense": 2, "grants_spells": ["great_heal", "blessing", "healing_circle"] }
 	}
 }

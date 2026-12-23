@@ -1036,7 +1036,8 @@ morte e deixam um **corpo** com o loot já sorteado.
 ## Equipamento e aparência
 
 Abra o inventário (`I` / `Back`): a linha de cima mostra os 4 slots — **Arma,
-Armadura, Elmo, Escudo** — e um resumo "Ataque · Distância · Defesa · Poder
+Armadura, Elmo, Mão oposta** (v11: escudo, foco mágico ou faca; ver
+[Tipos de arma](#tipos-de-arma-e-mão-oposta-v11)) — e um resumo "Ataque · Distância · Defesa · Poder
 mágico".
 
 - **Equipar**: clique no item na mochila. O item que estava no slot volta para
@@ -1063,7 +1064,7 @@ mágico".
 |---|---|---|---|---|
 | Espada Enferrujada | Arma | Ataque 3 | Lâminas | Ferreiro (40 g); kit de Lâminas, Defesa ou Furtividade |
 | Espada de Ferro | Arma | Ataque 7 | Lâminas | Ferreiro (300 g) |
-| Machado de Batalha | Arma | Ataque 12 | Armas Pesadas | Ferreiro (800 g); Orc (2%); kit de Armas Pesadas |
+| Machado de Batalha (2 mãos) | Arma | Ataque 12 | Armas Pesadas | Ferreiro (800 g); Orc (2%); kit de Armas Pesadas |
 | Lâmina da Cripta | Arma | Ataque 10 | Lâminas | Baú da Cripta |
 | Montante de Obsidiana | Arma | Ataque 16 | Armas Pesadas | Tesouro da Caverna |
 | Cajado de Carvalho | Arma | Ataque 1, Poder mágico 4 | Magia Natural | Mestre Arcano (60 g); kit de magia |
@@ -1084,13 +1085,106 @@ mágico".
 | Gorro de Couro | Elmo | Defesa 1 | Defesa | Vendedor (30 g); Goblin (5%) |
 | Elmo de Ferro | Elmo | Defesa 3 | Defesa | Ferreiro (250 g); Orc (5%); Baú da Cripta |
 | Chapéu de Mago | Elmo | Defesa 1, Poder mágico 3 | Defesa | Mestre Arcano (300 g); Baú da Cripta |
-| Escudo de Madeira | Escudo | Defesa 2 | Defesa | Ferreiro (50 g) |
-| Escudo de Ferro | Escudo | Defesa 5 | Defesa | Ferreiro (380 g); Esqueleto (4%); Guerreiro Esqueleto (25%) |
+| Escudo de Madeira | Mão oposta | Defesa 2 | Defesa | Ferreiro (50 g) |
+| Escudo de Ferro | Mão oposta | Defesa 5 | Defesa | Ferreiro (380 g); Esqueleto (4%); Guerreiro Esqueleto (25%) |
 
 Desde a v7 parte 5 as **lojas das cidades e vilarejos novos** também vendem
 quase todas essas peças (ver [NPCs, lojas e viagem](#npcs-lojas-e-viagem)),
 e os chefes e baús das 11 dungeons novas dão as melhores (Montante e
 Couraça de Obsidiana, Cajado do Necromante, Arco Longo…).
+
+### Tipos de arma e mão oposta (v11)
+
+Toda arma e todo item de mão oposta têm um **tipo** (`equip.weapon_type`
+no `data/items.json`; a tabela dos tipos fica em `data/weapon_types.json`).
+O tipo decide quantas mãos a arma ocupa, a **velocidade do golpe**, o
+**dano por golpe**, o crítico e o peso. O tooltip mostra tudo isso
+("Tipo: Espada · 1 mão", "Velocidade do golpe", "Dano por golpe",
+crítico, alcance, peso, habilidades do foco).
+
+| Tipo | Mãos | Recarga do golpe | Golpes/s | Fator do golpe¹ | Crítico do golpe | Peso (andar) | Especial |
+|---|---|---|---|---|---|---|---|
+| Faca | 1 (também na oposta) | 0,38 s | 2,6 | ×0,60 | +8% | — | dual wield |
+| Katana (rara) | 1 | 0,45 s | 2,2 | ×0,64 | +20%, dano ×2,25 | — | — |
+| Espada | 1 | 0,55 s | 1,8 | ×0,92 | +5% | — | — |
+| Varinha | 1 | 0,50 s | 2,0 | ×0,83 | — | — | poder mágico |
+| Lança | 1 | 0,65 s | 1,5 | ×1,08 | — | — | acerta 2 tiles em linha |
+| Machado | 1 | 0,70 s | 1,4 | ×1,20 | — | — | — |
+| Espada longa | 2 | 0,85 s | 1,2 | ×1,50 | +5% | −4% | — |
+| Cajado | 2 | 0,80 s | 1,25 | ×1,33 | — | — | poder mágico alto |
+| Machado de batalha | 2 | 1,00 s | 1,0 | ×1,88 | — | −7% | — |
+| Martelo de batalha | 2 | 1,10 s | 0,9 | ×1,98 | — | −9% | 25% de chance de atordoar (0,8 s) |
+| Arco | 2 | — | — | — | — | — | não golpeia (o golpe vira soco) |
+| Escudo | mão oposta | — | — | — | — | — | defesa |
+| Escudo pesado | mão oposta | golpes +10% de recarga | — | — | — | −6% | defesa alta, bloqueia 5% do dano |
+| Foco mágico | mão oposta | — | — | — | — | — | poder mágico + **habilidades** |
+
+¹ **Dano por golpe** = (golpe base 16 + `attack` da arma) × recarga ÷ 0,6 ×
+fator de DPS do tipo (antes da skill e do crítico). Como a recarga também
+é a do golpe, o **dano por segundo fica parecido** dentro da família: a
+faca dá golpes pequenos e rápidos, a espada longa golpes grandes e lentos.
+O `attack` do item é a "força" comparável entre tipos (uma Adaga de Ferro e
+uma Espada de Ferro têm ataque 7; a adaga bate ~14 por golpe, a espada
+~21). As armas de 2 mãos rendem um pouco mais por segundo (5–10%) para
+compensar a mão oposta vazia. O **vigor** de cada golpe também escala com
+a recarga — o gasto por segundo é o mesmo em toda arma. Sem arma o soco
+continua como antes (0,6 s, 16 + 3).
+
+**Regras de mão**:
+
+- **2 mãos** (espada longa, cajado, machado de batalha, martelo, arco):
+  equipar uma devolve o item da mão oposta para a mochila; equipar algo na
+  mão oposta com uma arma de 2 mãos devolve a arma. Sem espaço na mochila
+  para o que sai, o jogo recusa e avisa ("Inventário cheio: sem espaço
+  para guardar…").
+- **Dual wield**: a faca vai na mão oposta **só** com outra faca na mão
+  principal. Os golpes **alternam** as mãos, a recarga fica **×0,8** e o
+  golpe da mão oposta usa o ataque da faca dela. Trocar a mão principal
+  por outra coisa devolve a faca da oposta; tirar a faca principal passa
+  a da oposta para a principal.
+  - Para pôr a faca na mão oposta: selecione a faca na mochila e use o
+    botão **"Mão oposta"** (ao lado de Equipar), a tecla **R** ou o **R3**
+    do controle. Equipar normal (clique duplo, A, Enter) põe na mão
+    principal.
+- **Focos mágicos** (grimório, orbe, pedra, relíquia) dão **habilidades**
+  enquanto equipados: elas entram nas magias conhecidas, vão para os slots
+  livres da barra ao equipar, podem ser o ataque padrão e **saem da barra**
+  ao tirar o foco.
+- **Peso**: arma ou escudo pesado deixa o personagem mais lento enquanto
+  equipado (−4% a −9%); o valor é recalculado do zero a cada troca e no
+  load (não acumula).
+- O slot continua chamado `shield` no save (compatível); na tela ele
+  aparece como **"Mão oposta"**. A faca da mão oposta fica nesse slot.
+  Save antigo com Machado de Batalha + escudo (permitido até a v10) carrega
+  com o escudo na mochila.
+
+**Armas e focos novos** (v11) — nas lojas, nos baús das dungeons e no loot
+das regiões pelo tier (Katana do Luar só no loot e em baús):
+
+| Item | Tipo | Força | Onde conseguir |
+|---|---|---|---|
+| Faca Enferrujada | Faca | Ataque 3 | Ferreiro (30 g), Barraca do Vilarejo; loot tier 1 |
+| Adaga de Ferro | Faca | Ataque 7 | Ferreiro (280 g), Forja Rubra, Arsenal do Cais; loot tier 2 |
+| Presa Sombria | Faca | Ataque 11 | Bigorna do Sol, Forja do Gelo Eterno (840 g); loot tier 3/5 |
+| Katana do Andarilho (rara) | Katana | Ataque 8 | Arsenal do Cais (960 g); loot tier 2–3; Arca do Capitão |
+| Katana do Luar (épica) | Katana | Ataque 12 | loot tier 4–5; Tesouro do Wyrm, Tesouro do Abismo |
+| Lança de Caça / de Ferro / do Dragão | Lança | Ataque 4 / 8 / 12 | ferreiros (60 / 340 / 960 g); loot tier 1 / 2 / 4 |
+| Machadinha / Machado Barbado / Machado Rúnico | Machado | Ataque 4 / 8 / 12 | ferreiros (60 / 340 / 960 g); loot tier 1 / 2 / 4 |
+| Varinha de Aprendiz / de Brasa / do Vazio | Varinha | Poder mágico 2 / 5 / 8 | lojas de magia (60 / 360 / 1000 g); loot tier 1 / 2 / 4 |
+| Espada Longa do Cavaleiro | Espada longa | Ataque 10 | Ferreiro (720 g); loot tier 3 |
+| Marreta / Martelo de Guerra / Martelo do Trovão | Martelo de batalha | Ataque 4 / 10 / 15 | ferreiros (90 / 760 / 1800 g); loot tier 1 / 3 / 5 |
+| Escudo Torre / Escudo Bastião | Escudo pesado | Defesa 8 / 11 | ferreiros (520 / 1400 g); loot tier 3 / 4–5 |
+| Grimório de Aprendiz | Foco | Poder mágico 2 · Seta de Fogo | Torre Arcana (80 g); loot tier 1 |
+| Orbe de Gelo | Foco | Poder mágico 4 · Lança de Gelo, Nova de Gelo | lojas de magia (440 g); loot tier 2 |
+| Pedra de Brasa | Foco | Poder mágico 4 · Seta de Fogo, Meteoro | lojas de magia (440 g); loot tier 2 |
+| Tomo Necrótico | Foco | Poder mágico 6 · Dreno de Vida, Erguer Esqueleto, Maldição da Fraqueza | Alquimia das Dunas, Runas de Fortefrio (1300 g); loot tier 4–5 |
+| Relíquia Solar | Foco | Poder mágico 5, Defesa 2 · Grande Cura, Bênção, Círculo de Cura | Alquimia das Dunas, Runas de Fortefrio (1300 g); loot tier 4–5 |
+
+Itens antigos reclassificados: espadas, Lâmina da Cripta, Presa-de-Espinho
+e Cimitarra → espada; Montante de Obsidiana e Espadão da Queda Estelar →
+espada longa; Machado de Batalha e Mordida-de-Gelo → machado de batalha
+(agora de 2 mãos); cajados → cajado; arcos → arco (2 mãos); escudos →
+escudo.
 
 ### Descrição e comparação de itens
 
@@ -1110,8 +1204,10 @@ O texto mostra, nesta ordem:
    opcional `tier` do `items.json`; sem ele, sai do valor (`value` ≤ 50
    comum, ≤ 200 incomum, ≤ 500 raro, acima disso épico; itens de quest =
    Missão).
-2. Tipo (Arma corpo a corpo, Cajado, Arma à distância, Armadura, Poção…)
-   e raridade.
+2. Tipo (v11: o tipo da arma ou da mão oposta — Faca, Espada, Machado de
+   batalha, Escudo pesado, Foco mágico…; senão Armadura, Poção…) e
+   raridade. Armas e itens de mão oposta mostram também mãos, velocidade e
+   dano por golpe, crítico, alcance, peso e as habilidades do foco.
 3. Stats (Ataque, Distância, Defesa, Poder mágico) e (v9) **"Escala com:
    <skill>"** — não há mais classes.
 4. Efeito de uso (poções), preço de **venda** na loja e a descrição.
@@ -1844,6 +1940,7 @@ falhas**, save isolado):
 | `check_abilities_v9_t2.gd` | (v9 T2) os 8 ramos mágicos: invocações, transmutação, portal, maldições, curas, ressurreição | 118 ok |
 | `check_v9_integration.gd` | (QA v9) 5 personagens criados por pontos jogando com IA de verdade no mundo e em dungeon, portal, mira em alvo liberado, save v3 → v4; falha com qualquer erro de script | 119 ok |
 | `sim_balance_v9.gd` | (QA v9) 9 builds (perfil + árvore + rotação) contra todos os pools e chefes; alerta se uma build for inútil ou trivial | 0 alertas |
+| `check_weapons_v11.gd` | (v11 W) tipos de arma, itens novos e reclassificados, ordem dano/velocidade, simulação de DPS por família (0 alertas), 2 mãos, dual wield, lança, martelo, crítico, focos, peso, save, UI da mão oposta, loja, kit | 453 ok |
 | `check_pending_v9.gd` | (pendências) tempo de carga com/sem streaming, pedaços de tiles, cache do Grid, placas sem sobreposição, aviso some na cidade, caminhos após as transições, cor do xamã, clique no HUD | 40 ok |
 
 O `check_perf_v7.gd` só roda com `--fixed-fps 60` **antes** do `--script`
