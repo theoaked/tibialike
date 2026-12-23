@@ -1316,7 +1316,7 @@ func _spawn_ok(g: Vector2i, generic: bool) -> bool:
 				return false
 	return true
 
-func _add_spawner(g: Vector2i, pool: String) -> bool:
+func _add_spawner(g: Vector2i, pool: String, rng: RandomNumberGenerator = null) -> bool:
 	var mobs: Array = _layout["biome_mobs"].get(pool, [])
 	if mobs.is_empty():
 		push_warning("pool sem mobs: %s" % pool)
@@ -1324,7 +1324,7 @@ func _add_spawner(g: Vector2i, pool: String) -> bool:
 	var total := 0.0
 	for m: Dictionary in mobs:
 		total += float(m["weight"])
-	var r := _rng.randf() * total
+	var r := (rng if rng else _rng).randf() * total
 	var mob := String(mobs[-1]["mob_id"])
 	for m: Dictionary in mobs:
 		r -= float(m["weight"])
@@ -1377,6 +1377,48 @@ func _place_spawners() -> void:
 						continue
 					_add_spawner(g, pool)
 					break
+	_reinforce_spawners()
+
+## v7 parte 3: sub-regiões pequenas (coração e passagens da cratera, mata
+## fechada) recebem poucos spawners pelo sorteio por chunk. `spawn_min` do
+## layout ({pool: mínimo}) completa o que faltar, DEPOIS de todos os outros e
+## com um RNG próprio (seed + 7) — assim os spawners anteriores (posições,
+## nomes e mobs) não mudam quando o mínimo muda.
+func _reinforce_spawners() -> void:
+	var mins: Dictionary = _layout.get("spawn_min", {})
+	if mins.is_empty():
+		return
+	var have := {}
+	for sp: Dictionary in _spawners:
+		have[sp["pool"]] = int(have.get(sp["pool"], 0)) + 1
+	var cands := {}
+	for pool: String in mins:
+		if int(have.get(pool, 0)) < int(mins[pool]):
+			cands[pool] = []
+	if cands.is_empty():
+		return
+	for v in H:
+		for u in W:
+			var g := Vector2i(u, v) + ORIGIN
+			var i := _idx(g)
+			if _walk[i] == 0 or _reach[i] == 0:
+				continue
+			var pool := _pool_at(g)
+			if cands.has(pool):
+				cands[pool].append(g)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(_layout.get("seed", 20261222)) + 7
+	for pool: String in cands:
+		var list: Array = cands[pool]
+		var n := int(have.get(pool, 0))
+		var tries := 0
+		while n < int(mins[pool]) and tries < 4000 and not list.is_empty():
+			tries += 1
+			var g: Vector2i = list[rng.randi_range(0, list.size() - 1)]
+			if _spawn_ok(g, true) and _add_spawner(g, pool, rng):
+				n += 1
+		if n < int(mins[pool]):
+			push_warning("spawn_min: %s ficou com %d de %d" % [pool, n, mins[pool]])
 
 ## Como _spawn_ok, mas dentro de estruturas (acampamento/ruína).
 func _spawn_ok_relaxed(g: Vector2i) -> bool:

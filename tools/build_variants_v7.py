@@ -280,7 +280,7 @@ VARIANTS: dict[str, dict] = {
                            (0.40, "#c8d4e4"), (0.51, "#dfe7f2"), (0.75, "#f7faff")], **WOLF_FUR),
             Group("olho", [(0.2, "#3fb8e0"), (0.7, "#a8f2ff")], **WOLF_EYE),
         ],
-        "mods": {"hp": 1.1}, "color": [0.85, 0.9, 0.96, 1.0],
+        "mods": {"hp": 1.1, "dmg": 0.88}, "color": [0.85, 0.9, 0.96, 1.0],  # QA v7p3: dano -12%
         "mat": {"id": "snow_wolf_pelt", "base": "wolf_pelt", "name": "Pele de Lobo da Neve",
                 "description": "Pelagem branca e espessa dos lobos do norte. Os peleiros das cidades geladas pagam caro por ela.",
                 "ramp": [(0.06, "#2a3346"), (0.3, "#8a9ab4"), (0.55, "#d6e0ee"), (0.8, "#ffffff")]},
@@ -317,7 +317,7 @@ VARIANTS: dict[str, dict] = {
             Group("olho", EMBER_EYE, **WOLF_EYE),
             Group("boca", [(0.15, "#c83a08"), (0.5, "#ffb03a")], **WOLF_MOUTH),
         ],
-        "mods": {"dmg": 1.15}, "color": [0.3, 0.2, 0.18, 1.0],
+        "mods": {}, "color": [0.3, 0.2, 0.18, 1.0],  # QA v7p3: sem o +15% de dano (passava dos elites)
         "mat": {"id": "hellhound_hide", "base": "wolf_pelt", "name": "Couro Infernal",
                 "description": "Couro chamuscado que continua morno muito depois da caçada.",
                 "ramp": [(0.06, "#1a1010"), (0.25, "#5a1a08"), (0.45, "#c2440e"), (0.8, "#ffb040")]},
@@ -397,7 +397,7 @@ VARIANTS: dict[str, dict] = {
                            (0.60, "#6e6664"), (0.76, "#8c8480"), (0.90, "#aaa29c")],
                   hue=(160, 275), sat=(0.0, 0.45), lum=(0.16, 0.95)),
         ],
-        "mods": {}, "color": [0.33, 0.3, 0.3, 1.0],
+        "mods": {"dmg": 0.95}, "color": [0.33, 0.3, 0.3, 1.0],  # QA v7p3: dano -5%
         "mat": {"id": "ash_troll_hide", "base": "troll_hide", "name": "Couro de Troll de Cinzas",
                 "description": "Couro cinzento rachado, com brasas presas nas fendas. Quente ao toque.",
                 "ramp": [(0.06, "#1a1414"), (0.3, "#4a4240"), (0.5, "#c2440e"), (0.85, "#ffb040")]},
