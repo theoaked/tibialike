@@ -256,6 +256,8 @@ func _cast_spell(spell_id: String) -> float:
 			_cast_area(spell, owner_node, stats, dir)
 		"buff":
 			_cast_buff(spell, owner_node, stats)
+		"ability":
+			_cast_ability(spell_id, spell, owner_node, stats, dir)
 		_:
 			push_warning("SpellCaster: type desconhecido em %s" % spell_id)
 	_play_visual(owner_node, track, String(spell.get("type", "")), dir)
@@ -263,6 +265,22 @@ func _cast_spell(spell_id: String) -> float:
 	VFX.spawn(VFX.spell_vfx(spell, "cast"), (owner_node as Node2D).global_position, {"dir": dir, "target": owner_node})
 	EventBus.spell_cast.emit(spell_id, owner_node)
 	return float(spell.get("cooldown", 0.5))
+
+## v9: habilidade com lógica própria. A magia tem `"type": "ability"` e
+## `"script": "res://scripts/abilities/<nome>.gd"`; o script expõe
+## `static func cast(caster: Node, spell: Dictionary, stats: Stats, dir: Vector2,
+## target: Vector2) -> void` (caster = dono do SpellCaster; target = ponto
+## mirado, já considerando a mira travada). Cada habilidade nova é só um
+## script + entrada em data/spells/*.json — sem mexer aqui.
+func _cast_ability(spell_id: String, spell: Dictionary, owner_node: Node, stats: Stats, dir: Vector2) -> void:
+	var path := String(spell.get("script", ""))
+	var script: Script = load(path) as Script if ResourceLoader.exists(path) else null
+	if script == null:
+		push_warning("SpellCaster: habilidade %s sem script válido (%s)" % [spell_id, path])
+		return
+	var origin := (owner_node as Node2D).global_position
+	var target := _aim_point(owner_node, origin, dir, float(spell.get("range", 260.0)))
+	script.call("cast", owner_node, spell, stats, dir, target)
 
 ## Animação do dono (CharacterVisual, se existir): arco/flecha = shoot,
 ## golpe (trilha melee, área/projétil) = attack, resto (inclusive buffs da

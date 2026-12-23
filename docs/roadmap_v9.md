@@ -121,3 +121,37 @@ Entra na v9 (ramos T1/T2), distribuído pelos ramos onde fizer sentido —
   disparo múltiplo, ataque giratório, etc. Meta: ~6–8 nós por ramo
   (16 ramos ≈ 100–130 nós), com bastante sinergia entre ramos.
 
+## Contrato técnico (coordenador, antes dos agentes)
+
+- Já feito na `main`: `PerkSystem` e `SpellDB` também carregam
+  `data/perks/*.json` e `data/spells/*.json` (mesmo formato dos arquivos
+  principais; chaves somadas). `SpellCaster` tem o tipo `"ability"`:
+  `{"type": "ability", "script": "res://scripts/abilities/<x>.gd", ...}` e o
+  script expõe `static func cast(caster, spell, stats, dir, target)`.
+  `Stats.get_mod(key)` aceita qualquer chave (passivos/buffs novos não
+  precisam mexer no `stats.gd`); buffs temporários: `add_timed_modifier`.
+- **Ramos** = uma árvore por classe em `data/perks/<grupo>.json`, id = id da
+  classe (`warrior`, `knight`, `paladin`, `barbarian`, `monk`, `archer`,
+  `thief`, `assassin` no `physical.json` do T1; `mage`, `battlemage`,
+  `sorcerer`, `necromancer`, `warlock`, `druid`, `shaman`, `healer` no
+  `arcane.json` do T2). Cada nó pode ter `"skill": "<id da skill>"` (escala
+  pela skill do S). Magias novas em `data/spells/physical.json` /
+  `arcane.json`, também com `"skill"`.
+- **S** expõe em `Stats`: `get_skill(id) -> int`, `skill_mult(id) -> float`
+  (multiplicador de dano/efeito da skill) e o sinal `skills_changed`. Até o
+  S mesclar, T1/T2 usam `stats.has_method("skill_mult")` e caem em 1.0.
+- **S** faz o `PerkSystem` tratar **todas** as árvores como disponíveis
+  (ponto vale em qualquer ramo; dentro do ramo vale `requires`), e cuida da
+  migração. **U** desenha a árvore livre lendo `PerkSystem` (todas as
+  árvores) e a aba Skills/distribuição usando a API do S.
+- Mecânicas novas (scripts em `scripts/abilities/`): **T1** — invisibilidade,
+  encantamento de arma, armadilhas, investida/salto/piscar, giro, disparo
+  múltiplo/chuva de flechas, gritos/provocação, contra-ataque.
+  **T2** — invocações (aliados com IA; limite simultâneo por passivo),
+  transmutação (animais/inimigo alvo/outras; tint/escala no
+  `CharacterVisual` sem gerar arte), portais (destinos = lugares visitados
+  via `MapFog`/`world_layout.json`), auras/totens, maldições, cura em
+  área/tempo, escudo de mana, ressurreição própria, explosões em cadeia.
+- VFX novos podem ir no `data/vfx.json` (só acrescentar chaves; o
+  coordenador junta) ou ser desenhados pelo próprio script.
+
