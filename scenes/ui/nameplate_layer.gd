@@ -14,9 +14,23 @@ class_name NameplateLayer
 ##  - "?" dourado: o NPC é quem recebe uma quest pronta pra entregar
 ##    (completable) ou é o alvo de uma quest `talk` ativa.
 
+## v9 (Agente P) — placas sem sobreposição: depois que cada placa calcula a
+## âncora (process_priority maior = roda depois delas), `_layout()` ordena
+## as visíveis por prioridade (alvo travado > mouse em cima > chefe > mais
+## perto do player) e empilha para cima as que colidem com uma já posta.
+## A que precisaria subir mais que `MAX_STACK_PX` fica `suppressed` (some
+## com fade) — exceto o alvo travado, que é sempre o primeiro e fica no
+## lugar. `layout_overlaps()` serve às checagens.
+
 const NAMEPLATE_SCRIPT := preload("res://scenes/ui/nameplate.gd")
+const STACK_GAP := 2.0
+## Até ~3 andares de placa acima da própria cabeça.
+const MAX_STACK_PX := 84.0
 const ICON_AVAILABLE := Color(1.0, 0.9, 0.2)
 const ICON_TURN_IN := Color(1.0, 0.75, 0.15)
+
+## false = comportamento antigo (sem empilhar/esconder) — só para comparar.
+var declutter: bool = true
 
 # instance_id do enemy -> Nameplate
 var _plates: Dictionary = {}
@@ -24,6 +38,7 @@ var _player: Node2D
 var _player_stats: Node
 
 func _ready() -> void:
+	process_priority = 10
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_tree().node_added.connect(_on_node_added)
@@ -86,7 +101,74 @@ func _process(_delta: float) -> void:
 		p.player_level = plevel
 		if _player and is_instance_valid(p.enemy):
 			p.player_distance = _player.global_position.distance_to(p.enemy.global_position)
+	_layout()
 	queue_redraw()
+
+static func _priority_less(a: Nameplate, b: Nameplate) -> bool:
+	var ka := [0 if a.is_locked() else 1, 0 if a.hovered else 1, 0 if a.is_boss() else 1]
+	var kb := [0 if b.is_locked() else 1, 0 if b.hovered else 1, 0 if b.is_boss() else 1]
+	for i in ka.size():
+		if ka[i] != kb[i]:
+			return ka[i] < kb[i]
+	if a.player_distance != b.player_distance:
+		return a.player_distance < b.player_distance
+	return a.get_instance_id() < b.get_instance_id()
+
+## Empilha/esconde as placas que se sobrepõem (ver cabeçalho).
+func _layout() -> void:
+	if not declutter:
+		for p: Nameplate in get_plates():
+			p.stack_target = 0.0
+			p.suppressed = false
+		return
+	var cands: Array = []
+	for p: Nameplate in get_plates():
+		if p.dead or not is_instance_valid(p.enemy):
+			continue
+		# Placa apagada (fora do alcance) não ocupa lugar — mas uma escondida
+		# pelo layout volta a disputar (pode ter aberto espaço).
+		if p.is_shown() or p.suppressed or p.is_locked():
+			cands.append(p)
+		else:
+			p.stack_target = 0.0
+	cands.sort_custom(_priority_less)
+	var placed: Array[Rect2] = []
+	for p: Nameplate in cands:
+		var lr := p.local_rect()
+		var off := 0.0
+		var r := Rect2(p.anchor + lr.position, lr.size)
+		var fits := true
+		if not p.is_locked():
+			var guard := 0
+			var hit := true
+			while hit and guard < 16:
+				hit = false
+				guard += 1
+				for q in placed:
+					if r.intersects(q):
+						off = (p.anchor.y + lr.end.y) - q.position.y + STACK_GAP
+						r.position.y = p.anchor.y + lr.position.y - off
+						hit = true
+						break
+			fits = not hit and off <= MAX_STACK_PX
+		p.suppressed = not fits
+		if fits:
+			p.stack_target = off
+			placed.append(r.grow(STACK_GAP / 2.0))
+
+## Pares de placas visíveis (e assentadas) que se sobrepõem — checagens.
+func layout_overlaps() -> int:
+	var rects: Array[Rect2] = []
+	for p: Nameplate in get_plates():
+		if p.is_shown() and not p.suppressed:
+			var lr := p.local_rect()
+			rects.append(Rect2(p.position + lr.position, lr.size))
+	var n := 0
+	for i in rects.size():
+		for j in range(i + 1, rects.size()):
+			if rects[i].intersects(rects[j]):
+				n += 1
+	return n
 
 # --- Ícones de quest sobre NPCs -------------------------------------------
 

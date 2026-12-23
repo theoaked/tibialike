@@ -1,0 +1,1067 @@
+{
+	"_doc": "Atlas assets/tiles/biome_blend.png (source id 2 do TileSet): tiles de transição entre biomas, gerados por tools/build_biome_blend.py (sem colisão). e<m> = bordas (1 N, 2 L, 4 S, 8 O); k<m> = cantos (1 NE, 2 SE, 4 SO, 8 NO). Prioridade: snow > ice > desert > cracked > forest_floor > forest > plains.",
+	"tile_size": 32,
+	"columns": 15,
+	"rows": 14,
+	"order": [
+		"snow",
+		"ice",
+		"desert",
+		"cracked",
+		"forest_floor",
+		"forest",
+		"plains"
+	],
+	"tiles": {
+		"blend_snow_e1": [
+			0,
+			0,
+			""
+		],
+		"blend_snow_k1": [
+			0,
+			1,
+			""
+		],
+		"blend_snow_e2": [
+			1,
+			0,
+			""
+		],
+		"blend_snow_k2": [
+			1,
+			1,
+			""
+		],
+		"blend_snow_e3": [
+			2,
+			0,
+			""
+		],
+		"blend_snow_k3": [
+			2,
+			1,
+			""
+		],
+		"blend_snow_e4": [
+			3,
+			0,
+			""
+		],
+		"blend_snow_k4": [
+			3,
+			1,
+			""
+		],
+		"blend_snow_e5": [
+			4,
+			0,
+			""
+		],
+		"blend_snow_k5": [
+			4,
+			1,
+			""
+		],
+		"blend_snow_e6": [
+			5,
+			0,
+			""
+		],
+		"blend_snow_k6": [
+			5,
+			1,
+			""
+		],
+		"blend_snow_e7": [
+			6,
+			0,
+			""
+		],
+		"blend_snow_k7": [
+			6,
+			1,
+			""
+		],
+		"blend_snow_e8": [
+			7,
+			0,
+			""
+		],
+		"blend_snow_k8": [
+			7,
+			1,
+			""
+		],
+		"blend_snow_e9": [
+			8,
+			0,
+			""
+		],
+		"blend_snow_k9": [
+			8,
+			1,
+			""
+		],
+		"blend_snow_e10": [
+			9,
+			0,
+			""
+		],
+		"blend_snow_k10": [
+			9,
+			1,
+			""
+		],
+		"blend_snow_e11": [
+			10,
+			0,
+			""
+		],
+		"blend_snow_k11": [
+			10,
+			1,
+			""
+		],
+		"blend_snow_e12": [
+			11,
+			0,
+			""
+		],
+		"blend_snow_k12": [
+			11,
+			1,
+			""
+		],
+		"blend_snow_e13": [
+			12,
+			0,
+			""
+		],
+		"blend_snow_k13": [
+			12,
+			1,
+			""
+		],
+		"blend_snow_e14": [
+			13,
+			0,
+			""
+		],
+		"blend_snow_k14": [
+			13,
+			1,
+			""
+		],
+		"blend_snow_e15": [
+			14,
+			0,
+			""
+		],
+		"blend_snow_k15": [
+			14,
+			1,
+			""
+		],
+		"blend_ice_e1": [
+			0,
+			2,
+			""
+		],
+		"blend_ice_k1": [
+			0,
+			3,
+			""
+		],
+		"blend_ice_e2": [
+			1,
+			2,
+			""
+		],
+		"blend_ice_k2": [
+			1,
+			3,
+			""
+		],
+		"blend_ice_e3": [
+			2,
+			2,
+			""
+		],
+		"blend_ice_k3": [
+			2,
+			3,
+			""
+		],
+		"blend_ice_e4": [
+			3,
+			2,
+			""
+		],
+		"blend_ice_k4": [
+			3,
+			3,
+			""
+		],
+		"blend_ice_e5": [
+			4,
+			2,
+			""
+		],
+		"blend_ice_k5": [
+			4,
+			3,
+			""
+		],
+		"blend_ice_e6": [
+			5,
+			2,
+			""
+		],
+		"blend_ice_k6": [
+			5,
+			3,
+			""
+		],
+		"blend_ice_e7": [
+			6,
+			2,
+			""
+		],
+		"blend_ice_k7": [
+			6,
+			3,
+			""
+		],
+		"blend_ice_e8": [
+			7,
+			2,
+			""
+		],
+		"blend_ice_k8": [
+			7,
+			3,
+			""
+		],
+		"blend_ice_e9": [
+			8,
+			2,
+			""
+		],
+		"blend_ice_k9": [
+			8,
+			3,
+			""
+		],
+		"blend_ice_e10": [
+			9,
+			2,
+			""
+		],
+		"blend_ice_k10": [
+			9,
+			3,
+			""
+		],
+		"blend_ice_e11": [
+			10,
+			2,
+			""
+		],
+		"blend_ice_k11": [
+			10,
+			3,
+			""
+		],
+		"blend_ice_e12": [
+			11,
+			2,
+			""
+		],
+		"blend_ice_k12": [
+			11,
+			3,
+			""
+		],
+		"blend_ice_e13": [
+			12,
+			2,
+			""
+		],
+		"blend_ice_k13": [
+			12,
+			3,
+			""
+		],
+		"blend_ice_e14": [
+			13,
+			2,
+			""
+		],
+		"blend_ice_k14": [
+			13,
+			3,
+			""
+		],
+		"blend_ice_e15": [
+			14,
+			2,
+			""
+		],
+		"blend_ice_k15": [
+			14,
+			3,
+			""
+		],
+		"blend_desert_e1": [
+			0,
+			4,
+			""
+		],
+		"blend_desert_k1": [
+			0,
+			5,
+			""
+		],
+		"blend_desert_e2": [
+			1,
+			4,
+			""
+		],
+		"blend_desert_k2": [
+			1,
+			5,
+			""
+		],
+		"blend_desert_e3": [
+			2,
+			4,
+			""
+		],
+		"blend_desert_k3": [
+			2,
+			5,
+			""
+		],
+		"blend_desert_e4": [
+			3,
+			4,
+			""
+		],
+		"blend_desert_k4": [
+			3,
+			5,
+			""
+		],
+		"blend_desert_e5": [
+			4,
+			4,
+			""
+		],
+		"blend_desert_k5": [
+			4,
+			5,
+			""
+		],
+		"blend_desert_e6": [
+			5,
+			4,
+			""
+		],
+		"blend_desert_k6": [
+			5,
+			5,
+			""
+		],
+		"blend_desert_e7": [
+			6,
+			4,
+			""
+		],
+		"blend_desert_k7": [
+			6,
+			5,
+			""
+		],
+		"blend_desert_e8": [
+			7,
+			4,
+			""
+		],
+		"blend_desert_k8": [
+			7,
+			5,
+			""
+		],
+		"blend_desert_e9": [
+			8,
+			4,
+			""
+		],
+		"blend_desert_k9": [
+			8,
+			5,
+			""
+		],
+		"blend_desert_e10": [
+			9,
+			4,
+			""
+		],
+		"blend_desert_k10": [
+			9,
+			5,
+			""
+		],
+		"blend_desert_e11": [
+			10,
+			4,
+			""
+		],
+		"blend_desert_k11": [
+			10,
+			5,
+			""
+		],
+		"blend_desert_e12": [
+			11,
+			4,
+			""
+		],
+		"blend_desert_k12": [
+			11,
+			5,
+			""
+		],
+		"blend_desert_e13": [
+			12,
+			4,
+			""
+		],
+		"blend_desert_k13": [
+			12,
+			5,
+			""
+		],
+		"blend_desert_e14": [
+			13,
+			4,
+			""
+		],
+		"blend_desert_k14": [
+			13,
+			5,
+			""
+		],
+		"blend_desert_e15": [
+			14,
+			4,
+			""
+		],
+		"blend_desert_k15": [
+			14,
+			5,
+			""
+		],
+		"blend_cracked_e1": [
+			0,
+			6,
+			""
+		],
+		"blend_cracked_k1": [
+			0,
+			7,
+			""
+		],
+		"blend_cracked_e2": [
+			1,
+			6,
+			""
+		],
+		"blend_cracked_k2": [
+			1,
+			7,
+			""
+		],
+		"blend_cracked_e3": [
+			2,
+			6,
+			""
+		],
+		"blend_cracked_k3": [
+			2,
+			7,
+			""
+		],
+		"blend_cracked_e4": [
+			3,
+			6,
+			""
+		],
+		"blend_cracked_k4": [
+			3,
+			7,
+			""
+		],
+		"blend_cracked_e5": [
+			4,
+			6,
+			""
+		],
+		"blend_cracked_k5": [
+			4,
+			7,
+			""
+		],
+		"blend_cracked_e6": [
+			5,
+			6,
+			""
+		],
+		"blend_cracked_k6": [
+			5,
+			7,
+			""
+		],
+		"blend_cracked_e7": [
+			6,
+			6,
+			""
+		],
+		"blend_cracked_k7": [
+			6,
+			7,
+			""
+		],
+		"blend_cracked_e8": [
+			7,
+			6,
+			""
+		],
+		"blend_cracked_k8": [
+			7,
+			7,
+			""
+		],
+		"blend_cracked_e9": [
+			8,
+			6,
+			""
+		],
+		"blend_cracked_k9": [
+			8,
+			7,
+			""
+		],
+		"blend_cracked_e10": [
+			9,
+			6,
+			""
+		],
+		"blend_cracked_k10": [
+			9,
+			7,
+			""
+		],
+		"blend_cracked_e11": [
+			10,
+			6,
+			""
+		],
+		"blend_cracked_k11": [
+			10,
+			7,
+			""
+		],
+		"blend_cracked_e12": [
+			11,
+			6,
+			""
+		],
+		"blend_cracked_k12": [
+			11,
+			7,
+			""
+		],
+		"blend_cracked_e13": [
+			12,
+			6,
+			""
+		],
+		"blend_cracked_k13": [
+			12,
+			7,
+			""
+		],
+		"blend_cracked_e14": [
+			13,
+			6,
+			""
+		],
+		"blend_cracked_k14": [
+			13,
+			7,
+			""
+		],
+		"blend_cracked_e15": [
+			14,
+			6,
+			""
+		],
+		"blend_cracked_k15": [
+			14,
+			7,
+			""
+		],
+		"blend_forest_floor_e1": [
+			0,
+			8,
+			""
+		],
+		"blend_forest_floor_k1": [
+			0,
+			9,
+			""
+		],
+		"blend_forest_floor_e2": [
+			1,
+			8,
+			""
+		],
+		"blend_forest_floor_k2": [
+			1,
+			9,
+			""
+		],
+		"blend_forest_floor_e3": [
+			2,
+			8,
+			""
+		],
+		"blend_forest_floor_k3": [
+			2,
+			9,
+			""
+		],
+		"blend_forest_floor_e4": [
+			3,
+			8,
+			""
+		],
+		"blend_forest_floor_k4": [
+			3,
+			9,
+			""
+		],
+		"blend_forest_floor_e5": [
+			4,
+			8,
+			""
+		],
+		"blend_forest_floor_k5": [
+			4,
+			9,
+			""
+		],
+		"blend_forest_floor_e6": [
+			5,
+			8,
+			""
+		],
+		"blend_forest_floor_k6": [
+			5,
+			9,
+			""
+		],
+		"blend_forest_floor_e7": [
+			6,
+			8,
+			""
+		],
+		"blend_forest_floor_k7": [
+			6,
+			9,
+			""
+		],
+		"blend_forest_floor_e8": [
+			7,
+			8,
+			""
+		],
+		"blend_forest_floor_k8": [
+			7,
+			9,
+			""
+		],
+		"blend_forest_floor_e9": [
+			8,
+			8,
+			""
+		],
+		"blend_forest_floor_k9": [
+			8,
+			9,
+			""
+		],
+		"blend_forest_floor_e10": [
+			9,
+			8,
+			""
+		],
+		"blend_forest_floor_k10": [
+			9,
+			9,
+			""
+		],
+		"blend_forest_floor_e11": [
+			10,
+			8,
+			""
+		],
+		"blend_forest_floor_k11": [
+			10,
+			9,
+			""
+		],
+		"blend_forest_floor_e12": [
+			11,
+			8,
+			""
+		],
+		"blend_forest_floor_k12": [
+			11,
+			9,
+			""
+		],
+		"blend_forest_floor_e13": [
+			12,
+			8,
+			""
+		],
+		"blend_forest_floor_k13": [
+			12,
+			9,
+			""
+		],
+		"blend_forest_floor_e14": [
+			13,
+			8,
+			""
+		],
+		"blend_forest_floor_k14": [
+			13,
+			9,
+			""
+		],
+		"blend_forest_floor_e15": [
+			14,
+			8,
+			""
+		],
+		"blend_forest_floor_k15": [
+			14,
+			9,
+			""
+		],
+		"blend_forest_e1": [
+			0,
+			10,
+			""
+		],
+		"blend_forest_k1": [
+			0,
+			11,
+			""
+		],
+		"blend_forest_e2": [
+			1,
+			10,
+			""
+		],
+		"blend_forest_k2": [
+			1,
+			11,
+			""
+		],
+		"blend_forest_e3": [
+			2,
+			10,
+			""
+		],
+		"blend_forest_k3": [
+			2,
+			11,
+			""
+		],
+		"blend_forest_e4": [
+			3,
+			10,
+			""
+		],
+		"blend_forest_k4": [
+			3,
+			11,
+			""
+		],
+		"blend_forest_e5": [
+			4,
+			10,
+			""
+		],
+		"blend_forest_k5": [
+			4,
+			11,
+			""
+		],
+		"blend_forest_e6": [
+			5,
+			10,
+			""
+		],
+		"blend_forest_k6": [
+			5,
+			11,
+			""
+		],
+		"blend_forest_e7": [
+			6,
+			10,
+			""
+		],
+		"blend_forest_k7": [
+			6,
+			11,
+			""
+		],
+		"blend_forest_e8": [
+			7,
+			10,
+			""
+		],
+		"blend_forest_k8": [
+			7,
+			11,
+			""
+		],
+		"blend_forest_e9": [
+			8,
+			10,
+			""
+		],
+		"blend_forest_k9": [
+			8,
+			11,
+			""
+		],
+		"blend_forest_e10": [
+			9,
+			10,
+			""
+		],
+		"blend_forest_k10": [
+			9,
+			11,
+			""
+		],
+		"blend_forest_e11": [
+			10,
+			10,
+			""
+		],
+		"blend_forest_k11": [
+			10,
+			11,
+			""
+		],
+		"blend_forest_e12": [
+			11,
+			10,
+			""
+		],
+		"blend_forest_k12": [
+			11,
+			11,
+			""
+		],
+		"blend_forest_e13": [
+			12,
+			10,
+			""
+		],
+		"blend_forest_k13": [
+			12,
+			11,
+			""
+		],
+		"blend_forest_e14": [
+			13,
+			10,
+			""
+		],
+		"blend_forest_k14": [
+			13,
+			11,
+			""
+		],
+		"blend_forest_e15": [
+			14,
+			10,
+			""
+		],
+		"blend_forest_k15": [
+			14,
+			11,
+			""
+		],
+		"blend_plains_e1": [
+			0,
+			12,
+			""
+		],
+		"blend_plains_k1": [
+			0,
+			13,
+			""
+		],
+		"blend_plains_e2": [
+			1,
+			12,
+			""
+		],
+		"blend_plains_k2": [
+			1,
+			13,
+			""
+		],
+		"blend_plains_e3": [
+			2,
+			12,
+			""
+		],
+		"blend_plains_k3": [
+			2,
+			13,
+			""
+		],
+		"blend_plains_e4": [
+			3,
+			12,
+			""
+		],
+		"blend_plains_k4": [
+			3,
+			13,
+			""
+		],
+		"blend_plains_e5": [
+			4,
+			12,
+			""
+		],
+		"blend_plains_k5": [
+			4,
+			13,
+			""
+		],
+		"blend_plains_e6": [
+			5,
+			12,
+			""
+		],
+		"blend_plains_k6": [
+			5,
+			13,
+			""
+		],
+		"blend_plains_e7": [
+			6,
+			12,
+			""
+		],
+		"blend_plains_k7": [
+			6,
+			13,
+			""
+		],
+		"blend_plains_e8": [
+			7,
+			12,
+			""
+		],
+		"blend_plains_k8": [
+			7,
+			13,
+			""
+		],
+		"blend_plains_e9": [
+			8,
+			12,
+			""
+		],
+		"blend_plains_k9": [
+			8,
+			13,
+			""
+		],
+		"blend_plains_e10": [
+			9,
+			12,
+			""
+		],
+		"blend_plains_k10": [
+			9,
+			13,
+			""
+		],
+		"blend_plains_e11": [
+			10,
+			12,
+			""
+		],
+		"blend_plains_k11": [
+			10,
+			13,
+			""
+		],
+		"blend_plains_e12": [
+			11,
+			12,
+			""
+		],
+		"blend_plains_k12": [
+			11,
+			13,
+			""
+		],
+		"blend_plains_e13": [
+			12,
+			12,
+			""
+		],
+		"blend_plains_k13": [
+			12,
+			13,
+			""
+		],
+		"blend_plains_e14": [
+			13,
+			12,
+			""
+		],
+		"blend_plains_k14": [
+			13,
+			13,
+			""
+		],
+		"blend_plains_e15": [
+			14,
+			12,
+			""
+		],
+		"blend_plains_k15": [
+			14,
+			13,
+			""
+		]
+	}
+}

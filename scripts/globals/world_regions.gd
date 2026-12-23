@@ -46,6 +46,8 @@ const TILE := 32
 const DANGER_LEVEL_GAP := 4
 const WARNING_COOLDOWN := 60.0
 const WARNING_SHOW_TIME := 3.5
+## Fade ao esconder o aviso antes da hora (entrou em região sem perigo).
+const WARNING_HIDE_TIME := 0.2
 const POLL_INTERVAL := 0.25
 const DANGER_COLOR := Color(1.0, 0.28, 0.25)
 
@@ -395,9 +397,13 @@ func _process(delta: float) -> void:
 		return
 	_current_id = rid
 	if r.is_empty():
+		hide_warning()
 		return
 	region_entered.emit(r)
-	check_danger(r, _player_level(p))
+	# v9 (Agente P): o aviso da região anterior não fica na tela depois de
+	# entrar numa cidade (região safe) ou numa região que não avisa.
+	if not check_danger(r, _player_level(p)):
+		hide_warning()
 
 ## Avisa se a região é perigosa para `player_level`. true = avisou.
 func check_danger(r: Dictionary, player_level: int) -> bool:
@@ -413,6 +419,19 @@ func check_danger(r: Dictionary, player_level: int) -> bool:
 	danger_warning.emit(r, player_level)
 	_show_warning("Região perigosa: %s (Nv %d–%d)" % [String(r.get("name", rid)), lr.x, lr.y])
 	return true
+
+## Some com o aviso (fade curto). Chamado ao entrar em região sem perigo.
+func hide_warning() -> void:
+	if _label == null or _label.modulate.a <= 0.0:
+		return
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(_label, "modulate:a", 0.0, WARNING_HIDE_TIME)
+
+## Aviso na tela agora (alfa > 0)?
+func is_warning_visible() -> bool:
+	return _label != null and _label.modulate.a > 0.01
 
 ## Texto do último aviso (testes/UI).
 func warning_text() -> String:

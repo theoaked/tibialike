@@ -18,10 +18,17 @@ class_name Nameplate
 ##       boss  = estrela dourada + moldura dourada dupla + nome maior.
 ## A HPBar antiga do enemy.tscn fica invisível (modulate.a = 0) — a placa
 ## substitui.
+## v9 (Agente P): sem sobreposição em grupos. A placa só calcula a âncora
+## (topo da cabeça, `anchor`) e o alfa; o NameplateLayer, depois de todas,
+## empilha as que colidem (para cima, `stack_offset`) e esconde
+## (`suppressed`) as que passariam de `NameplateLayer.MAX_STACK_PX`. O alvo
+## travado nunca é escondido nem deslocado.
 
 const SHOW_RANGE := 180.0        # px de mundo
 const HOVER_RADIUS := 26.0       # px de tela ao redor do inimigo
 const FADE_SPEED := 6.0
+## Velocidade (px de tela/s) do deslocamento de empilhamento.
+const STACK_SPEED := 260.0
 
 const CON_GRAY := Color(0.62, 0.62, 0.62)
 const CON_GREEN := Color(0.35, 0.95, 0.35)
@@ -41,12 +48,24 @@ var rank: String = "normal"
 var hp: int = 1
 var max_hp: int = 1
 var dead: bool = false
+## Mouse em cima (px de tela, HOVER_RADIUS) — o layout dá prioridade.
+var hovered: bool = false
 ## Nível do player (atualizado pelo NameplateLayer).
 var player_level: int = 1
 ## Distância do player em px de mundo (atualizado pelo NameplateLayer).
 var player_distance: float = INF
 
+## Ponto da cabeça em tela (sem o empilhamento) — calculado no _process.
+var anchor: Vector2 = Vector2.ZERO
+## Deslocamento para cima (px de tela) pedido pelo NameplateLayer.
+var stack_target: float = 0.0
+## Deslocamento atual (anda até `stack_target`, sem pulo seco).
+var stack_offset: float = 0.0
+## Escondida pelo NameplateLayer (muitas placas no mesmo lugar).
+var suppressed: bool = false
+
 var _alpha: float = 0.0
+var _text_w: float = -1.0
 var _head_offset: float = 12.0   # px de mundo acima do centro do inimigo
 var _body_half_h: float = 8.0
 var _offset_t: float = 0.0
@@ -125,14 +144,42 @@ func _process(delta: float) -> void:
 		_offset_t = 0.5
 		_update_head_offset()
 	var xf := enemy.get_global_transform_with_canvas()
-	position = xf * Vector2(0, -_head_offset)
+	anchor = xf * Vector2(0, -_head_offset)
 	var center := xf.origin
-	var hovered := get_viewport().get_mouse_position().distance_to(center) <= HOVER_RADIUS
+	hovered = get_viewport().get_mouse_position().distance_to(center) <= HOVER_RADIUS
 	var want := is_boss() or is_locked() or hp < max_hp or player_distance <= SHOW_RANGE or hovered
+	if suppressed and not is_locked():
+		want = false
 	_alpha = move_toward(_alpha, 1.0 if want else 0.0, delta * FADE_SPEED)
 	modulate.a = _alpha
 	visible = _alpha > 0.01
+	stack_offset = move_toward(stack_offset, stack_target, delta * STACK_SPEED)
+	position = anchor - Vector2(0, stack_offset)
 	queue_redraw()
+
+## Quer aparecer (ou ainda está sumindo)? O layout só considera essas.
+func is_shown() -> bool:
+	return visible and _alpha > 0.01 and not dead
+
+## Retângulo ocupado pelo desenho, relativo à posição da placa (px de tela).
+func local_rect() -> Rect2:
+	var fsize := 16 if is_boss() else 12
+	var bar_w := 72.0 if is_boss() else (54.0 if is_elite() else 44.0)
+	var bar_h := 6.0 if is_boss() else 4.0
+	if _text_w < 0.0:
+		_text_w = ThemeDB.fallback_font.get_string_size(_plate_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+	var half := _text_w / 2.0 + 4.0
+	if is_elite() or is_boss():
+		half += 14.0
+	if is_locked():
+		half += 10.0
+	half = maxf(half, bar_w / 2.0 + 5.0)
+	var base_y := -bar_h - 6.0 - (2.0 if is_boss() else 0.0)
+	var top := base_y - ThemeDB.fallback_font.get_ascent(fsize) - 2.0
+	return Rect2(-half, top, half * 2.0, -top + 1.0)
+
+func _plate_text() -> String:
+	return "%s  Nv %d" % [mob_name, level]
 
 ## Topo do desenho do inimigo: o maior entre o Body (mobs.json) e o topo do
 ## primeiro Sprite2D visível (sprite estático ou CharacterVisual do Agente A).
@@ -181,7 +228,7 @@ func _draw() -> void:
 	if is_locked():
 		draw_rect(bar.grow(2.0 if not is_boss() else 4.5), LOCK_COLOR, false, 1.5)
 	# Texto: "Nome  Nv X", centralizado acima da barra.
-	var text := "%s  Nv %d" % [mob_name, level]
+	var text := _plate_text()
 	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
 	var base_y := bar.position.y - 4.0 - (2.0 if is_boss() else 0.0)
 	var pos := Vector2(-tw / 2.0, base_y)

@@ -46,6 +46,8 @@ var _banner_tween: Tween
 var _relayout_queued := false
 var _hp := Vector2(1, 1)
 var _stamina := Vector2(1, 1)
+var _mana := Vector2(0, 0)
+var _xp_tip := ""
 var _seal_t := 0.0
 
 var stats: Stats
@@ -54,6 +56,13 @@ var inventory: Inventory
 func _ready() -> void:
 	_ensure_input()
 	_style_tooltips()
+	# v9 (Agente P): orbes e linha de XP são decorativos e grandes (cantos e
+	# base da tela) — com PASS (o script deles liga no _ready) o player
+	# trata "mouse sobre Control" como "não atacar". Agora deixam o clique
+	# passar (IGNORE); o resumo completo (vida, vigor, mana, XP) fica no
+	# tooltip do selo de nível, pequeno, em cima do orbe de vida.
+	for c: Control in [hp_orb, mana_orb, xp_line]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null:
 		push_warning("HUD: nenhum nó no grupo 'player' encontrado")
@@ -156,6 +165,8 @@ func _on_hp(cur: int, mx: int) -> void:
 func _on_mana(cur: float, mx: float) -> void:
 	mana_orb.set_values(cur, mx, "%d" % int(cur))
 	mana_orb.tooltip_text = "Mana %d / %d" % [int(cur), int(mx)]
+	_mana = Vector2(cur, mx)
+	_refresh_badge_tooltip()
 
 func _on_stamina(cur: float, mx: float) -> void:
 	_stamina = Vector2(cur, mx)
@@ -165,6 +176,17 @@ func _on_stamina(cur: float, mx: float) -> void:
 ## O orbe de vida também mostra o vigor (arco dourado em volta dele).
 func _refresh_hp_tooltip() -> void:
 	hp_orb.tooltip_text = "Vida %d / %d\nVigor %d / %d (arco dourado)" % [int(_hp.x), int(_hp.y), int(_stamina.x), int(_stamina.y)]
+	_refresh_badge_tooltip()
+
+## Selo de nível: XP + os números dos orbes (que não capturam mais o mouse).
+func _refresh_badge_tooltip() -> void:
+	var lines: Array[String] = []
+	if not _xp_tip.is_empty():
+		lines.append(_xp_tip)
+	lines.append(String(hp_orb.tooltip_text))
+	if _mana.y > 0.0:
+		lines.append(String(mana_orb.tooltip_text))
+	level_badge.tooltip_text = "\n".join(lines)
 
 func _on_xp(cur: int, level_value: int) -> void:
 	var to_next := level_value * 100
@@ -172,7 +194,8 @@ func _on_xp(cur: int, level_value: int) -> void:
 	level_label.text = str(level_value)
 	var tip := "Nível %d — %d / %d XP (%d%%)" % [level_value, cur, to_next, int(100.0 * cur / maxf(to_next, 1.0))]
 	xp_line.tooltip_text = tip
-	level_badge.tooltip_text = tip
+	_xp_tip = tip
+	_refresh_badge_tooltip()
 
 func _on_gold(amount: int) -> void:
 	gold_label.text = str(amount)

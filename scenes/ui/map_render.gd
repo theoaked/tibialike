@@ -13,13 +13,24 @@ class_name MapRender
 ## Sem a imagem do atlas (ex: textura vazia em algum modo sem GPU), cai para
 ## as cores por categoria do minimapa (`Minimap.classify_tile`).
 ##
+## Cache em disco (v9, Agente P): mapa com mais de `DISK_CACHE_MIN_CELLS`
+## células (o overworld) é salvo em `user://cache/map_render/` com uma
+## assinatura (hash dos `tile_map_data` das camadas + caminho/data das
+## texturas do atlas). Na sessão seguinte a imagem vem do PNG (~10 ms em vez
+## de ~220 ms); qualquer mudança no mapa ou no atlas muda a assinatura e
+## refaz. `disk_cache_enabled = false` desliga (checagens).
+##
 ## API:
-##   get_map(ground, key) -> {tex: ImageTexture, image: Image, origin: Vector2i, ms: float}
+##   get_map(ground, key) -> {tex: ImageTexture, image: Image, origin: Vector2i, ms: float, from_disk: bool}
 ##   build(ground) -> o mesmo, sem cache
 ##   clear_cache()
 
 ## Mais saturação/contraste na cor média (a média de pixel art fica "lavada").
 const SATURATION_BOOST := 1.25
+
+const DISK_CACHE_DIR := "user://cache/map_render"
+const DISK_CACHE_MIN_CELLS := 40000
+static var disk_cache_enabled: bool = true
 
 ## key -> {tex, image, origin, ms}
 static var _cache: Dictionary = {}
@@ -34,20 +45,74 @@ static func clear_cache() -> void:
 ## Imagem do mapa do `ground`, gerada na 1ª chamada com a mesma `key`.
 static func get_map(ground: TileMapLayer, key: String) -> Dictionary:
 	if not _cache.has(key):
-		_cache[key] = build(ground)
+		var r := ground.get_used_rect()
+		if disk_cache_enabled and r.size.x * r.size.y > DISK_CACHE_MIN_CELLS:
+			_cache[key] = _build_disk_cached(ground, key)
+		else:
+			_cache[key] = build(ground)
 	return _cache[key]
+
+## Camadas pintadas: o chão + as TileMapLayer irmãs (pedaços do
+## TileStreamer moram num nó à parte e não entram).
+static func _layers_of(ground: TileMapLayer) -> Array[TileMapLayer]:
+	var layers: Array[TileMapLayer] = [ground]
+	var parent := ground.get_parent()
+	if parent:
+		for sib in parent.get_children():
+			if sib is TileMapLayer and sib != ground and not sib.is_in_group("tile_chunk"):
+				layers.append(sib)
+	return layers
+
+## Assinatura do conteúdo: dados das camadas + texturas do atlas.
+static func signature(ground: TileMapLayer) -> String:
+	var parts: Array[String] = []
+	for l in _layers_of(ground):
+		parts.append("%s:%d:%d" % [l.name, hash(l.tile_map_data), l.get_used_rect().size.x])
+		var ts := l.tile_set
+		if ts == null:
+			continue
+		for si in ts.get_source_count():
+			var src := ts.get_source(ts.get_source_id(si)) as TileSetAtlasSource
+			if src and src.texture:
+				var path := src.texture.resource_path
+				parts.append("%s@%d" % [path, FileAccess.get_modified_time(path)])
+	return str(hash("|".join(parts)))
+
+static func _build_disk_cached(ground: TileMapLayer, key: String) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var sig := signature(ground)
+	var base := DISK_CACHE_DIR.path_join(key.md5_text())
+	var meta_f := FileAccess.open(base + ".json", FileAccess.READ)
+	if meta_f:
+		var meta: Variant = JSON.parse_string(meta_f.get_as_text())
+		meta_f.close()
+		if meta is Dictionary and String(meta.get("sig", "")) == sig:
+			var img := Image.load_from_file(ProjectSettings.globalize_path(base + ".png"))
+			if img != null and not img.is_empty():
+				return {
+					"tex": ImageTexture.create_from_image(img),
+					"image": img,
+					"origin": Vector2i(int(meta.get("ox", 0)), int(meta.get("oy", 0))),
+					"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
+					"from_disk": true,
+				}
+	var out := build(ground)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DISK_CACHE_DIR))
+	if (out["image"] as Image).save_png(base + ".png") == OK:
+		var f := FileAccess.open(base + ".json", FileAccess.WRITE)
+		if f:
+			var o: Vector2i = out["origin"]
+			f.store_string(JSON.stringify({"sig": sig, "ox": o.x, "oy": o.y, "key": key}))
+			f.close()
+	out["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
+	return out
 
 static func has_cached(key: String) -> bool:
 	return _cache.has(key)
 
 static func build(ground: TileMapLayer) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
-	var layers: Array[TileMapLayer] = [ground]
-	var parent := ground.get_parent()
-	if parent:
-		for sib in parent.get_children():
-			if sib is TileMapLayer and sib != ground:
-				layers.append(sib)
+	var layers := _layers_of(ground)
 	var rect := ground.get_used_rect()
 	for l in layers:
 		rect = rect.merge(l.get_used_rect())
@@ -97,6 +162,7 @@ static func build(ground: TileMapLayer) -> Dictionary:
 		"image": img,
 		"origin": rect.position,
 		"ms": float(Time.get_ticks_usec() - t0) / 1000.0,
+		"from_disk": false,
 	}
 
 ## Cor média de um tile (a = cobertura). `overlay`: tile de camada de
