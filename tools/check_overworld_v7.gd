@@ -1,7 +1,7 @@
 extends SceneTree
 ## Checagem headless do OVERWORLD (v7 parte 2, Agente G — item G6):
 ##  - layout (data/world_layout.json): assentamentos por bioma/tipo do
-##    contrato, acampamentos, entradas reservadas, nomes únicos;
+##    contrato, acampamentos, entradas de dungeon, nomes únicos;
 ##  - tamanho do mapa (~600 x 450), source 1 do TileSet = biome_tiles.json
 ##    (colisões batem), PNG do atlas no layout 8 x 9;
 ##  - toda cidade/vilarejo/acampamento/entrada (e a Cripta/Caverna)
@@ -11,7 +11,8 @@ extends SceneTree
 ##    na ruína; level perto da estrada < longe; acampamentos mais fortes;
 ##  - spawners: várias centenas, nenhum em tile bloqueado, mob existente e
 ##    da lista biome_mobs do pool, região de caça coerente com o pool;
-##  - placas com o nome do lugar (cor clara); entrada reservada = "Em breve";
+##  - placas com o nome do lugar (cor clara); entradas de dungeon abertas
+##    (v7 parte 4) com ponto de volta `FromDungeon_<id>`;
 ##  - Cripta/Caverna: descer e voltar para o overworld no ponto certo;
 ##  - save antigo (v2, mapa `town`) migra para `overworld` na mesma posição.
 ##
@@ -119,7 +120,10 @@ func _check_layout() -> void:
 	var dg := {}
 	for d: Dictionary in _layout["dungeons"]:
 		dg[String(d["biome"])] = int(dg.get(String(d["biome"]), 0)) + 1
-		_check(not _g("WorldManager").has_map(String(d["map_id"])), "entrada %s reservada (mapa %s ainda não existe)" % [d["id"], d["map_id"]])
+		# v7 parte 4: as 11 entradas abriram (mapa registrado e cena existe).
+		var mid := String(d["map_id"])
+		var wmaps: Dictionary = _g("WorldManager").MAPS
+		_check(wmaps.has(mid) and ResourceLoader.exists(String(wmaps[mid])), "entrada %s aberta (mapa %s registrado e com cena)" % [d["id"], mid])
 	for b in ["forest", "plains", "desert", "snow", "cataclysm"]:
 		_check(int(dg.get(b, 0)) >= 2 and int(dg.get(b, 0)) <= 3, "%s: 2–3 entradas de dungeon (%d)" % [b, dg.get(b, 0)])
 	var mobs: Node = _g("MobDB")
@@ -339,16 +343,17 @@ func _check_game() -> void:
 	_check(dark == 0, "placas em cor clara com contorno (%d escuras)" % dark)
 	for s: Dictionary in _layout["settlements"]:
 		_check(sign_names.has(String(s["name"])), "placa de %s" % s["name"])
-	# --- entrada reservada
+	# --- entradas de dungeon (v7 parte 4: abertas; ida e volta de cada uma
+	# em tools/check_dungeons_v7.gd)
 	_unpause()
-	var ex: Node = world.get_node_or_null("Dungeon_raizes")
-	_check(ex != null and not ex.is_open(), "entrada reservada Toca das Raízes fechada")
-	if ex:
-		_toasts.clear()
-		ex.activate()
-		await _wait(3)
-		_check(wm.current_map_id == "overworld" and not wm.is_changing(), "entrada reservada não troca de mapa")
-		_check(_toasts.any(func(t: String) -> bool: return t.begins_with("Em breve")), "entrada reservada avisa 'Em breve' %s" % [_toasts])
+	for d: Dictionary in _layout["dungeons"]:
+		var ex: Node = world.get_node_or_null("Dungeon_%s" % d["id"])
+		_check(ex != null and ex.is_open() and String(ex.target_map) == String(d["map_id"]), "entrada %s aberta, leva a %s" % [d["id"], d["map_id"]])
+		var back: Node2D = world.get_node_or_null("FromDungeon_%s" % d["id"]) as Node2D
+		_check(back != null and back.is_in_group("spawn_point") and grid.is_walkable(grid.world_to_cell(back.global_position))
+			and grid.world_to_cell(back.global_position) == _v2(d["cell"]) + Vector2i(0, 1),
+			"ponto de volta FromDungeon_%s ao sul da escada, andável" % d["id"])
+		_check(not sign_names.has("%s (em breve)" % d["name"]) and sign_names.has(String(d["name"])), "placa de %s sem 'em breve'" % d["name"])
 	# --- Cripta e Caverna: ir e voltar
 	for pair in [["crypt", "ExitToTown", Vector2(-944, -720)], ["cave", "ExitToTown", Vector2(1296, -976)]]:
 		wm.load_map_now(pair[0])

@@ -320,12 +320,18 @@ target_map = "dg_raizes"
 target_spawn = "PlayerSpawn"
 prompt = "E: Toca das Raízes"
 
+[node name="FromDungeon_raizes" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(-2864, -1232)
+
 [node name="Dungeon_mina" type="Area2D" parent="."]
 position = Vector2(2416, 1296)
 script = ExtResource("7_exit")
 target_map = "dg_mina"
 target_spawn = "PlayerSpawn"
 prompt = "E: Mina dos Anões Perdidos"
+
+[node name="FromDungeon_mina" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(2416, 1328)
 
 [node name="Dungeon_catacumbas" type="Area2D" parent="."]
 position = Vector2(6096, 1040)
@@ -334,12 +340,18 @@ target_map = "dg_catacumbas"
 target_spawn = "PlayerSpawn"
 prompt = "E: Catacumbas de Altarrubra"
 
+[node name="FromDungeon_catacumbas" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(6096, 1072)
+
 [node name="Dungeon_forte" type="Area2D" parent="."]
 position = Vector2(11536, 2896)
 script = ExtResource("7_exit")
 target_map = "dg_forte"
 target_spawn = "PlayerSpawn"
 prompt = "E: Forte dos Bandidos"
+
+[node name="FromDungeon_forte" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(11536, 2928)
 
 [node name="Dungeon_farol" type="Area2D" parent="."]
 position = Vector2(13840, 16)
@@ -348,12 +360,18 @@ target_map = "dg_farol"
 target_spawn = "PlayerSpawn"
 prompt = "E: Farol Afogado"
 
+[node name="FromDungeon_farol" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(13840, 48)
+
 [node name="Dungeon_tumba" type="Area2D" parent="."]
 position = Vector2(4496, 5616)
 script = ExtResource("7_exit")
 target_map = "dg_tumba"
 target_spawn = "PlayerSpawn"
 prompt = "E: Tumba do Rei Sem Nome"
+
+[node name="FromDungeon_tumba" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(4496, 5648)
 
 [node name="Dungeon_ninho" type="Area2D" parent="."]
 position = Vector2(-624, 4752)
@@ -362,12 +380,18 @@ target_map = "dg_ninho"
 target_spawn = "PlayerSpawn"
 prompt = "E: Ninho das Escorpiãs"
 
+[node name="FromDungeon_ninho" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(-624, 4784)
+
 [node name="Dungeon_cripta_gelo" type="Area2D" parent="."]
 position = Vector2(1296, -6544)
 script = ExtResource("7_exit")
 target_map = "dg_cripta_gelo"
 target_spawn = "PlayerSpawn"
 prompt = "E: Cripta Congelada"
+
+[node name="FromDungeon_cripta_gelo" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(1296, -6512)
 
 [node name="Dungeon_wyrm" type="Area2D" parent="."]
 position = Vector2(5776, -6384)
@@ -376,6 +400,9 @@ target_map = "dg_wyrm"
 target_spawn = "PlayerSpawn"
 prompt = "E: Caverna do Wyrm Branco"
 
+[node name="FromDungeon_wyrm" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(5776, -6352)
+
 [node name="Dungeon_coracao" type="Area2D" parent="."]
 position = Vector2(12496, -4784)
 script = ExtResource("7_exit")
@@ -383,12 +410,18 @@ target_map = "dg_coracao"
 target_spawn = "PlayerSpawn"
 prompt = "E: Coração da Cratera"
 
+[node name="FromDungeon_coracao" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(12496, -4752)
+
 [node name="Dungeon_abismo" type="Area2D" parent="."]
 position = Vector2(11600, -5744)
 script = ExtResource("7_exit")
 target_map = "dg_abismo"
 target_spawn = "PlayerSpawn"
 prompt = "E: Abismo de Cinzas"
+
+[node name="FromDungeon_abismo" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(11600, -5712)
 
 [node name="Placa_bastiao" type="Label" parent="." groups=["place_sign"]]
 z_index = 20
@@ -894,7 +927,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Toca das Raízes (em breve)"
+text = "Toca das Raízes"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_raizes"
@@ -911,7 +944,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Mina dos Anões Perdidos (em breve)"
+text = "Mina dos Anões Perdidos"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_mina"
@@ -928,7 +961,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Catacumbas de Altarrubra (em breve)"
+text = "Catacumbas de Altarrubra"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_catacumbas"
@@ -945,7 +978,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Forte dos Bandidos (em breve)"
+text = "Forte dos Bandidos"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_forte"
@@ -962,7 +995,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Farol Afogado (em breve)"
+text = "Farol Afogado"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_farol"
@@ -979,7 +1012,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Tumba do Rei Sem Nome (em breve)"
+text = "Tumba do Rei Sem Nome"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_tumba"
@@ -996,7 +1029,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Ninho das Escorpiãs (em breve)"
+text = "Ninho das Escorpiãs"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_ninho"
@@ -1013,7 +1046,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Cripta Congelada (em breve)"
+text = "Cripta Congelada"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_cripta_gelo"
@@ -1030,7 +1063,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Caverna do Wyrm Branco (em breve)"
+text = "Caverna do Wyrm Branco"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_wyrm"
@@ -1047,7 +1080,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Coração da Cratera (em breve)"
+text = "Coração da Cratera"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_coracao"
@@ -1064,7 +1097,7 @@ theme_override_colors/font_color = Color(0.9529412, 0.9019608, 0.76862746, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.02, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 14
-text = "Abismo de Cinzas (em breve)"
+text = "Abismo de Cinzas"
 horizontal_alignment = 1
 vertical_alignment = 1
 metadata/place_id = "dg_abismo"

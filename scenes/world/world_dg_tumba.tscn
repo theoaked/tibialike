@@ -1,0 +1,185 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/world/dg_tumba_tiles.tscn" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/game_map.gd" id="4_map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://b1chest00001" path="res://scenes/world/chest.tscn" id="6_chest"]
+
+[node name="WorldDgTumba" type="Node2D"]
+script = ExtResource("4_map")
+map_id = "dg_tumba"
+display_name = "Tumba do Rei Sem Nome"
+is_dungeon = true
+metadata/generated_by = "tools/build_dungeons_v7.gd"
+
+[node name="Tiles" parent="." instance=ExtResource("3_tiles")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(176, 624)
+
+[node name="ExitToOverworld" type="Area2D" parent="."]
+position = Vector2(112, 624)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_tumba"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="ExitBossRoom" type="Area2D" parent="."]
+position = Vector2(1712, 1072)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_tumba"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="MummySpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(304, 144)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="MummySpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(272, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="MummySpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(400, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="MummySpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(304, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="SandSkeletonSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(208, 1008)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_skeleton"
+leash_range = 260.0
+
+[node name="MummySpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(624, 272)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="MummySpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(688, 176)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="MummySpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(560, 176)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="SandSkeletonSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(624, 656)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_skeleton"
+leash_range = 260.0
+
+[node name="MummySpawn8" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(720, 656)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(592, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="SandSkeletonSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(720, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_skeleton"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(688, 1104)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="SandSkeletonSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1136, 176)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_skeleton"
+leash_range = 260.0
+
+[node name="SandSkeletonSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 304)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_skeleton"
+leash_range = 260.0
+
+[node name="MummySpawn9" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 688)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1072, 720)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="MummySpawn10" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1200, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="SandSkeletonSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1200, 1040)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_skeleton"
+leash_range = 260.0
+
+[node name="SandSpiderSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1488, 208)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_spider"
+leash_range = 260.0
+
+[node name="SandSkeletonSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1520, 112)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "sand_skeleton"
+leash_range = 260.0
+
+[node name="MummySpawn11" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1680, 496)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="MummySpawn12" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1584, 528)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "mummy"
+leash_range = 260.0
+
+[node name="BossSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1616, 1008)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "rei_sem_nome"
+leash_range = 300.0
+fixed_level = 48
+
+[node name="RewardChest" parent="." instance=ExtResource("6_chest")]
+position = Vector2(1712, 912)
+chest_id = "dg_tumba_reward"

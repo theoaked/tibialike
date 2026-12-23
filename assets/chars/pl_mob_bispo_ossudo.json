@@ -1,0 +1,33 @@
+{
+	"foot": 23.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					544,
+					68,
+					8,
+					1
+				],
+				"spellcast": [
+					0,
+					272,
+					68,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					68,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_bispo_ossudo.png",
+			"z": 0
+		}
+	],
+	"v7_boss": "v7 parte 4: chefe por c\u00f3digo a partir de pl_mob_necromancer (tools/build_bosses_v7.py; escala 1.0, recolor, aura)"
+}

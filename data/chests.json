@@ -25,5 +25,115 @@
 			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }],
 			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }]
 		}
+	},
+	"dg_raizes_reward": {
+		"name": "Baú da Toca das Raízes",
+		"gold": 400,
+		"items": [{ "item_id": "health_potion", "count": 3 }, { "item_id": "mana_potion", "count": 2 }],
+		"by_class": {
+			"knight": [{ "item_id": "crypt_blade", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }],
+			"mage": [{ "item_id": "bone_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }],
+			"paladin": [{ "item_id": "bone_bow", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }]
+		}
+	},
+	"dg_mina_reward": {
+		"name": "Tesouro dos Anões",
+		"gold": 600,
+		"items": [{ "item_id": "health_potion", "count": 3 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "stamina_potion", "count": 2 }],
+		"by_class": {
+			"knight": [{ "item_id": "battle_axe", "count": 1 }, { "item_id": "chain_mail", "count": 1 }],
+			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "mage_robe", "count": 1 }],
+			"paladin": [{ "item_id": "elven_bow", "count": 1 }, { "item_id": "chain_mail", "count": 1 }]
+		}
+	},
+	"dg_catacumbas_reward": {
+		"name": "Relicário de Altarrubra",
+		"gold": 900,
+		"items": [{ "item_id": "health_potion", "count": 4 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "dark_essence", "count": 1 }],
+		"by_class": {
+			"knight": [{ "item_id": "battle_axe", "count": 1 }, { "item_id": "plate_armor", "count": 1 }],
+			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }],
+			"paladin": [{ "item_id": "elven_bow", "count": 1 }, { "item_id": "chain_mail", "count": 1 }]
+		}
+	},
+	"dg_forte_reward": {
+		"name": "Cofre dos Bandidos",
+		"gold": 1300,
+		"items": [{ "item_id": "health_potion", "count": 4 }, { "item_id": "mana_potion", "count": 3 }, { "item_id": "stolen_pouch", "count": 3 }],
+		"by_class": {
+			"knight": [{ "item_id": "plate_armor", "count": 1 }, { "item_id": "iron_shield", "count": 1 }],
+			"mage": [{ "item_id": "arcane_staff", "count": 1 }, { "item_id": "mage_robe", "count": 1 }],
+			"paladin": [{ "item_id": "elven_bow", "count": 1 }, { "item_id": "iron_shield", "count": 1 }]
+		}
+	},
+	"dg_farol_reward": {
+		"name": "Arca do Capitão",
+		"gold": 1500,
+		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 4 }],
+		"by_class": {
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }]
+		}
+	},
+	"dg_tumba_reward": {
+		"name": "Tesouro do Rei Sem Nome",
+		"gold": 2200,
+		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 5 }, { "item_id": "mummy_wrappings", "count": 3 }],
+		"by_class": {
+			"knight": [{ "item_id": "obsidian_plate", "count": 1 }],
+			"mage": [{ "item_id": "shadow_robe", "count": 1 }],
+			"paladin": [{ "item_id": "ranger_mail", "count": 1 }]
+		}
+	},
+	"dg_ninho_reward": {
+		"name": "Câmara da Rainha",
+		"gold": 2000,
+		"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 5 }, { "item_id": "scorpion_stinger", "count": 3 }],
+		"by_class": {
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }]
+		}
+	},
+	"dg_cripta_gelo_reward": {
+		"name": "Sarcófago Gélido",
+		"gold": 3200,
+		"items": [{ "item_id": "health_potion", "count": 6 }, { "item_id": "mana_potion", "count": 6 }, { "item_id": "frost_essence", "count": 2 }],
+		"by_class": {
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }]
+		}
+	},
+	"dg_wyrm_reward": {
+		"name": "Tesouro do Wyrm",
+		"gold": 3600,
+		"items": [{ "item_id": "health_potion", "count": 6 }, { "item_id": "mana_potion", "count": 6 }, { "item_id": "yeti_fur", "count": 3 }],
+		"by_class": {
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }]
+		}
+	},
+	"dg_coracao_reward": {
+		"name": "Coração da Estrela",
+		"gold": 8000,
+		"items": [{ "item_id": "health_potion", "count": 10 }, { "item_id": "mana_potion", "count": 10 }, { "item_id": "dark_essence", "count": 5 }, { "item_id": "magma_core", "count": 3 }],
+		"by_class": {
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_shield", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }]
+		}
+	},
+	"dg_abismo_reward": {
+		"name": "Tesouro do Abismo",
+		"gold": 7500,
+		"items": [{ "item_id": "health_potion", "count": 10 }, { "item_id": "mana_potion", "count": 10 }, { "item_id": "dark_essence", "count": 5 }, { "item_id": "void_tendril", "count": 3 }],
+		"by_class": {
+			"knight": [{ "item_id": "obsidian_greatsword", "count": 1 }, { "item_id": "obsidian_plate", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }, { "item_id": "iron_shield", "count": 1 }],
+			"mage": [{ "item_id": "necro_staff", "count": 1 }, { "item_id": "shadow_robe", "count": 1 }, { "item_id": "wizard_hat", "count": 1 }],
+			"paladin": [{ "item_id": "hunter_longbow", "count": 1 }, { "item_id": "ranger_mail", "count": 1 }, { "item_id": "iron_helmet", "count": 1 }]
+		}
 	}
 }

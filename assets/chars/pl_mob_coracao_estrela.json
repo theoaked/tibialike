@@ -1,0 +1,33 @@
+{
+	"foot": 22.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					512,
+					64,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					256,
+					64,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					64,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_coracao_estrela.png",
+			"z": 0
+		}
+	],
+	"v7_boss": "v7 parte 4: chefe por c\u00f3digo a partir de pl_mob_magma_golem (tools/build_bosses_v7.py; escala 1.0, recolor, aura)"
+}

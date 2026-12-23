@@ -100,6 +100,17 @@
 		"blighted_treant": {"native": true, "layers": ["pl_mob_blighted_treant"]},
 		"bandit": {"native": true, "layers": ["pl_mob_bandit"]},
 		"wild_boar": {"native": true, "layers": ["pl_mob_wild_boar"]},
-		"nomad_raider": {"native": true, "layers": ["pl_mob_nomad_raider"]}
+		"nomad_raider": {"native": true, "layers": ["pl_mob_nomad_raider"]},
+		"raiz_mae": {"native": true, "layers": ["pl_mob_raiz_mae"]},
+		"capataz_pedra_negra": {"native": true, "layers": ["pl_mob_capataz_pedra_negra"]},
+		"bispo_ossudo": {"native": true, "layers": ["pl_mob_bispo_ossudo"]},
+		"barao_corvo": {"native": true, "layers": ["pl_mob_barao_corvo"]},
+		"capitao_afogado": {"native": true, "layers": ["pl_mob_capitao_afogado"]},
+		"rei_sem_nome": {"native": true, "layers": ["pl_mob_rei_sem_nome"]},
+		"rainha_escorpia": {"native": true, "layers": ["pl_mob_rainha_escorpia"]},
+		"arquilich_gelido": {"native": true, "layers": ["pl_mob_arquilich_gelido"]},
+		"wyrm_branco": {"native": true, "layers": ["pl_mob_wyrm_branco"]},
+		"coracao_estrela": {"native": true, "layers": ["pl_mob_coracao_estrela"]},
+		"arauto_cinzas": {"native": true, "layers": ["pl_mob_arauto_cinzas"]}
 	}
 }

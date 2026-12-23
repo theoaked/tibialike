@@ -1,0 +1,185 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/world/dg_catacumbas_tiles.tscn" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/game_map.gd" id="4_map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://b1chest00001" path="res://scenes/world/chest.tscn" id="6_chest"]
+
+[node name="WorldDgCatacumbas" type="Node2D"]
+script = ExtResource("4_map")
+map_id = "dg_catacumbas"
+display_name = "Catacumbas de Altarrubra"
+is_dungeon = true
+metadata/generated_by = "tools/build_dungeons_v7.gd"
+
+[node name="Tiles" parent="." instance=ExtResource("3_tiles")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(240, 624)
+
+[node name="ExitToOverworld" type="Area2D" parent="."]
+position = Vector2(176, 624)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_catacumbas"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="ExitBossRoom" type="Area2D" parent="."]
+position = Vector2(1712, 304)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_catacumbas"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="SkeletonSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(176, 176)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="SkeletonSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(304, 208)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="SkeletonSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(208, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(304, 912)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(720, 272)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(656, 176)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="SkeletonSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(784, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="BanditSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(656, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(720, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(720, 880)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1136, 304)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="BanditSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1200, 208)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1264, 304)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="SkeletonSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1104, 560)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn8" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1008, 592)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn9" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 688)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="BanditSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1232, 1104)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn10" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="BanditSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1552, 592)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="SkeletonSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1488, 496)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "skeleton"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn11" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1584, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="BanditSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1456, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BanditSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1456, 880)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BossSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1616, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bispo_ossudo"
+leash_range = 300.0
+fixed_level = 33
+
+[node name="RewardChest" parent="." instance=ExtResource("6_chest")]
+position = Vector2(1712, 144)
+chest_id = "dg_catacumbas_reward"

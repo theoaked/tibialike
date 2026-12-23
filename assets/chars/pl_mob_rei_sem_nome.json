@@ -1,0 +1,33 @@
+{
+	"foot": 22.5,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					528,
+					66,
+					8,
+					1
+				],
+				"slash": [
+					0,
+					264,
+					66,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					66,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_mob_rei_sem_nome.png",
+			"z": 0
+		}
+	],
+	"v7_boss": "v7 parte 4: chefe por c\u00f3digo a partir de pl_mob_mummy (tools/build_bosses_v7.py; escala 1.5, recolor, aura)"
+}

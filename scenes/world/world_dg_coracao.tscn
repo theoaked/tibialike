@@ -1,0 +1,197 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/world/dg_coracao_tiles.tscn" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/game_map.gd" id="4_map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://b1chest00001" path="res://scenes/world/chest.tscn" id="6_chest"]
+
+[node name="WorldDgCoracao" type="Node2D"]
+script = ExtResource("4_map")
+map_id = "dg_coracao"
+display_name = "Coração da Cratera"
+is_dungeon = true
+metadata/generated_by = "tools/build_dungeons_v7.gd"
+
+[node name="Tiles" parent="." instance=ExtResource("3_tiles")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(176, 592)
+
+[node name="ExitToOverworld" type="Area2D" parent="."]
+position = Vector2(112, 592)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_coracao"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="ExitBossRoom" type="Area2D" parent="."]
+position = Vector2(1264, 304)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_coracao"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="HellhoundSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(176, 272)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="LavaSlimeSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(208, 176)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "lava_slime"
+leash_range = 260.0
+
+[node name="MagmaGolemSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(272, 1072)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "magma_golem"
+leash_range = 260.0
+
+[node name="HellhoundSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(144, 912)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="EmberBatSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(272, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ember_bat"
+leash_range = 260.0
+
+[node name="LavaSlimeSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(656, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "lava_slime"
+leash_range = 260.0
+
+[node name="EmberBatSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(560, 336)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ember_bat"
+leash_range = 260.0
+
+[node name="LavaSlimeSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(784, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "lava_slime"
+leash_range = 260.0
+
+[node name="HellhoundSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(688, 688)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="LavaSlimeSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(784, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "lava_slime"
+leash_range = 260.0
+
+[node name="MagmaGolemSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(720, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "magma_golem"
+leash_range = 260.0
+
+[node name="LavaSlimeSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(752, 1104)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "lava_slime"
+leash_range = 260.0
+
+[node name="HellhoundSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1200, 656)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="MagmaGolemSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1296, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "magma_golem"
+leash_range = 260.0
+
+[node name="MagmaGolemSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1200, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "magma_golem"
+leash_range = 260.0
+
+[node name="MagmaGolemSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1264, 1072)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "magma_golem"
+leash_range = 260.0
+
+[node name="VoidHorrorSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1744, 304)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "void_horror"
+leash_range = 260.0
+
+[node name="MagmaGolemSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1552, 144)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "magma_golem"
+leash_range = 260.0
+
+[node name="LavaSlimeSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1648, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "lava_slime"
+leash_range = 260.0
+
+[node name="HellhoundSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1648, 656)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="LavaSlimeSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1616, 528)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "lava_slime"
+leash_range = 260.0
+
+[node name="VoidHorrorSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1520, 688)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "void_horror"
+leash_range = 260.0
+
+[node name="EmberBatSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1456, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "ember_bat"
+leash_range = 260.0
+
+[node name="MagmaGolemSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1584, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "magma_golem"
+leash_range = 260.0
+
+[node name="HellhoundSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1648, 1072)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "hellhound"
+leash_range = 260.0
+
+[node name="BossSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "coracao_estrela"
+leash_range = 300.0
+fixed_level = 100
+
+[node name="RewardChest" parent="." instance=ExtResource("6_chest")]
+position = Vector2(1264, 144)
+chest_id = "dg_coracao_reward"

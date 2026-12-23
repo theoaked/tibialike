@@ -21,6 +21,18 @@ const WORLDS := [
 	"res://scenes/world/world_overworld.tscn",
 	"res://scenes/world/world_crypt.tscn",
 	"res://scenes/world/world_cave.tscn",
+	# v7 parte 4: dungeons por bioma (tools/build_dungeons_v7.gd).
+	"res://scenes/world/world_dg_raizes.tscn",
+	"res://scenes/world/world_dg_mina.tscn",
+	"res://scenes/world/world_dg_catacumbas.tscn",
+	"res://scenes/world/world_dg_forte.tscn",
+	"res://scenes/world/world_dg_farol.tscn",
+	"res://scenes/world/world_dg_tumba.tscn",
+	"res://scenes/world/world_dg_ninho.tscn",
+	"res://scenes/world/world_dg_cripta_gelo.tscn",
+	"res://scenes/world/world_dg_wyrm.tscn",
+	"res://scenes/world/world_dg_coracao.tscn",
+	"res://scenes/world/world_dg_abismo.tscn",
 ]
 const MARGIN := 14.0  # px de folga em volta do ponto (≈ meio corpo)
 const TILE := 32

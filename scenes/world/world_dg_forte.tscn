@@ -1,0 +1,197 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" uid="uid://b1enemy00001" path="res://scenes/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://b1spawner001" path="res://scenes/world/enemy_spawner.tscn" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/world/dg_forte_tiles.tscn" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/game_map.gd" id="4_map"]
+[ext_resource type="Script" path="res://scripts/world/map_exit.gd" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://b1chest00001" path="res://scenes/world/chest.tscn" id="6_chest"]
+
+[node name="WorldDgForte" type="Node2D"]
+script = ExtResource("4_map")
+map_id = "dg_forte"
+display_name = "Forte dos Bandidos"
+is_dungeon = true
+metadata/generated_by = "tools/build_dungeons_v7.gd"
+
+[node name="Tiles" parent="." instance=ExtResource("3_tiles")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(240, 656)
+
+[node name="ExitToOverworld" type="Area2D" parent="."]
+position = Vector2(176, 656)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_forte"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="ExitBossRoom" type="Area2D" parent="."]
+position = Vector2(368, 304)
+script = ExtResource("5_exit")
+target_map = "overworld"
+target_spawn = "FromDungeon_forte"
+prompt = "E para sair"
+stairs_style = "up"
+
+[node name="PlainsWolfSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(336, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_wolf"
+leash_range = 260.0
+
+[node name="PlainsWolfSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(240, 1040)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_wolf"
+leash_range = 260.0
+
+[node name="BanditSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(752, 272)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BanditSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(592, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="PlainsWolfSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(784, 528)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_wolf"
+leash_range = 260.0
+
+[node name="BanditSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(624, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BanditSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(592, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BanditSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(688, 880)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="PlainsWolfSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(752, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_wolf"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1296, 144)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="BanditSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 336)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BanditSpawn7" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1264, 272)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="PlainsWolfSpawn5" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1008, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_wolf"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn2" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1200, 720)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="BanditSpawn8" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1104, 656)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BanditSpawn9" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1136, 880)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn3" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1168, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="BanditSpawn10" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1072, 976)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BanditSpawn11" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1456, 272)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BanditSpawn12" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1552, 144)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="OrcSpawn1" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1648, 176)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "orc"
+leash_range = 260.0
+
+[node name="PlainsWolfSpawn6" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1520, 592)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_wolf"
+leash_range = 260.0
+
+[node name="PlainsGoblinSpawn4" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1616, 624)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "plains_goblin"
+leash_range = 260.0
+
+[node name="BanditSpawn13" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1648, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BanditSpawn14" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(1520, 944)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "bandit"
+leash_range = 260.0
+
+[node name="BossSpawn" parent="." instance=ExtResource("2_spawner")]
+position = Vector2(272, 240)
+enemy_scene = ExtResource("1_enemy")
+mob_id = "barao_corvo"
+leash_range = 300.0
+fixed_level = 35
+
+[node name="RewardChest" parent="." instance=ExtResource("6_chest")]
+position = Vector2(368, 144)
+chest_id = "dg_forte_reward"
