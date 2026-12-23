@@ -22,8 +22,9 @@ extends Node
 ## valendo `requires` e `min_level`. As APIs por classe (`get_nodes(id)`,
 ## `get_branches(id)`, `get_tree_def(id)`) seguem iguais, só que `id` agora
 ## é o id da árvore/ramo, não a classe do player. As árvores antigas
-## `knight`/`mage`/`paladin` do `data/perks.json` são legado: os ramos novos
-## de mesmo id em `data/perks/*.json` as substituem (merge por chave).
+## `knight`/`mage`/`paladin` antigas saíram do `data/perks.json` (QA v9: os
+## ramos de mesmo id em `data/perks/*.json` já as substituíam por merge); o
+## arquivo ficou `{}` e continua sendo lido (árvores extras podem voltar lá).
 ## Campo opcional por nó: `"skill"` (id de Stats.SKILL_IDS) — informativo,
 ## a habilidade escala por essa skill.
 ##
@@ -387,12 +388,64 @@ const EFFECT_LABELS := {
 	"hp_regen": "HP/s",
 	"mana_regen": "mana/s",
 	"stamina_regen": "stamina/s",
+	"damage_reduction_pct": "dano recebido",
+	# v9 — ramos físicos (T1)
+	"stealth_duration": "s de invisibilidade",
+	"stealth_speed_pct": "velocidade invisível",
+	"stealth_bonus_pct": "dano do 1º golpe ao sair da invisibilidade",
+	"enchant_power_pct": "força dos encantamentos de arma",
+	"enchant_duration": "s de encantamento de arma",
+	"trap_max": "armadilha simultânea",
+	"trap_power_pct": "dano/efeito das armadilhas",
+	"multishot_extra": "flecha no Disparo Múltiplo",
+	"rain_waves": "onda na Chuva de Flechas",
+	"taunt_duration": "s de provocação",
+	"taunt_weaken_pct": "enfraquecimento da provocação",
+	"aura_power_pct": "força das auras e gritos",
+	"whirl_ticks": "giro no Turbilhão",
+	"bleed_pct": "dano de sangramento",
+	"bleed_chance": "chance de sangrar",
+	"backstab_pct": "dano pelas costas",
+	"blink_range": "tile de alcance do piscar",
+	"counter_pct": "dano do contra-ataque",
+	# v9 — ramos mágicos (T2)
+	"summon_power": "força das invocações",
+	"summon_limit": "invocação simultânea",
+	"summon_duration_pct": "duração das invocações",
+	"summon_defense": "defesa das invocações",
+	"curse_power": "força das maldições",
+	"drain_power": "força dos drenos",
+	"chain_jumps": "salto das correntes/raios",
+	"form_duration_pct": "duração das transmutações",
+	"heal_power": "força das curas",
+	"kill_mana": "mana por inimigo morto",
+	"kill_heal": "HP por inimigo morto",
+	"death_explosion": "chance de inimigo morto explodir",
+	"dodge_chance": "chance de esquiva",
+	"mana_shield_pct": "dano absorvido pela mana",
+	"resurrect_cd_pct": "recarga da ressurreição",
+	"resurrect_hp_pct": "vida ao ressuscitar",
+}
+## Chaves sem `_pct` no nome que também são frações (mostradas em %).
+const PERCENT_KEYS := [
+	"crit_chance", "summon_power", "curse_power", "drain_power", "heal_power",
+	"death_explosion", "dodge_chance", "bleed_chance", "backstab_pct",
+]
+## Chaves que reduzem algo (sinal de menos no texto).
+const NEGATIVE_KEYS := ["cost_reduction_pct", "damage_reduction_pct", "resurrect_cd_pct"]
+## Chaves "liga/desliga": só o texto, sem número.
+const FLAG_LABELS := {
+	"self_resurrect": "ressurreição própria (1× a cada 5 min)",
+	"portal_return": "portal de volta ao ponto de partida",
+	"untargetable": "intangível (inimigos não miram você)",
 }
 
 func _describe_effect(key: String, v: float) -> String:
-	var label := String(EFFECT_LABELS.get(key, key))
-	if key.ends_with("_pct") or key == "crit_chance":
-		var prefix := "-" if key == "cost_reduction_pct" else "+"
+	if FLAG_LABELS.has(key):
+		return String(FLAG_LABELS[key])
+	var label := String(EFFECT_LABELS.get(key, key.replace("_", " ")))
+	if key.ends_with("_pct") or PERCENT_KEYS.has(key):
+		var prefix := "-" if NEGATIVE_KEYS.has(key) else "+"
 		return "%s%d%% %s" % [prefix, int(round(v * 100.0)), label]
 	if is_equal_approx(v, round(v)):
 		return "+%d %s" % [int(round(v)), label]

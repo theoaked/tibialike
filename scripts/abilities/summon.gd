@@ -10,8 +10,11 @@ extends RefCounted
 ##
 ## Números finais (aliado em ally.gd):
 ##   escala  = skill_mult(skill da magia) × (1 + summon_power)
-##   vida    = hp × (1 + 0,10 × (level − 1)) × escala
-##   dano    = (damage + 0,5 × poder mágico) × (1 + 0,06 × (level − 1)) × escala
+##   vida    = hp × (1 + 0,02 × (level − 1)) × escala
+##   dano    = (damage + 0,25 × poder mágico) × escala   (sem fator de nível)
+## (QA v9: eram 0,10 e 0,06 por nível — somado à skill, que já sobe 1 ponto
+## por nível, as invocações cresciam ao quadrado e um druida/necromante nv 50
+## tinha 3–4× o dano de um mago; teto geral 10 → 4 aliados; poder mágico 0,5 → 0,25.)
 ##   duração = duration × (1 + summon_duration_pct)
 ## Limite simultâneo POR MAGIA = `limit` (padrão = `count`) + mod
 ## `summon_limit` (passivos); teto geral `MAX_ALLIES`. Passou do limite: o
@@ -20,7 +23,10 @@ extends RefCounted
 
 const ALLY_SCRIPT := preload("res://scripts/allies/ally.gd")
 const U := preload("res://scripts/abilities/arcane_util.gd")
-const MAX_ALLIES := 10
+const MAX_ALLIES := 4
+const HP_PER_LEVEL := 0.02
+const DAMAGE_PER_LEVEL := 0.0
+const GEAR_SCALE := 0.25
 
 static func cast(caster: Node, spell: Dictionary, stats: Node, _dir: Vector2, target: Vector2) -> void:
 	var def: Dictionary = spell.get("summon", {})
@@ -51,9 +57,9 @@ static func build_def(caster: Node, spell: Dictionary, stats: Node) -> Dictionar
 	var def: Dictionary = spell.get("summon", {}).duplicate(true)
 	var lv := int(stats.get("level")) if stats and stats.get("level") != null else 1
 	var scale := U.skill_mult(stats, U.spell_skill(spell)) * (1.0 + _mod(stats, "summon_power"))
-	def["hp"] = maxi(1, int(round(float(def.get("hp", 50)) * (1.0 + 0.10 * (lv - 1)) * scale)))
-	var base_dmg := float(def.get("damage", 6)) + 0.5 * U.magic_power(caster)
-	def["damage"] = maxi(1, int(round(base_dmg * (1.0 + 0.06 * (lv - 1)) * scale)))
+	def["hp"] = maxi(1, int(round(float(def.get("hp", 50)) * (1.0 + HP_PER_LEVEL * (lv - 1)) * scale)))
+	var base_dmg := float(def.get("damage", 6)) + GEAR_SCALE * U.magic_power(caster)
+	def["damage"] = maxi(1, int(round(base_dmg * (1.0 + DAMAGE_PER_LEVEL * (lv - 1)) * scale)))
 	def["duration"] = float(def.get("duration", 60.0)) * (1.0 + _mod(stats, "summon_duration_pct"))
 	def["defense"] = int(def.get("defense", 0)) + int(_mod(stats, "summon_defense"))
 	if def.has("pulse"):

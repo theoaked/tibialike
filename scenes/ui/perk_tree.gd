@@ -402,6 +402,24 @@ func select_branch(tree_id: String) -> void:
 func current_branch() -> String:
 	return _branch
 
+## QA v9: escolhe o maior tamanho de fonte (de `base` até `min_size`) em que
+## o texto do botão cabe em `avail` px; abaixo disso fica o "…" do clip.
+## `base` < 0 = o tamanho do tema (lido uma vez). Mede a linha mais longa.
+static func fit_font(b: Button, base: int, min_size: int, avail: float) -> void:
+	if base < 0:
+		if not b.has_meta(&"base_font_size"):
+			b.set_meta(&"base_font_size", b.get_theme_font_size("font_size"))
+		base = int(b.get_meta(&"base_font_size"))
+	var font := b.get_theme_font("font")
+	var size := base
+	var widest := ""
+	for line in b.text.split("\n"):
+		if line.length() > widest.length():
+			widest = line
+	while size > min_size and font and font.get_string_size(widest, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > avail:
+		size -= 1
+	b.add_theme_font_size_override("font_size", size)
+
 func node_button(perk_id: String) -> Button:
 	return _node_buttons.get(perk_id)
 
@@ -591,7 +609,7 @@ func _build() -> void:
 	bar.add_child(_slots_row)
 	for i in SpellCaster.MAX_SLOTS:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(150, 36)
+		b.custom_minimum_size = Vector2(172, 36)
 		b.clip_text = true
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.pressed.connect(_on_slot_pressed.bind(i))
@@ -928,6 +946,8 @@ func _refresh() -> void:
 		var b: Button = _branch_buttons[id]
 		var bs := branch_spent(id)
 		b.text = SkillUI.branch_name(id, PerkSystem.get_tree_def(id))
+		# QA v9: nomes longos ("Mago de Batalha") diminuem a fonte em vez de cortar.
+		fit_font(b, 20, 15, BRANCH_BTN_SIZE.x - 66.0)
 		(b.get_node("Spent") as Label).text = str(bs) if bs > 0 else ""
 		b.tooltip_text = _branch_tooltip(id)
 		b.set_pressed_no_signal(id == _branch)
@@ -950,6 +970,7 @@ func _refresh() -> void:
 		var mx := PerkSystem.max_rank(perk_id)
 		var kind := "Ativa" if String(def.get("type", "")) == "active" else "Passiva"
 		b.text = "%s\n%s · %d/%d" % [def.get("name", perk_id), kind, rank, mx]
+		fit_font(b, -1, 14, b.custom_minimum_size.x - 58.0)
 		var c := _state_color(perk_id)
 		var hit := node_matches(_branch, perk_id)
 		if filtering and not hit:
@@ -1081,12 +1102,14 @@ func _refresh_loadout() -> void:
 	_primary_button.icon = SpriteLookup.for_spell(prim)
 	_primary_button.expand_icon = true
 	_primary_button.tooltip_text = "Ataque padrão (clique / RT). Aperte para trocar."
+	fit_font(_primary_button, -1, 14, _primary_button.custom_minimum_size.x - 58.0)
 	for i in _slots_row.get_child_count():
 		var b: Button = _slots_row.get_child(i)
 		var sid := caster.get_spell_id(i)
 		var nm := "—" if sid.is_empty() else String(SpellDB.get_spell(sid).get("name", sid))
 		b.text = "%d: %s" % [i + 1, nm]
 		b.tooltip_text = b.text
+		fit_font(b, -1, 14, b.custom_minimum_size.x - 58.0)
 		b.icon = SpriteLookup.for_spell(sid) if not sid.is_empty() else null
 		b.expand_icon = true
 		if not _place_spell.is_empty():

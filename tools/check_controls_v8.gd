@@ -285,7 +285,7 @@ func _check_picker_and_save() -> void:
 	if slot:
 		for l in slot.find_children("*", "Label", true, false):
 			txt.append((l as Label).text)
-	_check(txt.has("Magic Bolt"), "barra atualizou o slot do ataque %s" % [txt])
+	_check(txt.has("Projétil Mágico"), "barra atualizou o slot do ataque %s" % [txt])
 	# Ataque padrão = magia da barra: dividem o cooldown.
 	_check(c.cast_primary(), "ataque padrão (Magic Bolt) dispara")
 	_check(c.get_cooldown(0) > 0.0 and not c.cast(0), "cooldown dividido com o slot 1 da barra")

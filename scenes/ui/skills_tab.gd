@@ -366,3 +366,9 @@ func _refresh_detail() -> void:
 		return
 	_detail_body.text = "[b]Afeta:[/b] %s\n[b]Nível:[/b] %d de %d   [b]Bônus atual:[/b] [color=%s]%s[/color]" % [
 		SkillUI.affects(id), SkillUI.level(st, id), SkillUI.cap(st, id), INK_GREEN, SkillUI.fmt_mult(SkillUI.mult(st, id))]
+	# QA v9: Defesa e curas escalam diferente do dano (Stats.defense_mult /
+	# heal_mult) — mostra o número certo.
+	if id == "defense" and st.has_method("defense_mult"):
+		_detail_body.text += "\n[b]Armadura do equipamento:[/b] [color=%s]%s[/color]" % [INK_GREEN, SkillUI.fmt_mult(float(st.call("defense_mult")))]
+	if id == "holy" and st.has_method("heal_mult"):
+		_detail_body.text += "\n[b]Curas:[/b] [color=%s]%s[/color]" % [INK_GREEN, SkillUI.fmt_mult(float(st.call("heal_mult", id)))]

@@ -348,7 +348,10 @@ func _free_aim_point() -> Vector2:
 
 ## Inimigo travado (null se nenhum / se não vale mais).
 func get_locked_target() -> Node2D:
-	if _lock_target != null and not is_instance_valid(_lock_target):
+	# QA v9: um Object liberado compara IGUAL a null (`!= null` é false), então
+	# o teste antigo devolvia a instância liberada (crosshair: "previously
+	# freed" quando o alvo some sem morrer). is_instance_valid cobre os dois.
+	if not is_instance_valid(_lock_target):
 		_lock_target = null
 	return _lock_target
 
@@ -407,7 +410,7 @@ func _set_lock_target(target: Node2D) -> void:
 
 ## Solta sozinha quando o alvo morre, some, fica longe ou sai da tela.
 func _update_target_lock() -> void:
-	if _lock_target == null:
+	if _lock_target == null and _lock_marker == null:
 		return
 	var t := get_locked_target()
 	if t == null or not t.is_inside_tree() or _is_dead(t) \

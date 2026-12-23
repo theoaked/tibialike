@@ -55,6 +55,4 @@ func has_spell(spell_id: String) -> bool:
 func all_ids() -> Array:
 	return _spells.keys()
 
-func class_can_learn(spell_id: String, class_id: String) -> bool:
-	var classes: Array = _spells.get(spell_id, {}).get("classes", [])
-	return classes.is_empty() or classes.has(class_id)
+

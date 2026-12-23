@@ -530,7 +530,7 @@
     "type": "passive",
     "effects": {
      "magic_damage_pct": 0.06,
-     "drain_power": 0.1
+     "drain_power": 0.05
     },
     "max_rank": 2,
     "cost": 2,
@@ -666,7 +666,7 @@
     "type": "passive",
     "effects": {
      "curse_power": 0.2,
-     "drain_power": 0.15,
+     "drain_power": 0.05,
      "magic_damage_pct": 0.05
     },
     "max_rank": 2,
