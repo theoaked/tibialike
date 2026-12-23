@@ -1180,7 +1180,7 @@ Na `main` local, sem push:
 3. `bc577af` — N2 (`a5d1eb0`).
 4. `339fca2` — N1 (`40f9c96`).
 5. Integração/QA (`aee38b9`, `2e4b60b`, `d614a3b`) + esta documentação —
-   merge a definir pelo coordenador.
+   merge merge `4656ba3`.
 
 ### Gerações gastas
 

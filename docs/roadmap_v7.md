@@ -454,8 +454,7 @@ ataca, morre, solta loot, nameplate com level, cadáver 1:1).
 
 Parte 3 concluída. Merges na `main` local, sem push: `d1132e6` (V,
 `8cf7eb2`), `bc577af` (N2, `a5d1eb0`), `339fca2` (N1, `40f9c96`);
-integração/QA `aee38b9`, `2e4b60b`, `d614a3b` (merge a definir pelo
-coordenador). Antes do contrato: godmode (F12) e teleporte no mapa-múndi
+integração/QA `aee38b9`, `2e4b60b`, `d614a3b` (merge merge `4656ba3`). Antes do contrato: godmode (F12) e teleporte no mapa-múndi
 (`febf0d3`). Documentação: README (mobs por bioma, testar a parte 3 com
 F12/teleporte, checagens novas), `docs/architecture.md` (seção "Mobs por
 bioma"), `docs/adding_content.md` (receitas de variante por código, custos
