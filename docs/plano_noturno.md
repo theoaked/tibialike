@@ -8,10 +8,10 @@ PixelLab só se indispensável (teto da noite: 60 gerações).
 
 Fila (fazer em ordem; marcar aqui ao concluir cada item):
 
-1. [ ] **v8 — controles e interface** (`docs/roadmap_v8.md`): esperar K e M,
+1. [x] **v8 — controles e interface** (`docs/roadmap_v8.md`): esperar K e M,
    mesclar, remover o toast duplicado de level-up e o `perk_level_up`
-   restante, QA + docs da v8.
-2. [ ] **v9 — personagem sem classe** (`docs/roadmap_v9.md`, inclusive o
+   restante, QA + docs da v8. (mesclada até edb1563; docs v8 em andamento)
+2. [ ] (EM ANDAMENTO: agentes S, T1, T2, U lançados sobre b224863) **v9 — personagem sem classe** (`docs/roadmap_v9.md`, inclusive o
    backlog de habilidades: transmutação, portais, invocações,
    invisibilidade, encantamentos, mais variedade): coordenador faz antes o
    carregamento de `data/perks/*.json` e `data/spells/*.json`; agentes S,
