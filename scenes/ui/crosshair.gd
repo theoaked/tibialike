@@ -37,18 +37,32 @@ func _process(_delta: float) -> void:
 ## da mira (`player.get_aim_direction()`).
 func _target_position() -> Vector2:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
+	# v8: mira travada — a crosshair fica em cima do alvo (e muda de cor).
+	_locked = false
+	if player and player.has_method("get_locked_target"):
+		var locked: Node2D = player.get_locked_target()
+		if locked:
+			_locked = true
+			return locked.get_global_transform_with_canvas().origin + Vector2(0, -6)
 	if player and player.has_method("is_aiming_with_mouse") and not player.is_aiming_with_mouse():
 		var screen_pos := player.get_global_transform_with_canvas().origin
 		var dir: Vector2 = player.get_aim_direction()
 		return screen_pos + dir * pad_distance
 	return get_viewport().get_mouse_position()
 
+var _locked := false
+const LOCKED_COLOR := Color(1.0, 0.45, 0.25, 0.95)
+
 func _draw() -> void:
 	var s := size_px
 	var g := gap
+	var col := LOCKED_COLOR if _locked else color
+	if _locked:
+		s *= 1.3
+		g *= 2.0
 	# 4 segmentos formando a cruz com gap no centro.
-	draw_line(Vector2(-s, 0), Vector2(-g, 0), color, thickness)
-	draw_line(Vector2(g, 0), Vector2(s, 0), color, thickness)
-	draw_line(Vector2(0, -s), Vector2(0, -g), color, thickness)
-	draw_line(Vector2(0, g), Vector2(0, s), color, thickness)
-	draw_circle(Vector2.ZERO, dot_radius, color)
+	draw_line(Vector2(-s, 0), Vector2(-g, 0), col, thickness)
+	draw_line(Vector2(g, 0), Vector2(s, 0), col, thickness)
+	draw_line(Vector2(0, -s), Vector2(0, -g), col, thickness)
+	draw_line(Vector2(0, g), Vector2(0, s), col, thickness)
+	draw_circle(Vector2.ZERO, dot_radius, col)

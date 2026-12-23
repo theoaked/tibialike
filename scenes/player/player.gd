@@ -27,6 +27,20 @@ extends CharacterBody2D
 ## Também instancia, em runtime, os painéis do Agente de Sistemas
 ## (LootPanel, PerkTree, LevelUp) ao lado do player, pra não depender de
 ## main.tscn.
+##
+## v8 — ATAQUE PADRÃO: segurar `attack` dispara o ataque padrão do
+## SpellCaster (`spell_caster.get_primary()`, trocável na barra/AttackPicker):
+## Golpe (melee, `_try_attack`), Flecha Simples, Faísca do Vento ou qualquer
+## magia conhecida. Ver `_primary_attack`.
+##
+## v8 — TRAVAR MIRA (`target_lock`: Tab / L3): trava no inimigo vivo mais
+## perto da mira (mouse ou ponto à frente do analógico), até LOCK_RANGE e
+## visível na tela. Apertar de novo troca pro próximo ainda não visitado
+## nesta trava; sem mais nenhum, solta. Solta sozinha se o alvo morre, passa
+## de LOCK_BREAK_RANGE, sai da tela, ou o player morre/troca de classe. Com
+## alvo travado, `get_aim_direction`/`get_aim_point` apontam pro alvo (ataque
+## padrão, magias e golpe vão nele). Indicadores: TargetMarker (no inimigo),
+## grupo "target_locked" (placa de nome) e a Crosshair (fica no alvo).
 
 ## 1,5 tile: alcança os 8 tiles vizinhos (diagonal ≈ 45 px).
 const INTERACT_RANGE := 48.0
@@ -42,6 +56,15 @@ const STICK_AIM_HOLD := 0.6
 const STICK_AIM_DEADZONE := 0.25
 ## Distância padrão do ponto mirado quando a mira não é o mouse.
 const PAD_AIM_DISTANCE := 150.0
+
+## Trava a mira em inimigos até esta distância (px; 10 tiles).
+const LOCK_RANGE := 320.0
+## Alvo travado mais longe que isto solta (px; ~13 tiles).
+const LOCK_BREAK_RANGE := 416.0
+## Grupo do inimigo travado (a placa de nome lê).
+const LOCK_GROUP := "target_locked"
+const TargetMarkerScript := preload("res://scripts/combat/target_marker.gd")
+const AttackPickerScript := preload("res://scenes/ui/attack_picker.gd")
 
 const UI_SCENES := {
 	"LootPanel": "res://scenes/ui/loot_panel.tscn",
@@ -73,6 +96,13 @@ var _stick_dir: Vector2 = Vector2.ZERO
 var _stick_time: float = -1000.0
 # Clique que abriu um corpo/NPC não deve virar golpe até soltar o botão.
 var _suppress_attack: bool = false
+# Posição do mouse (px da viewport) do último evento de mouse.
+var _mouse_screen := Vector2.ZERO
+var _has_mouse_screen := false
+# Travar mira (v8).
+var _lock_target: Node2D = null
+var _lock_visited: Array[int] = []
+var _lock_marker: Node2D = null
 
 ## Tile lógico atual (durante o passo = tile de destino). Contrato v4.
 var current_cell: Vector2i:
@@ -113,9 +143,15 @@ func _spawn_ui() -> void:
 		var panel := scene.instantiate()
 		panel.name = node_name
 		parent.add_child(panel)
+	# v8: seletor do ataque padrão (aberto pela barra de magias / talentos).
+	if not parent.has_node("AttackPicker"):
+		var picker: Node = AttackPickerScript.new()
+		picker.name = "AttackPicker"
+		parent.add_child(picker)
 
 func _physics_process(delta: float) -> void:
 	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_update_target_lock()
 	_grid_move(delta)
 	_visual_call("set_motion", [velocity])
 	if _suppress_attack:
@@ -125,8 +161,8 @@ func _physics_process(delta: float) -> void:
 	# `attack` é lido por polling, então um clique na UI (slot do inventário,
 	# botão de equipamento...) também chegaria aqui — ignora se o mouse está
 	# sobre algum Control que captura clique.
-	if Input.is_action_pressed("attack") and _attack_cd <= 0.0 and get_viewport().gui_get_hovered_control() == null and not _pad_navigating_ui():
-		_try_attack()
+	if Input.is_action_pressed("attack") and get_viewport().gui_get_hovered_control() == null and not _pad_navigating_ui():
+		_primary_attack()
 
 # --- Movimento em grade --------------------------------------------------------
 
@@ -199,6 +235,11 @@ func _pad_navigating_ui() -> bool:
 	return _aim_source == AimSource.PAD and get_viewport().gui_get_focus_owner() != null
 
 func _input(event: InputEvent) -> void:
+	# Última posição do mouse vista nos eventos (px da viewport) — ver
+	# `mouse_world_position`.
+	if event is InputEventMouse:
+		_mouse_screen = (event as InputEventMouse).position
+		_has_mouse_screen = true
 	# Detecta o último dispositivo usado (decide a fonte da mira).
 	if event is InputEventMouseMotion:
 		if (event as InputEventMouseMotion).relative.length() > 1.0:
@@ -214,6 +255,10 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		_try_interact()
+		return
+	if event.is_action_pressed("target_lock"):
+		cycle_target_lock()
+		get_viewport().set_input_as_handled()
 		return
 	# Clique esquerdo em cima de um interactable próximo (corpo, NPC...).
 	if event is InputEventMouseButton:
@@ -234,8 +279,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # --- Mira --------------------------------------------------------------------
 
-## Direção da mira (normalizada). Ver cabeçalho.
+## Direção da mira (normalizada). Ver cabeçalho. Com alvo travado, aponta
+## pro alvo.
 func get_aim_direction() -> Vector2:
+	var locked := get_locked_target()
+	if locked:
+		var to_t := locked.global_position - global_position
+		if to_t.length() > 1.0:
+			return to_t.normalized()
+	return _free_aim_direction()
+
+## Direção da mira ignorando a trava (mouse / analógico / movimento).
+func _free_aim_direction() -> Vector2:
 	var now := Time.get_ticks_msec() / 1000.0
 	var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", STICK_AIM_DEADZONE)
 	if stick.length() > STICK_AIM_DEADZONE:
@@ -244,7 +299,7 @@ func get_aim_direction() -> Vector2:
 		_aim_source = AimSource.PAD
 		return _stick_dir
 	if _aim_source == AimSource.MOUSE:
-		var to_mouse := get_global_mouse_position() - global_position
+		var to_mouse := mouse_world_position() - global_position
 		if to_mouse.length() > 1.0:
 			return to_mouse.normalized()
 		return _last_move_dir
@@ -253,18 +308,131 @@ func get_aim_direction() -> Vector2:
 	return _last_move_dir
 
 ## true quando a mira segue o mouse (a Crosshair usa pra decidir onde ficar).
+## Com alvo travado é false (a mira segue o alvo).
 func is_aiming_with_mouse() -> bool:
+	if get_locked_target():
+		return false
 	var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", STICK_AIM_DEADZONE)
 	return _aim_source == AimSource.MOUSE and stick.length() <= STICK_AIM_DEADZONE
 
 ## Ponto mirado no mundo, até `max_range` do player (magias `at_aim`).
 func get_aim_point(max_range: float) -> Vector2:
+	var locked := get_locked_target()
+	if locked:
+		return global_position + (locked.global_position - global_position).limit_length(max_range)
 	if is_aiming_with_mouse():
-		var to_mouse := get_global_mouse_position() - global_position
+		var to_mouse := mouse_world_position() - global_position
 		return global_position + to_mouse.limit_length(max_range)
 	return global_position + get_aim_direction() * minf(max_range, PAD_AIM_DISTANCE)
 
+## Mouse em coordenadas de MUNDO. Usa a posição do último evento de mouse
+## (mesmo valor que get_global_mouse_position no jogo; também funciona com
+## eventos simulados em teste, onde o cursor do SO não existe).
+func mouse_world_position() -> Vector2:
+	if not _has_mouse_screen:
+		return get_global_mouse_position()
+	return get_canvas_transform().affine_inverse() * _mouse_screen
+
+## Ponto mirado SEM a trava: mouse, ou à frente do player na direção do
+## analógico/movimento. Usado pra escolher o alvo ao travar.
+func _free_aim_point() -> Vector2:
+	var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", STICK_AIM_DEADZONE)
+	if _aim_source == AimSource.MOUSE and stick.length() <= STICK_AIM_DEADZONE:
+		return mouse_world_position()
+	return global_position + _free_aim_direction() * PAD_AIM_DISTANCE
+
+# --- Travar mira (v8) --------------------------------------------------------
+
+## Inimigo travado (null se nenhum / se não vale mais).
+func get_locked_target() -> Node2D:
+	if _lock_target != null and not is_instance_valid(_lock_target):
+		_lock_target = null
+	return _lock_target
+
+## Ação `target_lock`: sem alvo trava no mais perto da mira; com alvo troca
+## pro próximo ainda não visitado; sem próximo, solta. Retorna o alvo novo.
+func cycle_target_lock() -> Node2D:
+	var current := get_locked_target()
+	if current == null:
+		_lock_visited.clear()
+	else:
+		_lock_visited.append(current.get_instance_id())
+	var aim := _free_aim_point()
+	var best: Node2D = null
+	var best_d := INF
+	for e in lock_candidates():
+		if e == current or _lock_visited.has(e.get_instance_id()):
+			continue
+		var d := aim.distance_to(e.global_position)
+		if d < best_d:
+			best = e
+			best_d = d
+	if best == null:
+		release_target_lock()
+		return null
+	_set_lock_target(best)
+	return best
+
+## Inimigos que podem ser travados: vivos, até LOCK_RANGE e na tela.
+func lock_candidates() -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if not (e is Node2D) or not is_instance_valid(e) or not e.is_inside_tree():
+			continue
+		var n := e as Node2D
+		if _is_dead(n) or global_position.distance_to(n.global_position) > LOCK_RANGE or not _on_screen(n):
+			continue
+		out.append(n)
+	return out
+
+## Solta a mira travada (sem alvo, sem marcador).
+func release_target_lock() -> void:
+	if _lock_target != null and is_instance_valid(_lock_target):
+		_lock_target.remove_from_group(LOCK_GROUP)
+	if _lock_marker != null and is_instance_valid(_lock_marker):
+		_lock_marker.queue_free()
+	_lock_target = null
+	_lock_marker = null
+
+func _set_lock_target(target: Node2D) -> void:
+	release_target_lock()
+	_lock_target = target
+	target.add_to_group(LOCK_GROUP)
+	_lock_marker = TargetMarkerScript.new()
+	_lock_marker.name = "TargetLockMarker"
+	target.add_child(_lock_marker)
+
+## Solta sozinha quando o alvo morre, some, fica longe ou sai da tela.
+func _update_target_lock() -> void:
+	if _lock_target == null:
+		return
+	var t := get_locked_target()
+	if t == null or not t.is_inside_tree() or _is_dead(t) \
+			or global_position.distance_to(t.global_position) > LOCK_BREAK_RANGE or not _on_screen(t):
+		release_target_lock()
+
+func _is_dead(n: Node) -> bool:
+	var st := n.get_node_or_null("Stats")
+	return st == null or bool(st.get("is_dead"))
+
+## O nó está dentro da área visível da tela (câmera atual)?
+func _on_screen(n: Node2D) -> bool:
+	var vp := get_viewport()
+	if vp == null:
+		return false
+	var p := n.get_global_transform_with_canvas().origin
+	return vp.get_visible_rect().grow(-4.0).has_point(p)
+
 # --- Combate -----------------------------------------------------------------
+
+## Dispara o ataque padrão (clique esquerdo / RT): Golpe corpo a corpo ou a
+## magia/ataque escolhido no SpellCaster.
+func _primary_attack() -> void:
+	if spell_caster.primary_is_melee():
+		if _attack_cd <= 0.0:
+			_try_attack()
+	else:
+		spell_caster.cast_primary()
 
 func _try_attack() -> void:
 	if not stats.spend_stamina(attack_stamina_cost * stats.cost_multiplier()):
@@ -325,6 +493,9 @@ func apply_class(class_id: String) -> void:
 	var stats_dict: Dictionary = def.get("stats", {})
 	stats.apply_class_stats(stats_dict, def.get("stats_per_level", {}))
 	melee_damage = int(def.get("melee_damage", melee_damage))
+	# Ataque padrão volta pro da classe (o load do save restaura depois).
+	spell_caster.primary = ""
+	release_target_lock()
 	attack_stamina_cost = float(def.get("attack_stamina_cost", attack_stamina_cost))
 	var loadout_raw: Array = def.get("loadout", [])
 	var loadout: Array[String] = []
@@ -426,6 +597,7 @@ func _on_died() -> void:
 	# por tela de game-over / load do save mais pra frente.
 	push_warning("Player morreu — respawnando no spawn inicial.")
 	EventBus.player_died.emit()
+	release_target_lock()
 	global_position = _spawn_position
 	grid_sync()
 	stats.heal(stats.max_hp)

@@ -17,6 +17,7 @@
 		"melee_damage": 16,
 		"attack_stamina_cost": 12.0,
 		"loadout": ["heal_self", "", "", "", ""],
+		"primary_attack": "melee_strike",
 		"starting_equipment": {
 			"weapon": "rusty_sword",
 			"armor": "leather_armor",
@@ -45,6 +46,7 @@
 		"melee_damage": 6,
 		"attack_stamina_cost": 18.0,
 		"loadout": ["magic_bolt", "heal_self", "", "", ""],
+		"primary_attack": "wind_spark",
 		"starting_equipment": {
 			"weapon": "oak_staff",
 			"helmet": "leather_cap"
@@ -72,6 +74,7 @@
 		"melee_damage": 12,
 		"attack_stamina_cost": 14.0,
 		"loadout": ["heal_self", "arrow_shot", "", "", ""],
+		"primary_attack": "arrow_basic",
 		"starting_equipment": {
 			"weapon": "short_bow",
 			"armor": "leather_armor"

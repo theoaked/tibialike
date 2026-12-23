@@ -18,6 +18,16 @@ class_name SpellCaster
 ## `magic_power` soma em magias da trilha magic (dano e cura); `attack`
 ## soma nas trilhas melee/ranged (ver Equipment.get_attack). Modificadores
 ## do Stats (perks/buffs) entram via Stats.compute_damage e cost_multiplier.
+##
+## v8 — ATAQUE PADRÃO (`primary`): um slot à parte, disparado pelo clique
+## esquerdo / RT (ação `attack`). Guarda um spell_id como os da barra; o
+## jogador escolhe entre os ataques básicos da classe (`"basic": true` no
+## spells.json: Golpe, Flecha Simples, Faísca do Vento) e as magias que
+## conhece (`primary_options`). Padrão = `primary_attack` da classe
+## (classes.json); save antigo sem o campo fica com o padrão. Magia do tipo
+## `melee` (Golpe) não é lançada aqui: o player faz o golpe corpo a corpo
+## (`cast_primary` devolve false e o player trata — ver player.gd). Se o
+## ataque padrão também está na barra, os dois dividem o cooldown do slot.
 
 const PROJECTILE_SCENE := preload("res://scenes/combat/projectile.tscn")
 ## Quantidade de slots da barra (teclas 1..MAX_SLOTS no Input Map).
@@ -27,11 +37,88 @@ const DEFAULT_AIM_DISTANCE := 150.0
 
 @export var loadout: Array[String] = ["magic_bolt", "arrow_shot", "heal_self", "", ""]
 
+## Ataque padrão (spell_id). Vazio = padrão da classe (ver `get_primary`).
+var primary: String = ""
+
 # Cooldown atual por slot (segundos restantes).
 var _cooldowns: Array[float] = []
+# Cooldown do ataque padrão quando ele NÃO está na barra.
+var _primary_cd: float = 0.0
 
 func _ready() -> void:
 	set_loadout(loadout)
+
+# --- Ataque padrão (v8) ---------------------------------------------------------
+
+## Ataque padrão da classe atual (classes.json → `primary_attack`).
+func class_default_primary(class_id: String) -> String:
+	var def: Dictionary = PlayerClassDB.get_class_def(class_id) if not class_id.is_empty() else {}
+	var id := String(def.get("primary_attack", "melee_strike"))
+	return id if SpellDB.has_spell(id) else "melee_strike"
+
+## O que pode ir no ataque padrão: ataques básicos da classe + magias que o
+## player conhece (classe + perks ativos). Ordem: básicos primeiro.
+func primary_options() -> Array[String]:
+	var out: Array[String] = []
+	var cls := GameState.player_class
+	for id in SpellDB.all_ids():
+		var sid := String(id)
+		var sp := SpellDB.get_spell(sid)
+		if bool(sp.get("basic", false)) and SpellDB.class_can_learn(sid, cls):
+			out.append(sid)
+	for sid in PerkSystem.known_spells():
+		if not out.has(sid):
+			out.append(sid)
+	return out
+
+## Ataque padrão atual. Se o escolhido deixou de ser válido (reset da
+## árvore tirou a magia, troca de classe no debug), volta pro da classe.
+func get_primary() -> String:
+	if primary.is_empty() or not SpellDB.has_spell(primary) or not primary_options().has(primary):
+		primary = class_default_primary(GameState.player_class)
+	return primary
+
+## Troca o ataque padrão. Retorna false se `spell_id` não está entre as
+## opções. Emite loadout_changed (a barra redesenha o slot do ataque).
+func set_primary(spell_id: String) -> bool:
+	if not primary_options().has(spell_id):
+		return false
+	primary = spell_id
+	_primary_cd = 0.0
+	EventBus.loadout_changed.emit()
+	return true
+
+## Dados do ataque padrão no spells.json ({} se nada).
+func get_primary_spell() -> Dictionary:
+	var id := get_primary()
+	return SpellDB.get_spell(id) if SpellDB.has_spell(id) else {}
+
+## true se o ataque padrão é o golpe corpo a corpo (tipo `melee`).
+func primary_is_melee() -> bool:
+	return String(get_primary_spell().get("type", "")) == "melee"
+
+## Cooldown restante do ataque padrão (o do slot, se ele está na barra).
+func get_primary_cooldown() -> float:
+	var id := get_primary()
+	var slot := loadout.find(id)
+	return _cooldowns[slot] if slot != -1 else _primary_cd
+
+## Lança o ataque padrão (não-melee). Retorna false em cooldown, sem
+## recurso ou se o ataque é `melee` (o player faz o golpe).
+func cast_primary() -> bool:
+	var id := get_primary()
+	if primary_is_melee():
+		return false
+	var slot := loadout.find(id)
+	if slot != -1:
+		return cast(slot)
+	if _primary_cd > 0.0:
+		return false
+	var cd := _cast_spell(id)
+	if cd < 0.0:
+		return false
+	_primary_cd = cd
+	return true
 
 ## Substitui o loadout em runtime (ex: aplicação de classe) e zera todos os
 ## cooldowns. Slots com string vazia ficam reservados mas não disparam.
@@ -105,6 +192,8 @@ func swap_slots(a: int, b: int) -> void:
 	EventBus.loadout_changed.emit()
 
 func _process(delta: float) -> void:
+	if _primary_cd > 0.0:
+		_primary_cd = maxf(0.0, _primary_cd - delta)
 	for i in _cooldowns.size():
 		if _cooldowns[i] > 0.0:
 			_cooldowns[i] = maxf(0.0, _cooldowns[i] - delta)
@@ -135,17 +224,26 @@ func cast(slot: int) -> bool:
 	var spell_id := loadout[slot]
 	if spell_id.is_empty():
 		return false
-	var spell := SpellDB.get_spell(spell_id)
-	if spell.is_empty():
+	var cd := _cast_spell(spell_id)
+	if cd < 0.0:
 		return false
+	_cooldowns[slot] = cd
+	return true
+
+## Lança `spell_id` (sem olhar cooldown — quem chama controla). Retorna o
+## cooldown da magia, ou -1 se não lançou (sem recurso, magia inválida ou
+## do tipo `melee`, que é o golpe do player).
+func _cast_spell(spell_id: String) -> float:
+	var spell := SpellDB.get_spell(spell_id)
+	if spell.is_empty() or String(spell.get("type", "")) == "melee":
+		return -1.0
 	var owner_node := get_parent()
 	var stats: Stats = owner_node.get_node_or_null("Stats") as Stats
 	if stats == null:
 		push_warning("SpellCaster: dono sem Stats irmão.")
-		return false
+		return -1.0
 	if not _spend_resource(stats, String(spell.get("resource", "mana")), effective_cost(spell)):
-		return false
-	_cooldowns[slot] = float(spell.get("cooldown", 0.5))
+		return -1.0
 	var track := String(spell.get("skill_track", "magic"))
 	stats.register_skill_use(track)
 	var dir := _aim_direction(owner_node)
@@ -164,7 +262,7 @@ func cast(slot: int) -> bool:
 	# Efeito de conjuração (círculo/brilho no conjurador) — só visual.
 	VFX.spawn(VFX.spell_vfx(spell, "cast"), (owner_node as Node2D).global_position, {"dir": dir, "target": owner_node})
 	EventBus.spell_cast.emit(spell_id, owner_node)
-	return true
+	return float(spell.get("cooldown", 0.5))
 
 ## Animação do dono (CharacterVisual, se existir): arco/flecha = shoot,
 ## golpe (trilha melee, área/projétil) = attack, resto (inclusive buffs da
@@ -332,10 +430,11 @@ func _spell_damage(spell: Dictionary, stats: Stats) -> int:
 	var base := int(spell.get("damage", 0))
 	var equipment := get_parent().get_node_or_null("Equipment") as Equipment
 	if equipment:
-		if track == "magic":
-			base += equipment.get_magic_power()
-		else:
-			base += equipment.get_attack(track)
+		# `gear_scale` (opcional, v8): fração do bônus do equipamento que
+		# entra — ataques básicos baratos (Faísca do Vento, Flecha Simples)
+		# não escalam tanto quanto as magias de verdade.
+		var gear := equipment.get_magic_power() if track == "magic" else equipment.get_attack(track)
+		base += int(round(gear * float(spell.get("gear_scale", 1.0))))
 	return stats.compute_damage(base, track)
 
 func _magic_power() -> int:
@@ -343,9 +442,15 @@ func _magic_power() -> int:
 	return equipment.get_magic_power() if equipment else 0
 
 func serialize() -> Dictionary:
-	return {"loadout": loadout.duplicate()}
+	return {"loadout": loadout.duplicate(), "primary": get_primary()}
 
+## Save antigo sem `primary` mantém o que estava (o padrão da classe, posto
+## pelo apply_class antes do load).
 func deserialize(data: Dictionary) -> void:
+	if data.has("primary"):
+		var p := String(data["primary"])
+		primary = p if SpellDB.has_spell(p) else ""
+		_primary_cd = 0.0
 	if not data.has("loadout"):
 		return
 	var restored: Array[String] = []
