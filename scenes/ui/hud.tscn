@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://b1hud00001"]
+[gd_scene load_steps=17 format=3 uid="uid://b1hud00001"]
 
 [ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scenes/ui/spell_bar.gd" id="2_spellbar"]
@@ -7,6 +7,29 @@
 [ext_resource type="Script" path="res://scenes/ui/minimap.gd" id="5_minimap"]
 [ext_resource type="Theme" path="res://assets/ui/medieval_hud_theme.tres" id="6_hudtheme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/world_map.tscn" id="7_worldmap"]
+[ext_resource type="Script" path="res://scenes/ui/hud_orb.gd" id="8_orb"]
+[ext_resource type="Script" path="res://scenes/ui/hud_xp_line.gd" id="9_xpline"]
+[ext_resource type="Texture2D" path="res://assets/ui/textures/orb_fill_hp.png" id="10_fillhp"]
+[ext_resource type="Texture2D" path="res://assets/ui/textures/orb_fill_mana.png" id="11_fillmana"]
+[ext_resource type="Texture2D" path="res://assets/ui/textures/level_badge.png" id="12_badge"]
+[ext_resource type="Texture2D" path="res://assets/ui/textures/talent_seal.png" id="13_seal"]
+[ext_resource type="Texture2D" path="res://assets/ui/textures/hud_coin.png" id="14_coin"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_banner"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.02, 0.01, 0.55)
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.52, 0.2, 0.7)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_bossfill"]
 bg_color = Color(0.75, 0.12, 0.15, 1)
@@ -28,70 +51,161 @@ anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("4_nameplates")
 
-[node name="StatsPanel" type="PanelContainer" parent="Root"]
+[node name="XPLine" type="Control" parent="Root"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -12.0
+grow_vertical = 0
+script = ExtResource("9_xpline")
+
+[node name="HPOrb" type="Control" parent="Root"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -134.0
+offset_right = 122.0
+offset_bottom = -16.0
+grow_vertical = 0
+script = ExtResource("8_orb")
+fill_texture = ExtResource("10_fillhp")
+arc_side = 1
+
+[node name="ManaOrb" type="Control" parent="Root"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -122.0
+offset_top = -134.0
+offset_right = -4.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("8_orb")
+fill_texture = ExtResource("11_fillmana")
+
+[node name="LevelBadge" type="TextureRect" parent="Root"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 41.0
+offset_top = -138.0
+offset_right = 85.0
+offset_bottom = -112.0
+grow_vertical = 0
+mouse_filter = 1
+texture = ExtResource("12_badge")
+
+[node name="LevelNum" type="Label" parent="Root/LevelBadge"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -1.0
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TalentSeal" type="TextureButton" parent="Root"]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 8.0
-offset_top = 8.0
-offset_right = 316.0
-offset_bottom = 200.0
+offset_top = -184.0
+offset_right = 48.0
+offset_bottom = -144.0
+grow_vertical = 0
+focus_mode = 0
+texture_normal = ExtResource("13_seal")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Count" type="Label" parent="Root/TalentSeal"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -1.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.7, 1)
+theme_override_font_sizes/font_size = 16
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Margin" type="MarginContainer" parent="Root/StatsPanel"]
+[node name="Hint" type="Label" parent="Root/TalentSeal"]
+offset_left = 38.0
+offset_top = 10.0
+offset_right = 120.0
+offset_bottom = 30.0
 mouse_filter = 2
-theme_override_constants/margin_left = 2
-theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 2
-theme_override_constants/margin_bottom = 0
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+text = "Talentos (P)"
 
-[node name="VBox" type="VBoxContainer" parent="Root/StatsPanel/Margin"]
+[node name="Gold" type="HBoxContainer" parent="Root"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -160.0
+offset_right = -14.0
+offset_bottom = -138.0
+grow_horizontal = 0
+grow_vertical = 0
 mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 2
 
-[node name="HPLabel" type="Label" parent="Root/StatsPanel/Margin/VBox"]
-text = "HP"
+[node name="GoldLabel" type="Label" parent="Root/Gold"]
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+text = "0"
+vertical_alignment = 1
 
-[node name="HPBar" type="ProgressBar" parent="Root/StatsPanel/Margin/VBox"]
-modulate = Color(1, 0.35, 0.35, 1)
-custom_minimum_size = Vector2(280, 16)
+[node name="Coin" type="TextureRect" parent="Root/Gold"]
+custom_minimum_size = Vector2(18, 18)
 mouse_filter = 2
-max_value = 100.0
-value = 100.0
-show_percentage = false
+texture = ExtResource("14_coin")
+stretch_mode = 5
 
-[node name="ManaLabel" type="Label" parent="Root/StatsPanel/Margin/VBox"]
-text = "Mana"
-
-[node name="ManaBar" type="ProgressBar" parent="Root/StatsPanel/Margin/VBox"]
-modulate = Color(0.4, 0.55, 1, 1)
-custom_minimum_size = Vector2(280, 16)
+[node name="LevelBanner" type="PanelContainer" parent="Root"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 104.0
+offset_right = 230.0
+offset_bottom = 172.0
+grow_horizontal = 2
 mouse_filter = 2
-max_value = 50.0
-value = 50.0
-show_percentage = false
+theme_override_styles/panel = SubResource("StyleBox_banner")
 
-[node name="StaminaLabel" type="Label" parent="Root/StatsPanel/Margin/VBox"]
-text = "Stamina"
-
-[node name="StaminaBar" type="ProgressBar" parent="Root/StatsPanel/Margin/VBox"]
-modulate = Color(1, 0.85, 0.3, 1)
-custom_minimum_size = Vector2(280, 16)
+[node name="VBox" type="VBoxContainer" parent="Root/LevelBanner"]
 mouse_filter = 2
-max_value = 100.0
-value = 100.0
-show_percentage = false
+theme_override_constants/separation = -4
 
-[node name="LevelLabel" type="Label" parent="Root/StatsPanel/Margin/VBox"]
-text = "Level 1"
+[node name="Title" type="Label" parent="Root/LevelBanner/VBox"]
+theme_override_colors/font_color = Color(1, 0.84, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+text = "Nível 2"
+horizontal_alignment = 1
 
-[node name="XPBar" type="ProgressBar" parent="Root/StatsPanel/Margin/VBox"]
-modulate = Color(0.55, 1, 0.45, 1)
-custom_minimum_size = Vector2(280, 10)
-mouse_filter = 2
-max_value = 100.0
-value = 0.0
-show_percentage = false
-
-[node name="GoldLabel" type="Label" parent="Root/StatsPanel/Margin/VBox"]
-modulate = Color(1, 0.85, 0.2, 1)
-text = "Ouro: 0"
+[node name="Sub" type="Label" parent="Root/LevelBanner/VBox"]
+theme_override_colors/font_color = Color(0.95, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+text = "+1 ponto de talento"
+horizontal_alignment = 1
 
 [node name="Minimap" type="Control" parent="Root"]
 anchors_preset = 1

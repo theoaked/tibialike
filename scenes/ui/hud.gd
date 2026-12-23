@@ -3,15 +3,27 @@ extends CanvasLayer
 ## signals do componente Stats dele. Bind manual via `bind()` também é OK
 ## se for instanciar de forma diferente no futuro.
 
-@onready var hp_bar: ProgressBar = $Root/StatsPanel/Margin/VBox/HPBar
-@onready var hp_label: Label = $Root/StatsPanel/Margin/VBox/HPLabel
-@onready var mana_bar: ProgressBar = $Root/StatsPanel/Margin/VBox/ManaBar
-@onready var mana_label: Label = $Root/StatsPanel/Margin/VBox/ManaLabel
-@onready var stamina_bar: ProgressBar = $Root/StatsPanel/Margin/VBox/StaminaBar
-@onready var stamina_label: Label = $Root/StatsPanel/Margin/VBox/StaminaLabel
-@onready var xp_bar: ProgressBar = $Root/StatsPanel/Margin/VBox/XPBar
-@onready var level_label: Label = $Root/StatsPanel/Margin/VBox/LevelLabel
-@onready var gold_label: Label = $Root/StatsPanel/Margin/VBox/GoldLabel
+@onready var root_ctl: Control = $Root
+## HUD v8 (estilo Diablo): orbes de vida e mana nos cantos de baixo, vigor
+## como arco fino em volta do orbe de vida, XP numa linha na base da tela.
+## Números pequenos dentro dos orbes; texto completo no tooltip (mouse).
+@onready var hp_orb: Control = $Root/HPOrb
+@onready var mana_orb: Control = $Root/ManaOrb
+@onready var xp_line: Control = $Root/XPLine
+@onready var level_badge: TextureRect = $Root/LevelBadge
+@onready var level_label: Label = $Root/LevelBadge/LevelNum
+@onready var gold_box: HBoxContainer = $Root/Gold
+@onready var gold_label: Label = $Root/Gold/GoldLabel
+## Selo de pontos de talento não gastos (some com 0 pontos). Clique ou P
+## abre os talentos (aba "talents" do CharacterMenu, se existir).
+@onready var talent_seal: TextureButton = $Root/TalentSeal
+@onready var talent_count: Label = $Root/TalentSeal/Count
+@onready var talent_hint: Label = $Root/TalentSeal/Hint
+## Mensagem de level-up ("Nível N"): aparece e some sozinha, não pausa.
+@onready var level_banner: Control = $Root/LevelBanner
+@onready var level_banner_title: Label = $Root/LevelBanner/VBox/Title
+@onready var level_banner_sub: Label = $Root/LevelBanner/VBox/Sub
+@onready var spell_bar: Control = $Root/SpellBar
 @onready var quest_tracker: PanelContainer = $Root/QuestTracker
 @onready var quest_name_label: Label = $Root/QuestTracker/Margin/VBox/QuestName
 @onready var quest_progress_label: Label = $Root/QuestTracker/Margin/VBox/QuestProgress
@@ -26,13 +38,22 @@ extends CanvasLayer
 ## no project.godot, é registrada em runtime com a tecla M (ver _ensure_input).
 const TOGGLE_MINIMAP_ACTION := "toggle_minimap"
 
+## Folga (px) entre o mapa grande e o resto do HUD.
+const BIG_MAP_MARGIN := 8.0
+
 var _toast_tween: Tween
+var _banner_tween: Tween
+var _relayout_queued := false
+var _hp := Vector2(1, 1)
+var _stamina := Vector2(1, 1)
+var _seal_t := 0.0
 
 var stats: Stats
 var inventory: Inventory
 
 func _ready() -> void:
 	_ensure_input()
+	_style_tooltips()
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null:
 		push_warning("HUD: nenhum nó no grupo 'player' encontrado")
@@ -51,6 +72,17 @@ func _ready() -> void:
 	# O tracker é montado dinamicamente (1 bloco por quest ativa); os 2
 	# labels do .tscn viram o primeiro bloco e os extras são criados aqui.
 	quest_progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Level-up sem janela modal (v8): mensagem + selo de pontos.
+	EventBus.player_leveled_up.connect(_on_leveled_up)
+	EventBus.class_applied.connect(_refresh_talent_seal)
+	PerkSystem.points_changed.connect(_refresh_talent_seal)
+	talent_seal.pressed.connect(open_talents)
+	_refresh_talent_seal()
+	# Mapa grande: recalcula quando a tela ou algo do HUD muda de tamanho.
+	get_viewport().size_changed.connect(_queue_relayout)
+	for c: Control in [spell_bar, quest_tracker, gold_box, boss_bar]:
+		c.item_rect_changed.connect(_queue_relayout)
+	_queue_relayout()
 
 ## Registra `toggle_minimap` (tecla N; M é o mapa-múndi desde a v7) em runtime se o project.godot não
 ## tiver a ação — assim não disputamos a seção [input] (dono: Agente C).
@@ -65,11 +97,29 @@ func _ensure_input() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(TOGGLE_MINIMAP_ACTION):
+		relayout_big_map()
 		minimap.cycle_mode()
 		get_viewport().set_input_as_handled()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_update_boss_bar()
+	# Selo de talentos "respira" (brilho suave) enquanto houver pontos.
+	if talent_seal.visible:
+		_seal_t += delta
+		var k := 0.5 + 0.5 * sin(_seal_t * 3.0)
+		talent_seal.self_modulate = Color(1, 1, 1).lerp(Color(1.35, 1.2, 0.9), k)
+
+## O tema do HUD não tem tooltip: copia o de pergaminho do tema principal.
+func _style_tooltips() -> void:
+	var main_theme := load("res://assets/ui/medieval_theme.tres") as Theme
+	if main_theme == null or root_ctl.theme == null:
+		return
+	var t := root_ctl.theme.duplicate() as Theme
+	for type in ["TooltipPanel", "TooltipLabel"]:
+		for dt in [Theme.DATA_TYPE_STYLEBOX, Theme.DATA_TYPE_COLOR, Theme.DATA_TYPE_FONT_SIZE, Theme.DATA_TYPE_CONSTANT]:
+			for item in main_theme.get_theme_item_list(dt, type):
+				t.set_theme_item(dt, item, type, main_theme.get_theme_item(dt, item, type))
+	root_ctl.theme = t
 
 ## Barra grande no topo enquanto um chefe (rank "boss") está em combate.
 func _update_boss_bar() -> void:
@@ -96,28 +146,144 @@ func bind_inventory(inv: Inventory) -> void:
 	_on_gold(inventory.gold)
 
 func _on_hp(cur: int, mx: int) -> void:
-	hp_bar.max_value = mx
-	hp_bar.value = cur
-	hp_label.text = "HP %d / %d" % [cur, mx]
+	_hp = Vector2(cur, mx)
+	hp_orb.set_values(cur, mx, "%d" % cur)
+	_refresh_hp_tooltip()
 
 func _on_mana(cur: float, mx: float) -> void:
-	mana_bar.max_value = mx
-	mana_bar.value = cur
-	mana_label.text = "Mana %d / %d" % [int(cur), int(mx)]
+	mana_orb.set_values(cur, mx, "%d" % int(cur))
+	mana_orb.tooltip_text = "Mana %d / %d" % [int(cur), int(mx)]
 
 func _on_stamina(cur: float, mx: float) -> void:
-	stamina_bar.max_value = mx
-	stamina_bar.value = cur
-	stamina_label.text = "Stamina %d / %d" % [int(cur), int(mx)]
+	_stamina = Vector2(cur, mx)
+	hp_orb.set_arc(cur, mx)
+	_refresh_hp_tooltip()
+
+## O orbe de vida também mostra o vigor (arco dourado em volta dele).
+func _refresh_hp_tooltip() -> void:
+	hp_orb.tooltip_text = "Vida %d / %d\nVigor %d / %d (arco dourado)" % [int(_hp.x), int(_hp.y), int(_stamina.x), int(_stamina.y)]
 
 func _on_xp(cur: int, level_value: int) -> void:
 	var to_next := level_value * 100
-	xp_bar.max_value = to_next
-	xp_bar.value = cur
-	level_label.text = "Level %d  (%d / %d XP)" % [level_value, cur, to_next]
+	xp_line.set_values(cur, to_next)
+	level_label.text = str(level_value)
+	var tip := "Nível %d — %d / %d XP (%d%%)" % [level_value, cur, to_next, int(100.0 * cur / maxf(to_next, 1.0))]
+	xp_line.tooltip_text = tip
+	level_badge.tooltip_text = tip
 
 func _on_gold(amount: int) -> void:
-	gold_label.text = "Ouro: %d" % amount
+	gold_label.text = str(amount)
+
+# --- Level-up e pontos de talento (H2) ----------------------------------------
+
+## Mensagem de level-up (não pausa, não rouba foco): "Nível N" + lembrete
+## dos pontos. Os pontos em si são do PerkSystem (ouve player_leveled_up).
+func _on_leveled_up(level: int) -> void:
+	level_banner_title.text = "Nível %d" % level
+	level_banner_sub.text = "+1 ponto de talento — clique no selo ou aperte P"
+	if _banner_tween:
+		_banner_tween.kill()
+	level_banner.modulate.a = 0.0
+	_banner_tween = create_tween()
+	_banner_tween.tween_property(level_banner, "modulate:a", 1.0, 0.25)
+	_banner_tween.tween_interval(2.2)
+	_banner_tween.tween_property(level_banner, "modulate:a", 0.0, 0.8)
+	# PerkSystem pode ainda não ter somado o ponto (ordem dos ouvintes).
+	_refresh_talent_seal.call_deferred()
+
+## Quantos pontos o selo mostra (0 = escondido).
+func pending_points() -> int:
+	if GameState.player_class.is_empty():
+		return 0
+	return PerkSystem.points
+
+func _refresh_talent_seal(_p: Variant = null) -> void:
+	var n := pending_points()
+	talent_seal.visible = n > 0
+	talent_count.text = str(n)
+	talent_seal.tooltip_text = "%d ponto(s) de talento para gastar.\nClique aqui ou aperte P." % n
+
+## Abre os talentos. Usa o menu com abas (Agente M, `CharacterMenu.open_tab`)
+## se ele existir; senão cai na árvore de talentos antiga (PerkTree).
+func open_talents() -> void:
+	var menu := find_character_menu()
+	if menu != null:
+		menu.call("open_tab", "talents")
+		return
+	EventBus.perk_tree_requested.emit("")
+
+func find_character_menu() -> Node:
+	var candidates: Array[Node] = [get_node_or_null("/root/CharacterMenu"), get_tree().get_first_node_in_group("character_menu")]
+	var scene := get_tree().current_scene
+	if scene:
+		candidates.append(scene.find_child("CharacterMenu", true, false))
+	for c in candidates:
+		if c != null and c.has_method("open_tab"):
+			return c
+	return null
+
+# --- Layout: minimapa grande sem cobrir o HUD (H3) ----------------------------
+
+## Retângulos (coordenadas da tela do HUD) que o mapa grande não pode
+## cobrir. Inclui os que podem aparecer depois (selo, tracker, barra de
+## chefe). O minimapa pequeno não entra: ele mesmo vira o mapa grande.
+func reserved_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for c: Control in [hp_orb, mana_orb, level_badge, gold_box, xp_line, spell_bar, quest_tracker, boss_bar, toast]:
+		out.append(c.get_global_rect())
+	out.append(talent_seal.get_global_rect().merge(talent_hint.get_global_rect()))
+	return out
+
+## Maior retângulo (proporção do Minimap.BIG_SIZE) no meio da tela que não
+## encosta em nada do HUD. Elementos que cruzam o meio (barra de magias,
+## toast, chefe, XP) limitam em cima/embaixo; os dos lados, a largura.
+func compute_big_map_rect() -> Rect2:
+	var view := root_ctl.get_global_rect()
+	var cx := view.position.x + view.size.x / 2.0
+	var top := view.position.y + BIG_MAP_MARGIN
+	var bottom := view.end.y - BIG_MAP_MARGIN
+	var half := view.size.x / 2.0 - BIG_MAP_MARGIN
+	var side: Array[Rect2] = []
+	for r in reserved_rects():
+		if r.size.x <= 0.0 or r.size.y <= 0.0:
+			continue
+		if r.position.x < cx and r.end.x > cx:
+			if r.get_center().y < view.get_center().y:
+				top = maxf(top, r.end.y + BIG_MAP_MARGIN)
+			else:
+				bottom = minf(bottom, r.position.y - BIG_MAP_MARGIN)
+		else:
+			side.append(r)
+	for r in side:
+		if r.end.y <= top or r.position.y >= bottom:
+			continue
+		if r.end.x <= cx:
+			half = minf(half, cx - r.end.x - BIG_MAP_MARGIN)
+		else:
+			half = minf(half, r.position.x - cx - BIG_MAP_MARGIN)
+	var w := maxf(half * 2.0, 0.0)
+	var h := maxf(bottom - top, 0.0)
+	var aspect: float = Minimap.BIG_SIZE.x / Minimap.BIG_SIZE.y
+	if h > 0.0 and w / h > aspect:
+		w = h * aspect
+	else:
+		h = w / aspect
+	return Rect2(floorf(cx - w / 2.0), floorf(top + (bottom - top - h) / 2.0), floorf(w), floorf(h))
+
+func relayout_big_map() -> void:
+	minimap.big_rect = compute_big_map_rect()
+	if minimap.mode == Minimap.Mode.BIG:
+		minimap.set_mode(Minimap.Mode.BIG)
+
+func _queue_relayout() -> void:
+	if _relayout_queued:
+		return
+	_relayout_queued = true
+	_do_relayout.call_deferred()
+
+func _do_relayout() -> void:
+	_relayout_queued = false
+	relayout_big_map()
 
 func _on_quest_event(_quest_id: String) -> void:
 	_refresh_tracker()
