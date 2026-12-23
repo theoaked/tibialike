@@ -73,9 +73,15 @@ static func item_layers(item_id: String, body: String) -> Array:
 
 ## Camadas PixelLab de um slot (personagem `native`): o campo `pl` do item
 ## equipado; slot vazio (ou item sem `pl`) usa `defaults[slot]` da classe.
+## v11 (dual wield): item na mão oposta (slot `shield`) com `pl_off` — as
+## facas — usa essa camada (a mesma arma desenhada na mão esquerda).
 static func native_slot_layers(item_id: String, slot: String, defaults: Dictionary) -> Array:
 	if not item_id.is_empty():
-		var pl: Variant = entry("items", item_id).get("pl")
+		var e := entry("items", item_id)
+		var off: Variant = e.get("pl_off") if slot == "shield" else null
+		if off is Array and not (off as Array).is_empty():
+			return off
+		var pl: Variant = e.get("pl")
 		if pl is Array and not (pl as Array).is_empty():
 			return pl
 	var d: Variant = defaults.get(slot, [])
