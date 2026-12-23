@@ -14,7 +14,8 @@ extends Node
 ##  - col / row: posição na tela da árvore (col = ramo)
 ##
 ## Estado (vai no save, dentro de `player.perks`): ranks comprados e pontos
-## livres. Ganha 1 ponto por level (EventBus.player_leveled_up).
+## livres. Ganha POINTS_PER_LEVEL (v14: 2) pontos por level
+## (EventBus.player_leveled_up).
 ##
 ## v9 — ÁRVORE LIVRE: não há mais classe limitando. TODAS as árvores
 ## (`all_class_ids()` / `all_tree_ids()`, cada uma = um ramo) estão
@@ -37,6 +38,18 @@ extends Node
 ## Passivos: `compute_modifiers()` soma os efeitos e o resultado SUBSTITUI os
 ## modificadores do Stats (Stats.set_modifiers) — recalculado do zero a cada
 ## compra/reset/load, então não acumula erro.
+##
+## v14 — ÁRVORES MAIORES (dados gerados por tools/build_perks_v14.py):
+##  - `POINTS_PER_LEVEL` (2) pontos por level (`earned_points`).
+##  - Camadas/portões: a árvore tem `gates` = [{row, points, name}] (ordem de
+##    row). Para comprar um nó com `row >= gate.row` é preciso ter gasto ao
+##    menos `gate.points` pontos NAQUELA árvore (`tree_points`). Ver
+##    `get_gates`, `gate_for_row`, `layer_name`, `gate_block_reason`.
+##  - Ativas com `max_rank` 5: o rank 1 dá a magia; cada rank acima de 1 soma
+##    `rank_scaling` do nó ({power_pct, duration_pct, cooldown_pct}).
+##    `rank_mods(spell_id)` dá os fatores, `rank_power(spell_id)` o de poder
+##    (1.0 sem bônus) e `scale_spell` aplica no dicionário da magia — o
+##    SpellCaster do player lança a versão escalada (`ranked_spell`).
 
 signal points_changed(points: int)
 signal perks_changed
@@ -52,6 +65,25 @@ const PERKS_DIR := "res://data/perks"
 ## Custo do reset no Mestre Arcano: max(RESET_MIN_COST, level * RESET_COST_PER_LEVEL).
 const RESET_COST_PER_LEVEL := 40
 const RESET_MIN_COST := 100
+## v14: pontos de talento por level ganho.
+const POINTS_PER_LEVEL := 2
+## v14: teto do desconto de recarga por rank (recarga nunca abaixo de 50%).
+const MIN_COOLDOWN_MULT := 0.5
+## v14: o que o poder do rank escala dentro da magia (em qualquer nível do
+## dicionário): dano, cura, dano por segundo, vida de invocação, frações de
+## dano/cura (com teto 1.0) e enfraquecimento.
+const POWER_KEYS := ["damage", "amount", "dps", "flat", "hot", "hp", "mana_flat"]
+const POWER_FRACTION_KEYS := ["pct", "heal_pct", "weaken", "weaken_pct", "bonus_pct"]
+## Blocos de modificador (buff/forma): valores positivos escalam com o poder.
+const BUFF_BLOCKS := ["buff", "self_buff", "party_buff", "mods"]
+## Durações escaladas por `duration_pct`.
+const DURATION_KEYS := ["duration", "buff_duration", "hot_duration", "slow_duration"]
+## Blocos que nunca escalam (visual, cores, regras fixas).
+const SKIP_BLOCKS := ["vfx", "color", "tint", "requires_weapon", "bonus_vs_tag", "bonus_vs", "steal_gold", "execute", "pulse", "ranged", "portal"]
+## Chaves de modificador "liga/desliga" que nunca escalam.
+const NO_SCALE_KEYS := ["untargetable"]
+## Tetos (frações) dos modificadores de buff escalados.
+const BUFF_CAPS := {"damage_reduction_pct": 0.75, "dodge_chance": 0.75, "mana_shield_pct": 0.9, "crit_chance": 0.6}
 
 var _trees: Dictionary = {}
 ## perk_id -> rank (só os comprados)
@@ -135,6 +167,69 @@ func spent_points() -> int:
 		total += int(ranks[id]) * perk_cost(String(id))
 	return total
 
+## v14: pontos gastos numa árvore (soma rank × custo dos nós dela).
+func tree_points(tree_id: String) -> int:
+	var nodes := get_nodes(tree_id)
+	var total := 0
+	for id in ranks.keys():
+		if nodes.has(id):
+			total += int(ranks[id]) * perk_cost(String(id))
+	return total
+
+# --- Portões / camadas (v14) -------------------------------------------------
+
+## Portões da árvore em ordem de `row`: [{row, points, name}]. Árvore sem o
+## campo = um portão só (row 0, 0 pontos).
+func get_gates(tree_id: String) -> Array:
+	var raw: Array = get_tree_def(tree_id).get("gates", [])
+	var out: Array = []
+	for g in raw:
+		if g is Dictionary:
+			out.append({"row": int(g.get("row", 0)), "points": int(g.get("points", 0)), "name": String(g.get("name", ""))})
+	if out.is_empty():
+		out.append({"row": 0, "points": 0, "name": ""})
+	out.sort_custom(func(a, b): return int(a["row"]) < int(b["row"]))
+	return out
+
+## Portão que vale para a linha `row` (o de maior `row` <= row).
+func gate_for_row(tree_id: String, row: int) -> Dictionary:
+	var best: Dictionary = {"row": 0, "points": 0, "name": ""}
+	for g in get_gates(tree_id):
+		if int(g["row"]) <= row:
+			best = g
+	return best
+
+## Índice da camada (0 = primeira) e nome dela para a linha `row`.
+func layer_index(tree_id: String, row: int) -> int:
+	var idx := 0
+	var gates := get_gates(tree_id)
+	for i in gates.size():
+		if int(gates[i]["row"]) <= row:
+			idx = i
+	return idx
+
+func layer_name(tree_id: String, row: int) -> String:
+	return String(gate_for_row(tree_id, row).get("name", ""))
+
+## Pontos que faltam gastar na árvore do nó para passar o portão dele (0 = livre).
+func gate_points_missing(perk_id: String) -> int:
+	var tree_id := tree_of(perk_id)
+	if tree_id.is_empty():
+		return 0
+	var g := gate_for_row(tree_id, int(get_perk(perk_id).get("row", 0)))
+	return maxi(0, int(g["points"]) - tree_points(tree_id))
+
+## "" se o portão da camada do nó está aberto; senão o motivo.
+func gate_block_reason(perk_id: String) -> String:
+	var missing := gate_points_missing(perk_id)
+	if missing <= 0:
+		return ""
+	var tree_id := tree_of(perk_id)
+	var g := gate_for_row(tree_id, int(get_perk(perk_id).get("row", 0)))
+	var layer := String(g.get("name", ""))
+	return "Requer %d pontos gastos nesta árvore%s (faltam %d)." % [int(g["points"]),
+		(" para a camada %s" % layer) if not layer.is_empty() else "", missing]
+
 ## "" se pode comprar 1 rank agora; senão o motivo (texto pro jogador).
 func buy_block_reason(perk_id: String) -> String:
 	var def := get_perk(perk_id)
@@ -145,6 +240,9 @@ func buy_block_reason(perk_id: String) -> String:
 	var min_level := int(def.get("min_level", 0))
 	if _player_level() < min_level:
 		return "Requer level %d." % min_level
+	var gate := gate_block_reason(perk_id)
+	if not gate.is_empty():
+		return gate
 	var missing: Array[String] = []
 	for req in def.get("requires", []):
 		if get_rank(String(req)) < 1:
@@ -166,10 +264,113 @@ func is_unlocked(perk_id: String) -> bool:
 		return false
 	if _player_level() < int(def.get("min_level", 0)):
 		return false
+	if gate_points_missing(perk_id) > 0:
+		return false
 	for req in def.get("requires", []):
 		if get_rank(String(req)) < 1:
 			return false
 	return true
+
+# --- Rank das ativas (v14) ---------------------------------------------------
+
+## Nó ativo que concede `spell_id` ("" se nenhum). Com mais de um, o de
+## maior rank comprado.
+func spell_perk(spell_id: String) -> String:
+	var best := ""
+	var best_rank := -1
+	for tree_id in _trees.keys():
+		var nodes: Dictionary = _trees[tree_id].get("nodes", {})
+		for pid in nodes.keys():
+			var n: Dictionary = nodes[pid]
+			if String(n.get("type", "")) == "active" and String(n.get("spell", "")) == spell_id:
+				var r := get_rank(String(pid))
+				if r > best_rank:
+					best = String(pid)
+					best_rank = r
+	return best
+
+## Rank comprado da ativa que concede a magia (0 = não vem de talento).
+func spell_rank(spell_id: String) -> int:
+	var pid := spell_perk(spell_id)
+	return get_rank(pid) if not pid.is_empty() else 0
+
+## Escala por rank do nó ativo ({power_pct, duration_pct, cooldown_pct}).
+func rank_scaling(perk_id: String) -> Dictionary:
+	return get_perk(perk_id).get("rank_scaling", {})
+
+## Fatores de um nó num rank: {power, duration, cooldown} (1.0 = sem mudança).
+func rank_mods_for(perk_id: String, rank: int) -> Dictionary:
+	var sc := rank_scaling(perk_id)
+	var extra := maxi(0, rank - 1)
+	return {
+		"power": maxf(0.0, 1.0 + float(sc.get("power_pct", 0.0)) * extra),
+		"duration": maxf(0.0, 1.0 + float(sc.get("duration_pct", 0.0)) * extra),
+		"cooldown": maxf(MIN_COOLDOWN_MULT, 1.0 + float(sc.get("cooldown_pct", 0.0)) * extra),
+	}
+
+## Fatores atuais da magia pelo rank comprado (todos 1.0 sem talento/rank 1).
+func rank_mods(spell_id: String) -> Dictionary:
+	var pid := spell_perk(spell_id)
+	if pid.is_empty():
+		return {"power": 1.0, "duration": 1.0, "cooldown": 1.0}
+	return rank_mods_for(pid, get_rank(pid))
+
+## Multiplicador de poder da magia pelo rank (1.0 sem bônus). Para a UI.
+func rank_power(spell_id: String) -> float:
+	return float(rank_mods(spell_id)["power"])
+
+## Magia com o rank aplicado (cópia; a original do SpellDB não muda).
+func ranked_spell(spell_id: String, spell: Dictionary) -> Dictionary:
+	var m := rank_mods(spell_id)
+	if is_equal_approx(float(m["power"]), 1.0) and is_equal_approx(float(m["duration"]), 1.0) \
+			and is_equal_approx(float(m["cooldown"]), 1.0):
+		return spell
+	return scale_spell(spell, m)
+
+## Aplica {power, duration, cooldown} num dicionário de magia (puro; serve ao
+## SpellCaster e ao sim_balance). Poder: POWER_KEYS (+ frações com teto 1.0)
+## em qualquer nível e valores positivos dos blocos de buff/forma (com
+## BUFF_CAPS). Duração: DURATION_KEYS. Recarga: `cooldown` do topo.
+static func scale_spell(spell: Dictionary, m: Dictionary) -> Dictionary:
+	var out: Dictionary = _scale_dict(spell, float(m.get("power", 1.0)), float(m.get("duration", 1.0)), false)
+	if out.has("cooldown"):
+		out["cooldown"] = float(out["cooldown"]) * float(m.get("cooldown", 1.0))
+	return out
+
+static func _scale_dict(d: Dictionary, power: float, duration: float, buff_block: bool) -> Dictionary:
+	var out := {}
+	for key in d.keys():
+		var k := String(key)
+		var v: Variant = d[key]
+		if SKIP_BLOCKS.has(k):
+			out[key] = v
+		elif v is Dictionary:
+			out[key] = _scale_dict(v, power, duration, BUFF_BLOCKS.has(k))
+		elif v is Array:
+			var arr: Array = []
+			for e in v:
+				arr.append(_scale_dict(e, power, duration, false) if e is Dictionary else e)
+			out[key] = arr
+		elif (v is float or v is int) and k != "cooldown":
+			var s := _scale_value(k, float(v), power, duration, buff_block)
+			out[key] = v if s == float(v) else s
+		else:
+			out[key] = v
+	return out
+
+static func _scale_value(k: String, v: float, power: float, duration: float, buff_block: bool) -> float:
+	if DURATION_KEYS.has(k):
+		return v * duration
+	if buff_block:
+		if NO_SCALE_KEYS.has(k) or v <= 0.0:
+			return v
+		var s := v * power
+		return minf(s, float(BUFF_CAPS[k])) if BUFF_CAPS.has(k) else s
+	if POWER_KEYS.has(k):
+		return v * power
+	if POWER_FRACTION_KEYS.has(k):
+		return minf(1.0, v * power) if v <= 1.0 else v * power
+	return v
 
 ## Perks que dá pra comprar agora. v9: de todas as árvores (ou só de
 ## `tree_id`, se dado). Ordem: árvore, depois (row, col).
@@ -203,7 +404,7 @@ func buy(perk_id: String) -> bool:
 	ranks[perk_id] = get_rank(perk_id) + 1
 	apply_to_player()
 	var perk_name := String(def.get("name", perk_id))
-	if String(def.get("type", "passive")) == "active":
+	if String(def.get("type", "passive")) == "active" and get_rank(perk_id) == 1:
 		_grant_spell(String(def.get("spell", "")))
 	else:
 		EventBus.toast_requested.emit("Talento: %s (%d/%d)" % [perk_name, get_rank(perk_id), max_rank(perk_id)])
@@ -329,12 +530,13 @@ func reset_state() -> void:
 	perks_changed.emit()
 
 func _on_player_leveled_up(_level: int) -> void:
-	points += 1
+	points += POINTS_PER_LEVEL
 	points_changed.emit(points)
 
-## Pontos que o jogador deveria ter no total (1 por level acima do 1).
+## Pontos que o jogador deveria ter no total (v14: POINTS_PER_LEVEL por level
+## acima do 1).
 func earned_points(level: int) -> int:
-	return maxi(0, level - 1)
+	return maxi(0, level - 1) * POINTS_PER_LEVEL
 
 func serialize() -> Dictionary:
 	return {"ranks": ranks.duplicate(), "points": points}
@@ -449,13 +651,25 @@ const FLAG_LABELS := {
 	"untargetable": "intangível (inimigos não miram você)",
 }
 
+## v14: chaves "em degraus" (o jogo usa int() do total): 0,5 por rank vira
+## "+1 … a cada 2 ranks".
+const STEP_KEYS := ["trap_max", "multishot_extra", "rain_waves", "whirl_ticks", "summon_limit", "chain_jumps"]
+
 func _describe_effect(key: String, v: float) -> String:
 	if FLAG_LABELS.has(key):
 		return String(FLAG_LABELS[key])
 	var label := String(EFFECT_LABELS.get(key, key.replace("_", " ")))
+	if STEP_KEYS.has(key) and v > 0.0 and v < 1.0:
+		return "+1 %s a cada %d ranks" % [label, int(round(1.0 / v))]
 	if key.ends_with("_pct") or PERCENT_KEYS.has(key):
 		var prefix := "-" if NEGATIVE_KEYS.has(key) else "+"
-		return "%s%d%% %s" % [prefix, int(round(v * 100.0)), label]
+		var pct := v * 100.0
+		# v14: passivas mais fracas têm frações (1,5%): 1 casa decimal.
+		if absf(pct - round(pct)) < 0.05:
+			return "%s%d%% %s" % [prefix, int(round(pct)), label]
+		return "%s%s%% %s" % [prefix, ("%.1f" % pct).replace(".", ","), label]
 	if is_equal_approx(v, round(v)):
 		return "+%d %s" % [int(round(v)), label]
-	return "+%.1f %s" % [v, label]
+	if absf(v * 10.0 - round(v * 10.0)) > 0.001:
+		return "+%s %s" % [("%.2f" % v).replace(".", ","), label]
+	return "+%s %s" % [("%.1f" % v).replace(".", ","), label]

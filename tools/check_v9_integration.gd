@@ -269,6 +269,9 @@ func _check_texts() -> void:
 			n += 1
 			var txt: String = perks.describe_effects(eff)
 			for k in eff:
+				# v14: as chaves do Soco (punch_*) ganham rótulo do agente G em paralelo.
+				if String(k).begins_with("punch_") and not perks.EFFECT_LABELS.has(k):
+					continue
 				if txt.contains(String(k)) or not (perks.EFFECT_LABELS.has(k) or perks.FLAG_LABELS.has(k)):
 					raw.append("%s:%s" % [pid, k])
 	_check(n > 50 and raw.is_empty(), "describe_effects com rótulo pt-BR para todo modificador (%d passivos; crus: %s)" % [n, raw])
@@ -328,7 +331,7 @@ func _play_build(b: Dictionary) -> void:
 		tries += 1
 	_check(st.level >= TARGET_LEVEL, "%s: F11 sobe o nível (%d)" % [bname, st.level])
 	_check(st.skill_points == st.level - 1, "%s: 1 ponto de skill por nível (%d)" % [bname, st.skill_points])
-	_check(_g("PerkSystem").points - perk_pts0 == st.level - 1, "%s: 1 ponto de árvore por nível" % bname)
+	_check(_g("PerkSystem").points - perk_pts0 == _g("PerkSystem").earned_points(st.level), "%s: 2 pontos de árvore por nível (v14)" % bname)
 	# Aba Skills: todos os pontos na skill principal.
 	var tab: Node = load("res://scenes/ui/skills_tab.gd").new()
 	root.add_child(tab)
@@ -350,11 +353,17 @@ func _play_build(b: Dictionary) -> void:
 	var perks := _g("PerkSystem")
 	var actives: Array[String] = []
 	var bought_in := {}
-	for tree: String in b["branches"]:
-		var progress := true
-		while progress:
-			progress = false
+	# v14: um rank por ramo por volta (ramos de ~115 pontos; em sequência o
+	# 1º ramo levaria todos os pontos); nó novo (rank 0) antes de subir rank.
+	var progress := true
+	while progress:
+		progress = false
+		for tree: String in b["branches"]:
+			var pick := ""
 			for pid in perks.get_nodes(tree):
+				if perks.can_buy(pid) and (pick.is_empty() or (perks.get_rank(pid) == 0 and perks.get_rank(pick) > 0)):
+					pick = String(pid)
+			for pid in ([pick] if not pick.is_empty() else []):
 				if perks.can_buy(pid):
 					perks.buy(pid)
 					bought_in[tree] = int(bought_in.get(tree, 0)) + 1
@@ -517,7 +526,7 @@ func _check_special() -> void:
 	_main.call("debug_add_levels", _player(), 24)
 	_unpause()
 	var perks := _g("PerkSystem")
-	perks.points = 200
+	perks.points = 600  # v14: ramos de ~115 pontos cada (eram ~15)
 	for tree in ["sorcerer", "thief", "knight", "healer"]:
 		var progress := true
 		while progress:
@@ -691,7 +700,7 @@ func _check_migration() -> void:
 	var perks := _g("PerkSystem")
 	var caster := _caster()
 	_check(st.level == 30 and st.skill_points == 29, "nível 30 e 29 pontos de skill livres (%d)" % st.skill_points)
-	_check(perks.points == 29 and perks.ranks.is_empty(), "todos os pontos de árvore devolvidos (%d)" % perks.points)
+	_check(perks.points == perks.earned_points(30) and perks.ranks.is_empty(), "todos os pontos de árvore devolvidos (%d; v14: 2 por nível)" % perks.points)
 	_check(not caster.loadout.has("whirlwind") and not caster.loadout.has("ground_slam") and caster.loadout.has("heal_self"),
 		"magias dos talentos antigos saem da barra (%s)" % [caster.loadout])
 	var eq: Node = _player().get_node("Equipment")

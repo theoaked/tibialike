@@ -10,7 +10,7 @@ mostra a **classe que mais se parece** com a distribuição (16 arquétipos,
 só informativo). A **árvore de talentos é livre**: 16 ramos (guerreiro,
 cavaleiro, paladino, bárbaro, monge, arqueiro, ladrão, assassino, mago,
 mago de batalha, feiticeiro, necromante, bruxo, druida, xamã, curandeiro),
-120 nós e ~60 habilidades novas — invisibilidade, armadilhas, investida,
+352 nós (v14: árvores maiores, ativas até rank 5) e ~60 habilidades novas — invisibilidade, armadilhas, investida,
 encantamentos de arma, invocações, transmutação (lobo, urso, corvo, até
 virar o inimigo), portais, maldições, ressurreição… Qualquer item serve
 para qualquer personagem. O mundo grande ganhou **11 dungeons por bioma**
@@ -247,7 +247,7 @@ teste** em `data/debug.json`:
   um aviso "Modo de teste: +… ouro, +… pontos de talento".
 - **F11** (v7) sobe **`f11_levels` níveis** do player de uma vez (dá
   exatamente o XP que falta, então é igual a upar caçando: máximos sobem,
-  barras enchem e cada nível dá 1 ponto de talento). Aviso: "Modo de
+  barras enchem e cada nível dá 2 pontos de talento). Aviso: "Modo de
   teste: +5 níveis — agora você é nível N". Serve para testar áreas de
   level alto (Caverna nv 12–22) sem farmar. Desde a v9 cada nível também
   dá **1 ponto de skill** — é o jeito de ganhar pontos de skill para teste
@@ -540,7 +540,7 @@ chefes](#dungeons-e-chefes) e use **F11** até perto da faixa (ou **F12**).
 | `F9` | Quick load |
 | `F8` | Só com o [modo de teste](#modo-de-teste-ouro-e-talentos) ligado: os 15 lendários na mochila (v7 parte 5) |
 | `F10` | Só com o modo de teste ligado: +ouro e +pontos de talento |
-| `F11` | Só com o modo de teste ligado: sobe `f11_levels` níveis (padrão 5); cada nível = +1 ponto de talento e +1 de skill |
+| `F11` | Só com o modo de teste ligado: sobe `f11_levels` níveis (padrão 5); cada nível = +2 pontos de talento e +1 de skill |
 | `F12` | Só com o modo de teste ligado: godmode (imortal, mana/vigor infinitos, mata com 1 golpe) |
 | Botão direito / `T` no mapa-múndi | Só com o modo de teste ligado: teleporte (vai para o chão livre mais perto; aviso "Teleporte: célula (x, y)") |
 
@@ -703,7 +703,7 @@ arquétipo (ver [Baús](#baús)). Os 16:
 | Curandeiro | Sagrada 5, Natural 3, Defesa 2 |
 
 XP para o próximo level = `level × 100`. Ao subir de level, vida/mana/vigor
-máximos crescem, as barras **enchem** e você ganha **1 ponto de talento e
+máximos crescem, as barras **enchem** e você ganha **2 pontos de talento e
 1 de skill**. Desde a v8 isso não abre janela: aparece a faixa **"Nível
 N"** no alto da tela (some sozinha em ~3 s) e o **selo de pontos** fica
 pulsando acima do orbe de vida (número = talentos; bolinha azul = skills)
@@ -714,15 +714,40 @@ até você gastar os pontos (ver [HUD](#hud)).
 É **a forma de ganhar magias e habilidades novas**. Desde a v9 a árvore é
 **livre**: os **16 ramos** (um por arquétipo) estão disponíveis para
 qualquer personagem, e um ponto vale em qualquer ramo. Dados em
-`data/perks/physical.json` (8 ramos físicos, 7 nós cada) e
-`data/perks/arcane.json` (8 ramos mágicos, 8 nós cada) — 120 nós; as
-habilidades ficam em `data/spells/physical.json` (31) e
-`data/spells/arcane.json` (28). O antigo `data/perks.json` (árvores
+`data/perks/physical.json` (8 ramos físicos) e `data/perks/arcane.json`
+(8 ramos mágicos) — **22 nós por ramo, 352 no total** desde a v14; as
+habilidades ficam em `data/spells/physical.json` e
+`data/spells/arcane.json`. O antigo `data/perks.json` (árvores
 knight/mage/paladin) está vazio (`{}`).
+
+**Árvores maiores (v14).** Cada talento pesa menos e a árvore tem mais
+escolhas:
+
+- **2 pontos por nível** (antes 1).
+- **Passivas mais fracas**: cerca de metade do valor por rank de antes, com
+  3 a 5 ranks (ex.: Maestria em Armas +2% de dano corpo a corpo por rank,
+  até 5). Bônus "inteiros" (armadilha, invocação, salto da corrente…) dão
+  **+1 a cada 2 ranks**.
+- **Ativas até rank 5**: o rank 1 (2 pontos) ensina a habilidade; cada rank
+  a mais (2 pontos cada) aumenta o **poder** (dano, cura, escudo, buffs),
+  às vezes a **duração**, e reduz a **recarga** — o quanto aparece no texto
+  do nó (ex.: "+10% de poder, -3% de recarga").
+- **Mais espaçadas**: entre duas ativas no caminho há 2 ou 3 passivas.
+- **Camadas** (como no Diablo 4): **Básico** (linhas 0–3), **Núcleo**
+  (4–7, pede 6 pontos gastos no ramo), **Avançado** (8–11, 12 pontos),
+  **Mestre** (12–15, 20 pontos) e **Supremo** (16–17, 30 pontos). Os
+  pontos contam por ramo: gastar no Mago não abre camadas do Guerreiro.
+- Completar um ramo inteiro custa ~110–125 pontos (nível ~60 num ramo só):
+  no meio do jogo você escolhe o que aprofundar.
+- Os dados são gerados por `tools/build_perks_v14.py` (edite lá e rode
+  `python tools/build_perks_v14.py`).
+- Save antigo: ao carregar, **todos os pontos voltam** (2 por nível), as
+  magias de talento saem da barra e aparece o aviso "As árvores de
+  talentos foram refeitas: seus pontos foram devolvidos.".
 
 **Como funciona**
 
-1. Cada level acima do 1 dá **1 ponto**. Os pontos ficam guardados.
+1. Cada level acima do 1 dá **2 pontos**. Os pontos ficam guardados.
 2. A árvore é a aba **Talentos** do [menu de
    personagem](#menu-de-personagem-abas): **`P`**, **`Start`** ou clique no
    selo de pontos. A aba mostra "Talentos (N)" com pontos livres.
@@ -730,8 +755,9 @@ knight/mage/paladin) está vazio (`{}`).
    skill e os pontos gastos. **Busca** por nome e **filtro por skill** no
    topo. **À direita**, o grafo do ramo escolhido com linhas de requisito
    e o painel de detalhes (rank, custo, level mínimo e "Escala com: …").
-4. **Dentro do ramo** o nó precisa do anterior (`requires`) e do level
-   mínimo; **entre ramos** é livre (dá para misturar Ladrão + Necromante).
+4. **Dentro do ramo** o nó precisa do anterior (`requires`), do level
+   mínimo e dos pontos gastos no ramo para a camada dele (v14); **entre
+   ramos** é livre (dá para misturar Ladrão + Necromante).
 5. Tipos de nó:
    - **Ativo** (azul): ensina uma habilidade. Ela vai para o 1º slot vazio
 	 da barra; com a barra (5 slots) cheia, a árvore pede o slot.

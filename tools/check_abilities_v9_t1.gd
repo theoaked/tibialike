@@ -1,7 +1,7 @@
 extends SceneTree
 ## Checagem das habilidades físicas da v9 (Agente T1):
 ##  - dados: as 8 árvores físicas (warrior, knight, paladin, barbarian, monk,
-##    archer, thief, assassin) carregam, 1 ramo cada, 6–8 nós, `requires`
+##    archer, thief, assassin) carregam, 1 ramo cada, 20–26 nós (v14; eram 6–8), `requires`
 ##    dentro da mesma árvore, `skill` válida, nós ativos apontam pra magia
 ##    existente do tipo "ability" com script carregável (`cast` estático) e
 ##    ícone; todo nó comprável em sequência a partir da raiz;
@@ -117,7 +117,7 @@ func _check_data() -> void:
 		var branches: Array = tree.get("branches", [])
 		_check(branches.size() == 1 and not String(branches[0]).is_empty(), "%s: 1 ramo nomeado (%s)" % [t, branches])
 		var nodes: Dictionary = tree.get("nodes", {})
-		_check(nodes.size() >= 6 and nodes.size() <= 8, "%s: %d nós (6–8)" % [t, nodes.size()])
+		_check(nodes.size() >= 20 and nodes.size() <= 26, "%s: %d nós (20–26, v14)" % [t, nodes.size()])
 		total += nodes.size()
 		var actives := 0
 		var bad: Array[String] = []

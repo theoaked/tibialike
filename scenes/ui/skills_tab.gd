@@ -315,7 +315,7 @@ func refresh() -> void:
 		plus.tooltip_text = ("Gastar 1 ponto em %s" % SkillUI.skill_name(id)) if can else ("Sem pontos de skill." if pts <= 0 else ("No teto." if lv >= cap else "Indisponível."))
 	_refresh_archetype()
 	_refresh_detail()
-	_footer.text = "[center]A cada nível você ganha [b]1 ponto de skill[/b] e [b]1 ponto de talento[/b]. As skills [b]não sobem com o uso[/b] — só com pontos. Cada ponto aumenta o dano/efeito do que a skill afeta (o [b]bônus[/b] é o multiplicador atual) e o crescimento de vida/mana/vigor segue as skills mais altas.[/center]"
+	_footer.text = "[center]A cada nível você ganha [b]1 ponto de skill[/b] e [b]2 pontos de talento[/b]. As skills [b]não sobem com o uso[/b] — só com pontos. Cada ponto aumenta o dano/efeito do que a skill afeta (o [b]bônus[/b] é o multiplicador atual) e o crescimento de vida/mana/vigor segue as skills mais altas.[/center]"
 
 ## Dados do arquétipo atual (o mesmo que a aba mostra).
 func archetype_info() -> Dictionary:

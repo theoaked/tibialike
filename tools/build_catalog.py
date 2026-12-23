@@ -188,11 +188,31 @@ def main() -> None:
 	spell_src = defaultdict(list)
 	for tid, t in perk_trees.items():
 		branch = (t.get("branches") or [tid])[0]
+		gates = sorted(t.get("gates", []), key=lambda g: g.get("row", 0))
 		for nid, n in t.get("nodes", {}).items():
 			if n.get("spell"):
 				req = ", ".join(t["nodes"][r].get("name", r) for r in n.get("requires", []) if r in t["nodes"])
+				# v14: camada (portão), custo por rank, rank máximo e escala por rank.
+				gate = None
+				for g in gates:
+					if g.get("row", 0) <= n.get("row", 0):
+						gate = g
+				parts = ["nível %s" % n.get("min_level", 1)]
+				if gate and gate.get("points", 0) > 0:
+					parts.append("camada %s (%s pts no ramo)" % (gate.get("name", "?"), gate["points"]))
+				parts.append("%s pt/rank, até rank %s" % (n.get("cost", 1), n.get("max_rank", 1)))
+				sc = n.get("rank_scaling") or {}
+				sc_txt = []
+				if sc.get("power_pct"):
+					sc_txt.append("%s poder" % pct(sc["power_pct"]))
+				if sc.get("duration_pct"):
+					sc_txt.append("%s duração" % pct(sc["duration_pct"]))
+				if sc.get("cooldown_pct"):
+					sc_txt.append("%s recarga" % pct(sc["cooldown_pct"]))
+				if sc_txt:
+					parts.append("por rank extra: " + ", ".join(sc_txt))
 				spell_src[n["spell"]].append({"kind": "Árvore", "text": "Ramo %s" % branch,
-					"detail": "nível %s, %s pt%s" % (n.get("min_level", 1), n.get("cost", 1), (" · depois de " + req) if req else "")})
+					"detail": ", ".join(parts) + ((" · depois de " + req) if req else "")})
 	for iid, it in items.items():
 		for sid in (it.get("equip") or {}).get("grants_spells", []):
 			spell_src[sid].append({"kind": "Foco", "text": "%s (equipado)" % it.get("name", iid)})

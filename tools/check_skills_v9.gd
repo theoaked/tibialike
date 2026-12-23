@@ -253,7 +253,7 @@ func _check_levels() -> void:
 	st.add_xp(st.xp_to_next_level())
 	await _wait(2)
 	_check(st.level == 2 and st.skill_points == 1, "nível 2 → +1 ponto de skill (%d)" % st.skill_points)
-	_check(perks.points == p0 + 1, "nível 2 → +1 ponto de talento")
+	_check(perks.points == p0 + perks.POINTS_PER_LEVEL, "nível 2 → +%d pontos de talento (v14)" % perks.POINTS_PER_LEVEL)
 	var got_signal := [false]
 	st.skills_changed.connect(func(): got_signal[0] = true, CONNECT_ONE_SHOT)
 	_check(st.spend_skill_point("defense"), "gasta ponto em Defesa")
@@ -459,10 +459,10 @@ func _check_migration(cls: String) -> void:
 	# Migração pura.
 	var save_s: Script = load("res://scripts/globals/save_system.gd")
 	var m: Dictionary = save_s.migrate(v3)
-	_check(int(m["version"]) == 4, "%s: versão migrada para 4" % cls)
+	_check(int(m["version"]) == int(save_s.SAVE_VERSION), "%s: versão migrada para %d" % [cls, int(save_s.SAVE_VERSION)])
 	_check(m["player"]["stats"]["skills"] == save_s.LEGACY_CLASS_SKILLS[cls], "%s: classe → distribuição equivalente" % cls)
 	_check(int(m["player"]["stats"]["skill_points"]) == 7, "%s: +7 pontos de skill (níveis ganhos)" % cls)
-	_check((m["player"]["perks"]["ranks"] as Dictionary).is_empty() and int(m["player"]["perks"]["points"]) == 7, "%s: pontos de árvore devolvidos" % cls)
+	_check((m["player"]["perks"]["ranks"] as Dictionary).is_empty() and int(m["player"]["perks"]["points"]) == perks.earned_points(8), "%s: pontos de árvore devolvidos (v14: 2 por nível)" % cls)
 	# Load de verdade.
 	var panel: Node = await _open_main()
 	if panel:
@@ -485,7 +485,7 @@ func _check_migration(cls: String) -> void:
 	for s in save_s.LEGACY_CLASS_SKILLS[cls]:
 		_check(st.get_skill(s) == int(save_s.LEGACY_CLASS_SKILLS[cls][s]), "%s: skill %s" % [cls, s])
 	_check(st.skill_points == 7, "%s: 7 pontos de skill livres (%d)" % [cls, st.skill_points])
-	_check(perks.points == 7 and perks.ranks.is_empty(), "%s: 7 pontos de talento, nenhum gasto (%d)" % [cls, perks.points])
+	_check(perks.points == perks.earned_points(8) and perks.ranks.is_empty(), "%s: %d pontos de talento (2 por nível), nenhum gasto (%d)" % [cls, perks.earned_points(8), perks.points])
 	_check(eq.get_item("weapon") == weapon and eq.get_item("armor") == "leather_armor", "%s: equipamento mantido" % cls)
 	_check(inv.count_item("small_health_potion") == 4 and inv.count_item("chain_mail") == 1 and inv.gold == 321, "%s: inventário mantido" % cls)
 	_check(not some_spell.is_empty() and not caster.loadout.has(some_spell), "%s: magia de talento saiu da barra" % cls)
@@ -495,4 +495,4 @@ func _check_migration(cls: String) -> void:
 	_check(_g("GameState").appearance.get("hair") == "ruivo", "%s: aparência mantida" % cls)
 	_check(_g("SaveSystem").save_game(), "%s: salva de novo" % cls)
 	var again: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-	_check(int(again["version"]) == 4 and again["player"]["stats"].has("skills") and not again["player"]["stats"].has("melee_skill"), "%s: save novo no formato v4" % cls)
+	_check(int(again["version"]) == int(save_s.SAVE_VERSION) and again["player"]["stats"].has("skills") and not again["player"]["stats"].has("melee_skill"), "%s: save novo no formato v4" % cls)
