@@ -170,6 +170,128 @@
 			{ "id": "garganta", "name": "Garganta do Fim", "dir": [-0.7071, 0.7071] }
 		]
 	},
+	"npcs": {
+		"_doc": "NPCs das cidades/vilarejos novos (v7 parte 5), colocados pelo gerador tools/build_overworld.gd. Chave = id do assentamento; cada NPC: id (npc_id: aparência em data/appearance.json npcs.<id>; quests), name (rótulo), at (célula relativa ao centro do assentamento; se não for andável o gerador usa a célula livre mais próxima DENTRO da zona segura e avisa no log), dialogue (data/dialogues.json), shop (data/shops.json, opcional), travel (cart|boat, opcional: cocheiro/barqueiro; a parada é o próprio assentamento). O Bastião tem os NPCs da v6 no TOWN_NODES do gerador; aqui só o cocheiro. A Ruína de Valgelo não tem NPCs.",
+		"bastiao": [
+			{"id": "bastiao_cocheiro", "name": "Cocheiro Tomé", "at": [14, 1], "dialogue": "bastiao_cocheiro_greet", "travel": "cart"}
+		],
+		"altarrubra": [
+			{"id": "altarrubra_ferreira", "name": "Ferreira Brasa", "at": [4, 2], "dialogue": "altarrubra_ferreira_greet", "shop": "altarrubra_forja"},
+			{"id": "altarrubra_boticario", "name": "Boticário Orlan", "at": [-4, 2], "dialogue": "altarrubra_boticario_greet", "shop": "altarrubra_botica"},
+			{"id": "altarrubra_taverneira", "name": "Taverneira Mirta", "at": [-5, -3], "dialogue": "altarrubra_taverneira_greet"},
+			{"id": "altarrubra_guarda_n", "name": "Guarda", "at": [-2, -13], "dialogue": "altarrubra_guarda"},
+			{"id": "altarrubra_guarda_s", "name": "Guarda", "at": [2, 13], "dialogue": "altarrubra_guarda"},
+			{"id": "altarrubra_cocheiro", "name": "Cocheiro Bento", "at": [-16, 2], "dialogue": "altarrubra_cocheiro_greet", "travel": "cart"}
+		],
+		"porto_bruma": [
+			{"id": "porto_armeiro", "name": "Armeiro Quilha", "at": [4, 2], "dialogue": "porto_armeiro_greet", "shop": "porto_armas"},
+			{"id": "porto_ervanaria", "name": "Ervanária Salina", "at": [-4, 2], "dialogue": "porto_ervanaria_greet", "shop": "porto_ervas"},
+			{"id": "porto_taverneiro", "name": "Taverneiro Gaivão", "at": [-5, -3], "dialogue": "porto_taverneiro_greet"},
+			{"id": "porto_guarda_n", "name": "Guarda do Porto", "at": [-2, -13], "dialogue": "porto_guarda"},
+			{"id": "porto_guarda_s", "name": "Guarda do Porto", "at": [2, 13], "dialogue": "porto_guarda"},
+			{"id": "porto_cocheira", "name": "Cocheira Ilsa", "at": [-16, 2], "dialogue": "porto_cocheira_greet", "travel": "cart"},
+			{"id": "porto_barqueiro", "name": "Barqueiro Tobias", "at": [16, -2], "dialogue": "porto_barqueiro_greet", "travel": "boat"}
+		],
+		"solmorto": [
+			{"id": "solmorto_ferreiro", "name": "Ferreiro Azhar", "at": [4, 2], "dialogue": "solmorto_ferreiro_greet", "shop": "solmorto_forja"},
+			{"id": "solmorto_alquimista", "name": "Alquimista Zafira", "at": [-4, 2], "dialogue": "solmorto_alquimista_greet", "shop": "solmorto_alquimia"},
+			{"id": "solmorto_estalajadeira", "name": "Estalajadeira Nadi", "at": [-5, -3], "dialogue": "solmorto_estalajadeira_greet"},
+			{"id": "solmorto_guarda_n", "name": "Guarda do Sol", "at": [-2, -13], "dialogue": "solmorto_guarda"},
+			{"id": "solmorto_guarda_s", "name": "Guarda do Sol", "at": [2, 13], "dialogue": "solmorto_guarda"},
+			{"id": "solmorto_cameleiro", "name": "Cameleiro Rashid", "at": [-16, 2], "dialogue": "solmorto_cameleiro_greet", "travel": "cart"}
+		],
+		"fortefrio": [
+			{"id": "fortefrio_ferreiro", "name": "Ferreiro Hrolf", "at": [4, 2], "dialogue": "fortefrio_ferreiro_greet", "shop": "fortefrio_forja"},
+			{"id": "fortefrio_runista", "name": "Runista Sigrid", "at": [-4, 2], "dialogue": "fortefrio_runista_greet", "shop": "fortefrio_runas"},
+			{"id": "fortefrio_estalajadeiro", "name": "Estalajadeiro Bjorn", "at": [-5, -3], "dialogue": "fortefrio_estalajadeiro_greet"},
+			{"id": "fortefrio_guarda_n", "name": "Sentinela", "at": [-2, -13], "dialogue": "fortefrio_guarda"},
+			{"id": "fortefrio_guarda_s", "name": "Sentinela", "at": [2, 13], "dialogue": "fortefrio_guarda"},
+			{"id": "fortefrio_trenzeira", "name": "Trenzeira Inga", "at": [-16, 2], "dialogue": "fortefrio_trenzeira_greet", "travel": "cart"}
+		],
+		"musgo": [
+			{"id": "musgo_mercador", "name": "Mascate Folhas", "at": [-2, 2], "dialogue": "musgo_mercador_greet", "shop": "vila_floresta"},
+			{"id": "musgo_ancia", "name": "Anciã Raiz", "at": [-2, -5], "dialogue": "musgo_ancia_greet"}
+		],
+		"corvos": [
+			{"id": "corvos_mercador", "name": "Mercador Gralho", "at": [-2, 2], "dialogue": "corvos_mercador_greet", "shop": "vila_floresta"},
+			{"id": "corvos_pescadora", "name": "Pescadora Nena", "at": [-2, -5], "dialogue": "corvos_pescadora_greet"},
+			{"id": "corvos_guarda", "name": "Vigia Odo", "at": [2, 5], "dialogue": "corvos_guarda_greet"}
+		],
+		"lenhafria": [
+			{"id": "lenhafria_mercador", "name": "Lenhador Bruno", "at": [-2, 2], "dialogue": "lenhafria_mercador_greet", "shop": "vila_floresta"},
+			{"id": "lenhafria_moradora", "name": "Moradora Clara", "at": [-2, -5], "dialogue": "lenhafria_moradora_greet"}
+		],
+		"trigal": [
+			{"id": "trigal_mercador", "name": "Mercador Joaquim", "at": [-2, 2], "dialogue": "trigal_mercador_greet", "shop": "vila_planicies"},
+			{"id": "trigal_camponesa", "name": "Camponesa Rosa", "at": [-2, -5], "dialogue": "trigal_camponesa_greet"}
+		],
+		"vau_sereno": [
+			{"id": "vau_sereno_mercador", "name": "Mercadora Lia", "at": [-2, 2], "dialogue": "vau_sereno_mercador_greet", "shop": "vila_planicies"},
+			{"id": "vau_sereno_barqueiro", "name": "Barqueiro Ivo", "at": [-2, -5], "dialogue": "vau_sereno_barqueiro_greet"}
+		],
+		"moinho": [
+			{"id": "moinho_mercador", "name": "Moleiro Anselmo", "at": [-2, 2], "dialogue": "moinho_mercador_greet", "shop": "vila_planicies"},
+			{"id": "moinho_moleira", "name": "Moleira Dalva", "at": [-2, -5], "dialogue": "moinho_moleira_greet"},
+			{"id": "moinho_guarda", "name": "Guarda Silas", "at": [2, 5], "dialogue": "moinho_guarda_greet"}
+		],
+		"ponte": [
+			{"id": "ponte_mercador", "name": "Mercador Teodoro", "at": [-2, 2], "dialogue": "ponte_mercador_greet", "shop": "vila_planicies"},
+			{"id": "ponte_pedreiro", "name": "Pedreira Olga", "at": [-2, -5], "dialogue": "ponte_pedreiro_greet"}
+		],
+		"cruz": [
+			{"id": "cruz_mercador", "name": "Mercadora Vânia", "at": [-2, 2], "dialogue": "cruz_mercador_greet", "shop": "vila_planicies"},
+			{"id": "cruz_viuva", "name": "Viúva Celeste", "at": [-2, -5], "dialogue": "cruz_viuva_greet"},
+			{"id": "cruz_guarda", "name": "Guarda Paulo", "at": [2, 5], "dialogue": "cruz_guarda_greet"}
+		],
+		"campo_ossos": [
+			{"id": "campo_ossos_mercador", "name": "Mercador Osvaldo", "at": [-2, 2], "dialogue": "campo_ossos_mercador_greet", "shop": "vila_planicies"},
+			{"id": "campo_ossos_coveiro", "name": "Coveira Ágata", "at": [-2, -5], "dialogue": "campo_ossos_coveiro_greet"}
+		],
+		"poco": [
+			{"id": "poco_mercador", "name": "Mercador Hamid", "at": [-2, 2], "dialogue": "poco_mercador_greet", "shop": "vila_deserto"},
+			{"id": "poco_aguadeira", "name": "Aguadeira Samira", "at": [-2, -5], "dialogue": "poco_aguadeira_greet"}
+		],
+		"oasis": [
+			{"id": "oasis_mercador", "name": "Mercadora Layla", "at": [-2, 2], "dialogue": "oasis_mercador_greet", "shop": "vila_deserto"},
+			{"id": "oasis_viuvo", "name": "Velho Karim", "at": [-2, -5], "dialogue": "oasis_viuvo_greet"}
+		],
+		"duna": [
+			{"id": "duna_mercador", "name": "Mercador Faruk", "at": [-2, 2], "dialogue": "duna_mercador_greet", "shop": "vila_deserto"},
+			{"id": "duna_pastora", "name": "Pastora Yara", "at": [-2, -5], "dialogue": "duna_pastora_greet"}
+		],
+		"escorpiao": [
+			{"id": "escorpiao_mercador", "name": "Mercador Selim", "at": [-2, 2], "dialogue": "escorpiao_mercador_greet", "shop": "vila_deserto"},
+			{"id": "escorpiao_cacadora", "name": "Caçadora Dália", "at": [-2, -5], "dialogue": "escorpiao_cacadora_greet"},
+			{"id": "escorpiao_guarda", "name": "Vigia Kadir", "at": [2, 5], "dialogue": "escorpiao_guarda_greet"}
+		],
+		"pedra_sol": [
+			{"id": "pedra_sol_mercador", "name": "Mercadora Amira", "at": [-2, 2], "dialogue": "pedra_sol_mercador_greet", "shop": "vila_deserto"},
+			{"id": "pedra_sol_sacerdote", "name": "Sacerdote Omar", "at": [-2, -5], "dialogue": "pedra_sol_sacerdote_greet"}
+		],
+		"pinhal": [
+			{"id": "pinhal_mercador", "name": "Mercadora Helga", "at": [-2, 2], "dialogue": "pinhal_mercador_greet", "shop": "vila_neve"},
+			{"id": "pinhal_lenhador", "name": "Lenhador Gunnar", "at": [-2, -5], "dialogue": "pinhal_lenhador_greet"}
+		],
+		"nevasca": [
+			{"id": "nevasca_mercador", "name": "Mercador Erik", "at": [-2, 2], "dialogue": "nevasca_mercador_greet", "shop": "vila_neve"},
+			{"id": "nevasca_moradora", "name": "Moradora Freya", "at": [-2, -5], "dialogue": "nevasca_moradora_greet"}
+		],
+		"lareira": [
+			{"id": "lareira_mercador", "name": "Mercadora Astrid", "at": [-2, 2], "dialogue": "lareira_mercador_greet", "shop": "vila_neve"},
+			{"id": "lareira_velha", "name": "Velha Ingrid", "at": [-2, -5], "dialogue": "lareira_velha_greet"},
+			{"id": "lareira_guarda", "name": "Sentinela Rolf", "at": [2, 5], "dialogue": "lareira_guarda_greet"}
+		]
+	},
+	"travel": {
+		"_doc": "Viagem rápida (v7 parte 5, scripts/world/travel.gd). Redes: cart (carroças entre as cidades grandes; cocheiro em cada uma) e boat (barco do cais do Porto da Bruma até os desembarques da costa). stops: ids de assentamento (settlements) ou de desembarque (landings) atendidos pela rede; o gerador põe o NPC com travel_net/travel_stop/arrive_cell. Preço = base + distância em células (linha reta entre as células de chegada) × per_cell, arredondado a múltiplo de 5. Só destinos já visitados (MapFog), menos os always_open da rede. landings: desembarques fora das cidades (near = célula aproximada; o gerador acha a célula andável mais próxima na praia, longe de spawners, e põe o barqueiro e uma placa). names: nome exibido de cada parada.",
+		"cart": {"name": "Carroça", "base": 10, "per_cell": 0.3, "stops": ["bastiao", "altarrubra", "porto_bruma", "solmorto", "fortefrio"], "always_open": []},
+		"boat": {"name": "Barco", "base": 30, "per_cell": 0.25, "stops": ["porto_bruma", "enseada", "cabo_gelado"], "always_open": ["enseada"]},
+		"landings": [
+			{"id": "enseada", "name": "Enseada do Sol Poente", "biome": "desert", "near": [215, 197], "npc": {"id": "enseada_barqueira", "name": "Barqueira Mara", "dialogue": "enseada_barqueira_greet"}},
+			{"id": "cabo_gelado", "name": "Cabo Gelado", "biome": "snow", "near": [463, -205], "npc": {"id": "cabo_barqueiro", "name": "Barqueiro Sven", "dialogue": "cabo_barqueiro_greet"}}
+		],
+		"names": {"bastiao": "Bastião do Carvalho", "altarrubra": "Altarrubra", "porto_bruma": "Porto da Bruma", "solmorto": "Solmorto", "fortefrio": "Fortefrio", "enseada": "Enseada do Sol Poente", "cabo_gelado": "Cabo Gelado"}
+	},
 	"spawn_min": { "cataclysm_core": 10, "cataclysm_pass": 6, "forest_deep": 12 },
 	"biome_mobs": {
 		"forest_road": [{ "mob_id": "rat", "weight": 3 }, { "mob_id": "bat", "weight": 2 }, { "mob_id": "slime", "weight": 2 }, { "mob_id": "spider", "weight": 2 }, { "mob_id": "wolf", "weight": 1 }],

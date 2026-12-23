@@ -48,5 +48,187 @@
 			{ "item_id": "mage_robe", "price": 400 },
 			{ "item_id": "wizard_hat", "price": 300 }
 		]
+	},
+	"altarrubra_forja": {
+		"name": "Forja Rubra",
+		"sell_price_ratio": 0.5,
+		"stock": [
+			{ "item_id": "iron_sword", "price": 300 },
+			{ "item_id": "battle_axe", "price": 800 },
+			{ "item_id": "crypt_blade", "price": 760 },
+			{ "item_id": "short_bow", "price": 80 },
+			{ "item_id": "elven_bow", "price": 900 },
+			{ "item_id": "bone_bow", "price": 760 },
+			{ "item_id": "chain_mail", "price": 400 },
+			{ "item_id": "plate_armor", "price": 1200 },
+			{ "item_id": "iron_helmet", "price": 250 },
+			{ "item_id": "iron_shield", "price": 380 }
+		]
+	},
+	"altarrubra_botica": {
+		"name": "Botica do Altar",
+		"sell_price_ratio": 0.5,
+		"stock": [
+			{ "item_id": "small_health_potion", "price": 20 },
+			{ "item_id": "small_mana_potion", "price": 20 },
+			{ "item_id": "health_potion", "price": 50 },
+			{ "item_id": "mana_potion", "price": 50 },
+			{ "item_id": "stamina_potion", "price": 35 },
+			{ "item_id": "oak_staff", "price": 60 },
+			{ "item_id": "arcane_staff", "price": 900 },
+			{ "item_id": "bone_staff", "price": 760 },
+			{ "item_id": "mage_robe", "price": 400 },
+			{ "item_id": "wizard_hat", "price": 300 }
+		]
+	},
+	"porto_armas": {
+		"name": "Arsenal do Cais",
+		"sell_price_ratio": 0.55,
+		"stock": [
+			{ "item_id": "iron_sword", "price": 300 },
+			{ "item_id": "crypt_blade", "price": 760 },
+			{ "item_id": "short_bow", "price": 80 },
+			{ "item_id": "elven_bow", "price": 900 },
+			{ "item_id": "bone_bow", "price": 760 },
+			{ "item_id": "leather_armor", "price": 80 },
+			{ "item_id": "chain_mail", "price": 400 },
+			{ "item_id": "iron_helmet", "price": 250 },
+			{ "item_id": "wooden_shield", "price": 50 },
+			{ "item_id": "iron_shield", "price": 380 }
+		]
+	},
+	"porto_ervas": {
+		"name": "Ervas da Maré",
+		"sell_price_ratio": 0.55,
+		"stock": [
+			{ "item_id": "small_health_potion", "price": 20 },
+			{ "item_id": "small_mana_potion", "price": 20 },
+			{ "item_id": "health_potion", "price": 50 },
+			{ "item_id": "mana_potion", "price": 50 },
+			{ "item_id": "stamina_potion", "price": 35 },
+			{ "item_id": "arcane_staff", "price": 900 },
+			{ "item_id": "mage_robe", "price": 400 },
+			{ "item_id": "wizard_hat", "price": 300 }
+		]
+	},
+	"solmorto_forja": {
+		"name": "Bigorna do Sol",
+		"sell_price_ratio": 0.5,
+		"stock": [
+			{ "item_id": "crypt_blade", "price": 720 },
+			{ "item_id": "bone_bow", "price": 720 },
+			{ "item_id": "elven_bow", "price": 880 },
+			{ "item_id": "plate_armor", "price": 1200 },
+			{ "item_id": "iron_helmet", "price": 250 },
+			{ "item_id": "iron_shield", "price": 380 },
+			{ "item_id": "obsidian_greatsword", "price": 2000 },
+			{ "item_id": "hunter_longbow", "price": 2000 }
+		]
+	},
+	"solmorto_alquimia": {
+		"name": "Alquimia das Dunas",
+		"sell_price_ratio": 0.5,
+		"stock": [
+			{ "item_id": "small_health_potion", "price": 25 },
+			{ "item_id": "small_mana_potion", "price": 25 },
+			{ "item_id": "health_potion", "price": 55 },
+			{ "item_id": "mana_potion", "price": 55 },
+			{ "item_id": "stamina_potion", "price": 40 },
+			{ "item_id": "bone_staff", "price": 720 },
+			{ "item_id": "arcane_staff", "price": 900 },
+			{ "item_id": "wizard_hat", "price": 300 },
+			{ "item_id": "necro_staff", "price": 2000 },
+			{ "item_id": "shadow_robe", "price": 2200 }
+		]
+	},
+	"fortefrio_forja": {
+		"name": "Forja do Gelo Eterno",
+		"sell_price_ratio": 0.5,
+		"stock": [
+			{ "item_id": "obsidian_greatsword", "price": 1900 },
+			{ "item_id": "hunter_longbow", "price": 1900 },
+			{ "item_id": "obsidian_plate", "price": 2100 },
+			{ "item_id": "ranger_mail", "price": 2100 },
+			{ "item_id": "crypt_blade", "price": 700 },
+			{ "item_id": "plate_armor", "price": 1150 },
+			{ "item_id": "iron_helmet", "price": 240 },
+			{ "item_id": "iron_shield", "price": 360 }
+		]
+	},
+	"fortefrio_runas": {
+		"name": "Runas de Fortefrio",
+		"sell_price_ratio": 0.5,
+		"stock": [
+			{ "item_id": "small_health_potion", "price": 25 },
+			{ "item_id": "small_mana_potion", "price": 25 },
+			{ "item_id": "health_potion", "price": 60 },
+			{ "item_id": "mana_potion", "price": 60 },
+			{ "item_id": "stamina_potion", "price": 45 },
+			{ "item_id": "necro_staff", "price": 1900 },
+			{ "item_id": "shadow_robe", "price": 2100 },
+			{ "item_id": "arcane_staff", "price": 850 },
+			{ "item_id": "mage_robe", "price": 380 },
+			{ "item_id": "wizard_hat", "price": 290 }
+		]
+	},
+	"vila_floresta": {
+		"name": "Barraca do Vilarejo",
+		"sell_price_ratio": 0.4,
+		"stock": [
+			{ "item_id": "small_health_potion", "price": 20 },
+			{ "item_id": "small_mana_potion", "price": 20 },
+			{ "item_id": "stamina_potion", "price": 35 },
+			{ "item_id": "rusty_sword", "price": 40 },
+			{ "item_id": "short_bow", "price": 80 },
+			{ "item_id": "oak_staff", "price": 60 },
+			{ "item_id": "leather_cap", "price": 30 },
+			{ "item_id": "leather_armor", "price": 80 },
+			{ "item_id": "wooden_shield", "price": 50 }
+		]
+	},
+	"vila_planicies": {
+		"name": "Barraca das Planícies",
+		"sell_price_ratio": 0.4,
+		"stock": [
+			{ "item_id": "small_health_potion", "price": 20 },
+			{ "item_id": "small_mana_potion", "price": 20 },
+			{ "item_id": "health_potion", "price": 50 },
+			{ "item_id": "mana_potion", "price": 50 },
+			{ "item_id": "stamina_potion", "price": 35 },
+			{ "item_id": "iron_sword", "price": 320 },
+			{ "item_id": "leather_armor", "price": 80 },
+			{ "item_id": "iron_helmet", "price": 260 },
+			{ "item_id": "wooden_shield", "price": 50 }
+		]
+	},
+	"vila_deserto": {
+		"name": "Tenda do Deserto",
+		"sell_price_ratio": 0.4,
+		"stock": [
+			{ "item_id": "small_health_potion", "price": 25 },
+			{ "item_id": "small_mana_potion", "price": 25 },
+			{ "item_id": "health_potion", "price": 55 },
+			{ "item_id": "mana_potion", "price": 55 },
+			{ "item_id": "stamina_potion", "price": 40 },
+			{ "item_id": "elven_bow", "price": 950 },
+			{ "item_id": "chain_mail", "price": 420 },
+			{ "item_id": "iron_helmet", "price": 260 },
+			{ "item_id": "iron_shield", "price": 390 }
+		]
+	},
+	"vila_neve": {
+		"name": "Armazém da Neve",
+		"sell_price_ratio": 0.4,
+		"stock": [
+			{ "item_id": "small_health_potion", "price": 25 },
+			{ "item_id": "small_mana_potion", "price": 25 },
+			{ "item_id": "health_potion", "price": 60 },
+			{ "item_id": "mana_potion", "price": 60 },
+			{ "item_id": "stamina_potion", "price": 45 },
+			{ "item_id": "chain_mail", "price": 430 },
+			{ "item_id": "plate_armor", "price": 1250 },
+			{ "item_id": "mage_robe", "price": 420 },
+			{ "item_id": "wizard_hat", "price": 320 }
+		]
 	}
 }

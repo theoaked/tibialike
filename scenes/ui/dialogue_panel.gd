@@ -6,7 +6,7 @@ extends CanvasLayer
 ## Choice fields:
 ##  - label  (str)  texto do botão
 ##  - action (str)  "close" | "goto" | "open_shop" | "start_quest" | "turn_in_quest"
-##                  | "talk_quest_target" | "reset_perks"
+##                  | "talk_quest_target" | "reset_perks" | "travel_menu"
 ##  - next   (str)  id da próxima entrada (para `goto`/após `start_quest`/
 ##                  após `turn_in_quest`/após `talk_quest_target`)
 ##  - shop_id (str) usado por `open_shop`
@@ -23,6 +23,11 @@ extends CanvasLayer
 ##    devolve todos os pontos da árvore; sucesso segue pra `next`, falha
 ##    (sem ouro/sem talentos) fecha com toast.
 ##  - Placeholders no `label` e nas `lines`: {reset_cost}, {perk_points}.
+##  - `travel_menu` (v7 parte 5, cocheiros/barqueiros): troca a página por
+##    uma lista de destinos montada por `Travel.options()` com a rede e a
+##    parada do NPC (metadados `travel_net`/`travel_stop`). Destino não
+##    visitado aparece desabilitado; escolher um destino chama `Travel.go()`
+##    (cobra, fade e teleporte) e fecha o diálogo.
 ##
 ## Navegação por foco: o primeiro botão recebe foco (gamepad: d-pad + A).
 
@@ -162,9 +167,43 @@ func _on_choice_pressed(choice: Dictionary) -> void:
 				_close()
 				return
 			_advance_or_close(choice)
+		"travel_menu":
+			_show_travel_menu()
 		_:
 			push_warning("DialoguePanel: action desconhecida: %s" % action)
 			_close()
+
+## Página de destinos da viagem (carroça/barco) do NPC atual.
+func _show_travel_menu() -> void:
+	if _current_npc == null or not _current_npc.has_meta("travel_net"):
+		_close()
+		return
+	var net_id := String(_current_npc.get_meta("travel_net"))
+	var from_id := String(_current_npc.get_meta("travel_stop", ""))
+	var inv := _player_inventory()
+	var gold := inv.gold if inv else 0
+	lines_label.text = "%s — para onde?  (você tem %d de ouro)\nSó levo a lugares que você já conhece." % [Travel.net_name(net_id), gold]
+	_clear_choices()
+	for opt: Dictionary in Travel.options(get_tree(), net_id, from_id):
+		var btn: Button
+		if not bool(opt["open"]):
+			btn = _make_choice("%s — ainda não visitado" % opt["name"])
+			btn.disabled = true
+		else:
+			var cost := int(opt["price"])
+			btn = _make_choice("%s — %d de ouro" % [opt["name"], cost])
+			btn.disabled = gold < cost
+			btn.pressed.connect(_on_travel_pressed.bind(net_id, from_id, String(opt["id"])))
+		btn.set_meta("travel_to", String(opt["id"]))
+		choices_box.add_child(btn)
+	var back := _make_choice("Fica pra outra hora.")
+	back.pressed.connect(_close)
+	choices_box.add_child(back)
+	UIFocus.focus_first(choices_box)
+
+func _on_travel_pressed(net_id: String, from_id: String, to_id: String) -> void:
+	_close()
+	Travel.go(get_tree(), net_id, from_id, to_id)
 
 func _advance_or_close(choice: Dictionary) -> void:
 	var next_id := String(choice.get("next", ""))
