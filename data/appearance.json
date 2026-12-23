@@ -66,6 +66,7 @@
 		"knight_longsword": {"pl": ["plb_knight_longsword"]},
 		"war_maul": {"pl": ["plb_war_maul"]},
 		"iron_warhammer": {"pl": ["plb_iron_warhammer"]},
+		"iron_mace": {"pl": ["plb_iron_mace"]},
 		"thunder_hammer": {"pl": ["plb_thunder_hammer"]},
 		"tower_shield": {"pl": ["plb_tower_shield"]},
 		"bastion_shield": {"pl": ["plb_bastion_shield"]},
@@ -312,7 +313,14 @@
 		"magma_pauldrons": {"pl": ["plb_magma_pauldrons"]},
 		"void_mantle": {"pl": ["plb_void_mantle"]},
 		"obsidian_belt": {"pl": ["plb_obsidian_belt"]},
-		"star_belt": {"pl": ["plb_star_belt"]}
+		"star_belt": {"pl": ["plb_star_belt"]},
+		"grove_mace": {"pl": ["plb_grove_mace"]},
+		"bronze_mace": {"pl": ["plb_bronze_mace"]},
+		"templar_mace": {"pl": ["plb_templar_mace"]},
+		"sun_mace": {"pl": ["plb_sun_mace"]},
+		"rune_mace": {"pl": ["plb_rune_mace"]},
+		"obsidian_mace": {"pl": ["plb_obsidian_mace"]},
+		"dawn_mace": {"pl": ["plb_dawn_mace"]}
 	},
 	"npcs": {
 		"merchant": {"native": true, "layers": ["pl_npc_merchant"]},

@@ -40,7 +40,8 @@ const GEAR := {
 	"caster": [[1, 0, 4, 1], [10, 0, 14, 3], [25, 0, 17, 3], [45, 0, 25, 6], [70, 0, 34, 10]],
 	"hybrid": [[1, 3, 4, 3], [10, 7, 10, 8], [25, 12, 14, 11], [45, 16, 20, 14], [70, 22, 28, 18]],
 }
-## basic: id da magia do ataque básico ("melee" = golpe da arma).
+## basic: id da magia do ataque básico ("melee" = golpe da arma; v14:
+## "punch" = Soco, punhos sem a arma — ver _punch).
 const BUILDS := {
 	"barbaro": {"arch": "barbarian", "levels": {"heavy": 3, "defense": 1}, "gear": "heavy", "basic": "melee", "weapon_skill": "heavy",
 		"branches": ["barbarian", "warrior", "knight"],
@@ -51,7 +52,7 @@ const BUILDS := {
 	"assassino": {"arch": "assassin", "levels": {"blades": 1, "stealth": 1}, "gear": "light", "basic": "melee", "weapon_skill": "blades",
 		"branches": ["assassin", "thief"],
 		"rotation": ["assassin_backstab", "assassin_hemorrhage", "assassin_shadow_blade", "thief_poison_blade", "thief_vanish"]},
-	"monge": {"arch": "monk", "levels": {"unarmed": 3, "defense": 1}, "gear": "light", "basic": "melee", "weapon_skill": "unarmed",
+	"monge": {"arch": "monk", "levels": {"unarmed": 3, "defense": 1}, "gear": "light", "basic": "punch", "weapon_skill": "unarmed",
 		"branches": ["monk", "warrior"],
 		"rotation": ["monk_flurry", "monk_thunder_fists", "monk_counter_palm", "warrior_charge"]},
 	"arqueiro": {"arch": "archer", "levels": {"archery": 1}, "gear": "light", "basic": "arrow_basic", "weapon_skill": "archery",
@@ -80,6 +81,8 @@ const MAX_AVG_MARGIN3 := 20.0
 var _started := false
 var _E: Script
 var _S: Script
+## v14: scripts/combat/punch.gd (Soco e "base do monge").
+var _P: GDScript
 var _summon: Script
 var _fake_eq: GDScript
 var _layout: Dictionary
@@ -107,6 +110,7 @@ func _run() -> void:
 	_verbose = OS.get_cmdline_user_args().has("--verbose")
 	_E = load("res://scripts/enemies/enemy.gd")
 	_S = load("res://scripts/combat/stats.gd")
+	_P = load("res://scripts/combat/punch.gd")
 	_summon = load("res://scripts/abilities/summon.gd")
 	# Equipment falso só com o poder mágico (summon.gd lê get_magic_power).
 	_fake_eq = GDScript.new()
@@ -281,8 +285,18 @@ func _heal_mult(st: Node, id: String) -> float:
 func _crit_factor(st: Node) -> float:
 	return 1.0 + clampf(st.get_mod("crit_chance"), 0.0, 1.0) * (_S.CRIT_MULTIPLIER - 1.0)
 
+## v14: dano de um Soco sem crítico (Punch.damage com o golpe base da
+## classe e o nível do Stats; sem luvas — o GEAR da simulação é arma).
+func _punch(st: Node) -> float:
+	var raw := int(_db.base_def().get("melee_damage", 16)) + int(_P.UNARMED_BONUS) + int(floor(float(st.level) * float(_P.LEVEL_FIST)))
+	var base := int(round(raw * float(_P.hit_mult())))
+	return float(st.compute_damage(base, "melee", false, "unarmed", 0.0, 0.0, st.get_mod("punch_damage_pct")))
+
 ## Dano de habilidade física (ability_util.damage) sem crítico.
+## v14: `punch_base` (ativas de monge) = dano do Soco × mult.
 func _phys(st: Node, sp: Dictionary, atk: int, mult := 1.0, base_override := -1) -> float:
+	if bool(sp.get("punch_base", false)) and base_override < 0:
+		return _punch(st) * mult
 	var track := String(sp.get("skill_track", "melee"))
 	var base := (int(sp.get("damage", 0)) if base_override < 0 else base_override) + int(round(atk * float(sp.get("gear_scale", 1.0))))
 	return float(st.compute_damage(base, track, false)) * st.skill_mult(String(sp.get("skill", ""))) * mult
@@ -360,6 +374,9 @@ func _ability_value(b: String, p: Dictionary, sid: String, mob: Dictionary) -> D
 			v["dmg"] = d2
 		"weapon_enchant":
 			v["enchant"] = float(sp.get("pct", 0.0)) * pw * (1.0 + st.get_mod("enchant_power_pct"))
+			if sp.has("punch_pct"):
+				# v14: raio fixo = punch_pct × Soco ≈ +punch_pct num soco.
+				v["enchant"] = float(sp["punch_pct"]) * (1.0 + st.get_mod("enchant_power_pct"))
 			v["dur"] = float(sp.get("duration", 0.0)) + st.get_mod("enchant_duration")
 			v["mods"] = sp.get("self_buff", {})
 			var oh: Variant = sp.get("on_hit", {})
@@ -512,7 +529,11 @@ func _offense(b: String, p: Dictionary, lv: int, mob: Dictionary) -> Dictionary:
 	var bcd := MELEE_CD
 	var bcost := 0.0
 	var bres := "stamina"
-	if basic == "melee":
+	if basic == "punch":
+		bdmg = _punch(st)
+		bcd = float(_P.cooldown(st))
+		bcost = float(_db.base_def().get("attack_stamina_cost", 14.0)) * bcd / MELEE_CD * st.cost_multiplier()
+	elif basic == "melee":
 		var base_def: Dictionary = _db.base_def()
 		var unarmed := 0 if String(def.get("weapon_skill", "")) != "unarmed" else 4
 		bdmg = float(st.compute_damage(int(base_def.get("melee_damage", 16)) + int(p["atk"]) + unarmed, "melee", false, String(def.get("weapon_skill", "blades"))))

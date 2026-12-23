@@ -1144,6 +1144,33 @@ for _did in ("rusty_dagger", "iron_dagger", "shadow_fang"):
 	V11_HELD[_did + "_off"] = {**V11_HELD[_did], "kind": "dagger_off"}
 WEAPONS.update(V11_HELD)
 
+# v14 (Agente G) — martelo de UMA mão (`mace`): menor que os de duas mãos
+# (cabeça 5x4, cabo curto), mesma pegada/ângulos do `hammer`. Sem PixelLab.
+# Sheets: `python tools/build_weapons_v11.py <outfit> iron_mace`; as
+# variações por cor saem do build_item_variants.py (base iron_mace).
+V14_HELD: dict[str, dict] = {
+	"iron_mace": {
+		"kind": "hammer",
+		"pal": {"a": "#c4c8cc", "A": "#eef2f6", "m": "#8e949c", "b": "#5e646c", "s": "#9aa0a8",
+				"k": "#2e3238", "l": "#6a4a32", "h": "#4a4e54", "G": "#2a1e16"},
+		"art": [
+			"..s..",
+			"bmAmb",
+			"bmamb",
+			"bmamb",
+			"bmamb",
+			".kkk.",
+			"..h..",
+			"..l..",
+			"..l..",
+			"..G..",
+			"..l..",
+			"..k..",
+		],
+	},
+}
+WEAPONS.update(V14_HELD)
+
 
 # Mão e orientação por tipo. idle = ângulo fixo (andar/parado) por direção;
 # follow = animações em que a arma segue o antebraço.

@@ -831,6 +831,15 @@
 		"stack": false,
 		"equip": { "slot": "weapon", "weapon_type": "axe", "skill": "heavy", "attack": 4 }
 	},
+	"iron_mace": {
+		"name": "Martelo de Ferro",
+		"description": "Martelo de uma mão, de cabeça de ferro maciça. Um pouco mais lento que o machado, mas às vezes atordoa; deixa a outra mão livre para um escudo. Arma de quem luta com fé e escudo.",
+		"type": "weapon",
+		"rarity": "common",
+		"value": 35,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "skill": "heavy", "attack": 4 }
+	},
 	"bearded_axe": {
 		"name": "Machado Barbado",
 		"description": "Lâmina longa que desce pelo cabo, boa para puxar escudos. Uma mão, golpes fortes.",
@@ -2530,26 +2539,26 @@
 	},
 	"nomad_hand_wraps": {
 		"name": "Faixas de Mão do Nômade",
-		"description": "Faixas de pano enroladas nas mãos. Firmam a pegada na lâmina.",
+		"description": "Faixas de pano enroladas nas mãos. Firmam a pegada na lâmina e endurecem o soco.",
 		"type": "gloves",
 		"rarity": "common",
 		"biome": "desert",
 		"value": 335,
 		"stack": false,
-		"equip": { "slot": "gloves", "defense": 2 },
+		"equip": { "slot": "gloves", "attack": 2, "defense": 2 },
 		"effects": [
 			{"type": "passive", "mods": {"crit_chance": 0.015}}
 		]
 	},
 	"chitin_claws": {
 		"name": "Garras de Quitina",
-		"description": "Manoplas com pontas de ferrão. Golpes certeiros abrem a guarda do inimigo.",
+		"description": "Manoplas com pontas de ferrão. Golpes certeiros abrem a guarda do inimigo, e um soco com elas fura couro.",
 		"type": "gloves",
 		"rarity": "rare",
 		"biome": "desert",
 		"value": 565,
 		"stack": false,
-		"equip": { "slot": "gloves", "defense": 4 },
+		"equip": { "slot": "gloves", "attack": 3, "defense": 4 },
 		"effects": [
 			{"type": "passive", "mods": {"crit_chance": 0.03}}
 		]
@@ -3742,6 +3751,86 @@
 		"equip": { "slot": "belt", "defense": 3 },
 		"effects": [
 			{"type": "passive", "mods": {"max_hp": 40, "max_stamina": 15, "max_mana": 20, "hp_regen": 0.5}}
+		]
+	},
+	"grove_mace": {
+		"name": "Maça do Bosque",
+		"description": "Martelo curto de ferro velho, com musgo nas frestas da cabeça. Os guardas do bosque juram por ele.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 7 }
+	},
+	"bronze_mace": {
+		"name": "Maça de Bronze",
+		"description": "Cabeça de bronze fundido num cabo de freixo. A arma de todo recruta da milícia.",
+		"type": "weapon",
+		"rarity": "common",
+		"biome": "plains",
+		"value": 130,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 7 }
+	},
+	"templar_mace": {
+		"name": "Martelo do Templário",
+		"description": "Martelo dos templários de Altarrubra, com a cabeça gravada de preces. Cada golpe ressoa com luz.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 11 },
+		"effects": [
+			{"type": "elemental", "element": "holy", "pct": 0.05}
+		]
+	},
+	"sun_mace": {
+		"name": "Martelo Solar",
+		"description": "Martelo de cabeça dourada dos sacerdotes do sol. Brilha ao meio-dia.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 10 }
+	},
+	"rune_mace": {
+		"name": "Maça Rúnica",
+		"description": "Maça de Fortefrio com runas de gelo. Quem leva o golpe sente o frio nos ossos.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 13 },
+		"effects": [
+			{"type": "on_hit", "kind": "slow", "chance": 0.12, "factor": 0.75, "duration": 1.5}
+		]
+	},
+	"obsidian_mace": {
+		"name": "Maça de Obsidiana",
+		"description": "Bloco de vidro vulcânico preso num cabo de ferro negro. Pesa mais do que parece.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "cataclysm",
+		"value": 1500,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 14 }
+	},
+	"dawn_mace": {
+		"name": "Martelo da Aurora",
+		"description": "Martelo de metal estelar que brilha como o primeiro sol. Fere com luz e fecha as feridas de quem o empunha.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 16 },
+		"effects": [
+			{"type": "passive", "mods": {"hp_regen": 0.4}},
+			{"type": "elemental", "element": "holy", "pct": 0.08}
 		]
 	}
 }

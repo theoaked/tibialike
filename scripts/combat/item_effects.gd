@@ -6,6 +6,8 @@ class_name ItemEffects
 ##   {"type": "elemental", "element": "fire", "pct": 0.25}
 ##       +25% do dano do acerto como dano do elemento. Também pinta o golpe
 ##       melee (MeleeFX), o projétil e o número de dano com a cor do elemento.
+##       v14: `"flat": 5` opcional = +5 de dano fixo do elemento por acerto
+##       (Punhos do Trovão: fração do dano do Soco).
 ##   {"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.4, "dps": 5, "duration": 3}
 ##       queimadura/veneno (dano por segundo; ignora a defesa do alvo).
 ##   {"type": "on_hit", "kind": "slow", "chance": 0.5, "factor": 0.6, "duration": 2}
@@ -87,18 +89,21 @@ static func equipped_effects(holder: Node) -> Array:
 	return out
 
 ## Soma dos `pct` elementais e o elemento dominante (maior pct).
+## v14: `flat` = soma dos danos fixos (`flat`) dos blocos elementais.
 static func elemental(effects: Array) -> Dictionary:
 	var total := 0.0
+	var flat := 0
 	var best := ""
 	var best_pct := -1.0
 	for e in effects:
 		if e is Dictionary and String(e.get("type", "")) == "elemental":
 			var pct := float(e.get("pct", 0.0))
 			total += pct
+			flat += int(e.get("flat", 0))
 			if pct > best_pct:
 				best_pct = pct
 				best = String(e.get("element", ""))
-	return {"pct": total, "element": best}
+	return {"pct": total, "element": best, "flat": flat}
 
 ## Elemento do item (o `elemental`, ou o `element` de um bloco passivo).
 ## "" = sem elemento.
@@ -162,7 +167,7 @@ static func deal_hit(attacker: Node, target: Node, damage: int) -> int:
 	var effects := equipped_effects(src)
 	var el := elemental(effects)
 	var element := String(el["element"])
-	var total := damage + int(round(damage * float(el["pct"])))
+	var total := damage + int(round(damage * float(el["pct"]))) + int(el["flat"])
 	if not element.is_empty():
 		VFX.mark_hit_element(target, element)
 	var before := tstats.hp
@@ -261,7 +266,10 @@ static func describe_lines(effects: Array) -> Array[String]:
 		var el_name := String(info.get("name", el))
 		match String(e.get("type", "")):
 			"elemental":
-				out.append("[color=%s]◆ +%s de dano de %s[/color]" % [ui, _pct(e.get("pct", 0.0)), el_name.to_lower()])
+				if float(e.get("pct", 0.0)) > 0.0 or int(e.get("flat", 0)) <= 0:
+					out.append("[color=%s]◆ +%s de dano de %s[/color]" % [ui, _pct(e.get("pct", 0.0)), el_name.to_lower()])
+				if int(e.get("flat", 0)) > 0:
+					out.append("[color=%s]◆ +%d de dano de %s por acerto[/color]" % [ui, int(e["flat"]), el_name.to_lower()])
 			"on_hit":
 				var chance := ("%s de chance: " % _pct(e["chance"])) if e.has("chance") else ""
 				match String(e.get("kind", "")):

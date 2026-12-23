@@ -171,6 +171,11 @@ A tela (só em partida nova) tem três colunas:
   dá a arma, o ataque padrão e as magias; a segunda dá peças de
   armadura/escudo/elmo e itens. Todo personagem também começa com a
   **Cura** na barra e 2 Poções de Cura Pequenas.
+- **Kit do arquétipo** (v14, `kit` em `data/archetypes.json`): quando o
+  arquétipo mostrado é o **Paladino**, ele começa com **Martelo de Ferro**
+  (martelo de uma mão) + **Escudo de Madeira** e o **Golpe** como ataque
+  padrão, em vez do cajado da skill Sagrada. Os outros arquétipos seguem só
+  o kit da skill.
 - **Teclado/controle**: setas/d-pad movem o foco entre os botões; Enter/A
   aperta.
 
@@ -453,7 +458,7 @@ ligado. Roteiro:
    `save_slot_1.json`, aponte o [save alternativo](#testar-sem-mexer-no-seu-save)
    para a cópia e abra. O Cavaleiro vira Lâminas 3/Defesa 5/Pesadas 2, o
    Mago Elemental 5/Sagrada 4/Defesa 1, o Paladino Arquearia 4/Sagrada
-   3/Defesa 3; você ganha **1 ponto de skill livre por nível** e todos os
+   3/Defesa 3 (a conversão do save antigo não mudou na v14); você ganha **1 ponto de skill livre por nível** e todos os
    pontos de talento voltam. Inventário e equipamento ficam. ⚠️ O
    personagem começa **com pouca vida** até você gastar os pontos (ver
    [Solução de problemas](#solução-de-problemas)).
@@ -523,7 +528,7 @@ chefes](#dungeons-e-chefes) e use **F11** até perto da faixa (ou **F12**).
 | Tecla | Ação |
 |---|---|
 | `W A S D` ou setas | Andar tile a tile (segurar = anda sem parar; duas teclas juntas = diagonal) |
-| `Mouse esquerdo` (segurar) | **Ataque padrão** na direção da mira (Golpe, Flecha Simples ou Faísca do Vento conforme o kit — trocável, ver [Ataque padrão](#ataque-padrão)). Desde a v9 funciona também com o mouse em cima dos orbes/linha de XP |
+| `Mouse esquerdo` (segurar) | **Ataque padrão** na direção da mira (Golpe, Soco, Flecha Simples ou Faísca do Vento conforme o kit — trocável, ver [Ataque padrão](#ataque-padrão)). Desde a v9 funciona também com o mouse em cima dos orbes/linha de XP |
 | `Mouse esquerdo` em cima de um corpo/NPC/baú próximo | Interage com ele (em vez de atacar) |
 | `Mouse esquerdo` no 1º slot da barra (moldura dourada) | Escolher o ataque padrão |
 | `1` `2` `3` `4` `5` | Lançar a magia/habilidade do slot correspondente da barra inferior |
@@ -695,7 +700,7 @@ arquétipo (ver [Baús](#baús)). Os 16:
 | Feiticeiro | Elemental 5, Sombria 3, Natural 2 |
 | Guerreiro | Lâminas 4, Pesadas 3, Defesa 3 |
 | Cavaleiro | Defesa 5, Lâminas 3, Pesadas 2 |
-| Paladino | Arquearia 4, Sagrada 3, Defesa 3 |
+| Paladino | Sagrada 4, Pesadas 3, Defesa 3 (v14: martelo, escudo e luz) |
 | Bárbaro | Pesadas 5, Punhos 2, Defesa 2, Natural 1 |
 | Monge | Punhos 5, Sagrada 2, Furtividade 2, Defesa 1 |
 | Druida | Natural 5, Elemental 3, Sagrada 2 |
@@ -809,6 +814,7 @@ Dano/cura mostrados são os valores base, antes do `skill_mult` da skill
 | Magia | Tipo | Custo | Efeito | Recarga | Como ganhar |
 |---|---|---|---|---|---|
 | Golpe | corpo a corpo (ataque básico, v8) | 14 stamina | golpe nos 3 tiles à frente (escala com a skill da arma) | 0,6 s | todos (padrão dos kits físicos) |
+| Soco | corpo a corpo (ataque básico, v14) | vigor proporcional à recarga | soco nos 3 tiles à frente com os **punhos**: (golpe base 16 + 3 + nível ÷ 4 + ataque das luvas) × 0,75, **sem a arma**; escala com Punhos, `punch_damage_pct` e `punch_speed_pct` | 0,45 s | todos, com qualquer arma (padrão do kit de Punhos); base das habilidades de monge |
 | Flecha Simples | projétil (ataque básico, v8) | 4 stamina | 10 de dano (+60% do ataque à distância do arco), alcance 340 px | 0,55 s | kit de Arquearia (ataque padrão) |
 | Faísca do Vento | projétil curto e rápido (ataque básico, v8) | 0 mana | 8 de dano (+50% do poder mágico), alcance 200 px | 0,45 s | kits de magia (ataque padrão) |
 | Projétil Mágico (era "Magic Bolt") | projétil | 15 mana | 18 de dano (escala com a sua magia mais alta) | 0,6 s | todos conhecem; na barra com os kits Elemental/Sombria/Natural |
@@ -868,10 +874,19 @@ Dano/cura mostrados são os valores base, antes do `skill_mult` da skill
 **slot à parte** da barra de magias: o **1º slot da barra**, com moldura
 dourada e a legenda `[Clique · RT]`.
 
+- **Soco** (v14): todo personagem tem o Soco no seletor, com ou sem arma
+  (inclusive com arco). Bate com os punhos — golpe base + nível ÷ 4 + ataque das luvas,
+  nunca a arma —, é mais rápido que o Golpe (0,45 s) e escala com Punhos.
+  É o ataque padrão do kit de Punhos e a base das habilidades de monge
+  (Rajada de Golpes, Palma Refletora e o raio dos Punhos do Trovão saem do
+  dano do Soco). Talentos com `punch_damage_pct` aumentam o dano do Soco e
+  dessas habilidades; `punch_speed_pct` encurta a recarga do Soco.
+
 - **Padrão pelo kit** (v9: `skill_kits` → `primary` em
   `data/classes.json`, pela skill mais alta da criação): Lâminas, Pesadas,
-  Punhos, Defesa e Furtividade = **Golpe** (o corpo a corpo de sempre: 3
-  tiles à frente, gasta stamina), Arquearia = **Flecha Simples**, magias =
+  Defesa e Furtividade = **Golpe** (o corpo a corpo de sempre: 3
+  tiles à frente, gasta stamina), Punhos = **Soco** (v14), Arquearia =
+  **Flecha Simples**, magias =
   **Faísca do Vento** (um sopro de ar com uma faísca azul-clara: curto,
   rápido, fraco e de graça — para não gastar mana em todo inimigo).
 - **Trocar**: clique no slot dourado (mouse) ou no botão **"Ataque: …"**
@@ -1206,6 +1221,7 @@ crítico, alcance, peso, habilidades do foco).
 | Varinha | 1 | 0,50 s | 2,0 | ×0,83 | — | — | poder mágico |
 | Lança | 1 | 0,65 s | 1,5 | ×1,08 | — | — | acerta 2 tiles em linha |
 | Machado | 1 | 0,70 s | 1,4 | ×1,20 | — | — | — |
+| Martelo (v14) | 1 | 0,75 s | 1,33 | ×1,29 | — | — | 8% de chance de atordoar (0,5 s); deixa a mão oposta livre para o escudo |
 | Espada longa | 2 | 0,85 s | 1,2 | ×1,50 | +5% | −4% | — |
 | Cajado | 2 | 0,80 s | 1,25 | ×1,33 | — | — | poder mágico alto |
 | Machado de batalha | 2 | 1,00 s | 1,0 | ×1,88 | — | −7% | — |
@@ -1269,6 +1285,8 @@ das regiões pelo tier (Katana do Luar só no loot e em baús):
 | Varinha de Aprendiz / de Brasa / do Vazio | Varinha | Poder mágico 2 / 5 / 8 | lojas de magia (60 / 360 / 1000 g); loot tier 1 / 2 / 4 |
 | Espada Longa do Cavaleiro | Espada longa | Ataque 10 | Ferreiro (720 g); loot tier 3 |
 | Marreta / Martelo de Guerra / Martelo do Trovão | Martelo de batalha | Ataque 4 / 10 / 15 | ferreiros (90 / 760 / 1800 g); loot tier 1 / 3 / 5 |
+| Martelo de Ferro (v14) | Martelo | Ataque 4 | Forja do Ferreiro, Barraca do Vilarejo (70 g); loot tier 1; kit do Paladino |
+| Maça do Bosque / Maça de Bronze / Martelo do Templário / Martelo Solar / Maça Rúnica / Maça de Obsidiana / Martelo da Aurora (v14) | Martelo | Ataque 7 / 7 / 11 / 10 / 13 / 14 / 16 (Templário e Aurora: dano sagrado; Rúnica: lentidão) | forjas dos biomas (comuns/incomuns); raros/épico em loot e baú (épico no Coração da Estrela) |
 | Escudo Torre / Escudo Bastião | Escudo pesado | Defesa 8 / 11 | ferreiros (520 / 1400 g); loot tier 3 / 4–5 |
 | Grimório de Aprendiz | Foco | Poder mágico 2 · Seta de Fogo | Torre Arcana (80 g); loot tier 1 |
 | Orbe de Gelo | Foco | Poder mágico 4 · Lança de Gelo, Nova de Gelo | lojas de magia (440 g); loot tier 2 |

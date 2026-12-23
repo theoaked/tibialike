@@ -9,6 +9,7 @@
 		"wand": { "name": "Varinha", "slot": "weapon", "hands": 1, "cooldown": 0.5, "dps_mult": 1.0, "skill": "elemental", "family": "magic" },
 		"spear": { "name": "Lança", "slot": "weapon", "hands": 1, "cooldown": 0.65, "dps_mult": 1.0, "reach": 2, "skill": "blades", "family": "spear" },
 		"axe": { "name": "Machado", "slot": "weapon", "hands": 1, "cooldown": 0.7, "dps_mult": 1.03, "skill": "heavy", "family": "heavy" },
+		"mace": { "name": "Martelo", "slot": "weapon", "hands": 1, "cooldown": 0.75, "dps_mult": 1.03, "stun_chance": 0.08, "stun_time": 0.5, "skill": "heavy", "family": "heavy" },
 		"longsword": { "name": "Espada longa", "slot": "weapon", "hands": 2, "cooldown": 0.85, "dps_mult": 1.06, "crit_chance": 0.05, "skill": "heavy", "family": "blades", "mods": { "move_speed_pct": -0.04 } },
 		"staff": { "name": "Cajado", "slot": "weapon", "hands": 2, "cooldown": 0.8, "dps_mult": 1.0, "skill": "elemental", "family": "magic" },
 		"greataxe": { "name": "Machado de batalha", "slot": "weapon", "hands": 2, "cooldown": 1.0, "dps_mult": 1.13, "skill": "heavy", "family": "heavy", "mods": { "move_speed_pct": -0.07 } },

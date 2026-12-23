@@ -43,6 +43,7 @@
 			{ "item_id": "hunting_spear", "price": 60 },
 			{ "item_id": "iron_spear", "price": 340 },
 			{ "item_id": "hatchet", "price": 60 },
+			{ "item_id": "iron_mace", "price": 70 },
 			{ "item_id": "bearded_axe", "price": 340 },
 			{ "item_id": "war_maul", "price": 90 },
 			{ "item_id": "iron_warhammer", "price": 760 },
@@ -70,7 +71,8 @@
 			{ "item_id": "bear_hide_coat", "price": 320 },
 			{ "item_id": "mossiron_greaves", "price": 320 },
 			{ "item_id": "woodcutter_boots", "price": 320 },
-			{ "item_id": "thorn_gauntlets", "price": 320 }
+			{ "item_id": "thorn_gauntlets", "price": 320 },
+			{ "item_id": "grove_mace", "price": 320 }
 		]
 	},
 	"healer_shop": {
@@ -142,7 +144,8 @@
 			{ "item_id": "wheat_spear", "price": 260 },
 			{ "item_id": "ash_axe", "price": 320 },
 			{ "item_id": "militia_warhammer", "price": 320 },
-			{ "item_id": "ash_bow", "price": 320 }
+			{ "item_id": "ash_bow", "price": 320 },
+			{ "item_id": "bronze_mace", "price": 260 }
 		]
 	},
 	"altarrubra_botica": {
@@ -265,7 +268,8 @@
 			{ "item_id": "sandstone_wall", "price": 840 },
 			{ "item_id": "solar_mail", "price": 840 },
 			{ "item_id": "chitin_boots", "price": 840 },
-			{ "item_id": "solar_pauldrons", "price": 840 }
+			{ "item_id": "solar_pauldrons", "price": 840 },
+			{ "item_id": "sun_mace", "price": 840 }
 		]
 	},
 	"solmorto_alquimia": {
@@ -377,6 +381,7 @@
 			{ "item_id": "rusty_dagger", "price": 30 },
 			{ "item_id": "hunting_spear", "price": 60 },
 			{ "item_id": "hatchet", "price": 60 },
+			{ "item_id": "iron_mace", "price": 70 },
 			{ "item_id": "apprentice_wand", "price": 60 },
 			{ "item_id": "apprentice_tome", "price": 80 },
 			{ "item_id": "cloth_pants", "price": 30 },
@@ -431,7 +436,8 @@
 			{ "item_id": "wheat_trousers", "price": 260 },
 			{ "item_id": "militia_gauntlets", "price": 260 },
 			{ "item_id": "militia_pauldrons", "price": 260 },
-			{ "item_id": "straw_belt", "price": 260 }
+			{ "item_id": "straw_belt", "price": 260 },
+			{ "item_id": "bronze_mace", "price": 260 }
 		]
 	},
 	"vila_deserto": {

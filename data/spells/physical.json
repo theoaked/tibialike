@@ -328,7 +328,7 @@
 	},
 	"monk_flurry": {
 		"name": "Rajada de Golpes",
-		"description": "5 socos rápidos no arco à frente em 0,6 s, cada um com 45% de 16 + arma. Escala com Punhos.",
+		"description": "5 socos rápidos no arco à frente em 0,6 s, cada um com 60% do dano do Soco (punhos + luvas, sem a arma). Escala com Punhos e com o bônus de dano do Soco.",
 		"type": "ability",
 		"script": "res://scripts/abilities/strike.gd",
 		"skill": "unarmed",
@@ -339,8 +339,8 @@
 		"mode": "flurry",
 		"hits": 5,
 		"interval": 0.12,
-		"hit_mult": 0.45,
-		"damage": 16
+		"hit_mult": 0.6,
+		"punch_base": true
 	},
 	"monk_wind_step": {
 		"name": "Passo do Vento",
@@ -368,7 +368,7 @@
 	},
 	"monk_thunder_fists": {
 		"name": "Punhos do Trovão",
-		"description": "Carrega os punhos/arma com raio por 15 s: +20% do dano como raio e 25% de chance de corrente em até 2 inimigos próximos (50% do dano). Escala com Punhos.",
+		"description": "Carrega os punhos com raio por 15 s: cada acerto causa mais 35% do dano do Soco como raio e tem 25% de chance de corrente em até 2 inimigos próximos (50% do dano). Escala com Punhos e com o bônus de dano do Soco.",
 		"type": "ability",
 		"script": "res://scripts/abilities/weapon_enchant.gd",
 		"skill": "unarmed",
@@ -378,6 +378,7 @@
 		"cooldown": 25,
 		"element": "lightning",
 		"pct": 0.2,
+		"punch_pct": 0.35,
 		"duration": 15,
 		"on_hit": {
 			"kind": "chain",
@@ -392,7 +393,7 @@
 	},
 	"monk_counter_palm": {
 		"name": "Palma Refletora",
-		"description": "Apara por 1,5 s: 60% menos dano e revida cada golpe corpo a corpo com 150% de 18 + arma, atordoando por 0,8 s. Escala com Punhos.",
+		"description": "Apara por 1,5 s: 60% menos dano e revida cada golpe corpo a corpo com 200% do dano do Soco (punhos + luvas, sem a arma), atordoando por 0,8 s. Escala com Punhos e com o bônus de dano do Soco.",
 		"type": "ability",
 		"script": "res://scripts/abilities/counter.gd",
 		"skill": "unarmed",
@@ -402,8 +403,8 @@
 		"cooldown": 10,
 		"duration": 1.5,
 		"reduce": 0.6,
-		"counter_mult": 1.5,
-		"damage": 18,
+		"counter_mult": 2.0,
+		"punch_base": true,
 		"stun": 0.8,
 		"aura_vfx": "parry_stance",
 		"vfx": {
