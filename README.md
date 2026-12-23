@@ -1621,7 +1621,7 @@ painel de fundo cobrindo o mundo.
 | Acima do orbe de vida | **Selo de pontos** (só aparece com pontos livres; pulsa). O número = pontos de **talento**; a **bolinha azul** = há pontos de **skill** (v9). Clique nele (ou `P`): abre a aba Talentos, ou a aba **Skills** se só houver pontos de skill |
 | Canto inferior direito | **Orbe de mana** (azul) e, acima dele, o **ouro** (moeda + número) |
 | Base da tela (linha fina, de ponta a ponta) | **XP** até o próximo nível |
-| Centro de baixo | Barra de magias compacta (v10, blocos 40×40): o **1º slot (moldura dourada) é o [ataque padrão](#ataque-padrão)** (clique para trocar), depois os 5 slots com ícone, tecla no canto e linha de recarga; nome, custo e botão do controle no tooltip. Slot vazio = "—" |
+| Centro de baixo | **Barra de ação** (v13, estilo MMO): moldura contínua com slots quadrados encostados. O 1º slot (moldura dourada, separado) é o [ataque padrão](#ataque-padrão) (clique para trocar); depois os 5 slots. Cada slot: tecla no canto de cima à direita, botão do controle num selo colorido embaixo à esquerda (lidos do Input Map), recarga em varredura escura com os segundos no meio, ícone azulado sem mana/vigor e brilho ao lançar. Nome, custo e teclas no tooltip |
 | Superior direito | **Minimapa** e, abaixo dele, o **tracker de quests** |
 | Topo central | **Barra do chefe** (nome, nível e vida) quando você está lutando com um chefe; avisos curtos ("toasts") logo abaixo; **aviso vermelho** "Região perigosa: … (Nv X–Y)" ao entrar numa região muito acima do seu level (v7); faixa **"Nível N"** ao subir de nível (some sozinha, não pausa) |
 | Sobre os inimigos | **Placa** com nome, nível e vida (v9: placas que se cobririam se **empilham** para cima, no máx. 3 andares) |
