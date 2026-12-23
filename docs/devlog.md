@@ -1899,6 +1899,80 @@ Todas rodadas com `APPDATA` e `--save-path` isolados.
   ombreiras 17; `slot_defaults` da classe: `legs` → `plb_pants`, `boots` →
   `plb_boots`.
 
+## Rodada v12 — parte I (variedade de itens)
+
+Agente I, fase 2, em cima das partes R e V. Pedido: "muitos itens de
+todos os tipos… variações dos atuais só mudando cores".
+
+### O que entrou
+
+- **224 itens equipáveis novos** (`tools/build_items_v12.py`, uma linha
+  por item): 78 armas (faca 9, espada 10, katana 4, lança 9, machado 6,
+  espada longa 4, machado de batalha 5, martelo 7, varinha 6, cajado 8,
+  arco 10), 29 de mão oposta (escudo 10, escudo pesado 5, foco 14), 21
+  armaduras, 23 elmos, 15 calças, 15 botas, 15 luvas, 15 ombreiras, 13
+  cintos. Floresta 44, planícies 47, deserto 43, neve 46, cataclismo 44.
+  Comum 38, incomum 74, raro 82, épico 30. Tiers: 1 = 17, 2 = 47, 3 = 66,
+  4 = 50, 5 = 44.
+- Campo **`rarity`** em todos (`ItemDB.tier` agora lê `rarity`; o `tier`
+  antigo das katanas continua valendo) e **`biome`** (tooltip: "Botas ·
+  Raro · Neve").
+- Atributos pelas tabelas do gerador (slot/subtipo × tier × raridade),
+  com tetos abaixo do lendário mais fraco de cada tipo (corpo a corpo
+  ≤ 17, arco ≤ 14, cajado/varinha ≤ 16, armadura ≤ 14, elmo ≤ 5, escudo
+  ≤ 7). Bônus de build nos raros/épicos: crítico, velocidade, vida, mana,
+  regeneração, dano/poder mágico, custo de magia, resistência; efeitos
+  leves (elemental ≤ 12%, on_hit ≤ 20% de chance, roubo de vida ≤ 3%,
+  corrente de 1 salto). Focos novos dão magias que já existem
+  (`grants_spells`).
+- **Arte**: 177 variações por cor (`build_item_variants.py`: ícone +
+  `plb_<id>` + `_back`/`_off`), 47 ícones de forma nova de UM lote
+  PixelLab (64 candidatos, 10 gerações; saldo 850,3 → 840,3) com a camada
+  do boneco de uma base parecida recolorida (`icon_pixellab` no
+  `item_variants.json`: o gerador de variações não sobrescreve o ícone).
+- **Distribuição** automática: lojas do bioma (forja, geral, magia;
+  vilarejo com os comuns de tier 1–2) só com comuns e incomuns (raro e
+  épico só em baú/loot); baús das
+  masmorras do bioma (todos os épicos + raros até 5 itens novos por baú);
+  loot do tier com `"biome"`. `WorldRegions.roll_tier_loot(..., biome_id)`
+  filtra pelo `loot_biome` da região (o `enemy.gd` passa); sem bioma a
+  tabela é exatamente a antiga. Peso somado dos itens novos ≤ 3 por
+  bioma e tier (os antigos somam ~10), para não inflar o loot.
+- `tools/check_v12_items.gd` (nova).
+
+### Decisões
+
+- **Itens antigos sem `rarity`**: continuam no automático pelo valor (nada
+  muda para eles nem para o save). O catálogo pode usar `ItemDB.tier()`.
+- Cataclismo sem loja (não há cidade lá): só baús e loot.
+- Elmos de forma nova (turbante, capuz, diadema, chapéu de aba) usam no
+  boneco a camada do gorro/elmo/chapéu recolorida — o ícone é fiel, o
+  boneco é aproximado.
+
+### Checagens antigas ajustadas (regra mudou de propósito)
+
+- `check_weapons_v11.gd`: a dedução "arma sem tipo = arco ou cajado" vale
+  só para os itens antigos; os itens com `rarity` (não lendária) têm
+  `weapon_type` explícito e são conferidos no `check_v12_items.gd`.
+
+### Resultado das checagens
+
+Todas com `APPDATA` e `--save-path` isolados, 0 falhas / 0 alertas:
+check_v12_items (5103), abilities_v9_t1 (181), abilities_v9_t2 (121),
+appearance_v6 (171), cities_v7 (1079), controls_v8 (82), dungeons_v7
+(496), hud_v8 (142), journey_v5 (1737), legendaries_v7 (445), menu_v8
+(115), mobs_v7_n1/n2/v (295/223/498), overworld_v7 (227), paperdoll (tudo
+certo), pending_v9 (40), perf_v7 (55, `--fixed-fps 60`), regions_v7 (784),
+skills_v9 (258), tile_collisions (0 problemas), ui_v9 (100), v10 (64),
+v12_art (222), v12_slots (535), v7_integration (52), v9_integration (119),
+weapons_art_v11 (299), weapons_v11 (453), sim_balance_v7 e v9 (0 alertas).
+
+### Pendências
+
+- Lojas grandes (Forja do Ferreiro do Bastião com 44 itens, Arsenal do
+  Cais 37): a lista rola, mas um filtro por slot na loja ajudaria.
+- Sem consumíveis/materiais novos nesta parte (opcional no pedido).
+
 ## Próximos passos
 
 0. **Decisões do usuário** (ver `docs/resumo_manha.md`): chefes fáceis

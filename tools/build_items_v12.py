@@ -15,8 +15,8 @@ Uma tabela (ITEMS, abaixo) gera TUDO o que os itens novos precisam:
     boneco é a da base `layer` recolorida;
   - tools/item_variants.json (especificação de cada variação, para refazer
     só a arte com o gerador) e data/appearance.json (`pl`/`pl_off`);
-  - distribuição: data/shops.json (comum/incomum/raro do bioma nas lojas
-    do bioma; épico nunca), data/chests.json (baús das masmorras do bioma)
+  - distribuição: data/shops.json (comum/incomum do bioma nas lojas do
+    bioma; raro e épico só em baú/loot), data/chests.json (baús das masmorras do bioma)
     e data/loot_tiers.json (tier do item, com `"biome"` = só cai em região
     daquele bioma; ver WorldRegions.roll_tier_loot).
 
@@ -81,7 +81,7 @@ BIOME_SHOPS = {
 	# bioma -> {categoria: [lojas]}; categoria = forge (armas e metal),
 	# general (couro/pano), magic (foco, varinha, cajado, tecido mágico)
 	"forest": {"forge": ["blacksmith_shop"], "general": ["general_store"], "magic": ["mage_shop"], "village": ["vila_floresta"]},
-	"plains": {"forge": ["altarrubra_forja", "porto_armas"], "general": ["porto_armas"], "magic": ["altarrubra_botica", "porto_ervas"], "village": ["vila_planicies"]},
+	"plains": {"forge": ["altarrubra_forja"], "armory": ["porto_armas"], "general": ["porto_armas"], "magic": ["altarrubra_botica", "porto_ervas"], "village": ["vila_planicies"]},
 	"desert": {"forge": ["solmorto_forja"], "general": ["vila_deserto"], "magic": ["solmorto_alquimia"], "village": ["vila_deserto"]},
 	"snow": {"forge": ["fortefrio_forja"], "general": ["vila_neve"], "magic": ["fortefrio_runas"], "village": ["vila_neve"]},
 	"cataclysm": {},
@@ -95,6 +95,8 @@ BIOME_CHESTS = {
 	"cataclysm": ["dg_coracao_reward", "dg_abismo_reward", "cave_reward"],
 }
 RARITIES = ["common", "uncommon", "rare", "epic"]
+## Raro e épico só em baú/loot (lojas já são grandes; o raro fica especial).
+SHOP_RARITIES = ["common", "uncommon"]
 VALUE = [30, 160, 420, 850, 1500]
 VALUE_MULT = {"common": 0.8, "uncommon": 1.0, "rare": 1.35, "epic": 1.9}
 LOOT_WEIGHT = {"common": 0.35, "uncommon": 0.25, "rare": 0.15, "epic": 0.06}
@@ -941,12 +943,14 @@ def _category(it: dict) -> str:
 def shop_plan() -> dict[str, list]:
 	plan: dict[str, list] = {}
 	for it in ITEMS:
-		if it["rarity"] == "epic":
+		if it["rarity"] not in SHOP_RARITIES:
 			continue
 		shops = BIOME_SHOPS.get(it["biome"], {})
 		if not shops:
 			continue
 		cat = _category(it)
+		if cat == "forge" and "armory" in shops and not it["kind"].startswith("w:"):
+			cat = "armory"  # planícies: armas na Forja Rubra, armaduras/escudos no cais
 		targets = list(shops.get(cat, []))
 		if it["tier"] <= 2 and it["rarity"] == "common":
 			targets += shops.get("village", [])

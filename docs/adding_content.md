@@ -261,12 +261,15 @@ números. O que vem do `items.json`:
   para quem serve, com o que comparar). Aparece em itálico no fim.
 - `lore` (opcional): frase de sabor, aparece entre aspas depois da
   descrição.
-- `tier` (opcional): `common`, `uncommon`, `rare`, `epic` ou `quest`. Muda
-  a **cor do nome** (marrom-escuro, verde, azul, roxo, dourado) e o texto
-  "· Raro". **Sem o campo**, a raridade sai do `value`: ≤ 50 comum, ≤ 200
-  incomum, ≤ 500 raro, acima disso épico; `"type": "quest"` = missão. Hoje
-  nenhum item usa `tier` — todos estão no automático. Use o campo só para
-  forçar (ex.: item barato mas especial).
+- `rarity` (v12): `common`, `uncommon`, `rare`, `epic` ou `legendary`. Muda
+  a **cor do nome** (marrom-escuro, verde, azul, roxo, laranja) e o texto
+  "· Raro". Os 224 itens de variedade da v12 usam esse campo. O campo
+  antigo `tier` (mesmos valores + `quest`) continua valendo (as katanas da
+  v11 usam). **Sem nenhum dos dois**, a raridade sai do `value`: ≤ 50
+  comum, ≤ 200 incomum, ≤ 500 raro, acima disso épico; `"type": "quest"` =
+  missão.
+- `biome` (opcional, v12): `forest`, `plains`, `desert`, `snow` ou
+  `cataclysm`. O tooltip mostra "Botas · Raro · Neve".
 - **Lendário** (v7) **não** usa `tier`: é `"rarity": "legendary"` (ver
   [Item lendário](#item-lendário-efeitos--arte-por-código)), que sempre
   ganha a raridade "Lendário" (laranja `#c25400`).
@@ -277,6 +280,51 @@ números. O que vem do `items.json`:
   `equip`: compara com o item equipado **no mesmo slot**.
 
 Teste: F5 → `I` (ou uma loja) → passe o mouse/foco no item.
+
+## Variedade de itens por bioma (v12)
+
+Os itens de variedade (armas de todos os tipos, mão oposta, armadura, elmo
+e os 5 slots da v12) saem de UMA tabela em `tools/build_items_v12.py`.
+Cada linha:
+
+```python
+I("glacial_greaves", "Grevas Glaciais", "legs:heavy", "snow", 4, "uncommon",
+  V("plate_greaves", "GLACIAL", "GLACIAL"),
+  "Grevas de placas azul-gelo, com o metal mais claro nas juntas.",
+  fx=[P(max_hp=10)])
+```
+
+- `kind` = slot:subtipo — `w:<weapon_type>`, `sh:shield|heavy_shield|focus`,
+  `armor:heavy|medium|robe`, `helmet:heavy|light|hat`,
+  `legs:heavy|light|cloth`, `boots:heavy|light`, `gloves:heavy|light|silk`,
+  `shoulders:heavy|light|mantle`, `belt`.
+- tier 1–5 (= tier do loot da região) e raridade dão os atributos
+  (tabelas `stats()`/`WATK`, com tetos abaixo dos lendários). `fx` soma
+  efeitos: `P(**mods)` passivo, `EL(elemento, pct)`, `BURN`, `SLOW`,
+  `LEECH`, `CHAIN` (elemental/on_hit só em raro/épico, leves).
+- Focos: `skill=` e `grants=[magias]` (magias que existem, não básicas).
+- Arte: `V(base, rampa, rampa_do_metal)` = variação por cor da base
+  (ícone + camada do boneco); `N("cNN", base_da_camada, ...)` = ícone de
+  forma nova do lote PixelLab de 2026-12-23 + camada de uma base parecida.
+  As rampas ficam em `R` (uma por material/bioma).
+- Distribuição automática: lojas do bioma (forja / geral / magia; comum de
+  tier 1–2 também no vilarejo; só comum e incomum — **raro e épico só em
+  baú/loot**), baús das
+  masmorras do bioma (épicos e alguns raros) e loot do tier com `"biome"`
+  (só cai em região daquele bioma; peso somado ≤ 3 por bioma e tier).
+
+Rodar:
+
+```
+python tools/build_items_v12.py --cands <pasta com cNN.png>   # tudo
+python tools/build_items_v12.py --no-art                       # só dados
+```
+
+Depois `godot --headless --path . --import` (2×) e
+`tools/check_v12_items.gd` (faixas, origem, arte, resumo por slot/bioma).
+A especificação da arte também vai para `tools/item_variants.json`, então
+`python tools/build_item_variants.py <id>` refaz só a camada/ícone de um
+item.
 
 ## Item lendário (efeitos + arte por código)
 

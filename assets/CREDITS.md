@@ -68,6 +68,21 @@ O visual do jogo vem de:
   - Variações por cor da fase 2: `tools/build_item_variants.py` (CC0),
     sem gerar nada — derivam da arte acima.
   Mesmos termos de serviço do PixelLab.
+- **Variedade de itens (v12, parte I, 224 itens, 10 gerações)**, em
+  2026-12-23:
+  - 177 itens = **variações por cor** (CC0, por código:
+    `tools/build_items_v12.py` → `tools/build_item_variants.py`, mapa de
+    gradiente por luminância) dos ícones e camadas do boneco que já
+    existem, todos arte PixelLab ou por código desta lista. Arquivos
+    `sprites/items/<id>.png` e `chars/plb_<id>*.png/.json`.
+  - 47 ícones de **forma nova** (`sprites/items/<id>.png` dos itens com
+    `icon_pixellab` em `tools/item_variants.json`) = arte própria gerada
+    com **PixelLab**: UM lote de `create_1_direction_object` (64
+    candidatos 32x32, 10 gerações, objeto
+    `4799bc80-c277-4c66-8957-ecbb1312031e`), com 4 ícones do jogo como
+    referência de estilo; alfa parcial zerado por código. A camada do
+    boneco desses itens é a de uma base parecida recolorida (CC0).
+    Mesmos termos de serviço do PixelLab.
 - **NPCs, mobs e chefes (v5)**: arte própria gerada com **PixelLab** na
   mesma conta, em 2026-12-22 — `chars/pl_npc_*.png` (6 NPCs) e
   `chars/pl_mob_*.png` (14 mobs/chefes), montadas por
