@@ -97,6 +97,7 @@ const COLOR_MUTED := "#6e5638"
 const COLOR_EFFECT := "#1f4f9a"
 const TYPE_NAMES := {
 	"weapon": "Arma", "armor": "Armadura", "helmet": "Elmo", "shield": "Escudo",
+	"legs": "Calças", "boots": "Botas", "gloves": "Luvas", "shoulders": "Ombreiras", "belt": "Cinto",
 	"focus": "Foco mágico", "potion": "Poção", "misc": "Material", "quest": "Item de missão", "currency": "Moeda",
 }
 ## Raridade (tier) → [nome, cor]. Sem campo `tier` no items.json, o tier
@@ -354,7 +355,33 @@ func compare_bbcode(item_id: String, equipment) -> String:
 			lines.append("[color=%s]▼ -%d %s[/color]" % [COLOR_BAD, -d, row["label"]])
 		else:
 			lines.append("[color=%s]= %s (igual)[/color]" % [COLOR_MUTED, row["label"]])
+	# v12: passivos (velocidade das botas, crítico das luvas, vida do cinto...).
+	for row: Dictionary in compare_passives(item_id, current_id):
+		var d := float(row["delta"])
+		var txt := _pct(absf(d)) if bool(row["pct"]) else _num(absf(d))
+		if d > 0.0:
+			lines.append("[color=%s]▲ +%s %s[/color]" % [COLOR_GOOD, txt, row["label"]])
+		else:
+			lines.append("[color=%s]▼ -%s %s[/color]" % [COLOR_BAD, txt, row["label"]])
 	return "\n".join(lines)
+
+## v12: diferença dos modificadores passivos (`effects` do tipo passive) entre
+## o item e o equipado no slot: [{key, label, delta, pct}], só os que mudam.
+func compare_passives(item_id: String, current_id: String) -> Array:
+	var out: Array = []
+	var nv := ItemEffects.passive_mods_of(get_effects(item_id))
+	var cv := ItemEffects.passive_mods_of(get_effects(current_id)) if not current_id.is_empty() else {}
+	var keys: Array = nv.keys()
+	for k in cv.keys():
+		if not keys.has(k):
+			keys.append(k)
+	for k in keys:
+		var d := float(nv.get(k, 0.0)) - float(cv.get(k, 0.0))
+		if absf(d) < 0.0001:
+			continue
+		var label := String(ItemEffects.MOD_NAMES.get(k, String(k) + " +%s")).replace(" +%s", "").replace(" -%s", "")
+		out.append({"key": k, "label": label, "delta": d, "pct": String(k).ends_with("_pct") or k == "crit_chance"})
+	return out
 
 func _esc(text: String) -> String:
 	return text.replace("[", "[lb]")

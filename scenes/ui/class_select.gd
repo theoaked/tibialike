@@ -507,7 +507,9 @@ func _refresh_preview() -> void:
 	_preview.set_appearance(_app)
 	var arch := current_archetype()
 	_preview.set_class(arch if not arch.is_empty() else "knight")
-	var gear: Dictionary = {"weapon": "", "armor": "", "helmet": "", "shield": ""}
+	var gear: Dictionary = {}
+	for slot in Equipment.SLOTS:
+		gear[slot] = ""
 	var has_points := points_left() < Stats.CREATION_POINTS
 	if _show_gear and has_points:
 		var eq: Dictionary = PlayerClassDB.starting_kit(_skills)["equipment"]

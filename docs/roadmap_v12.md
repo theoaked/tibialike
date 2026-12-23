@@ -140,4 +140,13 @@ Meta: **muitos itens novos**, em todos os slots e tipos de arma.
 
 ## Status
 
-(preenchido na integração)
+- **Agente R (regras e UI)** — feito na branch dele (ver `docs/devlog.md`,
+  "Rodada v12 — parte R"): `requires_weapon` em 8 magias de flecha,
+  5 slots novos, os 15 itens base com lojas/baús/loot, boneco com 9 slots,
+  comparação com passivos e `tools/check_v12_slots.gd`. Para o boneco
+  desenhar os itens novos o V precisa: `pl` de cada item no
+  `appearance.json`, `slot_defaults` `legs: ["plb_pants"]` e
+  `boots: ["plb_boots"]` (pode tirar os dois das `layers` da classe) e z
+  das sheets novas: calças 10, botas 11, cinto 15, luvas 16, ombreiras 17.
+
+(resto preenchido na integração)

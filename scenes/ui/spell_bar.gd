@@ -8,6 +8,9 @@ extends HBoxContainer
 ## AttackPicker (escolher outro ataque). No gamepad o seletor abre pelo
 ## botão "Ataque padrão" da árvore de talentos.
 
+## v12: magia com `requires_weapon` sem a arma (arco) aparece como slot
+## vazio — o id continua no loadout e ela volta ao reequipar o arco.
+
 ## v10: slots compactos (só ícone + tecla; nome/custo no tooltip).
 const SLOT_SIZE := Vector2(40, 40)
 const ICON_SIZE := Vector2(32, 32)
@@ -68,12 +71,20 @@ func _build_slots() -> void:
 	_build_primary_slot()
 	for i in _caster.loadout.size():
 		var spell_id: String = _caster.loadout[i]
+		var hidden_id := ""
+		if not spell_id.is_empty() and not _caster.is_spell_available(spell_id):
+			hidden_id = spell_id
+			spell_id = ""
 		var action := "cast_%d" % (i + 1)
 		var pad := InputHints.pad(action)
 		var built := _make_slot(spell_id, InputHints.key(action), (" · " + pad) if not pad.is_empty() else "")
 		var panel: PanelContainer = built[0]
 		if spell_id.is_empty():
 			panel.modulate = Color(0.4, 0.4, 0.4)
+		if not hidden_id.is_empty():
+			panel.set_meta("hidden_spell", hidden_id)
+			panel.tooltip_text += "\n(magia guardada: %s; %s)" % [String(SpellDB.get_spell(hidden_id).get("name", hidden_id)),
+				_caster.weapon_block_reason(hidden_id).to_lower()]
 		add_child(panel)
 		_slot_panels.append(panel)
 		_cd_bars.append(built[1])

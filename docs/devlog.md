@@ -1805,6 +1805,100 @@ mais lento. Contrato em `docs/roadmap_v11.md`.
   facas) é do Agente A: até o merge dele, `check_paperdoll` e o trecho de
   ícones do `check_journey_v5` acusam os itens novos.
 
+## Rodada v12 — parte R (regras e UI) — 2026-12-23
+
+Agente R da v12 (contrato em `docs/roadmap_v12.md`). Arte dos slots novos
+é do Agente V, em paralelo.
+
+### O que entrou
+
+- **Magias de arco**: campo `requires_weapon` (lista de tipos de
+  `data/weapon_types.json`) nas magias. Com `["bow"]`: Flecha Simples
+  (`arrow_basic`), Disparo (`arrow_shot`), Flecha Sagrada (`holy_arrow`),
+  Tiro Triplo (`triple_shot`), Chuva de Flechas básica (`arrow_rain`),
+  Disparo Múltiplo (`archer_multishot`), Chuva de Flechas da árvore
+  (`archer_arrow_rain`) e Flechas Congelantes (`archer_frost_arrows`).
+  Regra toda no `SpellCaster` (`weapon_ok`, `is_spell_available`,
+  `weapon_block_reason`, `chosen_primary`): sem arco na mão principal a
+  magia some da barra (o id fica no `loadout`, então o slot é lembrado),
+  do seletor de ataque padrão e de "fora da barra"; `cast` avisa e
+  recusa; `_cast_spell` recusa por qualquer caminho. O ataque padrão de
+  arco cai no Golpe sem apagar a escolha, que volta com o arco e vai no
+  save (`serialize` grava `chosen_primary`).
+- `Equipment` avisa `EventBus.loadout_changed` quando o **tipo** da arma da
+  mão principal muda (e no load/clear) — barra, seletor e árvore redesenham.
+- **5 slots novos** (`legs`, `boots`, `gloves`, `shoulders`, `belt`) no fim
+  de `Equipment.SLOTS` (a ordem é a do save), com rótulos Calças, Botas,
+  Luvas, Ombros e Cinto. Defesa, poder mágico, passivos, focos, ataque,
+  LegendaryRegistry, F8 e o save já iteravam `SLOTS`; a skill é `defense`
+  (regra antiga de "não é arma/mão oposta"). `class_select` e o boneco
+  montam o equipamento a partir de `SLOTS`.
+- **15 itens base** (ids do roadmap) com defesa modesta e bônus por tipo
+  (botas = velocidade, luvas = crítico, cinto = vida/vigor, seda/manto =
+  poder mágico), nas lojas (Loja Geral e vilarejos = tier 1; ferreiros e
+  forjas = couro/ferro/placas; lojas de magia = seda e manto arcano), em
+  13 baús de masmorra e no loot de região (tier 1, 2, 3–5, pesos baixos).
+- **Boneco com 9 slots**: elmo no topo; esquerda ombros/arma/luvas/calças;
+  direita armadura/mão oposta/cinto/botas. Slot de 56 px (era 68), rótulo
+  14 px. Item sem ícone mostra o nome no slot.
+- **Comparação e resumo com passivos**: `ItemDB.compare_passives` — a
+  comparação mostra "▲ +6% Velocidade" e o resumo da linha da mochila
+  "Chance de crítico +1%".
+- `CharacterVisual`: `EQUIP_ORDER` com os 9 slots; item com `pl` próprio
+  tira a roupa padrão do slot (`slot_defaults`) mesmo que ela esteja nas
+  `layers` base da classe — funciona antes e depois do V mover
+  `plb_pants`/`plb_boots` para `slot_defaults.legs/boots`.
+- `tools/check_v12_slots.gd` (arco, slots, itens, save novo/antigo, UI).
+
+### Decisões e porquês
+
+- **Lembrar o slot = não tirar da barra**: a magia de arco continua no
+  `loadout`; só a UI e o lançamento a tratam como ausente. Assim não há
+  estado extra no save e trocar de arma várias vezes não embaralha a
+  barra. Pôr outra magia por cima desse slot (árvore) substitui de vez.
+- **Flechas Congelantes** também exigem arco (encanta as flechas; sem arco
+  seria um buff inútil). Armadilha de Laço e Cambalhota, não.
+- Bônus das roupas vão em `effects` passivos (não em `equip`): já entram
+  no Stats, no tooltip (◆) e não somam duas vezes com o
+  `move_speed_pct` de peso do `WeaponTypes.item_mods`.
+- `SAVE_VERSION` não mudou: o formato é o mesmo (dicionário de slots); o
+  save antigo só não tem as chaves novas.
+
+### Checagens antigas ajustadas (regra mudou de propósito)
+
+- `check_abilities_v9_t1.gd`: o helper `_cast` põe um arco no slot só
+  durante o lançamento das magias com `requires_weapon` (Disparo Múltiplo,
+  Chuva de Flechas, Flechas Congelantes).
+- `check_controls_v8.gd`: a Flecha Simples no mago agora é recusada sem
+  arco; a checagem confere isso e equipa um arco antes de escolher.
+
+### Resultado das checagens
+
+Todas rodadas com `APPDATA` e `--save-path` isolados.
+
+- `check_v12_slots.gd` (nova): 535 ok, 0 falhas.
+- Com 0 falhas / 0 alertas: abilities_v9_t1 (181), abilities_v9_t2 (121),
+  appearance_v6 (171), cities_v7 (966), controls_v8 (82), dungeons_v7 (496),
+  hud_v8 (142), legendaries_v7 (445), menu_v8 (115), mobs_v7_n1/n2/v
+  (295/223/498), overworld_v7 (227), pending_v9 (40), perf_v7 (55, com
+  `--fixed-fps 60`), regions_v7 (784), skills_v9 (258), tile_collisions
+  (0 problemas em 14 mapas), ui_v9 (100), v10 (64), v7_integration (52),
+  v9_integration (119), weapons_art_v11 (299), weapons_v11 (453),
+  sim_balance_v7 e sim_balance_v9 (0 alertas).
+- **Esperando a arte do V**: `check_paperdoll` (15 falhas: "<id> sem
+  pl") e `check_journey_v5` (1498 ok, 15 falhas: "ícone do item <id>"),
+  só os 15 itens base, como na v11.
+
+### Pendências
+
+- Arte dos 15 itens (camada `pl`, ícone) é do Agente V. Até o merge dele,
+  `check_paperdoll` acusa "sem pl" só nesses 15 itens e o slot do boneco
+  mostra o nome do item no lugar do ícone.
+- Ordem z esperada para as camadas novas (manifestos em
+  `assets/chars/*.json`): calças 10, botas 11, cinto 15, luvas 16,
+  ombreiras 17; `slot_defaults` da classe: `legs` → `plb_pants`, `boots` →
+  `plb_boots`.
+
 ## Próximos passos
 
 0. **Decisões do usuário** (ver `docs/resumo_manha.md`): chefes fáceis

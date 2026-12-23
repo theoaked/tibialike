@@ -35,12 +35,24 @@ class_name SpellCaster
 ## track, true, skill)`. Curas (`self_heal`) multiplicam por
 ## `Stats.skill_mult(skill)`. Qualquer ataque básico/magia pode ser usado
 ## por qualquer personagem (o campo `classes` das magias é ignorado).
+##
+## v12 — ARMA EXIGIDA (`requires_weapon` no spells.json, lista de tipos de
+## data/weapon_types.json, ex. `["bow"]` nas magias de flecha): sem uma arma
+## desses tipos na mão principal a magia fica INDISPONÍVEL — some da barra
+## (o id continua no `loadout`, então o slot é lembrado e ela volta sozinha
+## ao reequipar um arco), do seletor de ataque padrão (`primary_options`) e
+## de "fora da barra" na árvore; `cast`/`cast_primary` recusam. O ataque
+## padrão que exige arco cai no Golpe (`FALLBACK_PRIMARY`) sem apagar a
+## escolha: com o arco de volta, ele volta a ser o ataque padrão (e vai
+## assim no save). Dono sem `Equipment` irmão não tem trava.
 
 const PROJECTILE_SCENE := preload("res://scenes/combat/projectile.tscn")
 ## Quantidade de slots da barra (teclas 1..MAX_SLOTS no Input Map).
 const MAX_SLOTS := 5
 ## Distância padrão do alvo de magias `at_aim` quando a mira não é o mouse.
 const DEFAULT_AIM_DISTANCE := 150.0
+## v12: ataque padrão quando o escolhido exige uma arma que não está na mão.
+const FALLBACK_PRIMARY := "melee_strike"
 
 @export var loadout: Array[String] = ["magic_bolt", "arrow_shot", "heal_self", "", ""]
 
@@ -56,6 +68,44 @@ var _toggle_scripts: Dictionary = {}
 
 func _ready() -> void:
 	set_loadout(loadout)
+
+# --- Arma exigida (v12) -----------------------------------------------------------
+
+## Tipos de arma exigidos pela magia (`requires_weapon`; vazio = nenhum).
+static func required_weapons(spell_id: String) -> Array[String]:
+	var out: Array[String] = []
+	var req: Variant = SpellDB.get_spell(spell_id).get("requires_weapon", []) if SpellDB.has_spell(spell_id) else []
+	if req is String:
+		req = [req]
+	if req is Array:
+		for t in req:
+			out.append(String(t))
+	return out
+
+## A arma da mão principal satisfaz o `requires_weapon` da magia? Sem
+## Equipment irmão (ou sem exigência), sempre true.
+func weapon_ok(spell_id: String) -> bool:
+	var req := required_weapons(spell_id)
+	if req.is_empty():
+		return true
+	var equipment := get_parent().get_node_or_null("Equipment") as Equipment if get_parent() else null
+	if equipment == null:
+		return true
+	return req.has(WeaponTypes.of_item(equipment.get_item("weapon")))
+
+## Magia utilizável agora (existe e a arma exigida está na mão). A barra, o
+## seletor e a árvore usam isto para esconder o que não dá para lançar.
+func is_spell_available(spell_id: String) -> bool:
+	return not spell_id.is_empty() and SpellDB.has_spell(spell_id) and weapon_ok(spell_id)
+
+## "" se pode lançar; senão o motivo ("Precisa de um arco equipado.").
+func weapon_block_reason(spell_id: String) -> String:
+	if weapon_ok(spell_id):
+		return ""
+	var names: Array[String] = []
+	for t in required_weapons(spell_id):
+		names.append(String(WeaponTypes.get_type(t).get("name", t)).to_lower())
+	return "Precisa de %s equipado." % (("um " + " ou ".join(names)) if not names.is_empty() else "outra arma")
 
 # --- Ataque padrão (v8) ---------------------------------------------------------
 
@@ -75,7 +125,16 @@ func class_default_primary(_class_id: String = "") -> String:
 ## O que pode ir no ataque padrão: todos os ataques básicos (v9: sem trava
 ## de classe) + magias que o player conhece (base + perks ativos). Ordem:
 ## básicos primeiro.
+## v12: sem as que exigem uma arma que não está na mão (ver `weapon_ok`).
 func primary_options() -> Array[String]:
+	var out: Array[String] = []
+	for sid in _primary_candidates():
+		if weapon_ok(sid):
+			out.append(sid)
+	return out
+
+## Opções sem o filtro da arma (o que o jogador PODE ter escolhido).
+func _primary_candidates() -> Array[String]:
 	var out: Array[String] = []
 	for id in SpellDB.all_ids():
 		var sid := String(id)
@@ -91,12 +150,22 @@ func primary_options() -> Array[String]:
 ## árvore tirou a magia, troca de classe no debug), volta pro da classe.
 ## v9: o padrão NÃO é gravado em `primary` (as skills podem ainda não ter
 ## sido carregadas no meio do load); vazio = calcula na hora.
+## v12: escolhido (ou padrão) que exige arma ausente → Golpe, sem apagar a
+## escolha (volta com a arma).
 func get_primary() -> String:
-	if not primary.is_empty() and (not SpellDB.has_spell(primary) or not primary_options().has(primary)):
+	if not primary.is_empty() and (not SpellDB.has_spell(primary) or not _primary_candidates().has(primary)):
 		primary = ""
-	if primary.is_empty():
-		return class_default_primary(GameState.player_class)
-	return primary
+	var id := primary if not primary.is_empty() else class_default_primary(GameState.player_class)
+	if not weapon_ok(id):
+		return FALLBACK_PRIMARY if SpellDB.has_spell(FALLBACK_PRIMARY) else id
+	return id
+
+## v12: ataque padrão escolhido pelo jogador, mesmo que a arma exigida não
+## esteja na mão agora ("" = padrão da classe). É o que vai no save.
+func chosen_primary() -> String:
+	if not primary.is_empty() and SpellDB.has_spell(primary) and _primary_candidates().has(primary):
+		return primary
+	return get_primary()
 
 ## Troca o ataque padrão. Retorna false se `spell_id` não está entre as
 ## opções. Emite loadout_changed (a barra redesenha o slot do ataque).
@@ -240,6 +309,10 @@ func cast(slot: int) -> bool:
 	var spell_id := loadout[slot]
 	if spell_id.is_empty():
 		return false
+	# v12: magia de arco sem arco: o slot parece vazio na barra; avisa.
+	if not weapon_ok(spell_id):
+		EventBus.toast_requested.emit(weapon_block_reason(spell_id))
+		return false
 	if _try_toggle_off(spell_id):
 		return true
 	if _cooldowns[slot] > 0.0:
@@ -256,6 +329,8 @@ func cast(slot: int) -> bool:
 func _cast_spell(spell_id: String) -> float:
 	var spell := SpellDB.get_spell(spell_id)
 	if spell.is_empty() or String(spell.get("type", "")) == "melee":
+		return -1.0
+	if not weapon_ok(spell_id):
 		return -1.0
 	var owner_node := get_parent()
 	var stats: Stats = owner_node.get_node_or_null("Stats") as Stats
@@ -510,8 +585,10 @@ func _magic_power() -> int:
 	var equipment := get_parent().get_node_or_null("Equipment") as Equipment
 	return equipment.get_magic_power() if equipment else 0
 
+## v12: `primary` = o escolhido (`chosen_primary`), mesmo sem o arco na mão
+## agora — o loadout já guarda as magias de arco nos slots delas.
 func serialize() -> Dictionary:
-	return {"loadout": loadout.duplicate(), "primary": get_primary()}
+	return {"loadout": loadout.duplicate(), "primary": chosen_primary()}
 
 ## Save antigo sem `primary` mantém o que estava (o padrão da classe, posto
 ## pelo apply_class antes do load).

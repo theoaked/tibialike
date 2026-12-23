@@ -13,6 +13,7 @@
 	"arrow_basic": {
 		"name": "Flecha Simples",
 		"type": "projectile",
+		"requires_weapon": ["bow"],
 		"basic": true,
 		"resource": "stamina",
 		"cost": 4,
@@ -60,6 +61,7 @@
 	"arrow_shot": {
 		"name": "Disparo",
 		"type": "projectile",
+		"requires_weapon": ["bow"],
 		"resource": "stamina",
 		"cost": 12,
 		"damage": 14,
@@ -128,6 +130,7 @@
 	"holy_arrow": {
 		"name": "Flecha Sagrada",
 		"type": "projectile",
+		"requires_weapon": ["bow"],
 		"resource": "mana",
 		"cost": 20,
 		"damage": 24,
@@ -235,6 +238,7 @@
 	"triple_shot": {
 		"name": "Tiro Triplo",
 		"type": "projectile",
+		"requires_weapon": ["bow"],
 		"resource": "stamina",
 		"cost": 20,
 		"damage": 12,
@@ -252,6 +256,7 @@
 	"arrow_rain": {
 		"name": "Chuva de Flechas",
 		"type": "area",
+		"requires_weapon": ["bow"],
 		"at_aim": true,
 		"range": 300,
 		"resource": "stamina",

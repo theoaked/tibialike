@@ -7,9 +7,9 @@ extends CanvasLayer
 ##    (botão / Y do gamepad: tipo → nome → raridade → valor) e filtrar
 ##    (Tudo, Equipáveis, Consumíveis, Materiais, Missão).
 ##  - **Equipamento**: o boneco do player (CharacterVisual com a aparência e
-##    o equipamento atuais) com os slots em volta — elmo em cima, arma à
-##    esquerda, mão oposta (escudo, foco ou faca) à direita, armadura
-##    embaixo — e o bônus total.
+##    o equipamento atuais) com os 9 slots em volta (v12) — elmo no topo;
+##    coluna da esquerda: ombros, arma, luvas, calças; da direita: armadura,
+##    mão oposta (escudo, foco ou faca), cinto, botas — e o bônus total.
 ##  - **Detalhes** (ItemDetails: descrição + comparação com o equipado) e os
 ##    botões de ação do item selecionado: Usar/Equipar/Desequipar e Soltar.
 ##
@@ -35,21 +35,31 @@ extends CanvasLayer
 const TAB_ID := "inventory"
 const ROW_HEIGHT := 50
 const ICON_SIZE := Vector2(32, 32)
-const EQUIP_SLOT_SIZE := Vector2(68, 68)
+## v12: 9 slots em volta do boneco — slots menores (eram 68) para caber.
+const EQUIP_SLOT_SIZE := Vector2(56, 56)
 const DOLL_SIZE := Vector2(340, 360)
 ## Boneco em 4x (só na UI).
 const DOLL_SCALE := 4.0
-## Posição de cada slot em volta do boneco (canto superior esquerdo).
+## Posição de cada slot em volta do boneco (canto superior esquerdo; o
+## rótulo fica logo acima). Quadro útil: 320×344. Elmo no topo, no meio;
+## colunas dos lados com 4 linhas (y = 18, 102, 186, 270).
 const DOLL_SLOTS := {
-	"helmet": Vector2(126, 30),
-	"weapon": Vector2(24, 144),
-	"shield": Vector2(228, 144),
-	"armor": Vector2(126, 274),
+	"helmet": Vector2(132, 18),
+	"shoulders": Vector2(8, 18),
+	"armor": Vector2(256, 18),
+	"weapon": Vector2(8, 102),
+	"shield": Vector2(256, 102),
+	"gloves": Vector2(8, 186),
+	"belt": Vector2(256, 186),
+	"legs": Vector2(8, 270),
+	"boots": Vector2(256, 270),
 }
+## Largura do rótulo do slot (centrado no slot).
+const DOLL_CAPTION_W := 84.0
 ## Altura (no quadro do boneco) onde fica o meio da arte do personagem.
-const DOLL_FIGURE_Y := 166.0
+const DOLL_FIGURE_Y := 196.0
 ## Ordem dos tipos na ordenação "Tipo".
-const TYPE_ORDER := ["weapon", "armor", "helmet", "shield", "elemental", "passive", "potion", "misc", "quest"]
+const TYPE_ORDER := ["weapon", "armor", "helmet", "shield", "shoulders", "gloves", "belt", "legs", "boots", "elemental", "passive", "potion", "misc", "quest"]
 const RARITY_ORDER := ["legendary", "epic", "rare", "uncommon", "common", "quest"]
 const SORT_MODES := ["type", "name", "rarity", "value"]
 const SORT_NAMES := {"type": "Tipo", "name": "Nome", "rarity": "Raridade", "value": "Valor"}
@@ -392,11 +402,15 @@ func _build_doll(doll: Control) -> void:
 	for slot: String in DOLL_SLOTS:
 		var pos: Vector2 = DOLL_SLOTS[slot]
 		var cap := Label.new()
+		cap.name = "Cap_" + slot
 		cap.theme_type_variation = &"MutedLabel"
 		cap.text = String(Equipment.SLOT_NAMES.get(slot, slot))
 		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cap.position = pos + Vector2(-20, -24)
-		cap.size = Vector2(EQUIP_SLOT_SIZE.x + 40, 22)
+		cap.add_theme_font_size_override("font_size", 14)
+		var cap_x := clampf(pos.x + (EQUIP_SLOT_SIZE.x - DOLL_CAPTION_W) * 0.5, 0.0, DOLL_SIZE.x - 20.0 - DOLL_CAPTION_W)
+		cap.position = Vector2(cap_x, pos.y - 18)
+		cap.size = Vector2(DOLL_CAPTION_W, 18)
+		cap.clip_text = true
 		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		doll.add_child(cap)
 		var b := ItemButton.new()
@@ -406,7 +420,10 @@ func _build_doll(doll: Control) -> void:
 		b.custom_minimum_size = EQUIP_SLOT_SIZE
 		b.expand_icon = true
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_constant_override("icon_max_width", 48)
+		b.add_theme_constant_override("icon_max_width", 42)
+		b.add_theme_font_size_override("font_size", 10)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.clip_text = true
 		UIFocus.set_key(b, "eq:" + slot)
 		b.item_hovered.connect(_on_item_hovered)
 		b.mouse_exited.connect(_sync_details)
@@ -640,6 +657,12 @@ static func item_summary(item_id: String) -> Dictionary:
 		for k: String in st:
 			if int(st[k]) != 0:
 				parts.append("%s %d" % [k, int(st[k])])
+		# v12: bônus passivos curtos (velocidade das botas, crítico das luvas...).
+		if not ItemDB.is_legendary(item_id):
+			for row: Dictionary in ItemDB.compare_passives(item_id, ""):
+				var d := float(row["delta"])
+				parts.append("%s %s%s" % [row["label"], "+" if d > 0.0 else "-",
+					ItemDB._pct(absf(d)) if bool(row["pct"]) else ItemDB._num(absf(d))])
 		if ItemDB.is_legendary(item_id):
 			parts.append("Lendário")
 		return {"text": " · ".join(parts), "bad": false}
@@ -661,7 +684,10 @@ func _refresh_equipment() -> void:
 		var item_id := equipment.get_item(slot)
 		btn.item_id = item_id
 		btn.icon = SpriteLookup.for_item(item_id) if not item_id.is_empty() else null
-		btn.text = "" if not item_id.is_empty() else "—"
+		btn.text = "—" if item_id.is_empty() else ""
+		# v12: item sem ícone (arte ainda não feita) mostra o nome no slot.
+		if not item_id.is_empty() and btn.icon == null:
+			btn.text = String(ItemDB.get_item(item_id).get("name", item_id))
 		btn.modulate = SLOT_SELECTED if _is_selected_equip(slot) else Color.WHITE
 	_equip_stats_label.text = "Ataque %d · Distância %d\nDefesa %d · Poder mágico %d" % [
 		equipment.get_attack("melee"),

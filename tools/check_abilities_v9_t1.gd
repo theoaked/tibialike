@@ -281,7 +281,16 @@ func _cast(spell_id: String, lock: Node2D = null) -> bool:
 	c.set_loadout([spell_id, "", "", "", ""] as Array[String])
 	if lock:
 		p.call("_set_lock_target", lock)
+	# v12: magia de flecha (`requires_weapon`) só sai com arco na mão — põe
+	# um arco direto no slot só para o lançamento (sem mexer na mochila).
+	var eq: Node = p.get_node("Equipment")
+	var prev_weapon := String(eq.get_item("weapon"))
+	var need_bow: bool = not c.weapon_ok(spell_id)
+	if need_bow:
+		eq.slots["weapon"] = "short_bow"
 	var ok: bool = c.cast(0)
+	if need_bow:
+		eq.slots["weapon"] = prev_weapon
 	_tested[spell_id] = true
 	_check(ok, "%s dispara pelo SpellCaster" % spell_id)
 	return ok
