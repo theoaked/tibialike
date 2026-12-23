@@ -30,6 +30,10 @@ Sumário:
 [Magia](#magia-nova) ·
 [Ataque padrão (v8)](#ataque-padrão-novo-v8) ·
 [Efeito visual](#efeito-visual-novo-vfx) ·
+[Habilidade "ability" (v9)](#habilidade-nova-com-script-type-ability) ·
+[Ramo novo (v9)](#ramo-novo-na-árvore) ·
+[Arquétipo novo (v9)](#arquétipo-novo) ·
+[Fórmulas das skills (v9)](#ajustar-as-fórmulas-das-skills) ·
 [Talento (perk)](#talento-perk) ·
 [Mob](#mob-novo) ·
 [Chefe](#chefe-boss) ·
@@ -49,7 +53,7 @@ Sumário:
 [NPC com loja](#npc-com-loja) ·
 [Quests](#quests) ·
 [Condições de diálogo](#condições-e-ações-de-diálogo) ·
-[Classe](#ajustar-ou-criar-classe) ·
+[Base e kits (v9)](#ajustar-a-base-do-personagem-e-os-kits-v9) ·
 [Sprite estático](#adicionar-um-sprite-estático) ·
 [Mundo grande: gerador](#mundo-grande-overworld-v7-parte-2) ·
 [Assentamento novo](#novo-assentamento-cidade-vilarejo-porto) ·
@@ -58,6 +62,9 @@ Sumário:
 [Bioma novo](#novo-bioma) ·
 [Cidade inicial](#mudar-a-cidade-inicial-bastião-do-carvalho) ·
 [Abrir entrada de dungeon](#abrir-uma-entrada-de-dungeon-parte-4) ·
+[Dungeon nova por bioma](#dungeon-nova-por-bioma-gerador-build_dungeons_v7gd-v7-parte-4) ·
+[NPC/loja/viagem](#npc-loja-e-rota-de-viagem-v7-parte-5) ·
+[Regerar overworld com transições](#regerar-o-overworld-com-as-transições-de-bioma) ·
 [Arte dos biomas](#trocar-a-arte-dos-biomas-build_biome_tilespy) ·
 [Mapa/dungeon novo](#novo-mapa-ou-dungeon) ·
 [Baú](#baú-de-recompensa) ·
@@ -529,9 +536,139 @@ copie um parecido (ex.: `arcane_impact`) e mude o nome e as cores:
 > `python tools/build_vfx_textures.py`, importe no Godot e registre em
 > `assets/CREDITS.md`.
 
+## Árvore livre (v9): ramos, habilidades e arquétipos
+
+Desde a v9 não há classe: os talentos ficam em **ramos** (um por
+arquétipo) em `data/perks/physical.json` e `data/perks/arcane.json`, e as
+habilidades em `data/spells/physical.json` e `data/spells/arcane.json`. O
+jogo lê **todos** os `.json` dessas pastas e soma as chaves — dá para
+criar um arquivo seu (ex.: `data/perks/meus.json`) sem mexer nos outros.
+`data/perks.json` está vazio (`{}`); a receita [Talento (perk)](#talento-perk)
+abaixo continua valendo para os campos de cada nó.
+
+### Habilidade nova com script (`"type": "ability"`)
+
+Use quando a mecânica não existe nos tipos prontos (`projectile`, `aoe`,
+`buff`, `self_heal`…). Exemplo: "Grito Gélido" que deixa lentos os mobs
+em volta.
+
+1. **Script** `scripts/abilities/frost_shout.gd` (GDScript com **tabs**):
+   ```gdscript
+   extends RefCounted
+   ## Grito Gélido: lentidão em volta do conjurador.
+   const U := preload("res://scripts/abilities/ability_util.gd")
+
+   static func cast(caster: Node, spell: Dictionary, stats: Stats, _dir: Vector2, _target: Vector2) -> void:
+       var origin := (caster as Node2D).global_position
+       var radius := float(spell.get("radius", 96.0))
+       var dur := float(spell.get("duration", 3.0)) + U.mod(stats, "frost_shout_duration")
+       for e in U.enemies_in_radius(caster.get_tree(), origin, radius):
+           U.hit(caster, stats, e, U.damage(caster, spell, stats))
+           U.slow(e, float(spell.get("slow", 0.5)), dur)
+       VFX.spawn("frost_nova", origin)
+       U.toast(spell, dur)
+   ```
+   (no arquivo real, a indentação é com tab). `U.power(stats, spell)` =
+   `skill_mult` da skill da magia; `U.mod(stats, "chave")` lê um
+   modificador de passivo (0 se não houver). Veja os prontos em
+   `scripts/abilities/` antes — quase sempre um deles já faz o que você
+   quer só com outros números no JSON (`strike.gd`, `volley.gd`,
+   `shout.gd`, `traps.gd`, `summon.gd`, `transmutation.gd`…).
+2. **Magia** em `data/spells/physical.json` (ou `arcane.json`):
+   ```json
+   "frost_shout": {
+       "name": "Grito Gélido",
+       "description": "Grito que causa 10 de dano e deixa os inimigos em 3 tiles 50% mais lentos por 3 s. Escala com Defesa.",
+       "type": "ability",
+       "script": "res://scripts/abilities/frost_shout.gd",
+       "skill": "defense",
+       "skill_track": "melee",
+       "resource": "stamina",
+       "cost": 25,
+       "cooldown": 12,
+       "damage": 10,
+       "radius": 96,
+       "duration": 3,
+       "slow": 0.5,
+       "vfx": {"cast": "ice_cast"}
+   }
+   ```
+   `skill` = skill que escala (String; Array = a mais alta; `"weapon"` = a
+   da arma). `keeps_stealth: true` se não deve quebrar a invisibilidade.
+   Ícone: `assets/sprites/spells/<id>.png` (32×32; gere por código como
+   `tools/build_icons_v9_t1.py`).
+3. **Nó ativo** no ramo (ver abaixo) com `"spell": "frost_shout"`.
+4. **Rótulo de efeito**: se um passivo usar uma **chave nova** (aqui
+   `frost_shout_duration`), acrescente em `scripts/globals/perk_system.gd`
+   → `EFFECT_LABELS` (`"frost_shout_duration": "s de Grito Gélido"`). Se
+   for fração sem `_pct` no nome, ponha também em `PERCENT_KEYS`; se for
+   liga/desliga, em `FLAG_LABELS`; se reduz algo, em `NEGATIVE_KEYS`.
+   **Sem rótulo, a árvore mostra o id cru.** `Stats.get_mod` já aceita
+   qualquer chave — não precisa mexer no `stats.gd`.
+5. **Teste**: modo de teste ligado, save alternativo, F5, F10 (pontos),
+   aba Talentos → busca "Grito" → compre → use na barra contra mobs. Rode
+   `check_abilities_v9_t1.gd` / `_t2.gd` e `check_v9_integration.gd` (o
+   último falha com qualquer erro de script).
+
+### Ramo novo na árvore
+
+1. Escolha um id (de preferência o de um arquétipo; ramo sem arquétipo
+   também funciona) e crie o bloco num `data/perks/*.json`:
+   ```json
+   "frost_warden": {
+       "branches": ["Guardião Gélido"],
+       "skill": "defense",
+       "nodes": {
+           "fw_cold_skin": {"name": "Pele Fria", "description": "+1 de defesa e +5 HP por rank.",
+               "type": "passive", "skill": "defense", "effects": {"defense": 1, "max_hp": 5},
+               "max_rank": 3, "cost": 1, "col": 0, "row": 0},
+           "fw_frost_shout": {"name": "Grito Gélido", "description": "…",
+               "type": "active", "spell": "frost_shout", "skill": "defense",
+               "max_rank": 1, "cost": 1, "col": 0, "row": 1,
+               "requires": ["fw_cold_skin"], "min_level": 3}
+       }
+   }
+   ```
+2. `branches[0]` = nome mostrado na lista; `skill` do ramo = ícone/cor e
+   filtro; `skill` de cada nó = "Escala com". `col`/`row` = posição no
+   grafo (ramos longos viram 2 colunas sozinhos). `requires` só vale
+   dentro do ramo.
+3. Teste como acima e rode `check_ui_v9.gd` (árvore, busca, filtro).
+
+### Arquétipo novo
+
+1. Em `data/archetypes.json`, acrescente:
+   ```json
+   "frost_warden": {"name": "Guardião Gélido",
+       "description": "Tanque que congela quem chega perto.",
+       "profile": {"defense": 5, "elemental": 3, "heavy": 2},
+       "chest_class": "knight"}
+   ```
+   `profile` = pesos por skill (só a proporção importa: cosseno);
+   `chest_class` = variante do baú (`knight`, `mage` ou `paladin`).
+2. Ele aparece sozinho na lista **Sugestão** da criação e no cálculo do
+   arquétipo (criação e aba Skills). Perfis parecidos demais com um
+   existente "roubam" jogadores dele — confira com algumas distribuições.
+3. Rode `check_skills_v9.gd` (arquétipo, criação).
+4. Kit inicial é por **skill**, não por arquétipo: `data/classes.json` →
+   `adventurer.skill_kits.<skill>` (`main`: `weapon`, `primary`, `spells`;
+   `extra`: `equipment`, `items`).
+
+### Ajustar as fórmulas das skills
+
+Tudo em `scripts/combat/stats.gd` (constantes comentadas):
+`SKILL_DAMAGE_PER_POINT`, `SKILL_DEFENSE_PER_POINT`,
+`SKILL_HEAL_PER_POINT`, `SKILL_GROWTH`, `MANA_REGEN_PER_MAGIC_POINT`,
+`SKILL_CAP`, `CREATION_POINTS`… Depois rode `tools/sim_balance_v9.gd`
+(9 builds contra todos os pools e chefes; alerta se uma build ficar inútil
+ou trivial) e `check_skills_v9.gd`.
+
 ## Talento (perk)
 
-Todos em `data/perks.json`, uma árvore por classe:
+Desde a v9 os talentos ficam nos **ramos** de `data/perks/*.json` (ver
+[Árvore livre](#árvore-livre-v9-ramos-habilidades-e-arquétipos)); o
+formato de cada árvore/nó é o mesmo de antes (o exemplo abaixo é o
+formato antigo de `data/perks.json`, hoje vazio):
 
 ```json
 "knight": {
@@ -543,9 +680,9 @@ Todos em `data/perks.json`, uma árvore por classe:
 }
 ```
 
-`branches` = nome de cada coluna (col 0, 1, 2). A tela da árvore foi
-desenhada para **3 colunas × 5 linhas** (`row` 0..4); mais que isso
-precisa ajustar `TREE_SIZE` em `scenes/ui/perk_tree.gd`.
+`branches` = nome do ramo (v9: um nome só por ramo). Na árvore livre da
+v9 cada ramo é desenhado sozinho; ramos com muitas linhas viram 2 colunas
+automaticamente.
 
 **Passivo** (bônus permanente):
 ```json
@@ -585,8 +722,8 @@ Campos:
   Vira uma linha ligando os nós na árvore.
 - `min_level` (opcional): level mínimo.
 - `col`, `row`: posição na tela.
-- Na magia do talento ativo, inclua a classe em `classes` (senão
-  `learn_spell` recusa).
+- `skill` (v9): skill que o nó escala/mostra em "Escala com".
+- Desde a v9 não há `classes` nas magias: qualquer personagem aprende.
 
 ### Efeitos possíveis (passivos e buffs)
 
@@ -602,11 +739,14 @@ Campos:
 | `cost_reduction_pct` | `0.1` | −10% no custo de magias e do golpe (teto: −60% somando tudo) |
 | `move_speed_pct` | `0.05` | +5% de velocidade de movimento |
 
-Chave desconhecida é ignorada pelo jogo (e aparece crua no texto da árvore).
-Para criar um efeito novo é preciso código: adicione a chave em
-`Stats.MODIFIER_KEYS` (`scripts/combat/stats.gd`), leia-a com
-`stats.get_mod("chave")` onde fizer sentido e dê um rótulo em
-`PerkSystem.EFFECT_LABELS`.
+Os ramos da v9 usam também chaves próprias (`stealth_duration`,
+`summon_limit`, `curse_power`, `self_resurrect`…; lista com o texto de
+cada uma em `PerkSystem.EFFECT_LABELS`/`FLAG_LABELS`). Desde a v9
+`Stats.get_mod(key)` aceita **qualquer** chave: para um efeito novo, leia-o
+com `stats.get_mod("chave")` (ou `U.mod(stats, "chave")` numa habilidade)
+onde fizer sentido e **dê um rótulo** em `PerkSystem.EFFECT_LABELS` (e
+`PERCENT_KEYS`/`FLAG_LABELS`/`NEGATIVE_KEYS` se for o caso) — sem rótulo
+ela aparece crua no texto da árvore.
 
 Teste: apague o save (ou use um personagem com pontos), F5, suba de level
 ou abra a árvore com `P`, compre e confira o efeito/toast.
@@ -1794,26 +1934,23 @@ precisam ser verdadeiras):
 Se nenhuma escolha passar no filtro, aparece um "Tchau." automático.
 Condição com nome errado gera warning no console e é tratada como verdadeira.
 
-## Ajustar ou criar classe
+## Ajustar a base do personagem e os kits (v9)
 
-Em `data/classes.json` (a tela de seleção monta um card por entrada):
-`name`, `description`, `stats` (`max_hp`, `max_mana`, `max_stamina`,
+Desde a v9 **não há classes**: `data/classes.json` tem só a base
+`adventurer` — `stats` (`max_hp`, `max_mana`, `max_stamina`,
 `mana_regen_per_sec`, `stamina_regen_per_sec`), `stats_per_level`,
-`melee_damage`, `attack_stamina_cost`, `loadout` (5 posições — as magias
-iniciais), `primary_attack` (v8: id do [ataque
-padrão](#ataque-padrão-novo-v8) da classe — `melee_strike`, `arrow_basic`,
-`wind_spark`…), `starting_equipment` (`{slot: item_id}`),
-`starting_inventory`.
+`melee_damage`, `attack_stamina_cost`, `loadout` (5 posições),
+`primary_attack` (padrão do [ataque padrão](#ataque-padrão-novo-v8)),
+`known_spells`, `starting_inventory` — e os **kits por skill**
+(`skill_kits.<skill>`: `main` = `weapon`, `primary`, `spells`; `extra` =
+`equipment` `{slot: item_id}` e `items`). A skill mais alta da criação dá
+`main` + `extra`; a segunda só `extra`.
 
-Para uma classe nova, também:
-- uma árvore em `data/perks.json` com a mesma chave;
-- o id nos `classes` dos itens e magias que ela deve usar;
-- a aparência em `data/appearance.json` → `classes` (sem ela, usa a do
-  cavaleiro). Para o mesmo boneco das outras classes, copie a entrada do
-  `knight` (`plb_base` + calça/botas + `slot_defaults`). O retrato do card
-  na seleção é esse mesmo boneco (v6) — não precisa de PNG; o
-  `assets/sprites/player/<class_id>.png` só é usado se a classe não tiver
-  sheets.
+- "Classe nova" agora = [arquétipo novo](#arquétipo-novo) (só nome e
+  perfil) + [ramo novo](#ramo-novo-na-árvore) (as habilidades).
+- A aparência do player continua em `data/appearance.json` → `classes`
+  (a entrada `knight` é o boneco de todos).
+- Rode `check_skills_v9.gd` ao mexer aqui.
 
 ## Adicionar um sprite estático
 
@@ -2096,36 +2233,125 @@ A placa com o nome fica em `TOWN_SIGN_CELL`.
 
 ### Abrir uma entrada de dungeon (parte 4)
 
-As 11 entradas de `dungeons` já estão no mundo como `MapExit` fechados
-(`Dungeon_<id>`, grades, "Em breve"): o `MapExit` abre sozinho quando o
-`target_map` existe em `WorldManager.MAPS`. Para abrir, ex. `raizes`
-(`map_id: "dg_raizes"`):
+Feito na v7 parte 4 para as 11 entradas: o `MapExit` `Dungeon_<id>` abre
+sozinho quando o `target_map` existe em `WorldManager.MAPS`, e o gerador
+do overworld cria o ponto de volta `FromDungeon_<id>` uma célula ao sul da
+escada. Para uma dungeon **nova** gerada, siga a receita abaixo; para uma
+feita à mão, [Novo mapa ou dungeon](#novo-mapa-ou-dungeon) + registrar em
+`MAPS` + uma entrada em `dungeons` do layout.
 
-1. Crie a dungeon `scenes/world/world_dg_raizes.tscn` como em [Novo mapa
-   ou dungeon](#novo-mapa-ou-dungeon) (`Map Id` = `dg_raizes`, `Is
-   Dungeon` ligado), com um `Marker2D` **`PlayerSpawn`** (grupo
-   `spawn_point`) — a entrada do overworld leva para ele.
-2. Saída de volta: um `MapExit` na dungeon com `Target Map` =
-   `overworld` e `Target Spawn` = o nome do ponto de volta (próximo
-   passo).
-3. Ponto de volta no overworld: um `Marker2D` no grupo `spawn_point` ao
-   lado da escada. Como a cena é gerada, acrescente-o **no gerador**
-   (`_write_world_scene`, no laço das entradas `_exits`), com um nome
-   **diferente** do `Dungeon_<id>` (que já é o nome do `Area2D` da
-   escada), ex. `FromDungeon_raizes`, uma célula ao sul da escada
-   (`_px(e["cell"] + Vector2i(0, 1))`). Sem ele, a volta cai no
-   `PlayerSpawn` do Bastião.
-4. Registre em `scripts/world/world_manager.gd` → `MAPS`:
-   `"dg_raizes": "res://scenes/world/world_dg_raizes.tscn",` e em
+### Dungeon nova por bioma (gerador `build_dungeons_v7.gd`, v7 parte 4)
+
+As 11 dungeons dos biomas são **geradas**: não edite `world_dg_<id>.tscn`
+nem `dg_<id>_tiles.tscn` à mão (o gerador sobrescreve). Para criar uma
+nova, ex. `gruta` na Floresta:
+
+1. **Dados** em `data/world_layout.json` → `dungeons`:
+   ```json
+   {"id": "gruta", "name": "Gruta dos Ecos", "biome": "forest",
+    "cell": [-60, 30], "map_id": "dg_gruta",
+    "level": [8, 11], "deep_level": [10, 13], "tier": 2,
+    "boss": "raiz_mae", "boss_level": 14, "boss_tier": 3,
+    "mobs": [{"mob_id": "bat", "weight": 3}, {"mob_id": "spider", "weight": 2}]}
+   ```
+   `cell` = célula da escada no overworld (em chão andável, longe de
+   cidade); `level`/`deep_level` = faixas das salas comuns/fundas.
+2. **Tema** em `tools/build_dungeons_v7.gd` → `THEMES` (copie um parecido,
+   ex. `"raizes"`, e troque `seed`, `grid`, tiles de chão/parede, poças,
+   decoração).
+3. **Chefe**: use um que existe (como acima) ou crie um em
+   `tools/build_bosses_v7.py` → `BOSSES` (base, level, nome, cor, escala,
+   aura, lacaio, loot) e rode `python tools/build_bosses_v7.py <id>`
+   (grava a sheet `pl_mob_<id>` e as chaves em `mobs.json`/`appearance.json`;
+   0 gerações). Para arte nova de verdade, ver [Receita (b)](#receita-b-mob-ou-npc-novo-pixellab).
+4. **Baú**: `data/chests.json` → `dg_gruta_reward` (copie um do mesmo
+   tier; `items` para todos, `by_class` com `knight`/`mage`/`paladin`).
+5. **Registrar**: `scripts/world/world_manager.gd` → `MAPS`
+   (`"dg_gruta": "res://scenes/world/world_dg_gruta.tscn"`) e
    `tools/check_tile_collisions.gd` → `WORLDS`.
-5. Regiões da dungeon em `data/regions.json` (`map: "dg_raizes"`, bioma
-   `dungeon` com `loot_biome` do bioma) — o gerador do overworld não mexe
-   nelas.
-6. `tools/check_overworld_v7.gd` hoje exige que toda entrada esteja
-   **fechada** ("entrada … reservada") — ajuste essa checagem para aceitar
-   as abertas.
-7. Rode o gerador (se mexeu nele), `--import` e as checagens; no jogo, `E`
-   na escada deve levar à dungeon.
+6. **Gerar** (PowerShell, `APPDATA` isolado):
+   ```powershell
+   & $godot --headless --path . --script res://tools/build_dungeons_v7.gd -- gruta
+   & $godot --headless --path . --script res://tools/build_overworld.gd
+   & $godot --headless --path . --import
+   ```
+   O 1º grava a dungeon e as regiões `dg_gruta*` em `regions.json`; o 2º
+   abre a entrada no mundo (`Dungeon_gruta`) e cria o ponto de volta
+   `FromDungeon_gruta`. Com `-- --preview=C:/temp/dg` o gerador salva um
+   PNG de cada dungeon (1 px por célula) para conferir o formato.
+7. **Checar**: `check_dungeons_v7.gd`, `check_tile_collisions.gd`,
+   `check_overworld_v7.gd`. No jogo: teleporte até a célula, `E` na
+   escada.
+
+### NPC, loja e rota de viagem (v7 parte 5)
+
+**NPC numa cidade/vilarejo do mundo** (o Bastião continua no
+`TOWN_NODES` do gerador):
+
+1. `data/world_layout.json` → `npcs` → lista do assentamento (chave = id
+   do `settlements`):
+   ```json
+   {"id": "trigal_padeira", "name": "Padeira Rosa", "at": [3, -2],
+    "dialogue": "trigal_padeira_greet", "shop": "trigal_padaria"}
+   ```
+   `at` = célula relativa ao centro do lugar (se não for andável, o
+   gerador usa a livre mais perto dentro da zona segura e avisa no log).
+2. **Aparência**: `data/appearance.json` → `npcs.trigal_padeira` — copie
+   a entrada de um NPC do mesmo bioma (ela aponta para uma sheet
+   `pl_npc_<papel>_<bioma>`). Para uma variante de cor nova, acrescente
+   em `tools/build_npcs_v7.py` e rode `python tools/build_npcs_v7.py
+   <variante>` (0 gerações).
+3. **Diálogo**: `data/dialogues.json` → `trigal_padeira_greet` (com a
+   escolha `{"label": "Mostre o que tem.", "action": "open_shop", "shop_id": "trigal_padaria"}` se
+   tiver loja — ver [Condições e ações](#condições-e-ações-de-diálogo)).
+4. **Loja**: `data/shops.json` → `trigal_padaria` (ver [NPC com
+   loja](#npc-com-loja)).
+5. Rode `build_overworld.gd` + `check_cities_v7.gd` +
+   `check_tile_collisions.gd`.
+
+**Rota de viagem** (bloco `travel` do `world_layout.json`):
+
+- **Parada nova numa rede existente**: ponha o id do assentamento em
+  `cart.stops` (ou `boat.stops`), o nome em `names` e um NPC com
+  `"travel": "cart"` (ou `"boat"`) na lista `npcs` daquele lugar — o
+  gerador põe as metas `travel_net`/`travel_stop` nele. O diálogo precisa
+  da escolha `{"action": "travel_menu"}`.
+- **Desembarque fora de cidade**: acrescente em `landings` (`id`, `name`,
+  `biome`, `near` = célula aproximada na praia, `npc`) e o id em
+  `boat.stops`; o gerador acha a célula andável na costa e põe o
+  barqueiro e uma placa. `always_open` = destinos que não precisam ter
+  sido visitados.
+- **Preço**: `base + distância × per_cell` (arredondado a 5).
+- Rode `build_overworld.gd`, `check_cities_v7.gd` e
+  `check_overworld_v7.gd` (conta as placas dos desembarques).
+
+### Regerar o overworld com as transições de bioma
+
+As bordas entre biomas são duas camadas (`BlendEdges`, `BlendCorners`)
+pintadas pelo `build_overworld.gd` com os tiles de `biome_blend.png`
+(source 2 do TileSet). Se mudar a arte dos biomas (`build_biome_tiles.py`)
+ou a máscara/prioridade das bordas (`tools/build_biome_blend.py`), refaça
+**nesta ordem**:
+
+```powershell
+python tools/build_biome_blend.py                                   # 1) tiles de mistura (PNG + JSON)
+& $godot --headless --path . --import                               # 2) o Godot importa o PNG novo
+& $godot --headless --path . --script res://tools/build_overworld.gd  # 3) mundo + camadas de transição
+& $godot --headless --path . --script res://tools/check_pending_v9.gd -- --save-path=$qa/
+& $godot --headless --path . --script res://tools/check_overworld_v7.gd -- --save-path=$qa/
+```
+
+- Sem o passo 2 o gerador não acha a textura nova. Prioridade (quem
+  "invade" quem): neve > gelo > deserto > terra rachada > mata fechada >
+  floresta > planície — está no `build_biome_blend.py`.
+- O gerador sobrescreve `world_overworld.tscn`, `overworld_tiles.tscn` e
+  as regiões do mundo; chão, objetos, walkability e spawners não mudam
+  com as transições (as camadas não têm colisão).
+- A 1ª abertura do jogo depois de regerar refaz o cache em `user://cache/`
+  (~0,85 s em vez de ~0,4 s). Normal.
+- **Nunca** procure tiles do overworld nos nós da cena em runtime sem
+  ignorar o grupo `tile_chunk` (pedaços do `TileStreamer`); leia das
+  camadas mestras `Ground`/`Objects` (desligadas, mas com todos os dados).
 
 ### Trocar a arte dos biomas (`build_biome_tiles.py`)
 
@@ -2706,7 +2932,62 @@ New-Item -ItemType Directory -Force $qa | Out-Null
 #     inventário em lista com boneco, Skills, Missões, loja e saque.
 & $godot --headless --path . --script res://tools/check_menu_v8.gd -- --save-path=$qa/
 "código de saída: $LASTEXITCODE"
+
+# 18) Dungeons por bioma (v7 parte 4): as 11 dungeons — mapa, regiões,
+#     população, chefe, baú, entrada e volta (FromDungeon_<id>).
+& $godot --headless --path . --script res://tools/check_dungeons_v7.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 19) Cidades (v7 parte 5): NPCs, lojas, carroça/barco (preço, só
+#     visitados), confirmação de lendário, F8.
+& $godot --headless --path . --script res://tools/check_cities_v7.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 20) Skills (v9 S): fórmulas, pontos, criação, arquétipo, kit, sem trava
+#     de classe, migração do save v3 -> v4.
+& $godot --headless --path . --script res://tools/check_skills_v9.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 21) Interface v9 (U): árvore livre, busca/filtro, aba Skills, selo.
+& $godot --headless --path . --script res://tools/check_ui_v9.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 22) Habilidades dos ramos físicos (T1) e mágicos (T2).
+& $godot --headless --path . --script res://tools/check_abilities_v9_t1.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+& $godot --headless --path . --script res://tools/check_abilities_v9_t2.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 23) Integração v9 (QA): 5 builds jogando de verdade, portal, aliados,
+#     save v3 -> v4. Falha com QUALQUER erro de script.
+& $godot --headless --path . --script res://tools/check_v9_integration.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 24) Simulação de balanceamento v9: 9 builds contra pools e chefes
+#     ("0 alerta(s)" = ok).
+& $godot --headless --path . --script res://tools/sim_balance_v9.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
+
+# 25) Pendências (noite da v9): tempos de carga com/sem streaming, cache,
+#     placas, aviso, caminhos depois das transições, xamã, clique no HUD.
+& $godot --headless --fixed-fps 60 --path . --script res://tools/check_pending_v9.gd -- --save-path=$qa/
+"código de saída: $LASTEXITCODE"
 ```
+
+**Resultado na entrega da rodada noturna (2026-12-23)**, todos com 0
+falhas: habilidades T1 181, T2 118, aparência 171, cidades 886, controles
+81, dungeons 496, HUD 142, jornada 1474, lendários 445, menu 115, mobs N1
+295 / N2 223 / V 498, overworld 227, paper doll ok, pendências 40, regiões
+784, skills 258, colisões 0 em 14 mapas, interface v9 100, integração v7
+52, integração v9 119, desempenho 55 (`--fixed-fps 60`), simulações v7 e
+v9 sem alertas. Rode o 20–24 ao mexer em `stats.gd`, `perk_system.gd`,
+`spell_caster.gd`, `data/perks/`, `data/spells/`, `scripts/abilities/`,
+`scripts/allies/` ou `archetypes.json`/`classes.json`; o 18 ao mexer em
+`build_dungeons_v7.gd`/`build_bosses_v7.py`/`dungeons` do layout; o 19 em
+`npcs`/`travel`/lojas; o 25 em `tile_streamer.gd`, `world_manager.gd`,
+`grid.gd`, `map_render.gd`, `nameplate_layer.gd` ou nas transições. Os
+passos 19, 21, 23 e 25 também tiram screenshots sem `--headless` e com
+`--shots=<pasta>`.
 
 Os passos 15 e 17 também tiram **screenshots** se você rodar **sem**
 `--headless` (abre uma janela) e passar `--shots=<pasta>` depois do `--`

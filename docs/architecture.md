@@ -1,11 +1,19 @@
 # Arquitetura
 
-Visão geral de como o código está organizado e por quê. **v8**
+Visão geral de como o código está organizado e por quê. **Rodada noturna
+(2026-12-23)**: [personagem sem classe](#personagem-sem-classe-v9) (10
+skills no `Stats`, arquétipos informativos, save v4), [árvore livre e
+habilidades](#árvore-livre-e-habilidades-v9) (16 ramos em
+`data/perks/*.json`, scripts em `scripts/abilities/`, aliados em
+`scripts/allies/`), [dungeons por bioma](#dungeons-por-bioma-v7-parte-4),
+[cidades, NPCs e viagem](#cidades-npcs-e-viagem-v7-parte-5) e [carga do
+overworld por streaming](#carga-do-overworld-placas-e-transições-pendências-da-v9)
+(pedaços de tiles, cache em disco, transições de bioma). **v8**
 (controles e interface): HUD estilo Diablo sem janela de level-up (ver
 [HUD](#hud-agente-d)), ataque padrão como slot do `SpellCaster`
 (`primary`), [travar mira](#travar-mira-v8) e o [menu de
 personagem](#menu-de-personagem-v8) com abas e contrato de provedor.
-**v9** (começando): `PerkSystem`/`SpellDB` também leem `data/perks/*.json`
+**v9** (base): `PerkSystem`/`SpellDB` também leem `data/perks/*.json`
 e `data/spells/*.json`, e magias `"type": "ability"` rodam um script
 próprio (ver [`docs/roadmap_v9.md`](roadmap_v9.md)). **v7 parte 2**:
 um overworld contínuo de 600 × 450 células gerado por script
@@ -28,7 +36,7 @@ e gamepad.
 
 ## Princípios
 
-1. **Dados separados de lógica**: mobs, itens, magias, talentos, classes,
+1. **Dados separados de lógica**: mobs, itens, magias, talentos, arquétipos,
    quests, diálogos, lojas, baús e aparência vivem em JSON dentro de `data/`.
    Adicionar conteúdo novo quase nunca exige mexer em código.
 2. **Comunicação via EventBus**: sistemas (combate, inventário, quests, UI,
@@ -1125,10 +1133,16 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 
 | O quê | Fórmula | Onde |
 |---|---|---|
-| Golpe melee do player | `compute_damage(melee_damage_da_classe + Equipment.get_attack("melee"), "melee")` | `player.gd::_try_attack` |
-| `compute_damage(base, track)` | `round(base × (1 + skill × 0,02 + mod[track_damage_pct]) × (1,5 se crítico))` | `Stats.compute_damage` |
-| Dano de magia | `compute_damage(damage + bônus, trilha)`; bônus = `magic_power` (trilha `magic`) ou `get_attack(trilha)` | `SpellCaster._spell_damage` |
-| Cura (`self_heal`) | `amount + magic_power` (sem skill/crítico) | `SpellCaster._cast_self_heal` |
+| Golpe melee do player | `compute_damage(melee_damage (16, adventurer) + Equipment.get_attack("melee"), "melee", crit, skill_da_arma)` (sem arma = `unarmed`) | `player.gd::_try_attack` |
+| `compute_damage(base, track, crit, skill)` (v9) | `round(base × skill_mult(skill) × (1 + mod[track_damage_pct]) × (1,5 se crítico))`; sem `skill` explícita não escala (habilidades multiplicam por fora) | `Stats.compute_damage` |
+| `skill_mult(id)` (v9) | `1 + pontos × 0,05` (teto 100 pontos = ×6) | `Stats.skill_mult` |
+| Defesa da skill (v9) | defesa do equipamento × `1 + pontos(defense) × 0,02` | `Stats.defense_mult` / `get_total_defense` |
+| Cura (v9) | `(amount + magic_power) × heal_mult(skill)`; `heal_mult = 1 + pontos × 0,025` | `SpellCaster._cast_self_heal`, `heal_area.gd` |
+| Dano de magia | `compute_damage(damage + bônus, trilha, crit, skill)`; bônus = `magic_power` (trilha `magic`) ou `get_attack(trilha)`; `skill` = campo da magia (String; Array = a mais alta; `"weapon"` = a da arma) | `SpellCaster._spell_damage` / `_spell_skill` |
+| Habilidade `ability` (v9) | `ability_util.damage(...)`: base (+ arma) × `power(stats, spell)` (= `skill_mult` da skill da magia) × modificadores próprios | `scripts/abilities/ability_util.gd` |
+| Atributos por skill (v9) | `max_hp = base + (nível − 1) × por_nível + Σ pontos × SKILL_GROWTH[id].hp (+ mods)`; idem mana/vigor | `Stats._recompute_max_stats` |
+| Regeneração por skill (v9) | mana `+0,15/s` por ponto mágico (teto +8); vigor `+0,8/s` por ponto físico (teto +24) | `Stats` |
+| Crítico/velocidade por skill (v9) | crítico `0,2%/pt` Lâminas + `0,5%/pt` Furtividade (teto 25%); velocidade `0,3%/pt` Furtividade (teto 15%) | `Stats.get_mod` |
 | Custo (magia e golpe) | `cost × (1 − min(cost_reduction_pct, 0,6))` | `Stats.cost_multiplier` |
 | `bonus_vs` | dano do projétil × multiplicador do `enemy_id` atingido | `Projectile` |
 | Defesa | `defense` (equipamento/mob) + `mod[defense]` (perks/buffs); dano = `max(1, dano − floor(defesa × 0,5))` | `Stats.mitigate` |
@@ -1140,28 +1154,42 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 | Velocidade do player | `speed × (1 + mod[move_speed_pct])` px/s (mín. 10%); ÷ 32 = tiles/s | `Player.get_move_speed` |
 | Duração de um passo | `32 ÷ velocidade` (× 1,4 na diagonal) | `GridMover.try_step` |
 | Alcance melee | tile mirado + 2 vizinhos (mobs: 8 vizinhos) | `Player.melee_cells`, `Enemy._think` |
-| Skill-up | +1 nível a cada 10 usos da trilha | `Stats.register_skill_use` |
+| Skill-up | **acabou na v9** (`register_skill_use` é no-op); skills só sobem por pontos (+1 por nível) | `Stats.spend_skill_point` |
 | XP para subir | `level × 100` | `Stats.xp_to_next_level` |
-| Máximos | base da classe + crescimento por level + `mod[max_*]` | `Stats._recompute_max_stats` |
+| Máximos | base `adventurer` + crescimento por level + skills (`SKILL_GROWTH`) + `mod[max_*]` | `Stats._recompute_max_stats` |
 | Respawn automático | normal `clamp(90 + 9 × (level − 1), 90, 180)` (level **base** do `mobs.json`); elite 300; boss 600 | `EnemySpawner.get_respawn_delay` |
 | Reset da árvore | `max(100, level × 40)` de ouro | `PerkSystem.reset_cost` |
 
-## Fluxo de classe (partida nova e load)
+## Fluxo de criação de personagem (v9; partida nova e load)
 
 1. `main.gd::_ready`: `WorldManager.attach_initial_map()` (deferred); se
-   `SaveSystem.has_save()` → `_auto_load`; senão abre `class_select.tscn`.
-2. Escolha → (v6) `GameState.set_appearance(cores escolhidas)` →
-   `GameState.player_class = id` → `Player.apply_class(id)`
-   (stats, dano melee, custo, loadout base, **`PerkSystem.reset_state()`**;
-   emite `class_applied` e `loadout_changed`) → `grant_starting_inventory(id)`.
+   `SaveSystem.has_save()` → `_auto_load`; senão abre `class_select.tscn`
+   (o arquivo manteve o nome, mas é a **criação por pontos**).
+2. `class_select.gd`: aparência (v6) + 10 pontos nas skills (máx. 5) +
+   "Sugestão" (`PlayerClassDB.archetype_profile(id)`) → resultado ao vivo
+   (`PlayerClassDB.closest_archetype`, cosseno) → "Começar aventura" emite
+   `character_created(skills)` (e, por compatibilidade, `class_chosen`).
+3. `main.gd::_on_character_created` → `Player.start_new_character(skills)`:
+   aplica a base `adventurer` de `classes.json`, `Stats.set_skills`,
+   `GameState.set_archetype` (`player_class` = arquétipo, informativo),
+   `PerkSystem.reset_state()` e o **kit** (`skill_kits`: a skill mais alta
+   dá `main` + `extra`, a segunda só `extra`). Com o modo de teste, soma
+   `start_gold`/`start_perk_points`.
+4. `PlayerClassDB` (autoload) lê `data/classes.json` (só a base) e
+   `data/archetypes.json` (16 perfis: `name`, `description`, `profile`,
+   `chest_class`). `chest_class(arquétipo)` decide a variante
+   knight/mage/paladin do baú (`chest.gd`).
 
 ## Fluxo de level-up → talento
 
 1. `Stats.add_xp` → `leveled_up(lv)` (uma vez por level) → Player relaya
    `EventBus.player_leveled_up` (desde a v8 **sem** toast — o HUD já
    mostra a faixa; havia mensagem duplicada).
-2. Dois ouvintes: `PerkSystem._on_player_leveled_up` → `points += 1`; e o
-   **HUD** → faixa "Nível N" + selo de pontos (`TalentSeal`, deferred). O
+2. Ouvintes: `PerkSystem._on_player_leveled_up` → `points += 1`;
+   `Stats` soma `skill_points += SKILL_POINTS_PER_LEVEL` (v9) e emite
+   `skills_changed`; e o **HUD** → faixa "Nível N" + selo de pontos
+   (`TalentSeal`, deferred; v9: número = talentos, bolinha azul = skills;
+   só skills → abre a aba Skills). O
    jogo **não pausa** e nenhuma janela abre (a `PerkLevelUp` foi apagada
    na v8).
 3. Clique no selo / `P` / Start → `CharacterMenu` na aba `talents`
@@ -1173,7 +1201,8 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 5. Os pontos ficam guardados até serem gastos (o selo some com 0).
 6. **Reset** (Mestre Arcano, ação `reset_perks`): `reset_with_gold()` →
    cobra ouro → `reset_tree()` devolve `spent_points()`, limpa ranks e volta a
-   barra ao loadout da classe.
+   barra ao loadout base. A aba Talentos tem o mesmo reset (confirmação
+   dupla).
 
 ## Fluxo de combate e magias
 
@@ -1272,9 +1301,9 @@ sumindo debaixo de outros mobs.
    `quest_available:<id>`, `quest_locked:<id>`, `has_item:<item>[:<n>]`,
    **`perks_spent`** (tem algum talento comprado). Array = todas.
 3. Ações: `close`, `goto`, `open_shop`, `start_quest`, `turn_in_quest`,
-   `talk_quest_target`, **`reset_perks`**.
+   `talk_quest_target`, **`reset_perks`**, **`travel_menu`** (v7 parte 5: menu de viagem do NPC com `travel_net`/`travel_stop`).
 4. Placeholders em `lines`/`label`: **`{reset_cost}`**, **`{perk_points}`**.
-5. ShopPanel: comprar/vender como na v2 (venda = `value × sell_price_ratio`).
+5. ShopPanel: comprar/vender como na v2 (venda = `value × sell_price_ratio`); lendário pede confirmação (v7 parte 5).
 
 ## Fluxo de quests
 
@@ -2124,6 +2153,215 @@ Arquivo ausente → `null` → quem chama mantém o placeholder. Filtro Nearest
 
 Comandos e passo a passo: `docs/adding_content.md`.
 
+## Personagem sem classe (v9)
+
+Merge `f8a240b` (Agente S, `3e50b4f`); QA `0efe216`.
+
+### Skills no `Stats` (`scripts/combat/stats.gd`)
+
+- `SKILL_IDS` (ordem canônica: UI, perfis, save), `SKILL_INFO` (nome,
+  `track` compatível com os `<track>_damage_pct` antigos, descrição),
+  `MAGIC_SKILLS`/`PHYSICAL_SKILLS`, `SKILL_CAP = 100`,
+  `CREATION_POINTS = 10`, `CREATION_MAX_PER_SKILL = 5`,
+  `SKILL_POINTS_PER_LEVEL = 1`.
+- API: `get_skill(id)`, `skill_mult(id)` (1 + 5%/pt), `defense_mult()`
+  (2%/pt), `heal_mult(id)` (2,5%/pt), `skill_cap()`, `skill_points`,
+  `spend_skill_point(id)`, `set_skills(values, free_points)`,
+  `get_archetype()`, `resolve_skill(...)`; sinal `skills_changed`. O
+  antigo `skill_changed` (skill-up por uso) saiu no QA.
+- Constantes de balanceamento (todas comentadas no arquivo):
+  `SKILL_GROWTH` (vida/mana/vigor por ponto), `MANA_REGEN_PER_MAGIC_POINT`
+  0,15 (teto 8), `STAMINA_REGEN_PER_PHYSICAL_POINT` 0,8 (teto 24),
+  `SKILL_CRIT`/`SKILL_SPEED` com tetos. Para rebalancear, mude aqui e rode
+  `tools/sim_balance_v9.gd`.
+- **Itens**: `items.json` → `equip.skill` nas armas; `Equipment.weapon_skill()`
+  devolve a skill da arma (`unarmed` sem arma). Não há mais `classes` nos
+  itens nem `SpellDB.class_can_learn`.
+- **Magias**: campo `skill` — String, Array (usa a mais alta do player) ou
+  `"weapon"` (a da arma). `skill_track` continua para os modificadores
+  `<track>_damage_pct`.
+
+### Arquétipos
+
+`data/archetypes.json` (16): `name`, `description`, `profile` (pesos por
+skill) e `chest_class`. `PlayerClassDB.closest_archetype(skills)` =
+similaridade de cosseno entre o vetor de pontos e cada `profile`;
+`GameState.set_archetype` guarda o id em `GameState.player_class` (nome
+herdado). Mostrado na criação, na aba Skills (`SkillUI` lê `get_archetype()`
+ou calcula o cosseno sozinho) e recalculado a cada mudança de skill.
+Único efeito em jogo: `chest.gd` → `PlayerClassDB.chest_class`.
+
+### Save v4 e migração (`scripts/globals/save_system.gd`)
+
+`SAVE_VERSION = 4`. `_migrate_v4` roda para saves ≤ 3: a classe antiga
+vira pontos (`LEGACY_CLASS_SKILLS`), soma 1 ponto de skill **livre** por
+nível já ganho, zera os ranks da árvore (pontos = nível − 1; as magias de
+talento saem da barra pelo `sanitize_loadout`) e descarta o skill-up
+antigo. `class` fica com o id antigo (também é um arquétipo; o load
+recalcula). Consequência conhecida: o personagem migrado começa com a vida
+das skills fixas até gastar os pontos livres.
+
+## Árvore livre e habilidades (v9)
+
+Merges `e295679` (U, `909ee0d`), `2854470` (T1, `79d31db`), `b11060d`
+(T2, `447534c`); carregamento de pastas `1e77505`/`b224863`; QA `0efe216`.
+
+### Dados
+
+- `PerkSystem` e `SpellDB` leem o arquivo principal **e** todos os
+  `data/perks/*.json` / `data/spells/*.json` (mesmo formato; chaves
+  somadas). `data/perks.json` é `{}`; os ramos ficam em
+  `data/perks/physical.json` (warrior, knight, paladin, barbarian, monk,
+  archer, thief, assassin) e `data/perks/arcane.json` (mage, battlemage,
+  sorcerer, necromancer, warlock, druid, shaman, healer). Id do ramo = id
+  do arquétipo.
+- Formato do ramo: `{"branches": ["Nome"], "skill": "<skill>", "nodes":
+  {id: {name, description, type: active|passive, skill, spell?, effects?,
+  max_rank, cost, col, row, requires?, min_level?}}}`.
+- **Árvore livre**: `PerkSystem` trata todas as árvores como disponíveis;
+  `requires` só vale dentro do ramo.
+- **Rótulos pt-BR dos efeitos** (`PerkSystem.describe_effects`):
+  `EFFECT_LABELS` (chave → texto), `PERCENT_KEYS` (frações sem `_pct` no
+  nome mostradas em %), `NEGATIVE_KEYS` (sinal de menos) e `FLAG_LABELS`
+  (liga/desliga, só texto). **Toda chave nova de `effects` precisa de
+  rótulo** — sem ele o jogador lê o id cru ("summon limit").
+- `Stats.get_mod(key)` aceita qualquer chave: passivo novo não mexe no
+  `stats.gd`. Buff temporário: `add_timed_modifier`.
+
+### Tipo de magia `"ability"`
+
+`SpellCaster._cast_ability`: magia com `"type": "ability"` e `"script":
+"res://scripts/abilities/<x>.gd"`; o script expõe
+`static func cast(caster, spell, stats, dir, target)` (target = ponto
+mirado, já com a mira travada). Flag `keeps_stealth: true` = lançar não
+quebra a invisibilidade.
+
+- **T1** (`ability_util.gd`: `power`, `mod`, `damage`, `enemies_in_*`,
+  `front_cells`, `stun`/`slow`/`bleed`, `set_flag`, `move_to_cell`…):
+  `invisibility.gd` (meta `v9_invisible`; hook no `Enemy._think` tira o
+  aggro), `weapon_enchant.gd` (7 elementos, inclusive `blood`; entra no
+  `item_effects.gd` junto dos efeitos dos itens), `traps.gd`,
+  `movement.gd` (investida/rolamento/salto/piscar/passo sombrio na
+  grade), `strike.gd` (frontal, giro, rajada, martelo, executor, pelas
+  costas — meta `v9_backstab` —, sangramento, furto), `volley.gd`
+  (disparo múltiplo/chuva), `shout.gd` (gritos, provocação — meta
+  `v9_taunted`: o mob persegue fora do aggro —, auras, posturas),
+  `counter.gd` (contra-ataque/aparar), `ability_effects.gd`.
+- **T2** (`arcane_util.gd`): `summon.gd` + `scripts/allies/ally.gd`
+  (aliados com IA na grade, layer 7 "Ally"; `MAX_ALLIES = 4` no total;
+  hooks: `enemy.gd` escolhe entre player e aliados, `projectile.gd` hostil
+  acerta aliados), `transmutation.gd` (`CharacterVisual.morph/unmorph`:
+  tint/escala ou sheet do mob alvo no Mimetismo), `portal.gd` +
+  `scenes/ui/portal_picker.gd` + `portal_gate.gd` (portal de volta),
+  `curse.gd`, `heal_area.gd`, `chain.gd`, `drain.gd`, `arcane_strike.gd`,
+  `arcane_hooks.gd` (anexado ao player: escudo de mana, esquiva,
+  ressurreição, mana/vida por abate, explosão em cadeia).
+- VFX só acrescentados em `data/vfx.json` (64 efeitos novos); ícones por
+  `tools/build_icons_v9_t1.py` / `build_icons_v9_t2.py`.
+
+### Interface (U + QA)
+
+- `scenes/ui/perk_tree.gd`: lista dos ramos em 2 colunas, grafo do ramo,
+  busca, filtro por skill, tooltip com "Escala com", compra, barra,
+  botão de ataque, reset com confirmação dupla. `PerkTree.fit_font`
+  encolhe a fonte em vez de cortar nomes.
+- `scenes/ui/skills_tab.gd` (aba Skills) e `scenes/ui/skill_ui.gd`
+  (`SkillUI`: nomes/cores/ícones das skills, leitura defensiva da API do
+  `Stats`, arquétipo).
+- `player.get_locked_target` usa `is_instance_valid` (alvo liberado sem
+  morrer comparava igual a null e quebrava a crosshair).
+
+## Dungeons por bioma (v7 parte 4)
+
+Merge `9e30d2a` (`247d44b`); crédito do Wyrm `10fd22c`.
+
+- **Dados**: `data/world_layout.json` → `dungeons` (id, name, biome,
+  `cell` da entrada no overworld, `map_id` = `dg_<id>`, `level`,
+  `deep_level`, `tier`, `boss`, `boss_level`, `boss_tier`, `mobs` com
+  pesos).
+- **Gerador**: `tools/build_dungeons_v7.gd` (determinístico; `THEMES` por
+  bioma = tiles de chão/parede/decoração/poças): grade de salas, árvore +
+  laços, sala do chefe no fundo; grava `scenes/world/dg_<id>_tiles.tscn`,
+  `scenes/world/world_dg_<id>.tscn` e as regiões `dg_<id>*` em
+  `data/regions.json`. `WorldManager.MAPS` registra os 11 mapas.
+- **Chefes**: `tools/build_bosses_v7.py` (`BOSSES` = base, level, cor,
+  escala, aura, lacaio, loot; `MODS` = multiplicadores sobre o mob base
+  escalado pelo rank: chefe ~4× a vida de um normal do mesmo level). Lê
+  a sheet base do git em `SRC_REV` (reprodutível); grava
+  `assets/chars/pl_mob_<chefe>.png/.json` e atualiza só as chaves dos
+  chefes em `mobs.json`/`appearance.json`. O Wyrm Branco tem sheet
+  PixelLab própria (`build_pixellab.py`); o script só põe os dados.
+- **Baús**: `data/chests.json` → `dg_<id>_reward` (tier → ouro/itens;
+  `by_class` knight/mage/paladin).
+- **Overworld**: o gerador abre as entradas (`Dungeon_<id>` sem "em
+  breve") e cria o ponto de volta `FromDungeon_<id>` na frente de cada uma.
+- Checagem: `tools/check_dungeons_v7.gd`; `check_tile_collisions.gd`
+  inclui os mapas novos (14 no total).
+
+## Cidades, NPCs e viagem (v7 parte 5)
+
+Merge `2da6d28` (`7305b07`).
+
+- **NPCs**: `world_layout.json` → `npcs` (chave = id do assentamento;
+  cada NPC: `id`, `name`, `at` relativo ao centro, `dialogue`, `shop?`,
+  `travel?`). O `build_overworld.gd` instancia `npc.tscn` (se `at` não for
+  andável, usa a célula livre mais próxima dentro da zona segura e avisa).
+  Os do Bastião continuam no `TOWN_NODES` do gerador. Aparência em
+  `appearance.json` → `npcs.<id>`; 18 sheets por recolor por bioma
+  (`tools/build_npcs_v7.py`). Diálogos em `dialogues.json`, lojas em
+  `shops.json` (12 novas).
+- **Viagem**: `scripts/world/travel.gd` + bloco `travel` (`cart` e `boat`:
+  `base`, `per_cell`, `stops`, `always_open`; `landings` = desembarques
+  com NPC e placa; `names`). NPC de viagem tem metas `travel_net` e
+  `travel_stop`; a escolha `{"action": "travel_menu"}` do diálogo abre o
+  menu no `DialoguePanel`. Preço = `base + distância_em_células ×
+  per_cell` (múltiplo de 5); destinos = paradas visitadas (`MapFog`) +
+  `always_open`. Chegada com fade e `Grid.nearest_free` ao lado do NPC da
+  parada.
+- **Venda de lendário**: `shop_panel.gd` abre uma confirmação
+  (`pending_legendary()`, `confirm_legendary_sale(bool)` para testes).
+- **F8**: `main.gd::debug_grant_legendaries` (só com `DebugMode.enabled()`).
+- Checagem: `tools/check_cities_v7.gd`.
+
+## Carga do overworld, placas e transições (pendências da v9)
+
+Merge `2fe700f` (`d38b9bb`, `d74edc8`, `abbf9c3`, `6126285`, `71a4821`).
+
+- **Streaming de tiles** (`scripts/world/tile_streamer.gd`): no overworld
+  as `TileMapLayer` mestras (`Ground`, `Objects`) ficam com `enabled =
+  false` (só dados — Grid, MapRender, minimapa e checagens leem delas) e
+  o `TileStreamer` cria pedaços `CHUNK = 32` células perto do player
+  (`RADIUS = 2` chunks; anel `SYNC_RADIUS = 1` no mesmo frame; o resto com
+  orçamento `BUDGET_US = 4000` por frame; saem além de `KEEP = 3`). Pedaços
+  no grupo `tile_chunk` (Grid/MapRender ignoram), mesma colisão (projéteis
+  batem). **Ao procurar tiles por nome na cena, ignore o grupo
+  `tile_chunk`.**
+- **WorldManager**: PackedScene do overworld carregada em **thread** no
+  boot (`ResourceLoader.load_threaded_request`) e mantida em memória
+  durante as dungeons; streaming ligado no `node_added`; tempos da troca
+  em `last_swap_ms`.
+- **Cache em disco** (`user://cache/`): `Grid` guarda a parte dos tiles da
+  walkability (`user://cache/grid`, um arquivo por mapa com assinatura) e
+  o `MapRender` a imagem do mapa grande. Assinatura diferente = refaz.
+- **Números** (headless): 1º frame do boot 1,5 s → 0,4 s (0,85 s a frio);
+  volta de dungeon 1,6 s → 0,3 s.
+- **Placas** (`scenes/ui/nameplate_layer.gd`): empilha para cima as que
+  colidem (prioridade alvo travado > hover > chefe > mais perto), esconde
+  além de 3 andares.
+- **Aviso de perigo**: `WorldRegions` some com fade de 0,2 s ao entrar em
+  região `safe` (ou sem perigo).
+- **Transições de bioma**: `tools/build_biome_blend.py` gera 210 tiles de
+  mistura (borda ondulada + pontilhado) → `assets/tiles/biome_blend.png`
+  (+ `.json`), **source 2** do TileSet. O `build_overworld.gd` pinta duas
+  camadas sem colisão entre o chão e os objetos, `BlendEdges` e
+  `BlendCorners`, pela prioridade neve > gelo > deserto > terra rachada >
+  mata fechada > floresta > planície. Pipeline: `build_biome_blend.py` →
+  `--import` → `build_overworld.gd`.
+- **HUD**: orbes e linha de XP com `mouse_filter = IGNORE` (clique passa);
+  o resumo foi para o tooltip do selo de nível. Xamã Presa-Rubra com a
+  cor do `fire_trail`.
+- Checagem: `tools/check_pending_v9.gd`.
+
 ## Próximos sistemas (planejados)
 
 - **Múltiplos slots de save** (hoje é 1 slot fixo).
@@ -2136,10 +2374,13 @@ Comandos e passo a passo: `docs/adding_content.md`.
   por configuração de projeto.
 - **Validação de IDs** entre JSONs (script que confere referências,
   incluindo os ids de `vfx` das magias).
-- **v7 partes 3–5**: mobs por bioma (trocar `biome_mobs` e regerar),
-  dungeons por bioma (abrir as entradas `Dungeon_<id>`), NPCs nas cidades
-  novas, confirmação ao vender lendário (`scenes/ui/shop_panel.gd`,
-  `_on_sell_pressed`).
-- **Carga do overworld sem travar**: streaming por chunks do
-  `TileMapLayer` ou manter o overworld em memória durante as dungeons
-  (hoje ~2,8 s a frio).
+- **Efeito real (ou nenhum) do arquétipo**: hoje só o baú usa
+  (`PlayerClassDB.chest_class`); trocar por loot pela skill mais alta ou
+  manter — decisão do usuário.
+- **Dificuldade dos chefes** das dungeons por bioma (morrem rápido para
+  builds fortes) e **builds frágeis** (assassino/arqueiro/mago puro
+  dependem de poção contra chefes) — ver `tools/sim_balance_v9.gd`.
+- **Ramo para as magias órfãs** do `spells.json` (Redemoinho, Pisão,
+  Tiro Triplo, Bênção, Grande Cura, Nova de Gelo, Escudo Arcano, Flecha
+  Sagrada, Grito de Guerra, Pele de Ferro, Chuva de Flechas antiga): nenhum
+  nó as ensina desde que `data/perks.json` virou `{}`.
