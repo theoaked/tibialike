@@ -16,8 +16,19 @@ extends Node
 ## Estado (vai no save, dentro de `player.perks`): ranks comprados e pontos
 ## livres. Ganha 1 ponto por level (EventBus.player_leveled_up).
 ##
-## Magias: as conhecidas = loadout base da classe + magias dos perks ativos
-## comprados. A barra (SpellCaster.loadout, 5 slots) é um subconjunto delas;
+## v9 — ÁRVORE LIVRE: não há mais classe limitando. TODAS as árvores
+## (`all_class_ids()` / `all_tree_ids()`, cada uma = um ramo) estão
+## disponíveis; um ponto vale em qualquer uma. Dentro da árvore continuam
+## valendo `requires` e `min_level`. As APIs por classe (`get_nodes(id)`,
+## `get_branches(id)`, `get_tree_def(id)`) seguem iguais, só que `id` agora
+## é o id da árvore/ramo, não a classe do player. As árvores antigas
+## `knight`/`mage`/`paladin` do `data/perks.json` são legado: os ramos novos
+## de mesmo id em `data/perks/*.json` as substituem (merge por chave).
+## Campo opcional por nó: `"skill"` (id de Stats.SKILL_IDS) — informativo,
+## a habilidade escala por essa skill.
+##
+## Magias: as conhecidas = magias da base (`known_spells` do
+## classes.json/adventurer) + magias dos perks ativos comprados. A barra (SpellCaster.loadout, 5 slots) é um subconjunto delas;
 ## se a barra está cheia ao comprar um perk ativo, `spell_needs_slot` pede
 ## pra UI (PerkTree) escolher o slot a substituir.
 ##
@@ -93,6 +104,17 @@ func has_perk(perk_id: String) -> bool:
 func all_class_ids() -> Array:
 	return _trees.keys()
 
+## v9: ids de todas as árvores/ramos (= all_class_ids, nome mais claro).
+func all_tree_ids() -> Array:
+	return _trees.keys()
+
+## Árvore/ramo que contém o perk ("" se nenhum).
+func tree_of(perk_id: String) -> String:
+	for tree_id in _trees.keys():
+		if (_trees[tree_id].get("nodes", {}) as Dictionary).has(perk_id):
+			return String(tree_id)
+	return ""
+
 # --- Estado ------------------------------------------------------------------
 
 func get_rank(perk_id: String) -> int:
@@ -116,8 +138,6 @@ func buy_block_reason(perk_id: String) -> String:
 	var def := get_perk(perk_id)
 	if def.is_empty():
 		return "Talento desconhecido."
-	if not get_nodes(GameState.player_class).has(perk_id):
-		return "Talento de outra classe."
 	if get_rank(perk_id) >= max_rank(perk_id):
 		return "Já no máximo."
 	var min_level := int(def.get("min_level", 0))
@@ -149,19 +169,24 @@ func is_unlocked(perk_id: String) -> bool:
 			return false
 	return true
 
-## Perks da classe atual que dá pra comprar agora (ordem: col, row).
-func available_perks() -> Array[String]:
+## Perks que dá pra comprar agora. v9: de todas as árvores (ou só de
+## `tree_id`, se dado). Ordem: árvore, depois (row, col).
+func available_perks(tree_id: String = "") -> Array[String]:
 	var out: Array[String] = []
-	var nodes := get_nodes(GameState.player_class)
-	for id in nodes.keys():
-		if can_buy(String(id)):
-			out.append(String(id))
-	out.sort_custom(func(a, b):
-		var da: Dictionary = nodes[a]
-		var db: Dictionary = nodes[b]
-		var ka := int(da.get("row", 0)) * 10 + int(da.get("col", 0))
-		var kb := int(db.get("row", 0)) * 10 + int(db.get("col", 0))
-		return ka < kb)
+	var tree_ids: Array = [tree_id] if not tree_id.is_empty() else all_tree_ids()
+	for t in tree_ids:
+		var nodes := get_nodes(String(t))
+		var part: Array[String] = []
+		for id in nodes.keys():
+			if can_buy(String(id)):
+				part.append(String(id))
+		part.sort_custom(func(a, b):
+			var da: Dictionary = nodes[a]
+			var db: Dictionary = nodes[b]
+			var ka := int(da.get("row", 0)) * 10 + int(da.get("col", 0))
+			var kb := int(db.get("row", 0)) * 10 + int(db.get("col", 0))
+			return ka < kb)
+		out.append_array(part)
 	return out
 
 ## Compra 1 rank. Aplica passivos; perk ativo ensina a magia (se a barra
@@ -198,12 +223,10 @@ func _grant_spell(spell_id: String) -> void:
 	EventBus.toast_requested.emit("Nova magia: %s — escolha um slot da barra." % spell_name)
 	spell_needs_slot.emit(spell_id)
 
-## Magias que o player conhece: loadout base da classe + perks ativos.
+## Magias que o player conhece: as da base (todo personagem) + perks ativos.
 func known_spells() -> Array[String]:
 	var out: Array[String] = []
-	var def := PlayerClassDB.get_class_def(GameState.player_class) if not GameState.player_class.is_empty() else {}
-	for s in def.get("loadout", []):
-		var id := String(s)
+	for id in PlayerClassDB.base_known_spells():
 		if not id.is_empty() and not out.has(id):
 			out.append(id)
 	for perk_id in ranks.keys():
@@ -258,20 +281,14 @@ func sanitize_loadout() -> void:
 func reset_cost() -> int:
 	return maxi(RESET_MIN_COST, _player_level() * RESET_COST_PER_LEVEL)
 
-## Devolve todos os pontos, limpa os perks e volta a barra pro loadout da
-## classe. Não cobra nada (ver reset_with_gold).
+## Devolve todos os pontos, limpa os perks e tira da barra as magias que
+## vinham de talentos (as da base ficam). Não cobra nada (ver reset_with_gold).
 func reset_tree() -> void:
 	points += spent_points()
 	ranks.clear()
 	apply_to_player()
-	var caster := _player_caster()
-	var def := PlayerClassDB.get_class_def(GameState.player_class)
-	if caster and not def.is_empty():
-		var base: Array[String] = []
-		for s in def.get("loadout", []):
-			base.append(String(s))
-		caster.set_loadout(base)
-		EventBus.loadout_changed.emit()
+	sanitize_loadout()
+	EventBus.loadout_changed.emit()
 	points_changed.emit(points)
 	perks_changed.emit()
 
@@ -318,10 +335,9 @@ func serialize() -> Dictionary:
 func deserialize(data: Dictionary, level: int) -> void:
 	ranks.clear()
 	if data.has("ranks"):
-		var class_nodes := get_nodes(GameState.player_class)
 		for id in (data["ranks"] as Dictionary).keys():
 			var pid := String(id)
-			if class_nodes.has(pid):
+			if has_perk(pid):
 				ranks[pid] = clampi(int(data["ranks"][id]), 0, max_rank(pid))
 				if ranks[pid] == 0:
 					ranks.erase(pid)

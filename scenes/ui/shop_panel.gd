@@ -108,11 +108,6 @@ func _rebuild_buy_list() -> void:
 		var price := int(entry["price"])
 		var sub := "%d g" % price
 		var sub_color := ""
-		# Equipável que a classe atual não usa: ainda dá pra comprar (pode
-		# revender), mas avisa em vermelho.
-		if ItemDB.is_equipable(item_id) and not ItemDB.class_can_equip(item_id, GameState.player_class):
-			sub += "  ·  outra classe"
-			sub_color = ItemDB.COLOR_BAD
 		var btn := _make_button("Comprar", item_id)
 		btn.disabled = _player_inventory.gold < price
 		if btn.disabled:

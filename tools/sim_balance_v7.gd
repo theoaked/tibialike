@@ -16,8 +16,10 @@ extends SceneTree
 ##  - cavaleiro: (melee_damage da classe + ataque da arma) × skill, 1 golpe
 ##    a cada 0,6 s; mago: fire_bolt (32 + magic_power) × skill a cada 1,0 s.
 ##    Defesa do mob = Stats.mitigate do lado do mob.
-##  - skill estimado: integrando level a level os abates necessários (XP do
-##    level / XP médio dos mobs da faixa) × golpes por abate / 10.
+##  - v9 (sem classe, skill por pontos): "cavaleiro" = perfil do arquétipo
+##    knight na criação e "mago" = perfil mage; os pontos de nível (lv − 1)
+##    vão todos na skill principal (Lâminas / Magia Elemental). A vida sai do
+##    Stats (base adventurer + crescimento das skills).
 ##  - margem = t_morte / t_matar (>1: o player vence sem curar).
 
 const KNIGHT_CD := 0.6
@@ -142,20 +144,23 @@ func _player(cls: String, lv: int) -> Node:
 	st.defense = int(_gear(cls, lv)[2])
 	var arr: Array = _skill[cls]
 	var sk: int = int(arr[lv]) if lv < arr.size() else 0
-	if cls == "knight":
-		st.melee_skill = sk
-	else:
-		st.magic_skill = sk
+	var prof: Dictionary = _classes.archetype_profile(cls)
+	prof[_main_skill(cls)] = sk
+	st.set_skills(prof)
 	return st
+
+## v9: skill principal de cada "classe" da simulação.
+func _main_skill(cls: String) -> String:
+	return "blades" if cls == "knight" else "elemental"
 
 ## Dano por golpe do player (antes da defesa do mob) e intervalo.
 func _player_hit(cls: String, lv: int, st: Node) -> Array:
 	var atk := int(_gear(cls, lv)[1])
 	if cls == "knight":
 		var base := int(_classes.get_class_def(cls).get("melee_damage", 16)) + atk
-		return [st.compute_damage(base, "melee", false), KNIGHT_CD]
+		return [st.compute_damage(base, "melee", false, "blades"), KNIGHT_CD]
 	var sp: Dictionary = _g("SpellDB").get_spell(MAGE_SPELL)
-	return [st.compute_damage(int(sp.get("damage", 32)) + atk, "magic", false), float(sp.get("cooldown", 1.0))]
+	return [st.compute_damage(int(sp.get("damage", 32)) + atk, "magic", false, "elemental"), float(sp.get("cooldown", 1.0))]
 
 func _duel(mob_id: String, mlv: int, cls: String, plv: int) -> Dictionary:
 	var s: Dictionary = _E.stats_at_level(mob_id, mlv)
@@ -174,42 +179,11 @@ func _duel(mob_id: String, mlv: int, cls: String, plv: int) -> Dictionary:
 	mst.free()
 	return out
 
-## Skill por level: abates para subir cada level × golpes por abate / 10,
-## contra o mob médio dos pools cuja faixa contém o level.
+## v9: skill principal por level = pontos do perfil na criação + 1 por
+## level ganho (todos na skill principal), com o teto do Stats.
 func _estimate_skill(cls: String) -> void:
-	var sk := 0.0
-	var arr: Array = [0]
+	var base := int(_classes.archetype_profile(cls).get(_main_skill(cls), 0))
+	var arr: Array = [base]
 	for lv in range(1, 101):
-		var xp := 0.0
-		var hp := 0.0
-		var def := 0.0
-		var n := 0
-		for pool: String in _layout["biome_mobs"]:
-			var r := _pool_range(pool)
-			if lv < r.x or lv > r.y:
-				continue
-			for e: Dictionary in _layout["biome_mobs"][pool]:
-				var s: Dictionary = _E.stats_at_level(String(e["mob_id"]), lv)
-				var w := float(e["weight"])
-				xp += float(s["xp"]) * w
-				hp += float(s["hp"]) * w
-				def += float(s["defense"]) * w
-				n += int(w)
-		arr.append(int(sk))
-		if n == 0:
-			continue
-		xp /= n
-		hp /= n
-		def /= n
-		var p := _player(cls, lv)
-		if cls == "knight":
-			p.melee_skill = int(sk)
-		else:
-			p.magic_skill = int(sk)
-		var ph: Array = _player_hit(cls, lv, p)
-		p.free()
-		var dealt := maxf(1.0, float(ph[0]) - floor(def * 0.5))
-		var kills := 100.0 * lv / maxf(1.0, xp)
-		sk += kills * ceilf(hp / dealt) / 10.0
-		_skill[cls] = arr
+		arr.append(mini(int(_stats_script.SKILL_CAP), base + lv - 1))
 	_skill[cls] = arr

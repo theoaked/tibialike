@@ -275,13 +275,19 @@ func is_moving() -> bool:
 
 ## Decide o próximo passo/ataque (só parado no centro de um tile).
 func _think(left: float) -> void:
-	if not is_instance_valid(_target):
-		_target = get_tree().get_first_node_in_group("player")
+	_target = _pick_target()
 	if _target == null:
+		_path.clear()
+		return
+	# v9 (T1, scripts/abilities): alvo invisível = perde o aggro e não vê;
+	# provocado (meta v9_taunted) persegue mesmo fora do aggro_range.
+	var taunted := has_meta(&"v9_taunted")
+	if _target.has_meta(&"v9_invisible") and not taunted:
+		_path.clear()
 		return
 	var to_target := _target.global_position - global_position
 	var distance := to_target.length()
-	if distance > aggro_range:
+	if distance > aggro_range and not taunted:
 		_path.clear()
 		return
 	var my := _mover.cell
@@ -300,6 +306,27 @@ func _think(left: float) -> void:
 		_try_attack(to_target)
 	else:
 		_advance_toward(tc, left, get_move_speed())
+
+## v9 (T2): alvo = o mais perto entre o player e os aliados invocados
+## (grupo "ally", só dentro do aggro). Player com o modificador
+## `untargetable` (forma de sombra) é ignorado.
+func _pick_target() -> Node2D:
+	var best: Node2D = null
+	var best_d := INF
+	var p := get_tree().get_first_node_in_group("player") as Node2D
+	if p != null:
+		var pst := p.get_node_or_null("Stats")
+		if pst == null or not pst.has_method("get_mod") or float(pst.call("get_mod", "untargetable")) <= 0.0:
+			best = p
+			best_d = global_position.distance_to(p.global_position)
+	for a in get_tree().get_nodes_in_group("ally"):
+		if not (a is Node2D) or not a.has_method("is_alive") or not a.call("is_alive"):
+			continue
+		var d := global_position.distance_to((a as Node2D).global_position)
+		if d <= aggro_range and d < best_d:
+			best = a
+			best_d = d
+	return best
 
 func _try_attack(to_target: Vector2) -> void:
 	if _attack_cd > 0.0:

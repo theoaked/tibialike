@@ -68,10 +68,10 @@ func get_equip(item_id: String) -> Dictionary:
 func is_equipable(item_id: String) -> bool:
 	return not get_equip(item_id).is_empty()
 
-## Classe pode usar o item? Sem `classes` (ou lista vazia) = qualquer classe.
-func class_can_equip(item_id: String, class_id: String) -> bool:
-	var classes: Array = get_equip(item_id).get("classes", [])
-	return classes.is_empty() or classes.has(class_id)
+## v9: OBSOLETO — não há mais trava de classe; sempre true para equipáveis
+## (mantido para scripts antigos).
+func class_can_equip(item_id: String, _class_id: String = "") -> bool:
+	return is_equipable(item_id)
 
 ## Resumo legível dos bônus de um equipável, ex: "Ataque 7 · Defesa 2".
 ## Usado em tooltips do inventário e na loja. Vazio se não for equipável.
@@ -86,12 +86,6 @@ func equip_summary(item_id: String) -> String:
 		parts.append("Defesa %d" % int(eq["defense"]))
 	if int(eq.get("magic_power", 0)) != 0:
 		parts.append("Poder mágico %d" % int(eq["magic_power"]))
-	var classes: Array = eq.get("classes", [])
-	if not classes.is_empty():
-		var names: Array[String] = []
-		for c in classes:
-			names.append(String(PlayerClassDB.get_class_def(String(c)).get("name", c)))
-		parts.append("Classes: " + ", ".join(names))
 	return " · ".join(parts)
 
 # --- Descrição rica e comparação (UI) ---------------------------------------
@@ -195,17 +189,10 @@ func describe(item_id: String, class_id: String = "", sell_ratio: float = 0.5) -
 		for label in st.keys():
 			if int(st[label]) != 0:
 				lines.append("%s: [b]%d[/b]" % [label, int(st[label])])
-		var classes: Array = eq.get("classes", [])
-		if classes.is_empty():
-			lines.append("Classes: qualquer uma")
-		else:
-			var names: Array[String] = []
-			for c in classes:
-				names.append(String(PlayerClassDB.get_class_def(String(c)).get("name", c)))
-			if class_id.is_empty() or classes.has(class_id):
-				lines.append("Classes: " + ", ".join(names))
-			else:
-				lines.append("[color=%s]Classes: %s (não é a sua)[/color]" % [COLOR_BAD, ", ".join(names)])
+		# v9: sem trava de classe — mostra a skill que escala o item.
+		var sk := Equipment.item_skill(item_id)
+		if Stats.SKILL_INFO.has(sk):
+			lines.append("Escala com: [b]%s[/b]" % String(Stats.SKILL_INFO[sk]["name"]))
 	for line: String in ItemEffects.describe_lines(get_effects(item_id)):
 		lines.append(line)
 	if is_legendary(item_id):

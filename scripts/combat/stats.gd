@@ -12,16 +12,84 @@ signal xp_changed(current: int, level: int)
 signal damaged(amount: int, source: Node)
 signal healed(amount: int)
 signal died
-## skill_changed: track in {"melee","magic","ranged"}, level é o novo nível.
+## OBSOLETO (v9): skills não sobem mais pelo uso — nunca é emitido. Mantido
+## só para quem ainda conecta (EventBus.skill_changed). Use `skills_changed`.
 signal skill_changed(track: String, level: int)
+## v9: alguma skill ou os pontos de skill livres mudaram (criação, ponto
+## gasto, level up, load). A UI (aba Skills) e o arquétipo escutam.
+signal skills_changed
 ## Emitido uma vez por level ganho (se subir 2 de uma vez, emite 2x).
 signal leveled_up(new_level: int)
 ## Modificadores (perks/buffs) mudaram — quem mostra stats derivados
 ## (velocidade, defesa total...) pode redesenhar.
 signal modifiers_changed
 
-const HITS_PER_SKILL_UP := 10
-const SKILL_DAMAGE_PER_LEVEL := 0.02
+# --- Skills (v9 — personagem sem classe) ---------------------------------------
+## As 10 skills. Sobem SÓ com pontos (10 na criação, +1 por nível), nunca
+## pelo uso. Ordem canônica (UI, perfis de arquétipo, saves).
+const SKILL_IDS: Array[String] = [
+	"blades", "heavy", "archery", "unarmed", "defense",
+	"stealth", "elemental", "shadow", "holy", "nature",
+]
+## Nome, descrição curta e categoria (`track` = trilha de dano compatível:
+## `<track>_damage_pct` dos perks antigos continua valendo para a skill).
+const SKILL_INFO := {
+	"blades": {"name": "Lâminas", "track": "melee", "desc": "Dano de espadas, adagas e cimitarras; crítico leve."},
+	"heavy": {"name": "Armas Pesadas", "track": "melee", "desc": "Dano de machados, maças e montantes; vigor."},
+	"archery": {"name": "Arquearia", "track": "ranged", "desc": "Dano de arcos e flechas."},
+	"unarmed": {"name": "Punhos", "track": "melee", "desc": "Dano desarmado (sem arma) e de manoplas; vigor."},
+	"defense": {"name": "Defesa", "track": "melee", "desc": "Vida máxima e defesa de escudo, armadura e elmo."},
+	"stealth": {"name": "Furtividade", "track": "melee", "desc": "Chance de crítico e velocidade."},
+	"elemental": {"name": "Magia Elemental", "track": "magic", "desc": "Magias de fogo, gelo e raio; mana."},
+	"shadow": {"name": "Magia Sombria", "track": "magic", "desc": "Necromancia, maldições e dreno; mana."},
+	"holy": {"name": "Magia Sagrada", "track": "magic", "desc": "Cura, luz e proteção; mana."},
+	"nature": {"name": "Magia Natural", "track": "magic", "desc": "Natureza, espíritos, invocações e veneno; mana."},
+}
+const MAGIC_SKILLS: Array[String] = ["elemental", "shadow", "holy", "nature"]
+const PHYSICAL_SKILLS: Array[String] = ["blades", "heavy", "archery", "unarmed", "defense", "stealth"]
+## Teto por skill (resolve a pendência "skill sem teto" da v7).
+const SKILL_CAP := 100
+## Pontos e teto por skill na criação do personagem.
+const CREATION_POINTS := 10
+const CREATION_MAX_PER_SKILL := 5
+## Pontos de skill ganhos por nível.
+const SKILL_POINTS_PER_LEVEL := 1
+## FÓRMULA ÚNICA DE DANO/EFEITO: skill_mult(id) = 1 + pontos × 0,05
+## (+5% por ponto: 5 pontos = ×1,25; 20 = ×2,0; 50 = ×3,5; teto 100 = ×6,0).
+## Multiplica o dano das armas/magias da skill, a cura (Sagrada) e, na
+## Defesa, a defesa do equipamento (get_total_defense).
+const SKILL_DAMAGE_PER_POINT := 0.05
+## Crescimento de atributos por PONTO na skill (somado ao base + nível da
+## `adventurer` em classes.json): {hp, mana, stamina}.
+## max_hp = base + (nível-1)×por_nível + Σ pontos×hp (+ modificadores);
+## idem mana e stamina. Ex.: 5 em Defesa = +45 HP.
+const SKILL_GROWTH := {
+	"blades": {"hp": 6, "mana": 1, "stamina": 6},
+	"heavy": {"hp": 7, "mana": 0, "stamina": 8},
+	"archery": {"hp": 3, "mana": 2, "stamina": 5},
+	"unarmed": {"hp": 6, "mana": 2, "stamina": 6},
+	"defense": {"hp": 9, "mana": 0, "stamina": 5},
+	"stealth": {"hp": 3, "mana": 1, "stamina": 6},
+	"elemental": {"hp": 1, "mana": 10, "stamina": 1},
+	"shadow": {"hp": 2, "mana": 10, "stamina": 1},
+	"holy": {"hp": 2, "mana": 8, "stamina": 1},
+	"nature": {"hp": 3, "mana": 8, "stamina": 1},
+}
+## Regeneração: base da classe + por ponto nas skills mágicas (mana) ou
+## físicas (stamina), com teto do bônus.
+const MANA_REGEN_PER_MAGIC_POINT := 0.35
+const MANA_REGEN_SKILL_CAP := 12.0
+const STAMINA_REGEN_PER_PHYSICAL_POINT := 0.8
+const STAMINA_REGEN_SKILL_CAP := 24.0
+## Passivos das skills (somados em get_mod, com teto):
+##  - crit_chance: Lâminas 0,2%/pt + Furtividade 0,5%/pt (teto 25%)
+##  - move_speed_pct: Furtividade 0,3%/pt (teto 15%)
+const SKILL_CRIT := {"blades": 0.002, "stealth": 0.005}
+const SKILL_CRIT_CAP := 0.25
+const SKILL_SPEED := {"stealth": 0.003}
+const SKILL_SPEED_CAP := 0.15
+## Skill padrão quando quem chama compute_damage só sabe a trilha antiga.
+const TRACK_DEFAULT_SKILL := {"melee": "blades", "ranged": "archery", "magic": "elemental"}
 ## Cada ponto de defesa reduz o dano recebido nesta fração (2 de defesa =
 ## -1 de dano). Dano mínimo é sempre 1 — assim armadura forte deixa ratos
 ## inofensivos, mas nunca deixa o player imortal.
@@ -80,14 +148,13 @@ var _hp_per_level: int = 0
 var _mana_per_level: float = 0.0
 var _stamina_per_level: float = 0.0
 
-# Skill-up por uso. Trilhas: melee, magic, ranged. Cada `HITS_PER_SKILL_UP`
-# usos sobe 1 nível. Dano sai com bônus `(1 + skill * SKILL_DAMAGE_PER_LEVEL)`.
-var melee_skill: int = 0
-var magic_skill: int = 0
-var ranged_skill: int = 0
-var _melee_uses: int = 0
-var _magic_uses: int = 0
-var _ranged_uses: int = 0
+# Skills (v9): id -> pontos (0..SKILL_CAP). Ver SKILL_IDS / skill_mult.
+var skills: Dictionary = {}
+## Pontos de skill livres para gastar (spend_skill_point).
+var skill_points: int = 0
+# Regens base (da classe), antes do bônus das skills.
+var _base_mana_regen: float = 2.0
+var _base_stamina_regen: float = 12.0
 
 # Modificadores. `_perk_mods` é SUBSTITUÍDO inteiro a cada recálculo
 # (set_modifiers) — nunca acumulado — então load/reset não somam erro.
@@ -127,7 +194,7 @@ func _process(delta: float) -> void:
 
 ## Valor somado de um modificador (perks + buffs ativos). 0 se ausente.
 func get_mod(key: String) -> float:
-	var total := float(_perk_mods.get(key, 0.0)) + float(_equip_mods.get(key, 0.0))
+	var total := float(_perk_mods.get(key, 0.0)) + float(_equip_mods.get(key, 0.0)) + _skill_mod(key)
 	for entry: Dictionary in _timed_mods:
 		total += float(entry["mods"].get(key, 0.0))
 	return total
@@ -204,8 +271,9 @@ func _after_mods_changed(old_hp: int, old_mana: float, old_stamina: float) -> vo
 	modifiers_changed.emit()
 
 ## Defesa efetiva: equipamento/mob + modificadores.
+## v9: a defesa do equipamento escala com a skill Defesa (skill_mult).
 func get_total_defense() -> int:
-	return defense + int(get_mod("defense"))
+	return int(round(defense * skill_mult("defense"))) + int(get_mod("defense"))
 
 ## Fator de custo de magias/golpe (1.0 = sem desconto).
 func cost_multiplier() -> float:
@@ -300,6 +368,8 @@ func add_xp(amount: int) -> void:
 		xp -= xp_to_next_level()
 		level += 1
 		gained_levels.append(level)
+		if _has_growth:
+			skill_points += SKILL_POINTS_PER_LEVEL
 	if not gained_levels.is_empty() and _has_growth:
 		# Subir de nível aumenta os máximos e enche as barras (recompensa
 		# imediata pra quem está no meio da caçada).
@@ -309,20 +379,36 @@ func add_xp(amount: int) -> void:
 		stamina = max_stamina
 		refresh()
 	xp_changed.emit(xp, level)
+	if not gained_levels.is_empty() and _has_growth:
+		skills_changed.emit()
 	for lv in gained_levels:
 		leveled_up.emit(lv)
 
 func xp_to_next_level() -> int:
 	return level * 100
 
-## Dano de saída com bônus por skill e por modificadores (`<track>_damage_pct`
-## e `crit_chance`). Quem causa dano (player) chama isto em vez de mandar
-## `base_damage` cru, pra refletir o skill-up e os perks no hit.
+## Dano de saída: `base × (skill_mult(skill) + <track>_damage_pct +
+## <skill>_damage_pct)` e sorteio de crítico (`crit_chance`).
+## `track` = "melee" | "ranged" | "magic" (ou direto um id de skill).
+## `skill_id` = skill que escala o ataque (arma equipada, `skill` da magia);
+## vazio = a do `track` se ele for um id de skill; senão NENHUMA skill
+## entra (×1) — quem chama multiplica por skill_mult (habilidades T1/T2).
+## Também aceita Array de skills (usa a mais alta — ataques básicos).
 ## `allow_crit = false` dá o valor sem sortear crítico (UI/testes).
-func compute_damage(base: int, track: String, allow_crit: bool = true) -> int:
-	var skill := _skill_for(track)
-	var mult := 1.0 + skill * SKILL_DAMAGE_PER_LEVEL + get_mod(track + "_damage_pct")
-	var dmg := float(base) * mult
+func compute_damage(base: int, track: String, allow_crit: bool = true, skill_id: Variant = "") -> int:
+	var trk := track
+	if SKILL_INFO.has(track):
+		trk = String(SKILL_INFO[track]["track"])
+	# Sem skill explícita (e track que não é skill) = SEM fator de skill: quem
+	# chama aplica skill_mult por fora (contrato das habilidades T1/T2:
+	# compute_damage(base, track) × skill_mult(skill)) — evita escala dupla.
+	var explicit := SKILL_INFO.has(track) or (skill_id is Array and not (skill_id as Array).is_empty()) \
+		or (skill_id is String and not String(skill_id).is_empty())
+	var mult := 1.0 + get_mod(trk + "_damage_pct")
+	if explicit:
+		var sk := resolve_skill(skill_id, track)
+		mult += (skill_mult(sk) - 1.0) + get_mod(sk + "_damage_pct")
+	var dmg := float(base) * maxf(0.0, mult)
 	last_hit_crit = false
 	var crit := get_mod("crit_chance")
 	if allow_crit and crit > 0.0 and randf() < crit:
@@ -330,31 +416,165 @@ func compute_damage(base: int, track: String, allow_crit: bool = true) -> int:
 		last_hit_crit = true
 	return int(round(dmg))
 
-## Conta um uso da trilha. Sobe nível a cada HITS_PER_SKILL_UP usos.
-func register_skill_use(track: String) -> void:
-	match track:
-		"melee":
-			_melee_uses += 1
-			if _melee_uses % HITS_PER_SKILL_UP == 0:
-				melee_skill += 1
-				skill_changed.emit("melee", melee_skill)
-		"magic":
-			_magic_uses += 1
-			if _magic_uses % HITS_PER_SKILL_UP == 0:
-				magic_skill += 1
-				skill_changed.emit("magic", magic_skill)
-		"ranged":
-			_ranged_uses += 1
-			if _ranged_uses % HITS_PER_SKILL_UP == 0:
-				ranged_skill += 1
-				skill_changed.emit("ranged", ranged_skill)
+## Skill efetiva de um ataque: `skill_id` (String ou Array = a mais alta);
+## vazio cai no `track` (se for skill) ou no padrão da trilha.
+func resolve_skill(skill_id: Variant, track: String = "") -> String:
+	if skill_id is Array:
+		return best_skill(skill_id)
+	var sid := String(skill_id) if skill_id != null else ""
+	if SKILL_INFO.has(sid):
+		return sid
+	if SKILL_INFO.has(track):
+		return track
+	return String(TRACK_DEFAULT_SKILL.get(track, "blades"))
 
-func _skill_for(track: String) -> int:
-	match track:
-		"melee": return melee_skill
-		"magic": return magic_skill
-		"ranged": return ranged_skill
-		_: return 0
+## A skill mais alta da lista (empate: a primeira).
+func best_skill(ids: Array) -> String:
+	var best := ""
+	for v in ids:
+		var id := String(v)
+		if not SKILL_INFO.has(id):
+			continue
+		if best.is_empty() or get_skill(id) > get_skill(best):
+			best = id
+	return best if not best.is_empty() else "blades"
+
+## OBSOLETO (v9): skills não sobem mais pelo uso. Não faz nada; mantido só
+## para scripts antigos não quebrarem.
+func register_skill_use(_track: String) -> void:
+	pass
+
+# --- Skills (v9) ----------------------------------------------------------------
+
+## Pontos na skill (0 se desconhecida).
+func get_skill(id: String) -> int:
+	return int(skills.get(id, 0))
+
+## Multiplicador de dano/efeito da skill: 1 + pontos × SKILL_DAMAGE_PER_POINT.
+## Skill desconhecida = 1.0.
+func skill_mult(id: String) -> float:
+	return 1.0 + get_skill(id) * SKILL_DAMAGE_PER_POINT
+
+## Teto da skill (hoje igual para todas: SKILL_CAP).
+func skill_cap(_id: String = "") -> int:
+	return SKILL_CAP
+
+## Arquétipo atual (classe informativa) pelas skills:
+## {id, name, description, score} (score = cosseno 0..1). Vazio sem skills.
+func get_archetype() -> Dictionary:
+	if total_skill_points() <= 0:
+		return {}
+	var db: Node = Engine.get_main_loop().root.get_node_or_null("/root/PlayerClassDB") if Engine.get_main_loop() is SceneTree else null
+	if db == null:
+		return {}
+	var rank: Array = db.archetype_ranking(get_skills())
+	if rank.is_empty():
+		return {}
+	var id := String(rank[0]["id"])
+	return {"id": id, "name": db.archetype_name(id), "description": db.archetype_description(id), "score": float(rank[0]["score"])}
+
+## Cópia de todas as skills ({id: pontos}, sempre com as 10).
+func get_skills() -> Dictionary:
+	var out := {}
+	for id: String in SKILL_IDS:
+		out[id] = get_skill(id)
+	return out
+
+## Soma dos pontos nas skills.
+func total_skill_points() -> int:
+	var t := 0
+	for id: String in SKILL_IDS:
+		t += get_skill(id)
+	return t
+
+## "" se dá pra gastar 1 ponto na skill; senão o motivo.
+func skill_block_reason(id: String) -> String:
+	if not SKILL_INFO.has(id):
+		return "Skill desconhecida."
+	if get_skill(id) >= SKILL_CAP:
+		return "Skill no máximo (%d)." % SKILL_CAP
+	if skill_points <= 0:
+		return "Sem pontos de skill."
+	return ""
+
+func can_spend_skill_point(id: String) -> bool:
+	return skill_block_reason(id).is_empty()
+
+## Gasta 1 ponto livre na skill. false se não pode (sem toast — a UI decide).
+func spend_skill_point(id: String) -> bool:
+	if not can_spend_skill_point(id):
+		return false
+	skill_points -= 1
+	_set_skill_values(_with(id, get_skill(id) + 1))
+	return true
+
+## Substitui todas as skills (criação, migração, testes). Valores fora de
+## 0..SKILL_CAP são cortados; ids desconhecidos ignorados. `free_points` < 0
+## mantém os pontos livres atuais.
+func set_skills(values: Dictionary, free_points: int = -1) -> void:
+	if free_points >= 0:
+		skill_points = free_points
+	_set_skill_values(values)
+
+func _with(id: String, v: int) -> Dictionary:
+	var d := get_skills()
+	d[id] = v
+	return d
+
+func _set_skill_values(values: Dictionary) -> void:
+	var old_hp := max_hp
+	var old_mana := max_mana
+	var old_stamina := max_stamina
+	skills.clear()
+	for id: String in SKILL_IDS:
+		var v := clampi(int(values.get(id, 0)), 0, SKILL_CAP)
+		if v > 0:
+			skills[id] = v
+	_after_mods_changed(old_hp, old_mana, old_stamina)
+	skills_changed.emit()
+
+## Distribuição válida para a criação? (exatamente CREATION_POINTS, nenhuma
+## skill acima de CREATION_MAX_PER_SKILL, só ids conhecidos.)
+static func is_valid_creation(values: Dictionary) -> bool:
+	var total := 0
+	for k in values.keys():
+		if not SKILL_INFO.has(String(k)):
+			return false
+		var v := int(values[k])
+		if v < 0 or v > CREATION_MAX_PER_SKILL:
+			return false
+		total += v
+	return total == CREATION_POINTS
+
+## Bônus passivo das skills para a chave de modificador (ver SKILL_CRIT).
+func _skill_mod(key: String) -> float:
+	if skills.is_empty():
+		return 0.0
+	match key:
+		"crit_chance":
+			var c := 0.0
+			for id in SKILL_CRIT:
+				c += get_skill(id) * float(SKILL_CRIT[id])
+			return minf(c, SKILL_CRIT_CAP)
+		"move_speed_pct":
+			var m := 0.0
+			for id in SKILL_SPEED:
+				m += get_skill(id) * float(SKILL_SPEED[id])
+			return minf(m, SKILL_SPEED_CAP)
+	return 0.0
+
+## Soma dos pontos de skill × crescimento de `field` ("hp"|"mana"|"stamina").
+func _skill_growth(field: String) -> float:
+	var t := 0.0
+	for id in skills.keys():
+		t += int(skills[id]) * float(SKILL_GROWTH.get(id, {}).get(field, 0))
+	return t
+
+func _points_in(ids: Array[String]) -> int:
+	var t := 0
+	for id in ids:
+		t += get_skill(id)
+	return t
 
 ## Aplica stats base de uma classe (PlayerClassDB) — max_hp/mana/stamina e
 ## regens — e enche todas as barras. Não toca em xp/level/skills, só no
@@ -367,8 +587,8 @@ func apply_class_stats(stats_dict: Dictionary, per_level: Dictionary = {}) -> vo
 	_base_max_hp = int(stats_dict.get("max_hp", max_hp))
 	_base_max_mana = float(stats_dict.get("max_mana", max_mana))
 	_base_max_stamina = float(stats_dict.get("max_stamina", max_stamina))
-	mana_regen_per_sec = float(stats_dict.get("mana_regen_per_sec", mana_regen_per_sec))
-	stamina_regen_per_sec = float(stats_dict.get("stamina_regen_per_sec", stamina_regen_per_sec))
+	_base_mana_regen = float(stats_dict.get("mana_regen_per_sec", mana_regen_per_sec))
+	_base_stamina_regen = float(stats_dict.get("stamina_regen_per_sec", stamina_regen_per_sec))
 	_hp_per_level = int(per_level.get("max_hp", 0))
 	_mana_per_level = float(per_level.get("max_mana", 0.0))
 	_stamina_per_level = float(per_level.get("max_stamina", 0.0))
@@ -387,12 +607,15 @@ func _recompute_max_stats() -> void:
 	if not _has_growth:
 		return
 	var lv := maxi(0, level - 1)
-	max_hp = _base_max_hp + _hp_per_level * lv + int(get_mod("max_hp"))
-	max_mana = _base_max_mana + _mana_per_level * lv + get_mod("max_mana")
-	max_stamina = _base_max_stamina + _stamina_per_level * lv + get_mod("max_stamina")
+	max_hp = _base_max_hp + _hp_per_level * lv + int(_skill_growth("hp")) + int(get_mod("max_hp"))
+	max_mana = _base_max_mana + _mana_per_level * lv + _skill_growth("mana") + get_mod("max_mana")
+	max_stamina = _base_max_stamina + _stamina_per_level * lv + _skill_growth("stamina") + get_mod("max_stamina")
+	mana_regen_per_sec = _base_mana_regen + minf(MANA_REGEN_SKILL_CAP, _points_in(MAGIC_SKILLS) * MANA_REGEN_PER_MAGIC_POINT)
+	stamina_regen_per_sec = _base_stamina_regen + minf(STAMINA_REGEN_SKILL_CAP, _points_in(PHYSICAL_SKILLS) * STAMINA_REGEN_PER_PHYSICAL_POINT)
 
 ## Serialização para save/load. Não inclui max_* nem regen — esses vêm
-## da classe + level (ver _recompute_max_stats) e não precisam ir no save.
+## da base + level + skills (ver _recompute_max_stats). v9: `skills` e
+## `skill_points` (os antigos melee_skill/uses foram descartados).
 func serialize() -> Dictionary:
 	return {
 		"hp": hp,
@@ -400,12 +623,8 @@ func serialize() -> Dictionary:
 		"stamina": stamina,
 		"xp": xp,
 		"level": level,
-		"melee_skill": melee_skill,
-		"magic_skill": magic_skill,
-		"ranged_skill": ranged_skill,
-		"melee_uses": _melee_uses,
-		"magic_uses": _magic_uses,
-		"ranged_uses": _ranged_uses,
+		"skills": get_skills(),
+		"skill_points": skill_points,
 	}
 
 func deserialize(data: Dictionary) -> void:
@@ -413,15 +632,21 @@ func deserialize(data: Dictionary) -> void:
 	# maiores que o máximo do level 1.
 	xp = int(data.get("xp", 0))
 	level = int(data.get("level", 1))
+	# v9: skills antes dos máximos (dão vida/mana/vigor). Save sem `skills`
+	# mantém as atuais (a migração v4 do SaveSystem já preenche).
+	if data.has("skills"):
+		skills.clear()
+		var saved: Dictionary = data["skills"]
+		for id: String in SKILL_IDS:
+			var v := clampi(int(saved.get(id, 0)), 0, SKILL_CAP)
+			if v > 0:
+				skills[id] = v
+	if data.has("skill_points"):
+		skill_points = maxi(0, int(data["skill_points"]))
 	_recompute_max_stats()
 	hp = mini(int(data.get("hp", max_hp)), max_hp)
 	mana = minf(float(data.get("mana", max_mana)), max_mana)
 	stamina = minf(float(data.get("stamina", max_stamina)), max_stamina)
-	melee_skill = int(data.get("melee_skill", 0))
-	magic_skill = int(data.get("magic_skill", 0))
-	ranged_skill = int(data.get("ranged_skill", 0))
-	_melee_uses = int(data.get("melee_uses", 0))
-	_magic_uses = int(data.get("magic_uses", 0))
-	_ranged_uses = int(data.get("ranged_uses", 0))
 	is_dead = hp <= 0
 	refresh()
+	skills_changed.emit()

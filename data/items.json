@@ -122,7 +122,7 @@
 		"type": "weapon",
 		"value": 20,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 3, "classes": ["knight", "paladin"] }
+		"equip": { "slot": "weapon", "skill": "blades", "attack": 3 }
 	},
 	"iron_sword": {
 		"name": "Espada de Ferro",
@@ -130,7 +130,7 @@
 		"type": "weapon",
 		"value": 150,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 7, "classes": ["knight", "paladin"] }
+		"equip": { "slot": "weapon", "skill": "blades", "attack": 7 }
 	},
 	"battle_axe": {
 		"name": "Machado de Batalha",
@@ -138,7 +138,7 @@
 		"type": "weapon",
 		"value": 400,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 12, "classes": ["knight"] }
+		"equip": { "slot": "weapon", "skill": "heavy", "attack": 12 }
 	},
 	"oak_staff": {
 		"name": "Cajado de Carvalho",
@@ -146,7 +146,7 @@
 		"type": "weapon",
 		"value": 30,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 1, "magic_power": 4, "classes": ["mage"] }
+		"equip": { "slot": "weapon", "skill": "nature", "attack": 1, "magic_power": 4 }
 	},
 	"arcane_staff": {
 		"name": "Cajado Arcano",
@@ -154,7 +154,7 @@
 		"type": "weapon",
 		"value": 450,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 2, "magic_power": 10, "classes": ["mage"] }
+		"equip": { "slot": "weapon", "skill": "elemental", "attack": 2, "magic_power": 10 }
 	},
 	"short_bow": {
 		"name": "Arco Curto",
@@ -162,7 +162,7 @@
 		"type": "weapon",
 		"value": 40,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 4, "ranged": true, "classes": ["paladin"] }
+		"equip": { "slot": "weapon", "skill": "archery", "attack": 4, "ranged": true }
 	},
 	"elven_bow": {
 		"name": "Arco Élfico",
@@ -170,7 +170,7 @@
 		"type": "weapon",
 		"value": 450,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 9, "magic_power": 2, "ranged": true, "classes": ["paladin"] }
+		"equip": { "slot": "weapon", "skill": "archery", "attack": 9, "magic_power": 2, "ranged": true }
 	},
 	"leather_armor": {
 		"name": "Armadura de Couro",
@@ -186,7 +186,7 @@
 		"type": "armor",
 		"value": 200,
 		"stack": false,
-		"equip": { "slot": "armor", "defense": 6, "classes": ["knight", "paladin"] }
+		"equip": { "slot": "armor", "defense": 6 }
 	},
 	"plate_armor": {
 		"name": "Armadura de Placas",
@@ -194,7 +194,7 @@
 		"type": "armor",
 		"value": 600,
 		"stack": false,
-		"equip": { "slot": "armor", "defense": 10, "classes": ["knight"] }
+		"equip": { "slot": "armor", "defense": 10 }
 	},
 	"mage_robe": {
 		"name": "Manto de Mago",
@@ -202,7 +202,7 @@
 		"type": "armor",
 		"value": 200,
 		"stack": false,
-		"equip": { "slot": "armor", "defense": 2, "magic_power": 4, "classes": ["mage"] }
+		"equip": { "slot": "armor", "defense": 2, "magic_power": 4 }
 	},
 	"leather_cap": {
 		"name": "Gorro de Couro",
@@ -218,7 +218,7 @@
 		"type": "helmet",
 		"value": 120,
 		"stack": false,
-		"equip": { "slot": "helmet", "defense": 3, "classes": ["knight", "paladin"] }
+		"equip": { "slot": "helmet", "defense": 3 }
 	},
 	"wizard_hat": {
 		"name": "Chapéu de Mago",
@@ -226,7 +226,7 @@
 		"type": "helmet",
 		"value": 150,
 		"stack": false,
-		"equip": { "slot": "helmet", "defense": 1, "magic_power": 3, "classes": ["mage"] }
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 3 }
 	},
 	"wooden_shield": {
 		"name": "Escudo de Madeira",
@@ -234,7 +234,7 @@
 		"type": "shield",
 		"value": 25,
 		"stack": false,
-		"equip": { "slot": "shield", "defense": 2, "classes": ["knight", "paladin"] }
+		"equip": { "slot": "shield", "defense": 2 }
 	},
 	"iron_shield": {
 		"name": "Escudo de Ferro",
@@ -242,7 +242,7 @@
 		"type": "shield",
 		"value": 180,
 		"stack": false,
-		"equip": { "slot": "shield", "defense": 5, "classes": ["knight", "paladin"] }
+		"equip": { "slot": "shield", "defense": 5 }
 	},
 	"crypt_blade": {
 		"name": "Lâmina da Cripta",
@@ -250,7 +250,7 @@
 		"type": "weapon",
 		"value": 350,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 10, "classes": ["knight"] }
+		"equip": { "slot": "weapon", "skill": "blades", "attack": 10 }
 	},
 	"bone_staff": {
 		"name": "Cajado de Osso",
@@ -258,7 +258,7 @@
 		"type": "weapon",
 		"value": 350,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 2, "magic_power": 7, "classes": ["mage"] }
+		"equip": { "slot": "weapon", "skill": "shadow", "attack": 2, "magic_power": 7 }
 	},
 	"bone_bow": {
 		"name": "Arco de Osso",
@@ -266,7 +266,7 @@
 		"type": "weapon",
 		"value": 350,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 7, "magic_power": 1, "ranged": true, "classes": ["paladin"] }
+		"equip": { "slot": "weapon", "skill": "archery", "attack": 7, "magic_power": 1, "ranged": true }
 	},
 	"obsidian_greatsword": {
 		"name": "Montante de Obsidiana",
@@ -274,7 +274,7 @@
 		"type": "weapon",
 		"value": 900,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 16, "classes": ["knight"] }
+		"equip": { "slot": "weapon", "skill": "heavy", "attack": 16 }
 	},
 	"necro_staff": {
 		"name": "Cajado do Necromante",
@@ -282,7 +282,7 @@
 		"type": "weapon",
 		"value": 900,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 3, "magic_power": 15, "classes": ["mage"] }
+		"equip": { "slot": "weapon", "skill": "shadow", "attack": 3, "magic_power": 15 }
 	},
 	"hunter_longbow": {
 		"name": "Arco Longo do Caçador",
@@ -290,7 +290,7 @@
 		"type": "weapon",
 		"value": 900,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 13, "magic_power": 3, "ranged": true, "classes": ["paladin"] }
+		"equip": { "slot": "weapon", "skill": "archery", "attack": 13, "magic_power": 3, "ranged": true }
 	},
 	"obsidian_plate": {
 		"name": "Couraça de Obsidiana",
@@ -298,7 +298,7 @@
 		"type": "armor",
 		"value": 1000,
 		"stack": false,
-		"equip": { "slot": "armor", "defense": 14, "classes": ["knight"] }
+		"equip": { "slot": "armor", "defense": 14 }
 	},
 	"shadow_robe": {
 		"name": "Manto Sombrio",
@@ -306,7 +306,7 @@
 		"type": "armor",
 		"value": 1000,
 		"stack": false,
-		"equip": { "slot": "armor", "defense": 5, "magic_power": 7, "classes": ["mage"] }
+		"equip": { "slot": "armor", "defense": 5, "magic_power": 7 }
 	},
 	"ranger_mail": {
 		"name": "Cota do Patrulheiro",
@@ -314,7 +314,7 @@
 		"type": "armor",
 		"value": 1000,
 		"stack": false,
-		"equip": { "slot": "armor", "defense": 10, "magic_power": 2, "classes": ["paladin"] }
+		"equip": { "slot": "armor", "defense": 10, "magic_power": 2 }
 	},
 	"healing_herb": {
 		"name": "Erva Curativa",
@@ -346,7 +346,7 @@
 		"biome": "forest",
 		"value": 2500,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 18, "classes": ["knight", "paladin"] },
+		"equip": { "slot": "weapon", "skill": "blades", "attack": 18 },
 		"effects": [
 			{"type": "elemental", "element": "poison", "pct": 0.2},
 			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.35, "dps": 3, "duration": 4.0}
@@ -361,7 +361,7 @@
 		"biome": "forest",
 		"value": 2500,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 15, "magic_power": 4, "ranged": true, "classes": ["paladin"] },
+		"equip": { "slot": "weapon", "skill": "archery", "attack": 15, "magic_power": 4, "ranged": true },
 		"effects": [
 			{"type": "elemental", "element": "poison", "pct": 0.15},
 			{"type": "on_hit", "kind": "slow", "chance": 0.3, "factor": 0.7, "duration": 2.0}
@@ -376,7 +376,7 @@
 		"biome": "forest",
 		"value": 2200,
 		"stack": false,
-		"equip": { "slot": "helmet", "defense": 3, "magic_power": 5, "classes": ["mage"] },
+		"equip": { "slot": "helmet", "defense": 3, "magic_power": 5 },
 		"effects": [
 			{"type": "passive", "mods": {"hp_regen": 1.0, "mana_regen": 1.0}}
 		]
@@ -390,7 +390,7 @@
 		"biome": "plains",
 		"value": 3200,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 3, "magic_power": 17, "classes": ["mage"] },
+		"equip": { "slot": "weapon", "skill": "elemental", "attack": 3, "magic_power": 17 },
 		"effects": [
 			{"type": "elemental", "element": "lightning", "pct": 0.25},
 			{"type": "on_hit", "kind": "chain", "chance": 0.35, "jumps": 2, "pct": 0.5, "radius": 96}
@@ -405,7 +405,7 @@
 		"biome": "plains",
 		"value": 3000,
 		"stack": false,
-		"equip": { "slot": "shield", "defense": 8, "classes": ["knight", "paladin"] },
+		"equip": { "slot": "shield", "defense": 8 },
 		"effects": [
 			{"type": "passive", "element": "holy", "mods": {"damage_reduction_pct": 0.06, "hp_regen": 0.5}}
 		]
@@ -419,7 +419,7 @@
 		"biome": "plains",
 		"value": 3000,
 		"stack": false,
-		"equip": { "slot": "armor", "defense": 12, "magic_power": 3, "classes": ["paladin"] },
+		"equip": { "slot": "armor", "defense": 12, "magic_power": 3 },
 		"effects": [
 			{"type": "passive", "mods": {"move_speed_pct": 0.12, "stamina_regen": 3.0}}
 		]
@@ -433,7 +433,7 @@
 		"biome": "desert",
 		"value": 4000,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 20, "classes": ["knight"] },
+		"equip": { "slot": "weapon", "skill": "blades", "attack": 20 },
 		"effects": [
 			{"type": "elemental", "element": "fire", "pct": 0.25},
 			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.4, "dps": 5, "duration": 3.0}
@@ -448,7 +448,7 @@
 		"biome": "desert",
 		"value": 4000,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 17, "magic_power": 3, "ranged": true, "classes": ["paladin"] },
+		"equip": { "slot": "weapon", "skill": "archery", "attack": 17, "magic_power": 3, "ranged": true },
 		"effects": [
 			{"type": "elemental", "element": "poison", "pct": 0.2},
 			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.35, "dps": 4, "duration": 4.0},
@@ -464,7 +464,7 @@
 		"biome": "desert",
 		"value": 3800,
 		"stack": false,
-		"equip": { "slot": "armor", "defense": 7, "magic_power": 9, "classes": ["mage"] },
+		"equip": { "slot": "armor", "defense": 7, "magic_power": 9 },
 		"effects": [
 			{"type": "elemental", "element": "fire", "pct": 0.1},
 			{"type": "passive", "mods": {"mana_regen": 1.5, "magic_damage_pct": 0.08}}
@@ -479,7 +479,7 @@
 		"biome": "snow",
 		"value": 5000,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 22, "classes": ["knight"] },
+		"equip": { "slot": "weapon", "skill": "heavy", "attack": 22 },
 		"effects": [
 			{"type": "elemental", "element": "ice", "pct": 0.25},
 			{"type": "on_hit", "kind": "slow", "chance": 0.5, "factor": 0.55, "duration": 2.5}
@@ -494,7 +494,7 @@
 		"biome": "snow",
 		"value": 5000,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 3, "magic_power": 20, "classes": ["mage"] },
+		"equip": { "slot": "weapon", "skill": "elemental", "attack": 3, "magic_power": 20 },
 		"effects": [
 			{"type": "elemental", "element": "ice", "pct": 0.25},
 			{"type": "on_hit", "kind": "slow", "chance": 0.4, "factor": 0.6, "duration": 2.0}
@@ -509,7 +509,7 @@
 		"biome": "snow",
 		"value": 4500,
 		"stack": false,
-		"equip": { "slot": "helmet", "defense": 6, "classes": ["knight", "paladin"] },
+		"equip": { "slot": "helmet", "defense": 6 },
 		"effects": [
 			{"type": "passive", "element": "ice", "mods": {"max_hp": 30, "damage_reduction_pct": 0.06}}
 		]
@@ -523,7 +523,7 @@
 		"biome": "cataclysm",
 		"value": 8000,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 28, "classes": ["knight"] },
+		"equip": { "slot": "weapon", "skill": "heavy", "attack": 28 },
 		"effects": [
 			{"type": "elemental", "element": "fire", "pct": 0.3},
 			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.5, "dps": 8, "duration": 3.0},
@@ -540,7 +540,7 @@
 		"biome": "cataclysm",
 		"value": 8000,
 		"stack": false,
-		"equip": { "slot": "weapon", "attack": 4, "magic_power": 25, "classes": ["mage"] },
+		"equip": { "slot": "weapon", "skill": "shadow", "attack": 4, "magic_power": 25 },
 		"effects": [
 			{"type": "elemental", "element": "shadow", "pct": 0.3},
 			{"type": "on_hit", "kind": "chain", "chance": 0.3, "jumps": 3, "pct": 0.4, "radius": 96},

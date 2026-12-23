@@ -138,6 +138,9 @@ func bind(player_stats: Stats) -> void:
 	stats.mana_changed.connect(_on_mana)
 	stats.stamina_changed.connect(_on_stamina)
 	stats.xp_changed.connect(_on_xp)
+	# v9: pontos de skill (API do Agente S) também acendem o selo.
+	if stats.has_signal("skills_changed"):
+		stats.connect("skills_changed", _on_skills_changed)
 	stats.refresh()
 
 func bind_inventory(inv: Inventory) -> void:
@@ -180,7 +183,7 @@ func _on_gold(amount: int) -> void:
 ## dos pontos. Os pontos em si são do PerkSystem (ouve player_leveled_up).
 func _on_leveled_up(level: int) -> void:
 	level_banner_title.text = "Nível %d" % level
-	level_banner_sub.text = "+1 ponto de talento — clique no selo ou aperte P"
+	level_banner_sub.text = ("+1 ponto de talento e +1 de skill" if stats and stats.has_signal("skills_changed") else "+1 ponto de talento") + " — clique no selo ou aperte P"
 	if _banner_tween:
 		_banner_tween.kill()
 	level_banner.modulate.a = 0.0
@@ -191,24 +194,84 @@ func _on_leveled_up(level: int) -> void:
 	# PerkSystem pode ainda não ter somado o ponto (ordem dos ouvintes).
 	_refresh_talent_seal.call_deferred()
 
-## Quantos pontos o selo mostra (0 = escondido).
+## Pontos de TALENTO pendentes (número grande do selo).
 func pending_points() -> int:
-	if GameState.player_class.is_empty():
+	if get_tree().get_first_node_in_group("player") == null:
 		return 0
 	return PerkSystem.points
 
+## v9: pontos de SKILL pendentes (`Stats.skill_points`, Agente S; 0 sem a API).
+func pending_skill_points() -> int:
+	if stats == null:
+		return 0
+	var v = stats.get("skill_points")
+	return int(v) if v != null else 0
+
+func _on_skills_changed(..._args: Array) -> void:
+	_refresh_talent_seal()
+
+## Selo: número grande = talentos; bolinha azul no canto = skills (v9).
+## Aparece se houver qualquer um dos dois.
 func _refresh_talent_seal(_p: Variant = null) -> void:
 	var n := pending_points()
-	talent_seal.visible = n > 0
-	talent_count.text = str(n)
-	talent_seal.tooltip_text = "%d ponto(s) de talento para gastar.\nClique aqui ou aperte P." % n
+	var k := pending_skill_points()
+	talent_seal.visible = n > 0 or k > 0
+	# Só pontos de skill: o número grande some (fica a bolinha azul).
+	talent_count.text = "" if n <= 0 and k > 0 else str(n)
+	var badge := _skill_badge()
+	badge.visible = k > 0
+	(badge.get_node("Text") as Label).text = str(k)
+	if k > 0 and n > 0:
+		talent_hint.text = "Pontos (P)"
+	elif k > 0:
+		talent_hint.text = "Skills"
+	else:
+		talent_hint.text = "Talentos (P)"
+	var tip: Array[String] = []
+	if n > 0:
+		tip.append("%d ponto(s) de talento para gastar." % n)
+	if k > 0:
+		tip.append("%d ponto(s) de skill para distribuir." % k)
+	tip.append("Clique aqui ou aperte P.")
+	talent_seal.tooltip_text = "\n".join(tip)
+
+## Bolinha com os pontos de skill, criada em runtime (sem mexer no .tscn).
+func _skill_badge() -> Control:
+	var b := talent_seal.get_node_or_null("SkillCount") as Control
+	if b:
+		return b
+	var p := Panel.new()
+	p.name = "SkillCount"
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.position = Vector2(26, -6)
+	p.size = Vector2(20, 20)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("2c5aa0")
+	sb.border_color = Color(1, 0.93, 0.7)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(10)
+	p.add_theme_stylebox_override("panel", sb)
+	var l := Label.new()
+	l.name = "Text"
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 16)
+	l.add_theme_color_override("font_color", Color(1, 1, 1))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(l)
+	p.tooltip_text = "Pontos de skill"
+	talent_seal.add_child(p)
+	return p
 
 ## Abre os talentos. Usa o menu com abas (Agente M, `CharacterMenu.open_tab`)
 ## se ele existir; senão cai na árvore de talentos antiga (PerkTree).
 func open_talents() -> void:
 	var menu := find_character_menu()
 	if menu != null:
-		menu.call("open_tab", "talents")
+		# v9: só pontos de skill pendentes → abre direto a aba Skills.
+		var tab := "skills" if pending_points() <= 0 and pending_skill_points() > 0 else "talents"
+		menu.call("open_tab", tab)
 		return
 	EventBus.perk_tree_requested.emit("")
 
