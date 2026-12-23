@@ -1973,6 +1973,69 @@ weapons_art_v11 (299), weapons_v11 (453), sim_balance_v7 e v9 (0 alertas).
   Cais 37): a lista rola, mas um filtro por slot na loja ajudaria.
 - Sem consumíveis/materiais novos nesta parte (opcional no pedido).
 
+## Rodada v14 — parte W (animação de dual wield) — 2026-12-23
+
+Agente W da v14 (contrato em `docs/roadmap_v14.md`). Pedido: uma animação
+de ataque própria para o dual wield.
+
+### O que entrou
+
+- **Golpes alternados com animação por mão** (`CharacterVisual`, seção
+  "Dual wield"). O player já alternava a mão do dano (`_off_hand_next`,
+  v11); agora chama `play_attack(dir, "main"|"off", recarga)`:
+  - **mão principal**: o slash de sempre (braço direito, faca principal);
+  - **mão oposta, de frente/de costas** (sul/norte): o slash **espelhado**
+    (`flip_h` em todas as camadas), então quem golpeia é o braço esquerdo,
+    com as facas **trocadas de mão** (a camada da mão principal mostra a
+    arte da faca da oposta e vice-versa). É a faca da mão oposta que
+    descreve o arco;
+  - **mão oposta, de lado** (leste/oeste): espelhar não muda nada (a linha
+    oeste já é o leste espelhado), então vira uma **estocada** rápida com
+    a faca da oposta: quadros `[0, 3, 3, 4, 5, 7]` do slash, do peito
+    direto ao braço estendido, sem passar por cima da cabeça.
+- **Sincronia com o dano**: no dual wield o golpe acelera para caber na
+  recarga (faca 0,38 × 0,8 = 0,30 s → ~26 quadros/s; entre 15 e 30). O arco
+  do `MeleeFX` sai do lado da mão que golpeia: `play(dir, sweep)`, com
+  −1 = lado direito (mão principal) e +1 = esquerdo (oposta). Sem `sweep`,
+  ele alterna como antes (mobs, aliados e habilidades não mudam).
+- A troca de arte é por textura (`_dual_alt_textures`): as sheets
+  `plb_<id>` e `plb_<id>_off` têm o mesmo atlas, então cada camada de
+  arma guarda a textura "da outra mão" e só troca durante o golpe da
+  oposta. Se faltar `pl_off` ou o atlas não bater, o golpe continua
+  espelhado, só sem a troca. Com a mesma faca nas duas mãos não há o que
+  trocar.
+- Arma única (faca sozinha, espada, espada longa, cajado), arco, magia,
+  rolagem e morte seguem como antes: `_start_action`, o fim da ação e
+  `play_death` limpam o espelho, a troca e a sequência.
+- `tools/check_v14_dualwield.gd` (nova): alternância e sincronia com
+  `last_attack_hand` e o `MeleeFX`, espelho/estocada nas 4 direções,
+  troca das 4 camadas em toda dupla de facas com arte (12 facas),
+  recarga, volta ao normal, arma única com o slash antigo, magia/arco/
+  morte limpando o estado. Gera PNGs de evidência (`--out=<pasta>`).
+
+### Decisões e porquês
+
+- **Composição, 0 gerações do PixelLab**: uma animação nova de corpo
+  exigiria a mesma animação em todas as roupas, elmos e cabelos (dezenas
+  de sheets). Espelhar o slash mostra de verdade o outro braço golpeando,
+  na escala do jogo e nas 4 direções.
+- **Estocada de lado**: de lado o braço esquerdo fica atrás do corpo; uma
+  estocada curta com a outra faca à frente lê como um segundo golpe
+  diferente do corte por cima da cabeça.
+
+### Resultado das checagens
+
+Todas com `APPDATA` e `--save-path` isolados: **34/34 passam** (32 `check_*`
+e 2 `sim_*`, `check_perf_v7` com `--fixed-fps 60`), 0 falhas / 0 alertas.
+`check_v14_dualwield` (nova): 80 ok. Evidência visual conferida: golpe da
+oposta espelhado em sul/norte e estocada em leste/oeste; espada e cajado
+sozinhos com o slash antigo, sem mudança.
+
+### Pendências
+
+- O G cria o martelo de uma mão (`mace`): se um dia ele puder ir na mão
+  oposta (`offhand: true`), precisa de `plb_<id>_off`; o código já serve.
+
 ## Próximos passos
 
 0. **Decisões do usuário** (ver `docs/resumo_manha.md`): chefes fáceis

@@ -570,8 +570,15 @@ func _try_attack() -> void:
 	# FX visual: arco na direção da mira — feedback do swing mesmo se não
 	# acertar nada.
 	var dir := get_aim_direction()
-	melee_fx.play(dir)
-	_visual_call("play_attack", [dir])
+	# v14 (W): no dual wield o golpe tem animação própria por mão (a da
+	# oposta espelha/troca as facas — CharacterVisual "Dual wield"), cabe na
+	# recarga e o arco do MeleeFX sai do lado da mão que golpeia.
+	if bool(prof["dual"]):
+		melee_fx.play(dir, -1 if hand == "main" else 1)
+		_visual_call("play_attack", [dir, hand, cd])
+	else:
+		melee_fx.play(dir)
+		_visual_call("play_attack", [dir])
 	var hit_any := false
 	var cells := melee_cells(dir)
 	for body in get_tree().get_nodes_in_group("enemy"):
