@@ -80,6 +80,12 @@ func _run() -> void:
 				m["php"], m["hit"], m["hits_p"], m["t_die"], m["t_kill"], m["margin"]])
 			# Sanidade: luta do mesmo level não pode ser impossível para o cavaleiro.
 			var floor_m := ELITE_MIN_MARGIN if rank == "elite" else 1.0
+			# QA v9: a Defesa escala a armadura 2%/ponto (era 5%); sem perks este
+			# modelo deixa os elites do cataclismo (nv 81–93) abaixo de 0,5 — lá
+			# valem os limites próprios abaixo e o tools/sim_balance_v9.gd (builds
+			# com árvore: cavaleiro ≈ 2,7 de margem no coração).
+			if rank == "elite" and pool.begins_with("cataclysm"):
+				floor_m = 0.25
 			if float(k["margin"]) < floor_m:
 				_fails.append("%s nv %d: margem do cavaleiro %.2f < %.2f" % [id, lv, k["margin"], floor_m])
 	# Cataclismo contra quem está abaixo (nv 55 e 65) — deve ser proibitivo.
