@@ -527,6 +527,7 @@ chefes](#dungeons-e-chefes) e use **F11** até perto da faixa (ou **F12**).
 | `Mouse esquerdo` em cima de um corpo/NPC/baú próximo | Interage com ele (em vez de atacar) |
 | `Mouse esquerdo` no 1º slot da barra (moldura dourada) | Escolher o ataque padrão |
 | `1` `2` `3` `4` `5` | Lançar a magia/habilidade do slot correspondente da barra inferior |
+| `Q` / `R` | **Poção rápida** 1 / 2 (v13). Padrão: melhor poção de vida / de mana da mochila; para escolher, selecione a poção no inventário e aperte "Atalho 1" ou "Atalho 2". Recarga de 1 s compartilhada; também dá para clicar no slot da barra |
 | `Tab` | **Travar mira** no inimigo mais perto da mira; de novo = próximo alvo; sem mais alvos = solta (v8). Habilidades "no ponto mirado" (Mimetismo, maldições, armadilhas…) miram o alvo travado |
 | `E` | Interagir com o que estiver mais perto, num dos 8 tiles em volta: NPC (inclusive cocheiro/barqueiro → viagem), corpo, baú ou escada (entrar/sair de dungeon) |
 | `I` | Abrir/fechar o [menu de personagem](#menu-de-personagem-abas) na aba **Inventário** (o jogo **pausa** enquanto o menu está aberto) |
@@ -576,10 +577,11 @@ Back = Share/Create, Start = Options).
 
 | Botão | Ação |
 |---|---|
-| Analógico esquerdo ou d-pad | Andar tile a tile (o analógico vira uma das 8 direções) |
+| Analógico esquerdo | Andar tile a tile (vira uma das 8 direções). **Desde a v13 o d-pad não anda**: ele é das poções |
 | Analógico direito | Mirar (a crosshair segue). Solto, a mira continua na última direção por ~0,6 s e depois segue a direção do movimento |
 | `RT` (gatilho direito, segurar) | **Ataque padrão** (o mesmo do clique esquerdo) |
 | `X` / `Y` / `LT` / `LB` / `RB` | Magias dos slots 1 / 2 / 3 / 4 / 5 (`B` fica só para fechar/cancelar) |
+| D-pad `←` / `→` | **Poção rápida** 1 / 2 (v13; nos selos da barra aparecem como `D<` / `D>`) |
 | `L3` (apertar o analógico esquerdo) | **Travar mira** (v8): trava no inimigo mais perto do ponto à frente da mira; de novo = próximo; sem mais = solta |
 | `A` | Interagir (NPC, corpo, baú, escada) |
 | `Back` (Select/View) | Menu na aba **Inventário** |

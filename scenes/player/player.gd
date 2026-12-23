@@ -367,6 +367,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		cycle_target_lock()
 		get_viewport().set_input_as_handled()
 		return
+	# v13: poções rápidas (Q/R, D-pad ←/→) — ver Inventory.use_quick.
+	for i in Inventory.QUICK_COUNT:
+		if event.is_action_pressed("potion_%d" % (i + 1)):
+			inventory.use_quick(i)
+			get_viewport().set_input_as_handled()
+			return
 	# Clique esquerdo em cima de um interactable próximo (corpo, NPC...).
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton

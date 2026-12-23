@@ -14,14 +14,100 @@ const MAX_STACK := 99
 
 signal changed
 signal gold_changed(new_value: int)
+## v13: atalho de poção trocado (HUD redesenha).
+signal quick_changed
+
+## v13 — POÇÕES RÁPIDAS: 2 atalhos (ações `potion_1`/`potion_2`: Q/R, D-pad
+## ←/→). Cada um guarda o id de uma poção, definido no inventário
+## (`set_quick`). Vazio = padrão por efeito: atalho 1 a melhor poção de
+## vida da mochila, atalho 2 a melhor de mana. Recarga compartilhada de
+## QUICK_COOLDOWN s entre os dois.
+const QUICK_COUNT := 2
+const QUICK_COOLDOWN := 1.0
+const QUICK_DEFAULT_EFFECT := ["heal", "mana"]
+## Ícone mostrado no atalho vazio (sem poção daquele efeito na mochila).
+const QUICK_DEFAULT_ICON := ["health_potion", "mana_potion"]
 
 var slots: Array = []
 var gold: int = 0
+var quick: Array[String] = ["", ""]
+var _quick_ready_at := 0.0
 
 func _ready() -> void:
 	slots.resize(SLOTS_COUNT)
 	for i in SLOTS_COUNT:
 		slots[i] = {}
+
+# --- Poções rápidas (v13) ------------------------------------------------------
+
+## Item pode ir num atalho? (consumível com efeito de uso, não equipável)
+static func can_quick(item_id: String) -> bool:
+	var item := ItemDB.get_item(item_id)
+	return not item.is_empty() and not item.has("equip") and not (item.get("use_effect", {}) as Dictionary).is_empty()
+
+func set_quick(i: int, item_id: String) -> bool:
+	if i < 0 or i >= QUICK_COUNT or (not item_id.is_empty() and not can_quick(item_id)):
+		return false
+	# A mesma poção não fica nos dois atalhos: troca de lugar.
+	var other := quick.find(item_id)
+	if other != -1 and other != i and not item_id.is_empty():
+		quick[other] = quick[i]
+	quick[i] = item_id
+	quick_changed.emit()
+	return true
+
+## Poção que o atalho usa agora: a definida ou, sem definição, a melhor da
+## mochila com o efeito padrão do atalho. "" se não há nenhuma.
+func quick_item(i: int) -> String:
+	if i < 0 or i >= QUICK_COUNT:
+		return ""
+	if not quick[i].is_empty():
+		return quick[i]
+	var key: String = QUICK_DEFAULT_EFFECT[i]
+	var best := ""
+	var best_v := 0.0
+	for s: Dictionary in slots:
+		if s.is_empty():
+			continue
+		var eff: Dictionary = ItemDB.get_item(String(s["item_id"])).get("use_effect", {})
+		if float(eff.get(key, 0)) > best_v:
+			best_v = float(eff.get(key, 0))
+			best = String(s["item_id"])
+	return best
+
+## Quantas unidades do item do atalho há na mochila.
+func quick_count(i: int) -> int:
+	var id := quick_item(i)
+	if id.is_empty():
+		return 0
+	var n := 0
+	for s: Dictionary in slots:
+		if not s.is_empty() and String(s["item_id"]) == id:
+			n += int(s["count"])
+	return n
+
+## Segundos até poder beber de novo (recarga compartilhada).
+func quick_cooldown() -> float:
+	return maxf(0.0, _quick_ready_at - Time.get_ticks_msec() / 1000.0)
+
+## Bebe a poção do atalho `i`. false (e avisa) se não tem ou está em recarga.
+func use_quick(i: int) -> bool:
+	var id := quick_item(i)
+	if id.is_empty() or quick_count(i) <= 0:
+		var what := "poção de vida" if QUICK_DEFAULT_EFFECT[i] == "heal" else "poção de mana"
+		if not quick[i].is_empty():
+			what = String(ItemDB.get_item(quick[i]).get("name", what))
+		EventBus.toast_requested.emit("Sem %s na mochila." % what.to_lower())
+		return false
+	if quick_cooldown() > 0.0:
+		return false
+	for idx in slots.size():
+		var s: Dictionary = slots[idx]
+		if not s.is_empty() and String(s["item_id"]) == id:
+			use_item(idx)
+			_quick_ready_at = Time.get_ticks_msec() / 1000.0 + QUICK_COOLDOWN
+			return true
+	return false
 
 ## Adiciona `count` do item. Retorna a quantidade que NÃO coube
 ## (0 quando tudo entrou). Currency vai pra carteira sem ocupar slot.
@@ -126,7 +212,7 @@ func serialize() -> Dictionary:
 		var slot: Dictionary = slots[i]
 		if slot.has("item_id"):
 			packed.append({"index": i, "item_id": slot["item_id"], "count": slot["count"]})
-	return {"slots": packed, "gold": gold}
+	return {"slots": packed, "gold": gold, "quick": quick.duplicate()}
 
 func deserialize(data: Dictionary) -> void:
 	slots.clear()
@@ -139,6 +225,11 @@ func deserialize(data: Dictionary) -> void:
 			continue
 		slots[idx] = {"item_id": String(entry.get("item_id", "")), "count": int(entry.get("count", 0))}
 	gold = int(data.get("gold", 0))
+	# v13: atalhos de poção (save antigo: padrão por efeito).
+	var q: Array = data.get("quick", [])
+	for i in QUICK_COUNT:
+		quick[i] = String(q[i]) if i < q.size() and (String(q[i]).is_empty() or can_quick(String(q[i]))) else ""
+	quick_changed.emit()
 	gold_changed.emit(gold)
 	changed.emit()
 

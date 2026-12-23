@@ -95,6 +95,8 @@ var _sel_label: Label
 var _use_btn: Button
 var _offhand_btn: Button
 var _drop_btn: Button
+var _quick_row: HBoxContainer
+var _quick_btns: Array[Button] = []
 var _doll_anchor: Node2D
 var _doll: CharacterVisual
 
@@ -378,6 +380,23 @@ func _build() -> void:
 	_drop_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_drop_btn.pressed.connect(drop_selected)
 	actions.add_child(_drop_btn)
+	# v13: poção selecionada → atalho de poção rápida 1 ou 2.
+	_quick_row = HBoxContainer.new()
+	_quick_row.name = "QuickRow"
+	_quick_row.add_theme_constant_override("separation", 6)
+	_quick_row.visible = false
+	right.add_child(_quick_row)
+	var ql := Label.new()
+	ql.text = "Poção rápida:"
+	ql.theme_type_variation = &"MutedLabel"
+	_quick_row.add_child(ql)
+	for i in Inventory.QUICK_COUNT:
+		var qb := Button.new()
+		qb.name = "Quick%d" % (i + 1)
+		qb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		qb.pressed.connect(set_selected_quick.bind(i))
+		_quick_row.add_child(qb)
+		_quick_btns.append(qb)
 	var hint := Label.new()
 	hint.theme_type_variation = &"MutedLabel"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -811,6 +830,7 @@ func _refresh_actions() -> void:
 	var id := selected_item()
 	var kind := String(_selected.get("kind", ""))
 	_refresh_offhand_btn(id, kind)
+	_refresh_quick_row(id, kind)
 	if id.is_empty():
 		_sel_label.text = "Nenhum item selecionado."
 		_use_btn.text = "Usar"
@@ -838,6 +858,31 @@ func _refresh_actions() -> void:
 	var is_quest := String(item.get("type", "")) == "quest"
 	_drop_btn.disabled = is_quest
 	_drop_btn.text = "Confirmar: soltar?" if _drop_armed == String(_selected["key"]) else ("Soltar" if not is_quest else "Item de missão")
+
+## v13: linha "Poção rápida" só para consumível da mochila; o botão do
+## atalho que já tem esta poção aparece marcado.
+func _refresh_quick_row(id: String, kind: String) -> void:
+	if _quick_row == null:
+		return
+	var show := kind == "bag" and not id.is_empty() and Inventory.can_quick(id)
+	_quick_row.visible = show
+	if not show or inventory == null:
+		return
+	for i in _quick_btns.size():
+		var b: Button = _quick_btns[i]
+		var keys := InputHints.hint("potion_%d" % (i + 1))
+		var on := inventory.quick[i] == id
+		b.text = "%sAtalho %d (%s)" % ["✓ " if on else "", i + 1, keys]
+		b.tooltip_text = "Já está no atalho %d." % (i + 1) if on else "Beber esta poção com %s." % keys
+
+## Põe a poção selecionada no atalho `i` (barra do HUD, teclas Q/R).
+func set_selected_quick(i: int) -> void:
+	var id := selected_item()
+	if inventory == null or String(_selected.get("kind", "")) != "bag" or not Inventory.can_quick(id):
+		return
+	if inventory.set_quick(i, id):
+		EventBus.toast_requested.emit("%s no atalho %d." % [String(ItemDB.get_item(id).get("name", id)), i + 1])
+	_refresh_actions()
 
 ## v11: botão "Mão oposta" só aparece para faca na mochila; desabilitado
 ## (com o motivo no tooltip) se a mão principal não tem faca.

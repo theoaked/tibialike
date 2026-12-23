@@ -39,7 +39,10 @@ const PAD_COLORS := {
 const PAD_DEFAULT := Color(0.3, 0.3, 0.32)
 
 var _caster: SpellCaster
+var _inventory: Inventory
 var _slot_panels: Array = []
+## v13: slots das poções rápidas (depois dos de magia).
+var _potion_panels: Array = []
 var _primary_panel: PanelContainer
 ## slot (PanelContainer) -> {"sweep", "cd_label", "icon", "spell", "max", "flash"}
 var _parts: Dictionary = {}
@@ -67,6 +70,7 @@ func _try_bind_caster() -> void:
 	if player == null:
 		return
 	_caster = player.get_node_or_null("SpellCaster") as SpellCaster
+	_inventory = player.get_node_or_null("Inventory") as Inventory
 
 func _on_class_applied(_class_id: String) -> void:
 	_rebuild_slots()
@@ -79,6 +83,7 @@ func _rebuild_slots() -> void:
 		c.queue_free()
 	_primary_panel = null
 	_slot_panels.clear()
+	_potion_panels.clear()
 	_parts.clear()
 	if _caster == null:
 		_try_bind_caster()
@@ -105,10 +110,69 @@ func _build_slots() -> void:
 		panel.name = "Slot%d" % (i + 1)
 		if not hidden_id.is_empty():
 			panel.set_meta("hidden_spell", hidden_id)
-			panel.tooltip_text += "\n(magia guardada: %s; %s)" % [String(SpellDB.get_spell(hidden_id).get("name", hidden_id)),
+			panel.tooltip_text += "
+(magia guardada: %s; %s)" % [String(SpellDB.get_spell(hidden_id).get("name", hidden_id)),
 				_caster.weapon_block_reason(hidden_id).to_lower()]
 		add_child(panel)
 		_slot_panels.append(panel)
+	_build_potion_slots()
+
+## v13: 2 atalhos de poção (Inventory.use_quick), separados dos de magia.
+## Ícone e quantidade se atualizam no _process; clique bebe.
+func _build_potion_slots() -> void:
+	if _inventory == null:
+		return
+	var gap := Control.new()
+	gap.name = "PotionGap"
+	gap.custom_minimum_size = Vector2(PRIMARY_GAP, 0)
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(gap)
+	for i in Inventory.QUICK_COUNT:
+		var action := "potion_%d" % (i + 1)
+		var panel := _make_slot("", InputHints.key(action), InputHints.pad(action))
+		panel.name = "Potion%d" % (i + 1)
+		panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		panel.gui_input.connect(_on_potion_gui_input.bind(i))
+		var count := _label("", 11)
+		count.name = "Count"
+		count.set_anchors_preset(Control.PRESET_FULL_RECT)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		count.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		count.offset_right = -1
+		count.offset_bottom = 2
+		panel.get_node("Face").add_child(count)
+		var d: Dictionary = _parts[panel]
+		d["potion"] = i
+		d["count_label"] = count
+		d["shown"] = "?"
+		add_child(panel)
+		_potion_panels.append(panel)
+
+func _on_potion_gui_input(event: InputEvent, i: int) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and _inventory:
+			_inventory.use_quick(i)
+			accept_event()
+
+## Ícone, quantidade, tooltip e recarga de um atalho de poção.
+func _update_potion(panel: PanelContainer, delta: float) -> void:
+	var d: Dictionary = _parts[panel]
+	var i := int(d["potion"])
+	var id := _inventory.quick_item(i)
+	var n := _inventory.quick_count(i)
+	var key := "%s|%d" % [id, n]
+	if String(d["shown"]) != key:
+		d["shown"] = key
+		var icon_id := id if not id.is_empty() else String(Inventory.QUICK_DEFAULT_ICON[i])
+		(d["icon"] as TextureRect).texture = SpriteLookup.for_item(icon_id)
+		(d["count_label"] as Label).text = str(n) if not id.is_empty() else ""
+		panel.self_modulate = Color.WHITE if n > 0 else Color(0.55, 0.55, 0.55)
+		var nm := String(ItemDB.get_item(id).get("name", id)) if not id.is_empty() else "Nenhuma poção"
+		panel.tooltip_text = "Poção rápida %d: %s%s\nTecla: %s\nDefina no inventário: selecione a poção e escolha o atalho." % [
+			i + 1, nm, (" (%d)" % n) if not id.is_empty() else "", InputHints.hint("potion_%d" % (i + 1))]
+	(d["icon"] as TextureRect).modulate = Color.WHITE if n > 0 else Color(0.5, 0.5, 0.5)
+	_update_cooldown(d, _inventory.quick_cooldown())
 
 ## Slot do ataque padrão (v8): primeiro da barra, moldura dourada, clicável.
 func _build_primary_slot() -> void:
@@ -117,7 +181,8 @@ func _build_primary_slot() -> void:
 	var spell_id := _caster.get_primary()
 	_primary_panel = _make_slot(spell_id, InputHints.key("attack"), InputHints.pad("attack"), true)
 	_primary_panel.name = "PrimarySlot"
-	_primary_panel.tooltip_text = "Ataque padrão: " + _primary_panel.tooltip_text + "\n(clique para trocar)"
+	_primary_panel.tooltip_text = "Ataque padrão: " + _primary_panel.tooltip_text + "
+(clique para trocar)"
 	_primary_panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_primary_panel.gui_input.connect(_on_primary_gui_input)
 	add_child(_primary_panel)
@@ -145,14 +210,16 @@ func _make_slot(spell_id: String, key_text: String, pad_text: String, primary :=
 	# Sem isto o HBox estica o slot na altura do rect do .tscn.
 	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	panel.add_theme_stylebox_override("panel", _slot_style(PRIMARY_BORDER if primary else SLOT_BORDER, primary))
-	panel.tooltip_text = spell_name if is_empty else "%s\n%s" % [spell_name, _cost_text(spell)]
+	panel.tooltip_text = spell_name if is_empty else "%s
+%s" % [spell_name, _cost_text(spell)]
 	var key_parts: Array[String] = []
 	for s in [key_text, pad_text]:
 		if not String(s).is_empty():
 			key_parts.append(String(s))
 	var keys := " · ".join(key_parts)
 	if not keys.is_empty():
-		panel.tooltip_text += "\nTecla: %s" % keys
+		panel.tooltip_text += "
+Tecla: %s" % keys
 	var face := Control.new()
 	face.name = "Face"
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -287,22 +354,15 @@ func _process(delta: float) -> void:
 		_update_slot(_slot_panels[i], _caster.get_cooldown(i), stats, delta)
 	if _primary_panel != null and is_instance_valid(_primary_panel):
 		_update_slot(_primary_panel, _caster.get_primary_cooldown(), stats, delta)
+	if _inventory != null:
+		for p in _potion_panels:
+			_update_potion(p, delta)
 
 func _update_slot(panel: PanelContainer, cd: float, stats: Stats, delta: float) -> void:
 	if not _parts.has(panel):
 		return
 	var d: Dictionary = _parts[panel]
-	# A recarga máxima é a do momento em que ela começou (vale pro golpe,
-	# cuja recarga depende da arma).
-	if cd > float(d["max"]) or cd <= 0.0:
-		d["max"] = cd
-	var frac := cd / float(d["max"]) if float(d["max"]) > 0.0 else 0.0
-	var sweep: CooldownSweep = d["sweep"]
-	if not is_equal_approx(sweep.fraction, frac):
-		sweep.fraction = frac
-		sweep.queue_redraw()
-	var lbl: Label = d["cd_label"]
-	lbl.text = "" if cd < 0.95 else str(int(ceil(cd))) if cd >= 3.0 else "%.1f" % cd
+	_update_cooldown(d, cd)
 	var icon: TextureRect = d["icon"]
 	var col := Color.WHITE
 	var spell: Dictionary = d["spell"]
@@ -341,6 +401,19 @@ class PadBadge extends Control:
 		var y := (size.y + asc - desc) / 2.0
 		draw_string_outline(font, Vector2(0, y), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, FONT_SIZE, 2, Color(0, 0, 0, 0.8))
 		draw_string(font, Vector2(0, y), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, FONT_SIZE, Color(1, 1, 1))
+
+## Varredura e segundos da recarga. A recarga máxima é a do momento em que
+## ela começou (vale pro golpe, cuja recarga depende da arma).
+func _update_cooldown(d: Dictionary, cd: float) -> void:
+	if cd > float(d["max"]) or cd <= 0.0:
+		d["max"] = cd
+	var frac := cd / float(d["max"]) if float(d["max"]) > 0.0 else 0.0
+	var sweep: CooldownSweep = d["sweep"]
+	if not is_equal_approx(sweep.fraction, frac):
+		sweep.fraction = frac
+		sweep.queue_redraw()
+	var lbl: Label = d["cd_label"]
+	lbl.text = "" if cd < 0.95 else str(int(ceil(cd))) if cd >= 3.0 else "%.1f" % cd
 
 ## Varredura da recarga: setor escuro que encolhe no sentido horário a
 ## partir do topo (fraction 1 = recarga cheia, 0 = pronta).
