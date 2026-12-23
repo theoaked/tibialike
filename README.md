@@ -53,6 +53,15 @@ Gélido, Troll de Cinzas, Slime de Lava…), cada um com material de loot
 próprio — ver [Mobs por bioma](#mobs-por-bioma-v7-parte-3) e [Testar a v7
 parte 3](#testar-a-v7-parte-3-mobs-por-bioma).
 
+Na **rodada v8** (controles e interface) o HUD virou **estilo Diablo**
+(orbes de vida e mana nos cantos, XP numa linha fina), o level-up deixou
+de abrir janela (só a faixa "Nível N" e um selo com os pontos), o **ataque
+padrão** (clique / `RT`) passou a ser escolhível como qualquer magia, dá
+para **travar a mira** num inimigo (`Tab` / `L3`) e inventário, talentos,
+skills, mapa e missões viraram **um menu só, com abas** — ver
+[HUD](#hud), [Menu de personagem](#menu-de-personagem-abas), [Ataque
+padrão](#ataque-padrão) e [Travar mira](#travar-mira).
+
 Funciona com **teclado + mouse** ou **controle (gamepad)**.
 
 ## Pré-requisitos
@@ -344,15 +353,18 @@ teste](#modo-de-teste-ouro-e-talentos) ligado (`"enabled": true` em
 | Tecla | Ação |
 |---|---|
 | `W A S D` ou setas | Andar tile a tile (segurar = anda sem parar; duas teclas juntas = diagonal) |
-| `Mouse esquerdo` (segurar) | Ataque corpo a corpo na direção da mira (gasta stamina) — acerta 3 tiles à frente |
+| `Mouse esquerdo` (segurar) | **Ataque padrão** na direção da mira (v8: Golpe do Cavaleiro, Flecha Simples do Paladino, Faísca do Vento do Mago — trocável, ver [Ataque padrão](#ataque-padrão)) |
 | `Mouse esquerdo` em cima de um corpo/NPC/baú próximo | Interage com ele (em vez de atacar) |
+| `Mouse esquerdo` no 1º slot da barra (moldura dourada) | Escolher o ataque padrão |
 | `1` `2` `3` `4` `5` | Lançar a magia do slot correspondente da barra inferior |
+| `Tab` | **Travar mira** no inimigo mais perto da mira; de novo = próximo alvo; sem mais alvos = solta (v8) |
 | `E` | Interagir com o que estiver mais perto, num dos 8 tiles em volta: NPC, corpo, baú ou escada |
-| `I` | Abrir/fechar inventário + equipamento (o jogo **pausa** enquanto está aberto) |
-| `P` | Abrir/fechar a árvore de talentos |
-| `M` | Abrir/fechar o **mapa-múndi** (v7; pausa o jogo — controles logo abaixo) |
+| `I` | Abrir/fechar o [menu de personagem](#menu-de-personagem-abas) na aba **Inventário** (o jogo **pausa** enquanto o menu está aberto) |
+| `P` | Menu na aba **Talentos** |
+| `M` | Menu na aba **Mapa** (mapa-múndi — controles logo abaixo) |
+| `Q` / `E` (com o menu aberto) | Aba anterior / próxima |
 | `N` | Minimapa: pequeno → mapa grande → oculto → pequeno… (era `M` até a v7 parte 1) |
-| `Esc` | Fechar o painel aberto (loja, diálogo, loot, árvore, inventário, mapa-múndi) |
+| `Esc` | Fechar o painel aberto (menu, loja, diálogo, loot, seletor de ataque) |
 | `F5` | Quick save |
 | `F9` | Quick load |
 | `F10` | Só com o [modo de teste](#modo-de-teste-ouro-e-talentos) ligado: +ouro e +pontos de talento |
@@ -361,11 +373,22 @@ teste](#modo-de-teste-ouro-e-talentos) ligado (`"enabled": true` em
 | Botão direito / `T` no mapa-múndi | Só com o modo de teste ligado: teleporte |
 
 O cursor do sistema é trocado por uma **mira** (crosshair): projéteis,
-golpes e magias de área "no ponto mirado" saem na direção dela. Com o jogo
-pausado (inventário, loja, diálogo, saque, árvore, mapa-múndi) a mira some
-e o **cursor normal do mouse volta**, para clicar nos botões.
+golpes e magias de área "no ponto mirado" saem na direção dela. Com a mira
+travada ela fica em cima do alvo, maior e alaranjada. Com o jogo pausado
+(menu, loja, diálogo, saque, seletor de ataque) a mira some e o **cursor
+normal do mouse volta**, para clicar nos botões.
 
-**Dentro do mapa-múndi** (`M`):
+**Dentro do menu, aba Inventário**:
+
+| Tecla / mouse | Ação |
+|---|---|
+| Clique numa linha | Selecionar o item (mostra detalhes e comparação) |
+| Duplo clique ou botão direito | Ação principal: usar poção, equipar, desequipar |
+| `Enter` | Ação principal do item em foco |
+| `Delete` (2 vezes) | Soltar o item no chão (a 1ª vez pede confirmação) |
+| Botões "Ordenar" e filtros | Ordem (tipo → nome → raridade → valor) e filtro (Tudo, Equipáveis, Consumíveis, Materiais, Missão) |
+
+**Dentro do menu, aba Mapa** (mapa-múndi):
 
 | Tecla / mouse | Ação |
 |---|---|
@@ -373,7 +396,7 @@ e o **cursor normal do mouse volta**, para clicar nos botões.
 | `+` / `-`, `PgUp` / `PgDn` ou roda do mouse | Zoom (a roda aproxima no ponto do cursor) |
 | `Enter`, `Espaço` ou `C` | Centralizar em você |
 | Arrastar com o botão esquerdo | Mover a vista |
-| `M` ou `Esc` | Fechar |
+| `M` ou `Esc` | Fechar o menu |
 
 ### Controle (gamepad)
 
@@ -384,20 +407,31 @@ Back = Share/Create, Start = Options).
 |---|---|
 | Analógico esquerdo ou d-pad | Andar tile a tile (o analógico vira uma das 8 direções) |
 | Analógico direito | Mirar (a crosshair segue). Solto, a mira continua na última direção por ~0,6 s e depois segue a direção do movimento |
-| `RT` (gatilho direito, segurar) | Ataque corpo a corpo |
+| `RT` (gatilho direito, segurar) | **Ataque padrão** (o mesmo do clique esquerdo) |
 | `X` / `Y` / `LT` / `LB` / `RB` | Magias dos slots 1 / 2 / 3 / 4 / 5 (`B` fica só para fechar/cancelar) |
+| `L3` (apertar o analógico esquerdo) | **Travar mira** (v8): trava no inimigo mais perto do ponto à frente da mira; de novo = próximo; sem mais = solta |
 | `A` | Interagir (NPC, corpo, baú, escada) |
-| `Back` (Select/View) | Inventário |
-| `Start` (Menu) | Árvore de talentos |
-| `L3` (apertar o analógico esquerdo) | Minimapa (alterna os modos) |
-| `R3` (apertar o analógico direito) | Mapa-múndi. Dentro dele: d-pad/analógico movem a vista, `LB`/`RB` zoom, `A` centraliza, `B` ou `R3` fecha |
+| `Back` (Select/View) | Menu na aba **Inventário** |
+| `Start` (Menu) | Menu na aba **Talentos** |
+| `R3` (apertar o analógico direito) | Menu na aba **Mapa** |
+| `LB` / `RB` (com o menu aberto) | Aba anterior / próxima |
+| `Share` (botão 15 do Godot; Xbox Series: Share, PS5: microfone) | Minimapa (alterna os modos). **Mudou na v8**: era `L3`, que agora trava a mira |
 
-Dentro dos painéis (inventário, loja, diálogo, loot, árvore, level-up):
+Dentro dos painéis (menu, loja, diálogo, loot, seletor de ataque):
 **d-pad/analógico** move o foco entre os botões (o botão em foco ganha uma
 moldura dourada), **A** confirma e **B** fecha/cancela. Todos esses painéis
 pausam o jogo. Na loja e no saque, depois de comprar/vender/pegar o foco
 continua no mesmo item (ou passa pro vizinho, se o item acabou). Save/load
 (F5/F9) só pelo teclado.
+
+Botões próprios de cada aba do menu:
+
+| Aba | Botões |
+|---|---|
+| Inventário | `A` = ação principal (usar, equipar, desequipar), `X` (2 vezes) = soltar, `Y` = trocar a ordenação |
+| Talentos | `A` compra o talento em foco; botão **"Ataque: …"** abre o seletor do ataque padrão (é o caminho do controle — o slot dourado da barra só abre com o mouse); `B` no modo "escolher slot" só cancela o modo |
+| Mapa | d-pad/analógico esquerdo movem a vista, **analógico direito para cima/baixo = zoom** (até a v7 era `LB`/`RB`, que agora trocam de aba), `A` ou `X` centraliza; `B` ou `R3` fecha |
+| Skills / Missões | d-pad navega; só leitura |
 
 Você pode alternar entre mouse e controle a qualquer momento: o jogo usa
 como mira o último dispositivo que você mexeu.
@@ -442,6 +476,7 @@ Escolhidas na tela inicial. Os números vêm de `data/classes.json`.
 | Regeneração (mana / stamina por s) | 0,5 / 16 | 4 / 8 | 2 / 12 |
 | Ganho por level (HP / Mana / Stamina) | +15 / +5 / +10 | +5 / +20 / +3 | +10 / +10 / +6 |
 | Dano corpo a corpo base | 16 (custa 12 stamina) | 6 (custa 18 stamina) | 12 (custa 14 stamina) |
+| Ataque padrão (v8, clique / `RT`) | Golpe | Faísca do Vento | Flecha Simples |
 | Magias iniciais | Cura | Magic Bolt, Cura | Cura, Disparo |
 | Ramos da árvore de talentos | Armas · Defesa · Vigor | Fogo · Gelo · Arcano | Arco · Luz · Fé |
 | Equipamento inicial | Espada Enferrujada, Armadura de Couro, Escudo de Madeira | Cajado de Carvalho, Gorro de Couro | Arco Curto, Armadura de Couro |
@@ -456,6 +491,9 @@ Escolhidas na tela inicial. Os números vêm de `data/classes.json`.
 
 XP para o próximo level = `level × 100`. Ao subir de level, HP/mana/stamina
 máximos crescem, as barras **enchem** e você ganha **1 ponto de talento**.
+Desde a v8 isso não abre janela: aparece a faixa **"Nível N"** no alto da
+tela (some sozinha em ~3 s) e o **selo de pontos** fica pulsando acima do
+orbe de vida até você gastar os pontos (ver [HUD](#hud)).
 
 ## Árvore de talentos (perks)
 
@@ -466,12 +504,15 @@ ramos (colunas) de 5 talentos cada.
 **Como funciona**
 
 1. Cada level acima do 1 dá **1 ponto** (no level 5 você teve 4 pontos no total).
-2. Ao subir de level abre um **modal** (o jogo pausa) listando os talentos que
-   dá pra comprar agora. Você pode comprar ali, clicar em **"Ver árvore"** ou
-   em **"Depois"** para guardar o ponto.
-3. A árvore completa abre com **`P`** (teclado) ou **`Start`** (controle).
+2. Ao subir de level aparece a faixa **"Nível N"** e o **selo de pontos**
+   no HUD (v8 — a antiga janela de level-up foi removida). O jogo não
+   pausa; os pontos ficam guardados até você gastar.
+3. A árvore é a aba **Talentos** do [menu de
+   personagem](#menu-de-personagem-abas): **`P`** (teclado), **`Start`**
+   (controle) ou clique no selo de pontos. A aba mostra "Talentos (N)"
+   quando há pontos livres.
 4. Tipos de talento:
-   - **Ativo** (azul no modal): ensina uma magia/técnica. Ela vai para o
+   - **Ativo** (azul): ensina uma magia/técnica. Ela vai para o
      primeiro slot vazio da barra; se a barra (5 slots) estiver cheia, a
      árvore abre pedindo para você escolher qual slot substituir.
    - **Passivo** (verde): bônus permanente (+% de dano, crítico, defesa,
@@ -484,7 +525,9 @@ ramos (colunas) de 5 talentos cada.
    sem pontos, **cinza** = bloqueado. O painel à direita mostra os detalhes.
 7. No rodapé da árvore fica a **barra de magias**: clique num slot e depois em
    outro para trocar de lugar; magias conhecidas que estão fora da barra
-   aparecem como "+ Nome" para colocar num slot.
+   aparecem como "+ Nome" para colocar num slot. O botão **"Ataque: …"**
+   (v8), no começo dessa barra, abre o seletor do [ataque
+   padrão](#ataque-padrão).
 
 **Reset**: o **Mestre Arcano** (na cidade) faz você esquecer todos os
 talentos por `max(100, level × 40)` de ouro. Todos os pontos voltam e a barra
@@ -517,6 +560,9 @@ Todas em `data/spells.json`. Dano/cura mostrados são os valores base.
 
 | Magia | Tipo | Custo | Efeito | Recarga | Como ganhar |
 |---|---|---|---|---|---|
+| Golpe | corpo a corpo (ataque básico, v8) | stamina do golpe da classe | golpe nos 3 tiles à frente | 0,6 s | todas (ataque padrão do Cavaleiro) |
+| Flecha Simples | projétil (ataque básico, v8) | 4 stamina | 10 de dano (+60% do ataque à distância do arco), alcance 340 px | 0,55 s | Paladino (ataque padrão) |
+| Faísca do Vento | projétil curto e rápido (ataque básico, v8) | 0 mana | 8 de dano (+50% do poder mágico), alcance 200 px | 0,45 s | Mago (ataque padrão) |
 | Magic Bolt | projétil | 15 mana | 18 de dano | 0,6 s | Mago (inicial) |
 | Disparo | projétil | 12 stamina | 14 de dano | 0,5 s | Paladino (inicial) |
 | Cura | cura própria | 18 mana | +30 HP | 1,2 s | todas (inicial) |
@@ -541,6 +587,52 @@ Todas em `data/spells.json`. Dano/cura mostrados são os valores base.
 - **Talentos passivos** de "+% dano" e "chance de crítico" também valem para
   as magias. Talentos de "custo" deixam magias e golpes mais baratos.
 - Com o controle, magias "no ponto mirado" caem a ~150 px na direção da mira.
+  Com a [mira travada](#travar-mira), caem no alvo.
+
+### Ataque padrão
+
+É o que sai ao **segurar o clique esquerdo** (ou `RT`). Desde a v8 ele é um
+**slot à parte** da barra de magias: o **1º slot da barra**, com moldura
+dourada e a legenda `[Clique · RT]`.
+
+- **Padrão por classe** (campo `primary_attack` em `data/classes.json`):
+  Cavaleiro = **Golpe** (o corpo a corpo de sempre: 3 tiles à frente,
+  gasta stamina), Paladino = **Flecha Simples**, Mago = **Faísca do
+  Vento** (um sopro de ar com uma faísca azul-clara: curto, rápido, fraco
+  e de graça — para o mago não precisar gastar mana em todo inimigo).
+- **Trocar**: clique no slot dourado (mouse) ou no botão **"Ataque: …"**
+  da aba Talentos (mouse ou controle). Abre o **seletor de ataque** (pausa
+  o jogo) com os **ataques básicos da sua classe** (o Golpe vale para
+  todas) e **todas as magias que você conhece**. Escolha uma e pronto.
+  Ex.: um mago pode deixar o Magic Bolt no clique.
+- Se a magia escolhida também está na barra, as duas **dividem a
+  recarga**. Se você perder a magia (reset da árvore), o ataque volta para
+  o padrão da classe.
+- Vai no save (campo `primary` da barra de magias). Save antigo = padrão
+  da classe.
+- Os básicos recebem só **parte** do bônus do equipamento (`gear_scale`:
+  60% na Flecha, 50% na Faísca), para não ficarem melhores que as magias.
+- Golpe, Flecha Simples e Faísca contam para as skills como qualquer
+  ataque (corpo a corpo, distância e magia, respectivamente).
+
+### Travar mira
+
+Útil para quem ataca de longe. Aperte **`Tab`** (teclado) ou **`L3`**
+(controle):
+
+1. A mira trava no **inimigo vivo mais perto da mira** (do cursor do mouse
+   ou, no controle, de um ponto à frente da direção do analógico), até
+   **10 tiles** de você e **visível na tela**.
+2. Aperte de novo para **trocar** para o próximo alvo (sem repetir os que
+   já passaram nesta trava). Quando não sobra nenhum, a trava **solta**.
+3. Com alvo travado, **ataque padrão, magias e golpe vão nele**, mesmo com
+   o mouse apontando para outro lado. Magias "no ponto mirado" caem nele.
+4. **Indicadores**: cantoneiras vermelho-douradas pulsando em volta do
+   alvo e uma setinha sobre a cabeça; a placa do alvo fica sempre visível,
+   com moldura laranja e setas ao lado do nome; a crosshair vai para cima
+   dele.
+5. **Solta sozinha** quando o alvo morre, passa de ~13 tiles de distância,
+   **sai da tela**, ou quando você morre/troca de classe.
 
 ### Efeito visual de cada magia
 
@@ -551,6 +643,9 @@ Fases: **conjuração** (no personagem), **rastro** e **impacto** (projétil),
 
 | Magia | Efeito visual |
 |---|---|
+| Golpe | arco branco varrendo os 3 tiles (como o corpo a corpo de sempre) |
+| Flecha Simples | igual ao Disparo |
+| Faísca do Vento | redemoinho de ar e fumacinha na mão; rastro de faíscas azul-claras com brilho; estalo de faíscas e redemoinho no acerto |
 | Magic Bolt | círculo arcano azul no chão + brilho; rastro de faíscas azuis; estouro arcano no acerto |
 | Disparo | faíscas e fumaça do arco; rastro leve de flecha; faíscas e pedrinhas no acerto |
 | Cura | círculo verde no chão; brilho e cruzinhas (+) verdes subindo no personagem |
@@ -577,7 +672,8 @@ grande com tremor).
 
 ## Combate
 
-- **Corpo a corpo**: segure o botão esquerdo (ou `RT`). Cada golpe (a cada
+- **Corpo a corpo**: com o Golpe como [ataque padrão](#ataque-padrão)
+  (padrão do Cavaleiro), segure o botão esquerdo (ou `RT`). Cada golpe (a cada
   0,6 s) gasta stamina e acerta os inimigos nos **3 tiles à frente** (o
   tile mirado e os 2 vizinhos dele — ver [Movimento em
   grade](#movimento-em-grade-tiles)). Um arco branco varrendo esses 3 tiles
@@ -742,14 +838,31 @@ O texto mostra, nesta ordem:
 
 ## Inventário e poções
 
-- **Inventário aberto pausa o jogo** (mobs, projéteis e recargas param),
-  como a loja, o diálogo e o saque. Use com calma para trocar equipamento
-  ou tomar poção no meio da luta.
+- O inventário é a aba **Inventário** do [menu de
+  personagem](#menu-de-personagem-abas) (`I` / `Back`). **Aberto, pausa o
+  jogo** (mobs, projéteis e recargas param), como a loja, o diálogo e o
+  saque. Use com calma para trocar equipamento ou tomar poção no meio da
+  luta.
+- **Layout (v8)**, em três colunas:
+  - **Mochila em lista**: uma linha por pilha — ícone, nome na cor da
+    raridade, resumo (tipo e atributos, ou o efeito da poção) e
+    quantidade. Botão de **ordenar** (tipo → nome → raridade → valor; `Y`
+    no controle) e **filtros** (Tudo, Equipáveis, Consumíveis, Materiais,
+    Missão).
+  - **Boneco**: o seu personagem (com a aparência e o equipamento atuais)
+    com os slots em volta — **elmo em cima, arma à esquerda, escudo à
+    direita, armadura embaixo** — e o bônus total do equipamento.
+  - **Detalhes**: descrição e comparação com o equipado, e os botões
+    **Usar/Equipar/Desequipar** e **Soltar**.
+- **Soltar**: botão "Soltar", `Delete` ou `X` no controle — **duas
+  vezes** (a primeira pede confirmação; desarma sozinho em 3 s). O item
+  vai para um tile livre ao lado do player e some ao trocar de mapa, como
+  qualquer item no chão. Itens de missão não saem.
 - 20 slots; itens empilháveis vão até 99 por slot. O ouro fica numa carteira
   separada (não ocupa slot).
 - Itens no chão (as Ervas Curativas da floresta) são pegos ao passar por
   cima. Se a mochila estiver cheia, ficam no chão.
-- Clique numa poção (ou `A` no controle) para usar:
+- Duplo clique numa poção (ou `A` no controle, `Enter` no teclado) para usar:
 
 | Poção | Efeito | Onde comprar |
 |---|---|---|
@@ -805,7 +918,7 @@ entrando por escada). Visão geral (norte em cima):
   Tier de loot 5, o melhor.
 - **Mar** a leste e ao sul (água funda não se atravessa).
 - **Entradas reservadas**: escadas com grades; `E` mostra "Em breve".
-- No mapa-múndi (`M`) cada tipo tem um ícone de cor: cidade dourada,
+- No mapa-múndi (`M`, aba Mapa do menu) cada tipo tem um ícone de cor: cidade dourada,
   porto azul, ruína cinza, vilarejo claro, acampamento vermelho, dungeon
   roxa.
 
@@ -900,6 +1013,9 @@ oferecer e **"?" dourado** quando você tem algo para entregar a ele.
 As quests ficam em `data/quests.json`. Várias podem estar ativas ao mesmo
 tempo; o tracker (direita, abaixo do minimapa) mostra todas, cada uma na cor
 do seu marcador no minimapa. Ao aceitar ou entregar, aparece um aviso no topo.
+O **diário** completo (em andamento e concluídas, com descrição,
+progresso, quem deu e a recompensa) fica na aba **Missões** do [menu de
+personagem](#menu-de-personagem-abas) (v8).
 
 Cadeia completa (a seta indica pré-requisito):
 
@@ -930,16 +1046,36 @@ Dicas:
 
 ## HUD
 
+Desde a v8 o HUD é **estilo Diablo**: discreto, nos cantos de baixo, sem
+painel de fundo cobrindo o mundo.
+
 | Onde | O quê |
 |---|---|
-| Superior esquerdo | HP, Mana, Stamina, Level/XP e Ouro (sobre um painel de madeira escura) |
-| Superior direito | **Minimapa** e, abaixo dele, o **tracker de quests** || Topo central | **Barra do chefe** (nome, nível e vida) quando você está lutando com um chefe; avisos curtos ("toasts") logo abaixo; **aviso vermelho** "Região perigosa: … (Nv X–Y)" ao entrar numa região muito acima do seu level (v7) |
-| Parte inferior | Barra de magias com 5 slots: tecla e botão do controle, ícone, nome, custo e recarga. Slot vazio = "—" |
+| Canto inferior esquerdo | **Orbe de vida** (vermelho; o líquido baixa conforme a vida). Em volta dele, um **arco dourado fino = vigor** (stamina). Em cima do orbe, o **selo com o seu nível** |
+| Acima do orbe de vida | **Selo de pontos de talento** (só aparece com pontos livres; pulsa, mostra o número e "Talentos (P)"). Clique nele (ou `P`) para abrir a aba Talentos |
+| Canto inferior direito | **Orbe de mana** (azul) e, acima dele, o **ouro** (moeda + número) |
+| Base da tela (linha fina, de ponta a ponta) | **XP** até o próximo nível |
+| Centro de baixo | Barra de magias: o **1º slot (moldura dourada) é o [ataque padrão](#ataque-padrão)** (`[Clique · RT]`, clique para trocar), depois os 5 slots com tecla e botão do controle, ícone, nome, custo e recarga. Slot vazio = "—" |
+| Superior direito | **Minimapa** e, abaixo dele, o **tracker de quests** |
+| Topo central | **Barra do chefe** (nome, nível e vida) quando você está lutando com um chefe; avisos curtos ("toasts") logo abaixo; **aviso vermelho** "Região perigosa: … (Nv X–Y)" ao entrar numa região muito acima do seu level (v7); faixa **"Nível N"** ao subir de nível (some sozinha, não pausa) |
 | Sobre os inimigos | **Placa** com nome, nível e vida |
 | Sobre os NPCs | "!" (quest disponível) ou "?" (entregar/falar) |
 
-**Minimapa** (`N` / `L3` alterna: pequeno → mapa grande no centro da tela →
-oculto; até a v7 parte 1 era `M`):
+- Os orbes mostram só o número atual, pequeno. **Passe o mouse** sobre um
+  orbe, o selo de nível ou a linha de XP para ver o texto completo ("Vida
+  120 / 140", "Vigor …", "Nível 5 — 230 / 500 XP (46%)").
+- As texturas dos orbes, do selo de nível, do selo de talentos e da moeda
+  são geradas por script (`tools/build_ui_textures.py`, função
+  `hud_v8()`); a linha de XP e o arco de vigor são desenhados em código.
+  Nenhuma geração PixelLab.
+- ⚠️ Pendência: com o mouse **em cima** de um orbe ou da linha de XP, o
+  clique **não ataca** (o jogo acha que você clicou num botão da tela).
+  Mire um pouco acima.
+
+**Minimapa** (`N` / `Share` no controle alterna: pequeno → mapa grande →
+oculto; até a v7 parte 1 era `M`, e no controle era `L3` até a v8). O mapa
+grande ocupa o maior espaço livre no meio da tela **sem cobrir** orbes,
+barra de magias, tracker, ouro, selo, toasts e barra de chefe (v8):
 
 - ponto branco com seta = você; azul = NPCs; ciano = escadas/saídas;
   vermelho = mobs normais, prateado = elites, dourado = chefes;
@@ -949,7 +1085,8 @@ oculto; até a v7 parte 1 era `M`):
   estrada, água, muralha e bioma. No modo grande, o que você ainda não
   visitou fica coberto pela **névoa** (a mesma do mapa-múndi).
 
-**Mapa-múndi** (`M` / `R3`, v7 parte 2): o mapa atual inteiro (no mundo,
+**Mapa-múndi** (`M` / `R3`, v7 parte 2; desde a v8 é a aba **Mapa** do
+[menu](#menu-de-personagem-abas)): o mapa atual inteiro (no mundo,
 os 600 × 450 tiles) com névoa nas áreas não visitadas, nomes dos biomas,
 ícones e nomes dos lugares já visitados, escadas, marcadores de quest e a
 sua posição. Pausa o jogo. Controles na [tabela de
@@ -957,8 +1094,9 @@ controles](#teclado-e-mouse). A névoa é salva no save (campo `map_fog`).
 
 **Placas dos inimigos**:
 
-- Aparecem quando o mob está ferido, perto de você (~180 px) ou com o mouse
-  em cima. Chefes mostram a placa sempre.
+- Aparecem quando o mob está ferido, perto de você (~180 px), com o mouse
+  em cima ou com a [mira travada](#travar-mira) nele (moldura laranja e
+  setas ao lado do nome). Chefes mostram a placa sempre.
 - O **nível** da placa é o level real do mob (v7: sorteado na faixa da
   região), não o level base do `mobs.json`.
 - **Cor do nome** = dificuldade comparando o level do mob com o seu:
@@ -973,6 +1111,30 @@ controles](#teclado-e-mouse). A névoa é salva no save (campo `map_fog`).
 
 - **Rank**: elite = estrela e moldura **prateadas**; chefe = estrela e
   moldura dupla **douradas** e nome maior.
+
+## Menu de personagem (abas)
+
+Desde a v8, inventário, talentos, skills, mapa-múndi e missões ficam numa
+**janela só, com abas** (antes eram janelas separadas). Enquanto ela está
+aberta o jogo **pausa**.
+
+| Aba | Abre com | O que tem |
+|---|---|---|
+| **Inventário** | `I` / `Back` | Mochila em lista, boneco com o equipamento, detalhes e ações (ver [Inventário e poções](#inventário-e-poções)) |
+| **Talentos** | `P` / `Start` / clique no selo de pontos | A árvore de talentos e a barra de magias (ver [Árvore de talentos](#árvore-de-talentos-perks)). Com pontos livres a aba mostra "Talentos (N)" |
+| **Skills** | trocando de aba | As 3 skills de combate (corpo a corpo, magia, distância): nível, barra de progresso até o próximo (10 usos por nível), bônus de dano (+2% por nível, mais talentos/itens), um exemplo de dano e como cada uma sobe |
+| **Mapa** | `M` / `R3` | O mapa-múndi (ver [O mapa](#o-mapa)) |
+| **Missões** | trocando de aba | Diário de quests: em andamento (na cor do marcador) e concluídas, com descrição, progresso, quem deu e recompensa |
+
+- **Trocar de aba**: clique na aba, `Q` / `E` (teclado) ou `LB` / `RB`
+  (controle). O cabeçalho lembra: "◀ Q / LB" e "E / RB ▶".
+- **Atalhos**: com o menu aberto, o atalho de **outra** aba troca para
+  ela; o atalho da **mesma** aba fecha o menu (ex.: `I` abre e `I` fecha).
+- **Fechar**: `Esc` / `B` ou o botão "Fechar". Na aba Talentos, no modo
+  "escolher slot", o primeiro `Esc`/`B` só cancela o modo.
+- O menu não abre por cima da loja, do diálogo ou do saque.
+- Avisos que aparecem com o menu aberto (ex.: "Você não tem ouro") vão
+  para o rodapé do menu, já que os do HUD ficam por trás.
 
 ## Mobs
 
@@ -1145,7 +1307,8 @@ usam `loot_biome` floresta). Desde a v7 parte 2 o mundo tem regiões dos
   `%APPDATA%\Godot\app_userdata\TibiaLikeRPG\save_slot_1.json`. É JSON
   legível.
 - O save guarda: classe, **aparência** (pele/cabelo/roupa), **mapa atual** e posição (sempre o centro do tile), HP/mana/stamina, XP/level,
-  skills, inventário + ouro, equipamento, barra de magias, **talentos e
+  skills, inventário + ouro, equipamento, barra de magias (e, desde a v8,
+  o **ataque padrão** escolhido), **talentos e
   pontos livres**, estado de todas as quests, flags, **baús abertos**,
   **chefes derrotados**, (v7) os **lendários já encontrados** e (v7 parte
   2) a **névoa do mapa-múndi** (áreas visitadas, campo `map_fog`). Save
@@ -1171,11 +1334,13 @@ usam `loot_biome` floresta). Desde a v7 parte 2 o mundo tem regiões dos
 
 ## Interface (tema medieval)
 
-- **Painéis** (inventário, loja, diálogo, saque, árvore, level-up,
-  seleção de classe): fundo de **pergaminho** com moldura de **madeira**,
+- **Painéis** (menu de personagem, loja, diálogo, saque, seletor de
+  ataque, seleção de classe): fundo de **pergaminho** com moldura de **madeira**,
   botões de madeira, texto cor de tinta, títulos em letra gótica.
-- **HUD** (barras, minimapa, tracker, barra de magias): madeira escura
-  semitransparente e texto claro, para ler por cima do mapa.
+- **HUD** (minimapa, tracker, barra de magias): madeira escura
+  semitransparente e texto claro, para ler por cima do mapa. Vida e mana
+  são **orbes** de vidro com aro de ferro (v8); os tooltips usam o
+  pergaminho do tema.
 - **Foco do controle**: moldura **dourada** no botão em foco.
 - **Fontes**: Jersey 10 (texto, pixel) e Jacquard 24 (títulos), ambas
   SIL OFL 1.1. As setas ▲/▼ da comparação vêm da fonte do sistema.
@@ -1231,7 +1396,8 @@ Scripts headless em `tools/` que jogam/inspecionam o jogo sem abrir janela
 e saem com código 0 (ok) ou 1 (falhou). Comandos completos, com o
 `APPDATA` isolado para **não tocar no seu save**, em
 [`docs/adding_content.md`](docs/adding_content.md#rodar-as-validações-headless).
-Resultado na entrega da v7 parte 3 (todas com **0 falhas**):
+Resultado na entrega da v7 parte 3 e, nas checagens da v8, na entrega dos
+agentes da v8 (todas com **0 falhas**):
 
 | Checagem | O que confere | Resultado |
 |---|---|---|
@@ -1248,6 +1414,9 @@ Resultado na entrega da v7 parte 3 (todas com **0 falhas**):
 | `check_mobs_v7_n2.gd` | (v7 parte 3) idem para os 6 de deserto, neve e cataclismo (projéteis do Espectro e do Horror) | 223 ok |
 | `check_mobs_v7_v.gd` | (v7 parte 3) as 16 variantes: dados, sheet com a mesma silhueta da base e outras cores, anda, ataca, morre, cadáver, loot | 498 ok |
 | `sim_balance_v7.gd` | (v7 parte 3) **simulação** de balanceamento: tabela de cada pool de `biome_mobs` contra cavaleiro e mago do mesmo level e o cataclismo contra player abaixo da faixa; alerta se uma luta do mesmo level for impossível ou se o coração da cratera ficar vencível por um nv 55 | 0 alertas |
+| `check_hud_v8.gd` | (v8) orbes de vida/mana, arco de vigor e linha de XP seguem o Stats; level-up = faixa "Nível N" + selo com os pontos, sem janela e sem pausar; selo abre a aba Talentos; nada do HUD se sobrepõe e o minimapa grande não cobre nada (1280×720 e 1920×1080). Sem `--headless` e com `--shots=<pasta>` salva screenshots | ok |
+| `check_controls_v8.gd` | (v8) ataque padrão por classe, slot dourado, seletor, save/load e save antigo; Faísca do Vento, Flecha Simples e Golpe; travar mira por `Tab` e `L3` (troca, solta ao morrer/longe/fora da tela, ataques vão no alvo, marcador e placa); input map sem teclas repetidas (ignora `ui_*` e `menu_tab_*`, que só valem com o jogo pausado) | 81 ok |
+| `check_menu_v8.gd` | (v8) atalhos abrem o menu na aba certa e fecham; Q/E e LB/RB; Esc/B; pausa; API `CharacterMenu.open_at`; compat dos painéis antigos; inventário (lista, ordenar, filtrar, equipar, usar, soltar, boneco); Skills com valores reais; Missões; loja e saque. Com `--shots=<pasta>` (sem `--headless`) salva um print de cada aba | 119 ok |
 
 O `check_perf_v7.gd` só roda com a opção `--fixed-fps 60` **antes** do
 `--script` (sem ela ele recusa e sai com código 1):
@@ -1271,14 +1440,17 @@ scenes/          Cenas .tscn (+ scripts de cena: player.gd, main.gd, UI)
   combat/        projectile.tscn, corpse.tscn
   world/         mapas world_overworld/crypt/cave (o overworld é gerado), TileMaps
                  (*_tiles.tscn; town_tiles = fonte da cidade), spawner, baú, item no chão
-  ui/            HUD, minimapa, mapa-múndi (world_map), MapRender, placas, barra de
-                 magias, inventário, diálogo, loja, loot, árvore de talentos, level-up,
-                 seleção de classe; helpers UIPause, UIFocus, ItemInfo/ItemDetails/
+  ui/            HUD (orbes hud_orb, linha de XP hud_xp_line), menu de personagem
+                 com abas (character_menu, skills_tab, quest_log_tab), minimapa,
+                 mapa-múndi (world_map), MapRender, placas, barra de magias, seletor
+                 do ataque padrão (attack_picker), inventário, diálogo, loja, loot,
+                 árvore de talentos, seleção de classe; helpers UIPause, UIFocus, ItemInfo/ItemDetails/
                  ItemButton/ItemLabel
 scripts/
   globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem,
                  LegendaryRegistry, WorldRegions, MapFog) + SpriteLookup
-  combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse, ItemEffects
+  combat/        Stats, SpellCaster, Projectile, AreaFX, MeleeFX, Corpse, ItemEffects,
+                 TargetMarker (marcador da mira travada)
   inventory/     Inventory, Equipment, ItemPickup
   enemies/       Enemy (IA)
   npcs/          NPC
@@ -1307,6 +1479,8 @@ Documentação:
   (itens, mobs, magias, talentos, aparência, mapas/dungeons, baús, quests,
   input, validações).
 - [`docs/devlog.md`](docs/devlog.md) — histórico do desenvolvimento e decisões.
+- [`docs/roadmap_v8.md`](docs/roadmap_v8.md) — plano e status da v8
+  (controles e interface).
 - [`docs/roadmap_v7.md`](docs/roadmap_v7.md) — plano da v7 (mundo grande,
   biomas, level por área, lendários) e status das partes 1 a 3
   (rodadas anteriores: [`roadmap_v6.md`](docs/roadmap_v6.md),
@@ -1356,7 +1530,13 @@ Documentação:
       PixelLab e 16 variantes por código, cada bioma com mobs e material
       de loot próprios, `spawn_min` no gerador, simulação de
       balanceamento, modo de teste com godmode (F12) e teleporte
-    - ⏳ 10k — Rodada v7, partes 4–5: dungeons por bioma, vida nas
+    - ✅ 10k — Rodada v8 (controles e interface): HUD estilo Diablo,
+      level-up sem janela, ataque padrão escolhível (Golpe, Flecha
+      Simples, Faísca do Vento), travar mira, menu de personagem com abas
+      (Inventário em lista com boneco, Talentos, Skills, Mapa, Missões)
+    - ⏳ 10l — Rodada v9: personagem sem classe, árvore livre (ver
+      `docs/roadmap_v9.md`)
+    - ⏳ 10m — Rodada v7, partes 4–5: dungeons por bioma, vida nas
       cidades (ver `docs/roadmap_v7.md`)
 
 ## Solução de problemas
@@ -1377,6 +1557,24 @@ Documentação:
   andando no teste).
 - **`M` abriu um mapa grande em vez de trocar o minimapa**: desde a v7
   parte 2, `M` é o mapa-múndi e o minimapa é `N`.
+- **`L3` não troca mais o minimapa** (v8): `L3` agora trava a mira; o
+  minimapa no controle foi para o botão `Share` (botão 15 do Godot). Se o
+  seu controle não tem esse botão, use `N` no teclado.
+- **Subi de nível e não abriu a janela de talentos** (v8): é de propósito.
+  Aparece a faixa "Nível N" e o selo de pontos acima do orbe de vida;
+  clique nele ou aperte `P`.
+- **Cliquei em cima do orbe / da linha de XP e o personagem não atacou**
+  (v8): pendência conhecida — o HUD "segura" o clique ali. Mire fora deles.
+- **`E` trocou de aba em vez de interagir**: com o menu aberto, `Q`/`E`
+  trocam de aba (o jogo está pausado). Feche o menu (`Esc`) para
+  interagir.
+- **Item aparece como "outra classe" no inventário** (v8): equipável que a
+  sua classe não usa. Vai sumir na v9, quando o personagem deixar de ter
+  classe.
+- **Meu ataque do clique virou outra coisa**: alguém trocou o [ataque
+  padrão](#ataque-padrão). Clique no 1º slot (dourado) da barra e escolha
+  de novo. Se o ataque era uma magia de talento e você resetou a árvore,
+  ele volta sozinho para o padrão da classe.
 - **Escada com grades / "Em breve"**: entrada de dungeon reservada para a
   parte 4. Ainda não tem mapa.
 - **Mapa-múndi todo escuro**: é a névoa — só aparece o que você já
