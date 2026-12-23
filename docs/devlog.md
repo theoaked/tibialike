@@ -1973,6 +1973,149 @@ weapons_art_v11 (299), weapons_v11 (453), sim_balance_v7 e v9 (0 alertas).
   Cais 37): a lista rola, mas um filtro por slot na loja ajudaria.
 - Sem consumíveis/materiais novos nesta parte (opcional no pedido).
 
+## Rodada v14 — parte G (Soco, martelo de uma mão e paladino)
+
+Agente G, fase 1 da v14 (contrato em `docs/roadmap_v14.md`, seções
+"Soco (G)" e "Martelo de uma mão e paladino (G)"). Pedido do usuário:
+um ataque primário "Soco" para todo personagem, base das habilidades de
+monge; o paladino começa com martelo e escudo, não com arco.
+
+### O que entrou
+
+- **Soco** (`punch` em `data/spells.json`): ataque básico (`basic`,
+  corpo a corpo, vigor, custo 0, skill `unarmed`). Como é básico, está no
+  seletor de ataque padrão de **todo** personagem, com qualquer arma
+  (inclusive arco) e em saves antigos, sem migração. Lógica em
+  `scripts/combat/punch.gd` (sem class_name; `preload`):
+  - dano dos **punhos**: (golpe base 16 + 3 + ⌊nível × 0,25⌋ + `attack`
+    das luvas) × `hit_mult`, com `hit_mult` = 0,45 / 0,6 × `dps_mult` 1,0
+    = 0,75 → 14 por soco no nível 1 sem luvas (o Golpe sem arma dá 19 a
+    cada 0,6 s: mesmo DPS). A arma (e a faca da mão oposta) **nunca**
+    entra; o termo de nível (+17 no 70) existe para o monge não ficar
+    preso ao dano do nível 1 sem poder usar o ataque da arma;
+  - `Stats.compute_damage(..., "melee", crit, "unarmed", bonus_pct =
+    punch_damage_pct)` → escala com Punhos, `melee_damage_pct` e
+    `unarmed_damage_pct` como qualquer golpe;
+  - recarga 0,45 s (Golpe 0,6 s; espada 0,55 s) ÷ (1 + `punch_speed_pct`),
+    piso 0,2 s; o vigor por soco escala com a recarga (mesmo vigor por
+    segundo do Golpe);
+  - no player (`_try_punch`): arco de 3 tiles à frente (nunca o alcance
+    da lança), sem atordoar nem dual wield, animação do golpe de sempre.
+  - ícone `assets/sprites/spells/punch.png` por composição
+    (`tools/build_icons_v14.py`).
+- **Kit `unarmed`** (`data/classes.json`): o ataque padrão é o Soco.
+- **Base do monge** (`data/spells/physical.json`):
+  - Rajada de Golpes: `punch_base`, 5 × 60% do Soco (antes 45% de 16 +
+    arma);
+  - Palma Refletora: `punch_base`, revide de 200% do Soco (antes 150% de
+    18 + arma);
+  - Punhos do Trovão: `punch_pct` 0,35 → cada acerto soma raio **fixo** =
+    35% do dano do Soco (sem crítico) × (1 + `enchant_power_pct`),
+    calculado ao lançar. Novo campo `flat` no bloco `elemental` do
+    `ItemEffects` (somado em `deal_hit`; tooltip "+N de dano de raio por
+    acerto"). A corrente continua em % do acerto;
+  - `ability_util.damage`: magia com `punch_base` = `Punch.damage × mult`
+    (o poder da skill já está dentro — não multiplica de novo).
+- **Chaves de modificador** (passivos/buffs, somadas como as outras):
+  `punch_damage_pct` (dano do Soco e das ativas de monge) e
+  `punch_speed_pct` (recarga do Soco). Entraram em `Stats.MODIFIER_KEYS`
+  e em `PerkSystem.EFFECT_LABELS` ("+5% dano do Soco e das ativas de
+  monge", "+10% velocidade do Soco"). `compute_damage` ganhou o parâmetro
+  opcional `bonus_pct` (padrão 0, nada muda para quem já chamava).
+- **Luvas de soco**: `build_items_v12.py` ganhou `atk=` por item;
+  Faixas de Mão do Nômade (+2) e Garras de Quitina (+3) agora têm ataque
+  (entra no Soco e, como qualquer `attack` corpo a corpo, no Golpe).
+- **Martelo de uma mão** (`mace`, "Martelo", em `data/weapon_types.json`):
+  1 mão, família/skill `heavy`, recarga 0,75 s (machado 0,7; espada longa
+  0,85), `dps_mult` 1,03 (= machado; o atordoar paga a diferença),
+  `stun_chance` 0,08 / `stun_time` 0,5, sem peso. Fator do golpe ×1,29.
+  - Inicial: **Martelo de Ferro** (`iron_mace`, ataque 4, 35 g; à mão em
+    `data/items.json`): Forja do Ferreiro e Barraca do Vilarejo (70 g),
+    loot tier 1 (peso 0,5). Camada desenhada em grade
+    (`pixellab_held.V14_HELD`, cabeça 5×4, cabo curto) e posta na mão por
+    `build_weapons_v11.py` (outfit baixado do PixelLab, 0 gerações);
+    ícone = o do Martelo de Guerra com o cabo encurtado
+    (`build_icons_v14.py`).
+  - 7 variações por cor (`build_items_v12.py`, seção v14 no fim da tabela
+    + `build_item_variants.py`): Maça do Bosque (floresta 2, incomum),
+    Maça de Bronze (planícies 2, comum), Martelo do Templário (planícies
+    3, raro, +5% sagrado), Martelo Solar (deserto 3, incomum), Maça Rúnica
+    (neve 4, rara, lentidão 12%), Maça de Obsidiana (cataclismo 5,
+    incomum), Martelo da Aurora (cataclismo 5, épico, +8% sagrado e
+    regeneração). Lojas/baús/loot pelo plano automático do gerador.
+- **Paladino** (`data/archetypes.json`): "Guerreiro sagrado de martelo e
+  escudo, que luta na linha de frente com a luz", perfil Sagrada 4 /
+  Pesadas 3 / Defesa 3, `chest_class` knight (as recompensas "paladin"
+  dos baús são arcos). Campo novo **`kit`**:
+  `{"weapon": "iron_mace", "primary": "melee_strike", "spells": [],
+  "equipment": {"shield": "wooden_shield"}}`.
+- `tools/check_v14_punch.gd` (nova, 156 ok).
+
+### Decisões e porquês
+
+- **Mecanismo do paladino = kit do arquétipo**: `PlayerClassDB.
+  starting_kit` olha o arquétipo mais parecido (`closest_archetype`); se
+  ele tem `kit`, esse kit substitui o `main` da skill mais alta e as peças
+  de `kit.equipment` entram antes das de `extra`. Vale para o preset e
+  para qualquer distribuição cujo arquétipo mostrado seja Paladino (ex.:
+  Sagrada 5 / Defesa 5) — o jogador vê "Paladino" e recebe o kit de
+  paladino. Só o paladino tem `kit`: os outros 15 arquétipos seguem
+  exatamente o kit da skill (conferido um a um no check). Não criei kit
+  `holy` com martelo porque o curandeiro e o mago (Sagrada alta) devem
+  continuar com cajado.
+- **Soco não usa `requires_weapon` nem dual wield**: é o ataque que
+  sempre existe; com arma na mão o boneco faz a animação de golpe de
+  sempre (a arma aparece no swing — aceitável pelo pedido).
+- **Punhos do Trovão com raio fixo**: o encantamento era "% do acerto";
+  para ele sair do Soco, o raio passou a ser um valor fixo calculado ao
+  lançar. Assim também ajuda o Golpe e as magias enquanto durar, mas o
+  tamanho vem do Soco (e de `punch_damage_pct`).
+- **Save antigo (v3) do paladino**: a conversão continua Arquearia 4 /
+  Sagrada 3 / Defesa 3 (o equipamento dele é arco), então o nome
+  informativo desses saves agora é "Arqueiro".
+
+### Checagens antigas ajustadas (regra mudou de propósito)
+
+- `check_controls_v8.gd`: "paladino → Flecha Simples" virou arqueiro (e o
+  paladino entrou esperando o Golpe); o teste de vigor da Flecha Simples
+  usa um arqueiro.
+- `check_skills_v9.gd`: distribuição típica do paladino = Sagrada 4 /
+  Pesadas 4 / Defesa 2; classe antiga "paladin" (save v3, arco) → nome
+  Arqueiro (na tabela e na migração); kit do monge = Soco.
+- `check_journey_v5.gd`: o paladino já começa com o gorro de couro (kit
+  Sagrada); a troca de elmo testada passou a ser o elmo de ferro.
+- `sim_balance_v9.gd`: o monge usa o Soco como básico, `punch_base`
+  (Rajada/Palma) sai do dano do Soco e o `punch_pct` dos Punhos do Trovão
+  vira bônus de +35% no soco (mesmas fórmulas do jogo, via punch.gd).
+- `iron_mace` tem `"rarity": "common"` (a dedução arco/cajado do
+  `check_weapons_v11` vale só para itens antigos sem raridade).
+
+### Resultado das checagens
+
+Bateria inteira com `APPDATA` e `--save-path` isolados: **34/34**, 0
+falhas / 0 alertas — check_v14_punch (158), abilities_v9_t1 (181),
+abilities_v9_t2 (121), appearance_v6 (171), cities_v7 (1083), controls_v8
+(87), dungeons_v7 (496), houses (0 falhas), hud_v8 (142), journey_v5
+(1744), legendaries_v7 (445), menu_v8 (115), mobs_v7_n1/n2/v
+(295/223/498), overworld_v7 (227), paperdoll (tudo certo), pending_v9
+(40), perf_v7 (55, `--fixed-fps 60`), regions_v7 (784), skills_v9 (258),
+tile_collisions (0 problemas), ui_v9 (100), v10 (64), v12_art (222),
+v12_items (5260), v12_slots (535), v13_potions (32), v7_integration (52),
+v9_integration (119), weapons_art_v11 (299), weapons_v11 (457),
+sim_balance_v7 e v9 (0 alertas). Catálogo regenerado (359 itens).
+
+### Pendências / para o T (árvores)
+
+- Chaves para a árvore do monge: `punch_damage_pct` (fração: 0.05 =
+  +5%) e `punch_speed_pct` (0.1 = recarga ÷ 1,1). Já têm texto no
+  `describe_effects`; não mexi em `data/perks/*`.
+- Ranks de ativa (T): a Rajada e a Palma passam por
+  `ability_util.damage(... mult)`; se o T multiplicar o `mult` (ou o
+  resultado) pelo `rank_power`, o Soco não precisa de nada. Punhos do
+  Trovão: o raio fixo sai de `punch_pct` no `weapon_enchant.gd`.
+- `attack_picker.describe` mostra a recarga base do Soco (0,45 s), sem o
+  `punch_speed_pct`.
+
 ## Próximos passos
 
 0. **Decisões do usuário** (ver `docs/resumo_manha.md`): chefes fáceis
