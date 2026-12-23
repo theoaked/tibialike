@@ -332,7 +332,9 @@ func _check_game() -> void:
 	_check(with_mob > 0 and bad_level == 0, "mobs vivos (%d) com level na faixa da região (%d fora)" % [with_mob, bad_level])
 	# --- placas
 	var signs := get_nodes_in_group("place_sign")
-	var expected_signs: int = _layout["settlements"].size() + _layout["camps"].size() + _layout["dungeons"].size()
+	# v7 parte 5: + 1 placa por desembarque do barco (travel.landings).
+	var expected_signs: int = _layout["settlements"].size() + _layout["camps"].size() + _layout["dungeons"].size() \
+		+ _layout.get("travel", {}).get("landings", []).size()
 	_check(signs.size() == expected_signs, "placas com nome: %d (esperado %d)" % [signs.size(), expected_signs])
 	var sign_names := {}
 	var dark := 0

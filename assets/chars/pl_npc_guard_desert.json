@@ -1,0 +1,18 @@
+{
+	"foot": 15.0,
+	"layers": [
+		{
+			"anims": {
+				"walk": [
+					0,
+					0,
+					44,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/pl_npc_guard_desert.png",
+			"z": 0
+		}
+	]
+}

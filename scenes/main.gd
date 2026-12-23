@@ -67,6 +67,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if dbg.get("enabled", false) and player:
 			debug_add_levels(player, int(dbg.get("f11_levels", 0)))
 	elif event is InputEventKey and event.pressed and not event.echo \
+			and event.physical_keycode == KEY_F8:
+		var player := get_tree().get_first_node_in_group("player")
+		if DebugMode.enabled() and player:
+			debug_grant_legendaries(player)
+	elif event is InputEventKey and event.pressed and not event.echo \
 			and event.physical_keycode == KEY_F12:
 		if DebugMode.enabled():
 			DebugMode.godmode = not DebugMode.godmode
@@ -90,6 +95,32 @@ func _grant_debug(player: Node, gold: int, perk_points: int) -> void:
 		PerkSystem.points += perk_points
 		PerkSystem.points_changed.emit(PerkSystem.points)
 	EventBus.toast_requested.emit("Modo de teste: +%d ouro, +%d pontos de talento" % [gold, perk_points])
+
+## F8 (v7 parte 5): põe na mochila os lendários que o player ainda não tem
+## (inventário ou equipados) e marca todos como encontrados. Apertar de
+## novo não duplica. Retorna quantos foram entregues.
+func debug_grant_legendaries(player: Node) -> int:
+	var inv := player.get_node_or_null("Inventory") as Inventory
+	var eq := player.get_node_or_null("Equipment")
+	if inv == null:
+		return 0
+	var given := 0
+	var full := false
+	for id in ItemDB.legendaries():
+		var owned := inv.has_item(id)
+		if not owned and eq:
+			for slot in Equipment.SLOTS:
+				if String(eq.get_item(slot)) == id:
+					owned = true
+		if not owned:
+			if inv.add_item(id, 1) > 0:
+				full = true
+				continue
+			given += 1
+		LegendaryRegistry.mark_found(id)
+	var msg := "Modo de teste: +%d lendários na mochila" % given if given > 0 else "Modo de teste: você já tem todos os lendários"
+	EventBus.toast_requested.emit(msg + (" (mochila cheia: faltou espaço)" if full else ""))
+	return given
 
 ## F11 (v7): sobe `n` níveis do player dando exatamente o XP que falta —
 ## mesmo caminho de quem upa caçando (máximos sobem, barras enchem, 1 ponto

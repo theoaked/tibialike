@@ -502,5 +502,600 @@
 		"choices": [
 			{ "label": "Receber recompensa.", "action": "turn_in_quest", "quest_id": "necromancer_bane", "next": "healer_after" }
 		]
+	},
+	"bastiao_cocheiro_greet": {
+		"lines": [
+			"Carroça saindo do Bastião! Estrada de pedra até as outras cidades grandes.",
+			"Pago a viagem em ouro, conforme a distância. Só levo a lugares que você já pisou — não arrisco meus cavalos no desconhecido."
+		],
+		"choices": [
+			{ "label": "Quero viajar de carroça.", "action": "travel_menu" },
+			{ "label": "Hoje não.", "action": "close" }
+		]
+	},
+	"altarrubra_ferreira_greet": {
+		"lines": [
+			"Aço de Altarrubra é temperado no sangue do touro, dizem. É mentira: é na água do rio.",
+			"Mas corta do mesmo jeito. Quer ver?"
+		],
+		"choices": [
+			{ "label": "Mostre as armas e armaduras.", "action": "open_shop", "shop_id": "altarrubra_forja" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"altarrubra_boticario_greet": {
+		"lines": [
+			"As catacumbas debaixo da cidade não deixam a gente dormir — gemidos a noite inteira.",
+			"Pelo menos vendo bem: poções, cajados, mantos. Os mortos são ótimos para o comércio."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "altarrubra_botica" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"altarrubra_taverneira_greet": {
+		"lines": [
+			"Bem-vindo ao Touro Cinzento, a melhor taverna das planícies — e a única.",
+			"Ouvi que um barão de capa preta tomou o forte dos bandidos a leste. Ninguém que foi cobrar voltou."
+		],
+		"choices": [
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"altarrubra_guarda": {
+		"lines": [
+			"Altarrubra está em paz. Dentro das muralhas, pelo menos.",
+			"Lá fora, goblins e javalis. Ande pela estrada e não terá surpresas."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"altarrubra_cocheiro_greet": {
+		"lines": [
+			"Carroça de Altarrubra, sai na hora que você quiser!",
+			"Planície é chão bom de roda. Só levo para cidades que você já conhece."
+		],
+		"choices": [
+			{ "label": "Quero viajar de carroça.", "action": "travel_menu" },
+			{ "label": "Hoje não.", "action": "close" }
+		]
+	},
+	"porto_armeiro_greet": {
+		"lines": [
+			"Arcos e lâminas que aguentam maresia. Ferrugem aqui é inimiga pior que pirata.",
+			"E eu pago melhor que em terra firme pelo que você trouxer — porto vive de comércio."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "porto_armas" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"porto_ervanaria_greet": {
+		"lines": [
+			"Algas, sal e um pouco de magia: minhas poções curam até enjoo de barco.",
+			"O farol ao norte apagou faz anos. Dizem que o capitão afogado ainda acende a lanterna lá embaixo."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "porto_ervas" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"porto_taverneiro_greet": {
+		"lines": [
+			"Hidromel, peixe frito e histórias de marinheiro — pode escolher, só não acredite em todas.",
+			"O barqueiro do cais leva gente até a Enseada do Sol Poente, no deserto. E, se você for doido, até o Cabo Gelado."
+		],
+		"choices": [
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"porto_guarda": {
+		"lines": [
+			"Cuidado com os bolsos: no porto tem mais ladrão que gaivota.",
+			"E nada de briga no cais."
+		],
+		"choices": [
+			{ "label": "Pode deixar.", "action": "close" }
+		]
+	},
+	"porto_cocheira_greet": {
+		"lines": [
+			"Minha carroça liga o porto às outras cidades grandes.",
+			"Preço justo, por distância. E só para onde você já esteve — eu não sou guia."
+		],
+		"choices": [
+			{ "label": "Quero viajar de carroça.", "action": "travel_menu" },
+			{ "label": "Hoje não.", "action": "close" }
+		]
+	},
+	"porto_barqueiro_greet": {
+		"lines": [
+			"O barco sai do cais leste. Conheço bem a rota da Enseada do Sol Poente, na costa do deserto.",
+			"Para o Cabo Gelado, ao norte, só levo quem já pisou lá: aquele gelo come barco."
+		],
+		"choices": [
+			{ "label": "Quero embarcar.", "action": "travel_menu" },
+			{ "label": "Fico em terra.", "action": "close" }
+		]
+	},
+	"solmorto_ferreiro_greet": {
+		"lines": [
+			"Aqui o sol forja metade do trabalho. Eu só dou o acabamento.",
+			"Tenho lâminas da tumba e até obsidiana trazida da caverna, para quem pode pagar."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "solmorto_forja" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"solmorto_alquimista_greet": {
+		"lines": [
+			"Areia, veneno de escorpiã e lágrima de múmia: a alquimia do deserto não tem nojo.",
+			"Leve água... digo, poções. Muitas poções."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "solmorto_alquimia" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"solmorto_estalajadeira_greet": {
+		"lines": [
+			"A Estalagem do Sol Morto tem sombra, água fresca e camas sem escorpião. Quase sempre.",
+			"O Rei Sem Nome dorme na tumba a leste. Os nômades juram que ele acorda quando alguém diz o nome dele."
+		],
+		"choices": [
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"solmorto_guarda": {
+		"lines": [
+			"Feche a boca quando o vento soprar. A areia entra até na alma.",
+			"Os nômades da Lua Seca atacam caravanas. Não ande sozinho à noite."
+		],
+		"choices": [
+			{ "label": "Entendido.", "action": "close" }
+		]
+	},
+	"solmorto_cameleiro_greet": {
+		"lines": [
+			"Minha caravana atravessa o deserto e sobe até as cidades do norte.",
+			"Cobro por distância. E só vou para onde você já foi — areia esconde muito buraco."
+		],
+		"choices": [
+			{ "label": "Quero viajar de carroça.", "action": "travel_menu" },
+			{ "label": "Hoje não.", "action": "close" }
+		]
+	},
+	"fortefrio_ferreiro_greet": {
+		"lines": [
+			"No frio, o aço quebra se for mal batido. O meu não quebra.",
+			"Obsidiana, placas e arcos longos — equipamento para quem caça nos Ermos."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "fortefrio_forja" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"fortefrio_runista_greet": {
+		"lines": [
+			"As runas guardam o calor dentro do frasco. Minhas poções nunca congelam.",
+			"Valgelo caiu numa só noite de nevasca. O que a derrubou ainda anda entre as ruínas."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "fortefrio_runas" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"fortefrio_estalajadeiro_greet": {
+		"lines": [
+			"Entre e se aqueça! Lareira acesa, cerveja escura e sopa de raiz.",
+			"Ouvi uivos do Wyrm Branco na caverna a leste. Quem volta de lá volta grisalho."
+		],
+		"choices": [
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"fortefrio_guarda": {
+		"lines": [
+			"Fortefrio nunca caiu. Valgelo também dizia isso.",
+			"Se ouvir passos de osso na neve, corra para dentro das muralhas."
+		],
+		"choices": [
+			{ "label": "Certo.", "action": "close" }
+		]
+	},
+	"fortefrio_trenzeira_greet": {
+		"lines": [
+			"Meu trenó desce a montanha e pega a estrada para as outras cidades.",
+			"Pago a viagem? Não: você paga. Por distância. E só para lugares que você já conhece."
+		],
+		"choices": [
+			{ "label": "Quero viajar de carroça.", "action": "travel_menu" },
+			{ "label": "Hoje não.", "action": "close" }
+		]
+	},
+	"musgo_mercador_greet": {
+		"lines": [
+			"Musgo cresce em tudo por aqui, até nas botas de quem fica parado.",
+			"Poções e couro, coisa simples para quem está começando."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_floresta" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"musgo_ancia_greet": {
+		"lines": [
+			"As raízes da floresta estão doentes. Na Toca das Raízes, a oeste, algo bebe a seiva da terra.",
+			"Se for lá, leve fogo. E coragem."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"corvos_mercador_greet": {
+		"lines": [
+			"Os corvos sabem de tudo que acontece no vau. Eu sei o que eles sabem.",
+			"Quer comprar alguma coisa enquanto conversamos?"
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_floresta" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"corvos_pescadora_greet": {
+		"lines": [
+			"O rio anda frio demais para esta época. Os peixes fugiram para o sul.",
+			"Os bárbaros da Presa-Rubra acampam ao norte. Não chegue perto do totem."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"corvos_guarda_greet": {
+		"lines": [
+			"Eu vigio o vau dia e noite. Nada passa sem eu ver... quase nada."
+		],
+		"choices": [
+			{ "label": "Certo.", "action": "close" }
+		]
+	},
+	"lenhafria_mercador_greet": {
+		"lines": [
+			"Corto lenha de manhã e vendo de tudo à tarde.",
+			"O deserto começa logo ao sul. Leve poções: lá a sede mata antes dos chacais."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_floresta" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"lenhafria_moradora_greet": {
+		"lines": [
+			"Lenhafria tem esse nome porque a lenha daqui nunca pega fogo direito.",
+			"Dizem que é a floresta reclamando de ser cortada."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"trigal_mercador_greet": {
+		"lines": [
+			"Trigo bom, pão bom, gente boa. E poções, que ninguém é de ferro.",
+			"A cinza das planícies deixa o trigo cinzento, mas o gosto é o mesmo."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_planicies" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"trigal_camponesa_greet": {
+		"lines": [
+			"Os goblins roubam as galinhas toda semana.",
+			"Se encontrar uma galinha de chapéu, é deles. Não pergunte."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"vau_sereno_mercador_greet": {
+		"lines": [
+			"O Vau Sereno é o último lugar calmo antes da neve.",
+			"Daqui para o norte, compre o que precisar — depois, só em Fortefrio."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_planicies" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"vau_sereno_barqueiro_greet": {
+		"lines": [
+			"Atravesso gente pelo rio desde menino.",
+			"Nunca vi o rio tão escuro quanto depois que a estrela caiu."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"moinho_mercador_greet": {
+		"lines": [
+			"O moinho ainda gira, apesar do nome do lugar.",
+			"Farinha não vendo para aventureiro; poções e aço, sim."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_planicies" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"moinho_moleira_greet": {
+		"lines": [
+			"O enforcado? Era um ladrão de farinha, faz cem anos.",
+			"À noite a corda do moinho range sozinha. Eu durmo de janela fechada."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"moinho_guarda_greet": {
+		"lines": [
+			"Bandidos rondam o caminho do porto. Fique na estrada."
+		],
+		"choices": [
+			{ "label": "Certo.", "action": "close" }
+		]
+	},
+	"ponte_mercador_greet": {
+		"lines": [
+			"A ponte caiu, mas o comércio não.",
+			"Do outro lado do vau começa o deserto. Melhor ir preparado."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_planicies" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"ponte_pedreiro_greet": {
+		"lines": [
+			"Eu reconstruo a ponte faz três anos. Toda vez que termino, um troll derruba.",
+			"Se vir um troll de pedra no caminho, me avise. Ou melhor: mate."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"cruz_mercador_greet": {
+		"lines": [
+			"Cruz das Viúvas: as mulheres daqui enterraram maridos demais.",
+			"Por isso a gente vende armadura boa."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_planicies" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"cruz_viuva_greet": {
+		"lines": [
+			"Meu marido foi cobrar imposto no Forte dos Bandidos.",
+			"Volta e meia vejo a capa dele num corvo que passa. Será o barão?"
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"cruz_guarda_greet": {
+		"lines": [
+			"A estrada até o Porto da Bruma é segura de dia. De noite, nem tanto."
+		],
+		"choices": [
+			{ "label": "Certo.", "action": "close" }
+		]
+	},
+	"campo_ossos_mercador_greet": {
+		"lines": [
+			"Ossos no campo dão bom adubo. E bons fregueses: os aventureiros que vêm caçar esqueletos.",
+			"Poções? Tenho."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_planicies" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"campo_ossos_coveiro_greet": {
+		"lines": [
+			"Aqui houve uma grande batalha. Os mortos não ficaram muito satisfeitos com o resultado.",
+			"Se um osso se mexer, não é o vento."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"poco_mercador_greet": {
+		"lines": [
+			"Água do Poço Amargo: amarga, mas não mata. Minhas poções, ao contrário, salvam.",
+			"Bem-vindo ao deserto."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_deserto" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"poco_aguadeira_greet": {
+		"lines": [
+			"O poço ficou amargo quando o Ninho das Escorpiãs abriu, a leste.",
+			"A rainha delas envenena até a água debaixo da terra."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"oasis_mercador_greet": {
+		"lines": [
+			"O oásis é o único verde num mar de areia. E eu, a única loja.",
+			"Preço de oásis, você entende."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_deserto" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"oasis_viuvo_greet": {
+		"lines": [
+			"Chamam de Oásis da Viúva por causa da minha mulher. Ela ainda manda em tudo.",
+			"Os chacais rondam a água à noite. Fique perto do fogo."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"duna_mercador_greet": {
+		"lines": [
+			"A Duna Partida foi rachada ao meio por um raio. Ou por um deus irritado.",
+			"Tenho arcos e cotas de malha, coisa boa para o calor."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_deserto" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"duna_pastora_greet": {
+		"lines": [
+			"Perdi três cabras para as aranhas da areia esta semana.",
+			"A Tumba do Rei Sem Nome fica a oeste. Nem as aranhas chegam perto."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"escorpiao_mercador_greet": {
+		"lines": [
+			"Vila Escorpião: aqui até as crianças sabem tirar ferrão.",
+			"Compre, venda, mas não toque nos potes de veneno."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_deserto" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"escorpiao_cacadora_greet": {
+		"lines": [
+			"Ferrão de escorpião gigante vale ouro na cidade. Eu caço, você caça, todo mundo caça.",
+			"Os do Crânio Branco, ao sul, caçam a gente."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"escorpiao_guarda_greet": {
+		"lines": [
+			"Os nômades do Crânio Branco atacam do sul. Mantenha a arma à mão."
+		],
+		"choices": [
+			{ "label": "Certo.", "action": "close" }
+		]
+	},
+	"pedra_sol_mercador_greet": {
+		"lines": [
+			"A Pedra do Sol brilha ao meio-dia. Olhe direto e fica cego uma semana.",
+			"Óculos não vendo. Poções, sim."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_deserto" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"pedra_sol_sacerdote_greet": {
+		"lines": [
+			"Rezamos para o sol nascer de novo todo dia. Até agora funcionou.",
+			"Solmorto fica a leste, depois das dunas."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"pinhal_mercador_greet": {
+		"lines": [
+			"Pinhal Branco: só pinheiro, neve e eu.",
+			"Poções quentes e armaduras grossas. Você vai precisar das duas."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_neve" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"pinhal_lenhador_greet": {
+		"lines": [
+			"A Cripta Congelada fica a leste, debaixo do gelo. Ouço ossos batendo lá dentro quando o vento para.",
+			"Não vá sem fogo."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"nevasca_mercador_greet": {
+		"lines": [
+			"Primeira aldeia da neve vindo do Bastião. Aproveite para comprar agasalho... digo, armadura.",
+			"Lá em cima o frio é pior."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_neve" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"nevasca_moradora_greet": {
+		"lines": [
+			"Os lobos da neve descem a montanha quando a nevasca aperta.",
+			"Fortefrio fica a nordeste, na estrada. Lá é seguro."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"lareira_mercador_greet": {
+		"lines": [
+			"A Lareira Velha nunca se apaga. É o que nos mantém vivos aqui, tão perto de Valgelo.",
+			"Compre o que precisar. Depois daqui, só ruína."
+		],
+		"choices": [
+			{ "label": "Quero ver suas mercadorias.", "action": "open_shop", "shop_id": "vila_neve" },
+			{ "label": "Até mais.", "action": "close" }
+		]
+	},
+	"lareira_velha_greet": {
+		"lines": [
+			"Eu vi Valgelo cair. O céu ficou branco e os mortos se levantaram do gelo.",
+			"Se for lá, não durma nas ruínas."
+		],
+		"choices": [
+			{ "label": "Obrigado.", "action": "close" }
+		]
+	},
+	"lareira_guarda_greet": {
+		"lines": [
+			"As ruínas de Valgelo ficam a leste. Nada que sai de lá é amigável."
+		],
+		"choices": [
+			{ "label": "Certo.", "action": "close" }
+		]
+	},
+	"enseada_barqueira_greet": {
+		"lines": [
+			"A Enseada do Sol Poente: areia, sal e o barco do porto.",
+			"Volto ao Porto da Bruma sempre que alguém paga a passagem."
+		],
+		"choices": [
+			{ "label": "Quero embarcar.", "action": "travel_menu" },
+			{ "label": "Fico por aqui.", "action": "close" }
+		]
+	},
+	"cabo_barqueiro_greet": {
+		"lines": [
+			"Cabo Gelado. Daqui se vê a cratera fumegando a oeste.",
+			"Meu barco desce a costa até o Porto da Bruma, se você aguentar o frio da viagem."
+		],
+		"choices": [
+			{ "label": "Quero embarcar.", "action": "travel_menu" },
+			{ "label": "Fico por aqui.", "action": "close" }
+		]
 	}
 }

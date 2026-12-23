@@ -6,7 +6,9 @@ extends SceneTree
 ## Gera / atualiza:
 ##   - scenes/world/overworld_tiles.tscn   (Ground + Objects, ~600 x 450)
 ##   - scenes/world/world_overworld.tscn   (mapa `overworld`: NPCs e nós da
-##     cidade da v6, placas, zonas seguras, entradas de dungeon, spawners)
+##     cidade da v6, placas, zonas seguras, entradas de dungeon, spawners e,
+##     desde a v7 parte 5, os NPCs das cidades/vilarejos novos e os
+##     cocheiros/barqueiros da viagem rápida — `npcs` e `travel` do layout)
 ##   - data/regions.json                   (regiões do overworld; Cripta e
 ##     Caverna ficam como estão)
 ##   - assets/tiles/world_tileset.tres      (source 1 = biome_tiles.png, com
@@ -25,7 +27,9 @@ extends SceneTree
 ## 1 px por célula + recortes 1:1 de uma cidade e de um vilarejo).
 ##
 ## Entrada: data/world_layout.json (biomas, assentamentos, acampamentos,
-## entradas de dungeon, estradas, rios, lagos, cratera, biome_mobs).
+## entradas de dungeon, estradas, rios, lagos, cratera, biome_mobs, npcs,
+## travel). Os NPCs são colocados DEPOIS dos spawners e não mexem no
+## terreno, nas regiões nem nos spawners (só acrescentam nós e placas).
 ## A cidade da Floresta é a cidade da v6: as células de
 ## scenes/world/town_tiles.tscn (tools/build_town_tiles.gd) são copiadas
 ## SEM deslocamento (centro em 0,0), menos a borda de 3 células, que vira
@@ -277,6 +281,10 @@ var _camp_spawn: Array = []         # [cell, pool]
 var _ruin_spawn: Array = []
 var _passes: Array = []             # {id, name, a: Vector2i, b: Vector2i, rect: Rect2i}
 var _astar: AStarGrid2D
+## v7 parte 5: NPCs novos {node, npc_id, name, dialogue, shop, cell, place,
+## travel_net, travel_stop, arrive} e células já ocupadas por NPC.
+var _npcs: Array = []
+var _npc_cells: Dictionary = {}
 
 var _done := false
 var _t0 := 0
@@ -339,6 +347,8 @@ func _run() -> int:
 	_compute_walk_and_reach()
 	_place_spawners()
 	_step("spawners (%d)" % _spawners.size())
+	_place_npcs()
+	_step("npcs (%d)" % _npcs.size())
 	err = _write_regions()
 	if err != OK:
 		return 1
@@ -1439,6 +1449,109 @@ func _spawn_ok_relaxed(g: Vector2i) -> bool:
 				return false
 	return true
 
+# ===================================================================== NPCs (v7 parte 5)
+
+## Zona segura (células) de um assentamento; a do Bastião é a da v6.
+func _safe_rect_of(sid: String) -> Rect2i:
+	var s: Dictionary = _settle[sid]
+	if bool(s.get("town_block", false)):
+		return Rect2i(Vector2i(-20, -11), Vector2i(40, 22))
+	var c := _v2(s["cell"])
+	var half: Vector2i = s["half"]
+	return Rect2i(c - half, half * 2 + Vector2i.ONE)
+
+func _npc_ok(g: Vector2i) -> bool:
+	if not _in(g):
+		return false
+	var i := _idx(g)
+	if _walk[i] == 0 or _reach[i] == 0 or _npc_cells.has(g) or _spawn_cells.has(g):
+		return false
+	return _obj[i] < 0 or _names[_obj[i]] != "door_open"
+
+## Célula livre mais próxima de `want` dentro de `rect` (anéis crescentes;
+## empate = a primeira na ordem de varredura, determinístico).
+func _npc_spot(want: Vector2i, rect: Rect2i, max_r: int = 12) -> Vector2i:
+	for r in range(0, max_r + 1):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var g := want + Vector2i(dx, dy)
+				if rect.has_point(g) and _npc_ok(g):
+					return g
+	return Vector2i(-99999, -99999)
+
+## Célula de chegada da viagem ao lado do NPC (sul, leste, oeste, norte...).
+func _arrive_of(cell: Vector2i) -> Vector2i:
+	for d: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1),
+			Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+		if _npc_ok(cell + d):
+			return cell + d
+	return cell
+
+func _add_npc(e: Dictionary, cell: Vector2i, place: String, travel_stop: String) -> void:
+	_walk[_idx(cell)] = 0
+	_npc_cells[cell] = true
+	var n := {"node": "NPC_" + String(e["id"]), "npc_id": String(e["id"]), "name": String(e["name"]),
+		"dialogue": String(e.get("dialogue", "")), "shop": String(e.get("shop", "")), "cell": cell,
+		"place": place, "travel_net": String(e.get("travel", "")), "travel_stop": travel_stop, "arrive": cell}
+	if not String(n["travel_net"]).is_empty():
+		var a := _arrive_of(cell)
+		n["arrive"] = a
+		_npc_cells[a] = true  # a chegada fica livre de outros NPCs
+	_npcs.append(n)
+
+func _place_npcs() -> void:
+	# NPCs da cidade da v6 já ocupam as células deles (_compute_walk_and_reach).
+	var npcs: Dictionary = _layout.get("npcs", {})
+	for sid: String in npcs.keys():
+		if sid.begins_with("_"):
+			continue
+		if not _settle.has(sid):
+			push_warning("npcs: assentamento desconhecido '%s'" % sid)
+			continue
+		var c := _v2(_settle[sid]["cell"])
+		var rect := _safe_rect_of(sid).grow(-1)
+		for e: Dictionary in npcs[sid]:
+			var want := c + _v2(e["at"])
+			var cell := _npc_spot(want, rect)
+			if not _in(cell):
+				push_error("npcs: sem célula livre para %s em %s" % [e["id"], sid])
+				continue
+			if cell != want:
+				print("  npc %s: %s ocupada -> %s" % [e["id"], want, cell])
+			_add_npc(e, cell, sid, sid if e.has("travel") else "")
+	# Desembarques do barco: praia andável mais perto de `near`, longe de spawners.
+	var travel: Dictionary = _layout.get("travel", {})
+	for l: Dictionary in travel.get("landings", []):
+		var near := _v2(l["near"])
+		var best := Vector2i(-99999, -99999)
+		for r in range(0, 30):
+			if best.x > -99999:
+				break
+			for dy in range(-r, r + 1):
+				for dx in range(-r, r + 1):
+					if best.x > -99999 or maxi(absi(dx), absi(dy)) != r:
+						continue
+					var g := near + Vector2i(dx, dy)
+					if not _npc_ok(g) or int(_terr[_idx(g)]) != T.BEACH or _arrive_of(g) == g:
+						continue
+					var clear := true
+					for sc: Vector2i in _spawn_cells:
+						if absi(sc.x - g.x) <= 7 and absi(sc.y - g.y) <= 7:
+							clear = false
+							break
+					if clear:
+						best = g
+		if best.x <= -99999:
+			push_error("travel: sem praia livre para o desembarque %s" % l["id"])
+			continue
+		var e: Dictionary = (l["npc"] as Dictionary).duplicate()
+		e["travel"] = "boat"
+		_add_npc(e, best, String(l["id"]), String(l["id"]))
+		_signs.append({"id": "land_" + String(l["id"]), "name": String(l["name"]), "cell": best + Vector2i(0, -2), "kind": "landing", "post": false})
+		print("  desembarque %s: %s" % [l["id"], best])
+
 # ===================================================================== regiões
 
 ## Chave de região/pool (sem as zonas seguras): acampamento, ruína,
@@ -1766,14 +1879,30 @@ func _write_world_scene() -> int:
 		L.append("mob_id = \"%s\"" % sp["mob_id"])
 		L.append("metadata/mob_pool = \"%s\"" % sp["pool"])
 		L.append("")
+	# NPCs das cidades/vilarejos novos e da viagem (v7 parte 5).
+	for n: Dictionary in _npcs:
+		L.append("[node name=\"%s\" parent=\".\" instance=ExtResource(\"2_npc\")]" % n["node"])
+		L.append("position = %s" % _vec(_px(n["cell"])))
+		L.append("npc_id = \"%s\"" % n["npc_id"])
+		L.append("npc_name = %s" % JSON.stringify(n["name"]))
+		L.append("dialogue_id = \"%s\"" % n["dialogue"])
+		if not String(n["shop"]).is_empty():
+			L.append("shop_id = \"%s\"" % n["shop"])
+		L.append("metadata/place = \"%s\"" % n["place"])
+		if not String(n["travel_net"]).is_empty():
+			var a: Vector2i = n["arrive"]
+			L.append("metadata/travel_net = \"%s\"" % n["travel_net"])
+			L.append("metadata/travel_stop = \"%s\"" % n["travel_stop"])
+			L.append("metadata/arrive_cell = Vector2i(%d, %d)" % [a.x, a.y])
+		L.append("")
 	var f := FileAccess.open(WORLD_SCENE, FileAccess.WRITE)
 	if f == null:
 		push_error("não abriu %s" % WORLD_SCENE)
 		return FAILED
 	f.store_string("\n".join(L))
 	f.close()
-	print("%s: %d spawners novos, %d placas, %d entradas reservadas, %d zonas seguras novas." % [
-		WORLD_SCENE, _spawners.size(), _signs.size(), _exits.size(), _safe_zones.size()])
+	print("%s: %d spawners novos, %d placas, %d entradas reservadas, %d zonas seguras novas, %d NPCs novos." % [
+		WORLD_SCENE, _spawners.size(), _signs.size(), _exits.size(), _safe_zones.size(), _npcs.size()])
 	return OK
 
 # ===================================================================== placeholder
