@@ -20,6 +20,16 @@ class_name GameMap
 
 func _ready() -> void:
 	add_to_group("game_map")
+	var tiles := get_node_or_null("OverworldTiles")
+	if tiles and tiles.has_node("Ground") and tiles.has_node("Objects"):
+		# As fileiras do cenário e os NPCs compartilham a ordenação por Y.
+		y_sort_enabled = true
+		tiles.z_index = -2
+		var relief := preload("res://scripts/world/overworld_relief.gd").new()
+		relief.name = "OverworldRelief"
+		relief.setup(tiles)
+		add_child(relief)
+		move_child(relief, tiles.get_index() + 1)
 
 ## TileMapLayer de chão (primeiro do grupo `minimap_ground` dentro do mapa).
 func get_ground() -> TileMapLayer:

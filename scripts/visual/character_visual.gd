@@ -101,6 +101,7 @@ var _action := ""                 # animação de ação em curso ("" = nenhuma)
 var _dead := false
 var _time := 0.0
 var _foot_y := FOOT_Y
+var _rig_origin := Vector2.ZERO
 var _static_base_y := 0.0
 var _flash_color := MOB_FLASH
 var _flash_tween: Tween
@@ -333,11 +334,14 @@ func _rebuild() -> void:
 		s.region_enabled = true
 		s.centered = true
 		s.material = LpcAppearance.palette_material(String(l["part"]), appearance)
+		if kind == "npc" and s.material == null:
+			s.material = preload("res://assets/shaders/npc_light.tres")
 		_rig.add_child(s)
 		_layers.append({"sprite": s, "anims": l["anims"], "part": l["part"], "texture": l["texture"]})
 	_has_lpc = true
 	_rig.scale = Vector2(lpc_scale, lpc_scale)
-	_rig.position = Vector2(0, roundf(_foot_y - foot * lpc_scale))
+	_rig_origin = Vector2(0, roundf(_foot_y - foot * lpc_scale))
+	_rig.position = _rig_origin
 	if _fallback_body:
 		_fallback_body.visible = false
 	_apply_morph_tint()
@@ -461,6 +465,11 @@ func _process(delta: float) -> void:
 	elif kind == "npc":
 		_npc_look(delta)
 	if _has_lpc:
+		if kind == "player" and not _dead and p.is_in_group("player"):
+			var relief := get_tree().get_first_node_in_group("overworld_relief")
+			var offset: Vector2 = relief.doorway_offset(p.global_position) if relief else Vector2.ZERO
+			# O rolamento gira o Visual, mas o desvio da escada segue o mapa.
+			_rig.position = _rig_origin + offset.rotated(-rotation)
 		_tick_lpc(delta)
 	elif _static != null and not _dead:
 		_tick_static()

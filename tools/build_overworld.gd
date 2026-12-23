@@ -743,7 +743,7 @@ func _plan_city(c: Vector2i, half: Vector2i, biome: String, port: bool, ruin: bo
 					var a := c + Vector2i(mini(xs[0], xs[1]), mini(ys[0], ys[1]))
 					var b := c + Vector2i(maxi(xs[0], xs[1]), maxi(ys[0], ys[1]))
 					var door := Vector2i((a.x + b.x) / 2, a.y if sy > 0 else b.y)
-					_plan_house(a, b, door, st, ruin, ruin or _rng.randf() < 0.5)
+					_plan_house(a, b, door, st, ruin)
 	# Praça: poço, barracas, barris.
 	_plan_obj(c + Vector2i(4, -3), "well")
 	_plan_obj(c + Vector2i(2, -2), "barrel")
@@ -759,7 +759,10 @@ func _plan_obj(g: Vector2i, tile_name: String) -> void:
 	var cur: Array = _plan.get(g, [-1, -1])
 	_plan_set(g, int(cur[0]), _c(tile_name), _colt[_c(tile_name)] == 0)
 
-func _plan_house(a: Vector2i, b: Vector2i, door: Vector2i, st: Dictionary, ruin: bool, open: bool) -> void:
+func _plan_house(a: Vector2i, b: Vector2i, door: Vector2i, st: Dictionary, ruin: bool) -> void:
+	# O sorteio que antes fechava casas agora varia a mobília, mantendo
+	# a sequência aleatória do terreno e dos encontros do resto do mundo.
+	var crate_left := ruin or _rng.randf() < 0.5
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
 			var g := Vector2i(x, y)
@@ -770,20 +773,35 @@ func _plan_house(a: Vector2i, b: Vector2i, door: Vector2i, st: Dictionary, ruin:
 				else:
 					_plan_set(g, _pick(st["floor"], [3, 1]), _c("snow_rock") if _rng.randf() < 0.06 else -1, false)
 				continue
-			if not open:
-				# Casa fechada: telhado (sólido) com a parede da frente embaixo.
-				_plan_set(g, _pick(st["house"], [2, 1]) if y == b.y else _pick(["house_roof_0", "house_roof_1"], [3, 1]), -1, false)
-				continue
 			if edge and g != door:
 				_plan_set(g, _pick(st["house"], [2, 1]), -1, false)
 			else:
 				_plan_set(g, _pick(st["floor"], [1, 1]), -1, false)
-	if not open or ruin:
+	if ruin:
 		return
 	_plan_obj(door, "door_open")
-	var inside_y := a.y + 1 if door.y == b.y else b.y - 1
-	_plan_obj(Vector2i(a.x + 1, inside_y), "crate")
-	_plan_obj(Vector2i(b.x - 1, inside_y), "barrel")
+	var inside_y := a.y + 1 if door.y >= b.y - 1 else b.y - 1
+	_plan_obj(Vector2i(a.x + 1, inside_y), "crate" if crate_left else "barrel")
+	_plan_obj(Vector2i(b.x - 1, inside_y), "barrel" if crate_left else "crate")
+
+## Planta em L do lote sudoeste. Mantém a porta lateral na mesma célula
+## da casa-base e deixa um corredor ao sul, junto à cerca.
+func _extend_village_house(a: Vector2i, st: Dictionary) -> void:
+	var wall := _c(st["house"][0])
+	var boards := _c(st["floor"][0])
+	for x in 5:
+		_plan_set(a + Vector2i(x, -1), wall, -1, false)
+		if x > 0 and x < 4:
+			_plan_set(a + Vector2i(x, 0), boards, -1, false)
+	# Desloca os móveis para o fundo e recua o canto sudoeste.
+	for x in [1, 3]:
+		var obj: int = _plan[a + Vector2i(x, 2)][1]
+		_plan_set(a + Vector2i(x, 0), boards, obj, false)
+	for x in 5:
+		_plan_set(a + Vector2i(x, 2), boards if x == 3 else wall, -1, false)
+		_plan_set(a + Vector2i(x, 3), -1 if x < 2 else (boards if x == 3 else wall), -1, false)
+		if x >= 2:
+			_plan_set(a + Vector2i(x, 4), wall, -1, false)
 
 ## Cais do porto: do portão leste até 8 células dentro do mar fundo, com um T.
 func _plan_dock(c: Vector2i, half: Vector2i) -> void:
@@ -827,8 +845,11 @@ func _plan_village(c: Vector2i, half: Vector2i, biome: String) -> void:
 			var ys := [sy * 3, sy * 6]
 			var a := c + Vector2i(mini(xs[0], xs[1]), mini(ys[0], ys[1]))
 			var b := c + Vector2i(maxi(xs[0], xs[1]), maxi(ys[0], ys[1]))
-			var door := Vector2i(a.x if sx > 0 else b.x, (a.y + b.y) / 2)
-			_plan_house(a, b, door, st, false, _rng.randf() < 0.5)
+			# Vão lateral junto à praça, afastado dos guardas e moradores.
+			var door := Vector2i(a.x if sx > 0 else b.x, a.y + 1 if sy > 0 else b.y - 1)
+			_plan_house(a, b, door, st, false)
+			if sx < 0 and sy > 0:
+				_extend_village_house(a, st)
 	_plan_obj(c + Vector2i(2, -2), "well")
 	_plan_obj(c + Vector2i(-2, -2), "signpost")
 	_plan_obj(c + Vector2i(2, 2), "barrel")

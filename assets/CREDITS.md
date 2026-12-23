@@ -2,6 +2,20 @@
 
 O visual do jogo vem de:
 
+- **Relevo do mundo aberto** — arte original em pixel art desenhada por
+  código com Pillow. Para reconstruir os atlas de terreno, transições e
+  `tiles/relief.png`, rode `python -B tools/build_relief.py` na raiz e
+  reimporte o projeto no Godot. O gerador reaproveita as fontes locais
+  da v6 e da v7 para as peças preservadas. Não usa serviços externos.
+  `scripts/world/overworld_relief.gd` combina as peças durante o jogo.
+  Os NPCs mantêm suas animações e recebem luz de `shaders/npc_light.tres`.
+
+- **Casas** — `python -B tools/build_houses.py` desenha `tiles/houses.png`
+  localmente com Pillow. As oito plantas usam a mesma projeção oblíqua
+  para painéis, vigas e entradas. Após alterar as plantas ou gerar o mundo,
+  reimporte o projeto e execute `godot --headless --path . --script res://tools/check_houses.gd`
+  para verificar o acesso e a correspondência entre arte e colisões.
+
 - **Player (paper doll das 3 classes)**: arte própria gerada com **PixelLab**
   (pixellab.ai) na conta do dono do projeto, em 2026-12-22 — corpo base,
   roupas, cabelo, armaduras e elmos (`chars/plb_*.png`, personagem

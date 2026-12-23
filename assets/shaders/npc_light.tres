@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[sub_resource type="Shader" id="Light"]
+code = "shader_type canvas_item;
+
+varying vec2 local;
+
+void vertex() {
+	local = VERTEX;
+}
+
+void fragment() {
+	// Preserva o contorno escuro da pixel art. Luz quente nas bordas superiores.
+	float edge = 1.0 - texture(TEXTURE, UV - TEXTURE_PIXEL_SIZE * vec2(1.0, 2.0)).a;
+	float lit = clamp(0.55 - (local.x + local.y) * 0.03125, 0.0, 1.0);
+	vec3 light = mix(vec3(0.82, 0.86, 1.02), vec3(1.32, 1.22, 1.08), lit);
+	vec3 rim = vec3(0.28, 0.206, 0.105) * edge * lit;
+	COLOR.rgb = COLOR.rgb * light + rim;
+}
+"
+
+[resource]
+shader = SubResource("Light")

@@ -30,6 +30,13 @@ func _ready() -> void:
 	if name_label:
 		name_label.text = npc_name
 
+func _draw() -> void:
+	# A luz vem do alto à esquerda, como nas fachadas.
+	draw_set_transform(Vector2(6, 12), -0.22, Vector2(1.0, 0.37))
+	draw_circle(Vector2.ZERO, 14.0, Color(0.054, 0.035, 0.12, 0.34))
+	draw_set_transform(Vector2(0, 11), 0.0, Vector2(1.0, 0.36))
+	draw_circle(Vector2.ZERO, 10.0, Color(0.048, 0.026, 0.09, 0.54))
+
 ## Texto curto de prompt ("Falar com Ferreiro") — interface `interactable`.
 func get_interact_label() -> String:
 	return "Falar com %s" % npc_name
