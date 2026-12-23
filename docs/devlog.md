@@ -2493,3 +2493,13 @@ usa passo mínimo de 1/120 s e a checagem espera o quadro assentar.
 7. **Mais conteúdo** — quests nas cidades novas, quests repetíveis,
    itens novos por bioma (as lojas e baús das dungeons reaproveitam os
    itens da v2–v5), `tier`/`lore` nos itens especiais.
+
+## Rodada v14 — lojas só com equipamento comum (coordenador)
+
+Pedido do usuário: "vendedores só vendem items comuns".
+- **Regra no jogo:** `ShopDB.get_shop` filtra o estoque na primeira leitura de cada loja, com `ShopDB.sells(id)`. Equipável só entra se `ItemDB.tier(id) == "common"`; poções e materiais continuam à venda. A regra vale mesmo se algum gerador recolocar itens raros no `shops.json`.
+- **Dados:** saíram 240 entradas de equipamento não comum do `data/shops.json`.
+  - As lojas que ficariam vazias ou quase vazias foram completadas com comuns do bioma e da base, a 2× o valor do item.
+  - Isso vale principalmente para a Forja de Fortefrio, que ficava sem nada. Ela e a Forja de Solmorto foram de 0–2 para 10 equipáveis.
+- **Onde achar o resto:** incomuns, raros e épicos agora só vêm de loot de região, de baús e de chefes.
+- **Checagens:** `check_weapons_v11` e `check_v12_slots` passaram a exigir o contrário do que exigiam: o incomum **não** é vendido. A `check_weapons_v11` também confere o filtro em tempo de execução.

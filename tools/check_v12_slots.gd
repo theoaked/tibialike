@@ -255,8 +255,12 @@ func _check_distribution() -> void:
 			if BASE_ITEMS.has(id):
 				where[id] = int(where.get(id, 0)) + 1
 				_check(int(e.get("price", 0)) >= int(_g("ItemDB").get_item(id).get("value", 0)), "%s: preço em %s ≥ valor" % [id, sid])
+	# v14: só os comuns são vendidos; os outros vêm de baú/loot.
 	for id: String in BASE_ITEMS:
-		_check(int(where.get(id, 0)) > 0, "%s está em alguma loja" % id)
+		if _g("ItemDB").tier(id) == "common":
+			_check(int(where.get(id, 0)) > 0, "%s (comum) está em alguma loja" % id)
+		else:
+			_check(int(where.get(id, 0)) == 0, "%s (não comum) não é vendido" % id)
 	var tiers: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/loot_tiers.json"))["tiers"]
 	var in_loot := {}
 	for t: String in tiers:
@@ -280,7 +284,7 @@ func _check_distribution() -> void:
 	var mage: Array = []
 	for e: Dictionary in shops["mage_shop"]["stock"]:
 		mage.append(String(e["item_id"]))
-	_check(mage.has("silk_gloves") and mage.has("arcane_mantle"), "Torre Arcana vende os de seda/arcanos")
+	_check(not mage.has("silk_gloves") and not mage.has("arcane_mantle"), "Torre Arcana não vende os de seda/arcanos (não comuns)")
 	var general: Array = []
 	for e: Dictionary in shops["general_store"]["stock"]:
 		general.append(String(e["item_id"]))

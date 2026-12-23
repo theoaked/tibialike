@@ -766,19 +766,19 @@ escolhas:
    painel de pedra escura com o ramo inteiro, de cima (Básico) para baixo
    (Supremo):
    - cada **camada** é uma faixa com o nome (I · BÁSICO, II · NÚCLEO…) e,
-     à direita, "Gaste N pts nesta árvore · x/N" com cadeado e barrinha de
-     progresso; a camada travada fica sombreada. No topo do quadro: nome
-     do ramo, pontos gastos, skill e "Próxima camada: faltam N pts";
+	 à direita, "Gaste N pts nesta árvore · x/N" com cadeado e barrinha de
+	 progresso; a camada travada fica sombreada. No topo do quadro: nome
+	 do ramo, pontos gastos, skill e "Próxima camada: faltam N pts";
    - **ativas** = hexágonos grandes com o ícone da magia; **passivas** =
-     círculos menores com o ícone do efeito (poção de vida = HP, escudo =
-     defesa…); **Supremo** = círculo com anel e pontas. O rank ("2/5")
-     fica numa plaquinha embaixo do nó e o nome logo abaixo;
+	 círculos menores com o ícone do efeito (poção de vida = HP, escudo =
+	 defesa…); **Supremo** = círculo com anel e pontas. O rank ("2/5")
+	 fica numa plaquinha embaixo do nó e o nome logo abaixo;
    - **linhas** ligam cada nó ao requisito e acendem em dourado quando o
-     requisito foi comprado.
+	 requisito foi comprado.
    - **Mover o quadro**: arraste com o mouse (fora dos nós) ou use o
-     **analógico direito**. **Zoom**: roda do mouse, `+`/`-` ou `LT`/`RT`;
-     **`L3`** alterna visão geral e zoom normal. Andar pelos nós com as
-     setas/d-pad leva o quadro junto (o nó em foco nunca fica escondido).
+	 **analógico direito**. **Zoom**: roda do mouse, `+`/`-` ou `LT`/`RT`;
+	 **`L3`** alterna visão geral e zoom normal. Andar pelos nós com as
+	 setas/d-pad leva o quadro junto (o nó em foco nunca fica escondido).
    **À direita**, o painel de detalhes do nó em foco: ícone, tipo e
    camada, losangos do rank, custo, **efeito no rank atual e no próximo**
    (ativas: poder, recarga e duração do rank; passivas: o bônus somado),

@@ -422,13 +422,26 @@ func _check_distribution() -> void:
 		_check(where.has(id), "%s aparece em loja/baú/loot (%s)" % [id, String(where.get(id, "nenhum"))])
 		_check(String(where.get(id, "")).contains("loot"), "%s cai no loot de região" % id)
 	var forge: Array = shops["blacksmith_shop"]["stock"].map(func(e): return String(e["item_id"]))
-	for id in ["rusty_dagger", "hunting_spear", "hatchet", "war_maul", "knight_longsword", "tower_shield"]:
+	# v14: lojas só vendem equipamento comum.
+	for id in ["rusty_dagger", "hunting_spear", "hatchet", "war_maul"]:
 		_check(forge.has(id), "ferreiro vende %s" % id)
+	for id in ["knight_longsword", "tower_shield"]:
+		_check(not forge.has(id), "ferreiro não vende %s (não é comum)" % id)
 	var magic: Array = shops["mage_shop"]["stock"].map(func(e): return String(e["item_id"]))
-	for id in ["apprentice_wand", "ember_wand", "apprentice_tome", "frost_orb", "ember_stone"]:
+	for id in ["apprentice_wand", "apprentice_tome"]:
 		_check(magic.has(id), "Torre Arcana vende %s" % id)
+	for id in ["ember_wand", "frost_orb", "ember_stone"]:
+		_check(not magic.has(id), "Torre Arcana não vende %s (não é comum)" % id)
 	var late_magic: Array = shops["solmorto_alquimia"]["stock"].map(func(e): return String(e["item_id"]))
-	_check(late_magic.has("necro_tome") and late_magic.has("void_wand"), "loja de magia tardia vende focos/varinhas tier 3")
+	_check(not late_magic.has("necro_tome") and not late_magic.has("void_wand"), "loja de magia tardia não vende focos/varinhas tier 3")
+	var rare_sold := []
+	for sid in shops:
+		for e in _g("ShopDB").get_shop(String(sid)).get("stock", []):
+			var id := String(e["item_id"])
+			if _g("ItemDB").is_equipable(id) and _g("ItemDB").tier(id) != "common":
+				rare_sold.append(id)
+	_check(rare_sold.is_empty(), "lojas só vendem equipamento comum %s" % str(rare_sold))
+	_check(not _g("ShopDB").sells("knight_longsword") and _g("ShopDB").sells("rusty_sword") and _g("ShopDB").sells("mana_potion"), "ShopDB.sells: comum/consumível sim, incomum não")
 	var mk := true
 	for sid in shops:
 		for e in shops[sid].get("stock", []):
@@ -792,13 +805,13 @@ func _check_shop() -> void:
 	await _wait(3)
 	var found := false
 	for b in sp.find_children("*", "Button", true, false):
-		if String(b.get_meta("focus_key", "")) == "buy:iron_dagger":
+		if String(b.get_meta("focus_key", "")) == "buy:rusty_dagger":
 			found = true
-	_check(found, "ferreiro lista a Adaga de Ferro")
-	sp.call("_on_buy_pressed", "iron_dagger", 280)
-	_check(_has("iron_dagger") and _inv().gold == 5000 - 280, "compra a Adaga de Ferro")
-	sp.call("_sell", "iron_dagger", 70)
-	_check(not _has("iron_dagger"), "vende a Adaga de Ferro")
+	_check(found, "ferreiro lista a Faca Enferrujada")
+	sp.call("_on_buy_pressed", "rusty_dagger", 30)
+	_check(_has("rusty_dagger") and _inv().gold == 5000 - 30, "compra a Faca Enferrujada")
+	sp.call("_sell", "rusty_dagger", 7)
+	_check(not _has("rusty_dagger"), "vende a Faca Enferrujada")
 	sp.call("_close")
 	await _wait(2)
 
