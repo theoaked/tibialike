@@ -54,6 +54,19 @@ var _astar: AStarGrid2D = null
 var _occupant: Dictionary = {}
 ## instance_id -> Vector2i
 var _cell_of: Dictionary = {}
+## Tempo (ms) do último `_build_static` (checagens de carga).
+var last_build_ms: float = 0.0
+## O último `_build_static` leu a parte dos tiles do cache em disco?
+var last_build_from_disk: bool = false
+## v9 (Agente P): a parte "tiles" da walkability de mapa grande (o
+## overworld: ~220 ms num laço por célula) fica em `user://cache/grid/`
+## (um arquivo por mapa) com uma assinatura (hash dos `tile_map_data` +
+## transform das camadas, caminho/data do TileSet e retângulo). Mudou o mapa ou as colisões do
+## TileSet, muda a assinatura e recalcula. Corpos estáticos e A* são sempre
+## refeitos (baratos). `false` desliga (checagens).
+var disk_cache_enabled: bool = true
+const DISK_CACHE_DIR := "user://cache/grid"
+const DISK_CACHE_MIN_CELLS := 40000
 
 func _ready() -> void:
 	EventBus.map_changed.connect(func(_id): _dirty = true)
@@ -155,7 +168,9 @@ func _ensure() -> void:
 	if key.is_empty():
 		key = "%s#%d" % [String(m.get("map_id")), m.get_instance_id()]
 	if not _cache.has(key):
+		var tb := Time.get_ticks_usec()
 		var built := _build_static(m)
+		last_build_ms = (Time.get_ticks_usec() - tb) / 1000.0
 		if built.is_empty():
 			return
 		_cache[key] = built
@@ -171,17 +186,30 @@ func _build_static(m: Node) -> Dictionary:
 		return {}
 	var layers: Array[TileMapLayer] = []
 	for n in m.find_children("*", "TileMapLayer", true, false):
-		layers.append(n as TileMapLayer)
+		# v9: pedaços do TileStreamer são cópias das camadas mestras.
+		if not n.is_in_group("tile_chunk"):
+			layers.append(n as TileMapLayer)
 	var used := ground.get_used_rect()
 	var origin := world_to_cell(ground.to_global(Vector2(used.position * TILE)) + Vector2(HALF, HALF))
 	var rect := Rect2i(origin, used.size)
 	var walk := PackedByteArray()
 	walk.resize(rect.size.x * rect.size.y)
-	if not _fast_walk(ground, layers, rect, walk):
-		for y in rect.size.y:
-			for x in rect.size.x:
-				var cell := rect.position + Vector2i(x, y)
-				walk[y * rect.size.x + x] = 1 if _tile_walkable(ground, layers, cell_to_world(cell)) else 0
+	var sig := ""
+	if disk_cache_enabled and rect.size.x * rect.size.y > DISK_CACHE_MIN_CELLS:
+		sig = _tiles_signature(layers, rect)
+	var cache_name := cache_name_of(m)
+	var cached := _load_walk(cache_name, sig, walk.size()) if not sig.is_empty() else PackedByteArray()
+	last_build_from_disk = not cached.is_empty()
+	if last_build_from_disk:
+		walk = cached
+	else:
+		if not _fast_walk(ground, layers, rect, walk):
+			for y in rect.size.y:
+				for x in rect.size.x:
+					var cell := rect.position + Vector2i(x, y)
+					walk[y * rect.size.x + x] = 1 if _tile_walkable(ground, layers, cell_to_world(cell)) else 0
+		if not sig.is_empty():
+			_save_walk(cache_name, sig, walk)
 	# Corpos estáticos da layer World (paredes invisíveis, NPCs, baús).
 	for n in m.find_children("*", "StaticBody2D", true, false):
 		var sb := n as StaticBody2D
@@ -216,6 +244,42 @@ func _build_static(m: Node) -> Dictionary:
 		i = walk.find(0, i + 1)
 	return {"rect": rect, "walk": walk, "astar": astar}
 
+func _tiles_signature(layers: Array[TileMapLayer], rect: Rect2i) -> String:
+	var parts: Array[String] = [str(rect)]
+	for l in layers:
+		var ts_path := l.tile_set.resource_path if l.tile_set else ""
+		parts.append("%s|%d|%s|%s@%d" % [l.name, hash(l.tile_map_data), str(l.get_global_transform()),
+			ts_path, FileAccess.get_modified_time(ts_path) if not ts_path.is_empty() else 0])
+	return "|".join(parts).md5_text()
+
+## Nome do arquivo de cache de um mapa (um arquivo por mapa; a assinatura
+## vai dentro, então mapa regerado sobrescreve em vez de acumular).
+func cache_name_of(m: Node) -> String:
+	var key := String(m.scene_file_path)
+	if key.is_empty():
+		key = String(m.get("map_id")) if m.get("map_id") != null else String(m.name)
+	return key.md5_text()
+
+## Bytes de walkability salvos para `cache_name` com a assinatura `sig`
+## (vazio = não tem ou a assinatura mudou). Arquivo: 32 bytes de assinatura
+## (md5 em texto) + os bytes.
+func _load_walk(cache_name: String, sig: String, size: int) -> PackedByteArray:
+	var f := FileAccess.open(DISK_CACHE_DIR.path_join(cache_name + ".bin"), FileAccess.READ)
+	if f == null:
+		return PackedByteArray()
+	var head := f.get_buffer(32).get_string_from_ascii()
+	var data := f.get_buffer(f.get_length() - 32)
+	f.close()
+	return data if head == sig and data.size() == size else PackedByteArray()
+
+func _save_walk(cache_name: String, sig: String, walk: PackedByteArray) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DISK_CACHE_DIR))
+	var f := FileAccess.open(DISK_CACHE_DIR.path_join(cache_name + ".bin"), FileAccess.WRITE)
+	if f:
+		f.store_buffer(sig.to_ascii_buffer())
+		f.store_buffer(walk)
+		f.close()
+
 ## Caminho rápido (v7 parte 2, mapa grande): quando todas as camadas usam
 ## tiles de 32 px e só estão deslocadas por múltiplos de 32 (o normal), varre
 ## só as células USADAS de cada camada e guarda "tem colisão?" por tipo de
@@ -234,10 +298,16 @@ func _fast_walk(ground: TileMapLayer, layers: Array[TileMapLayer], rect: Rect2i,
 		return false
 	walk.fill(0)
 	var w := rect.size.x
-	for c: Vector2i in ground.get_used_cells():
-		var cell: Vector2i = c + g_off - rect.position
-		if cell.x >= 0 and cell.y >= 0 and cell.x < w and cell.y < rect.size.y:
-			walk[cell.y * w + cell.x] = 1
+	var used_cells := ground.get_used_cells()
+	var gr := ground.get_used_rect()
+	if used_cells.size() == gr.size.x * gr.size.y and Rect2i(gr.position + g_off, gr.size) == rect:
+		# v9: chão cobre o retângulo inteiro (o normal) — sem laço por célula.
+		walk.fill(1)
+	else:
+		for c: Vector2i in used_cells:
+			var cell: Vector2i = c + g_off - rect.position
+			if cell.x >= 0 and cell.y >= 0 and cell.x < w and cell.y < rect.size.y:
+				walk[cell.y * w + cell.x] = 1
 	for li in layers.size():
 		var layer := layers[li]
 		var ts := layer.tile_set

@@ -23,6 +23,15 @@ extends Node
 ## Ao trocar, o mapa antigo é liberado inteiro (mobs, corpos, drops e
 ## projéteis de inimigo moram nele) e os projéteis/FX do player soltos no
 ## Main também são removidos. Mapa recarregado = mobs e chefe renascem.
+##
+## v9 (Agente P) — carga do mapa grande: toda `TileMapLayer` com mais de
+## `STREAM_MIN_CELLS` células no maior lado que entra na árvore (mapa do
+## main.tscn no boot ou troca de mapa) vira "mestra" desligada
+## (`enabled = false`: só dados) e ganha um `TileStreamer` irmão
+## (scripts/world/tile_streamer.gd) que desenha/colide por chunks perto do
+## player. A `PackedScene` do overworld fica em memória (`_scene_cache`)
+## para a volta de dungeon não reler o .tscn de 4,7 MB. Ver
+## tools/check_pending_v9.gd para os tempos.
 
 const MAPS := {
 	"overworld": "res://scenes/world/world_overworld.tscn",
@@ -50,6 +59,12 @@ const CHESTS_PATH := "res://data/chests.json"
 const FADE_TIME := 0.25
 ## Segundos de jogo (sem pausa) até um pickup de mapa coletado voltar.
 const PICKUP_RESPAWN := 600.0
+## Camada de tiles com maior lado acima disto (células) é desenhada por
+## chunks (TileStreamer). Mesmo limite da dormência dos spawners.
+const STREAM_MIN_CELLS := 160
+const TileStreamer := preload("res://scripts/world/tile_streamer.gd")
+## Mapas cuja PackedScene fica em memória (carga pesada, volta frequente).
+const KEEP_SCENES: Array[String] = ["overworld"]
 
 var current_map_id: String = DEFAULT_MAP
 ## chest_id -> true
@@ -68,16 +83,31 @@ var _changing: bool = false
 var _swap_serial: int = 0
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
+## map_id -> PackedScene (KEEP_SCENES)
+var _scene_cache: Dictionary = {}
+## map_id -> true: carga em thread pedida no boot (KEEP_SCENES)
+var _threaded: Dictionary = {}
+## Liga/desliga o streaming de tiles (checagens medem o antes/depois).
+var tile_streaming: bool = true
+## Tempos da última troca de mapa (ms): load, instantiate, add, total.
+var last_swap_ms: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load_chests()
 	_build_fade()
 	EventBus.player_died.connect(_on_player_died)
+	get_tree().node_added.connect(_on_node_added)
 
 func _process(delta: float) -> void:
 	if not get_tree().paused:
 		play_time += delta
+
+## Fecha a carga em thread pendente (sair no meio dela gera erro de parse).
+func _exit_tree() -> void:
+	for id in _threaded.keys():
+		ResourceLoader.load_threaded_get(MAPS[id])
+	_threaded.clear()
 
 # ------------------------------------------------------------------ mapas
 
@@ -143,7 +173,21 @@ func attach_initial_map() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		_apply_camera_limits(player, world)
+	_ensure_streamers_in(world)
+	_preload_kept_scenes()
 	EventBus.map_changed.emit(current_map_id)
+
+## Mapas de KEEP_SCENES ficam em memória; o que não estiver no cache de
+## recursos carrega numa thread (a 1ª volta de dungeon não relê o .tscn).
+func _preload_kept_scenes() -> void:
+	for id in KEEP_SCENES:
+		if _scene_cache.has(id) or _threaded.has(id):
+			continue
+		var path: String = MAPS[id]
+		if ResourceLoader.has_cached(path):
+			_scene_cache[id] = load(path)
+		elif ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
+			_threaded[id] = true
 
 func _swap_map(map_id: String, spawn_point_name: String, force: bool = false) -> void:
 	var main := _get_main()
@@ -159,11 +203,17 @@ func _swap_map(map_id: String, spawn_point_name: String, force: bool = false) ->
 		if old:
 			main.remove_child(old)
 			old.queue_free()
-		var scene := load(MAPS[map_id]) as PackedScene
+		var t0 := Time.get_ticks_usec()
+		var scene := _get_scene(map_id)
+		var t1 := Time.get_ticks_usec()
 		var world := scene.instantiate()
+		var t2 := Time.get_ticks_usec()
 		world.name = "World"
 		main.add_child(world)
 		main.move_child(world, index)
+		_ensure_streamers_in(world)
+		var t3 := Time.get_ticks_usec()
+		last_swap_ms = {"load": (t1 - t0) / 1000.0, "instantiate": (t2 - t1) / 1000.0, "add": (t3 - t2) / 1000.0}
 	current_map_id = map_id
 	var world_now := main.get_node_or_null("World")
 	if player:
@@ -175,10 +225,75 @@ func _swap_map(map_id: String, spawn_point_name: String, force: bool = false) ->
 		if player is CharacterBody2D:
 			(player as CharacterBody2D).velocity = Vector2.ZERO
 		_apply_camera_limits(player, world_now)
+		if world_now:
+			for st in world_now.find_children("TileStreamer", "", true, false):
+				st.focus_now(player.global_position)
 	if not same_map and world_now:
 		var title := String(world_now.get("display_name")) if world_now.get("display_name") != null else map_id
 		EventBus.toast_requested.emit(title)
 	EventBus.map_changed.emit(map_id)
+
+func _get_scene(map_id: String) -> PackedScene:
+	if _scene_cache.has(map_id):
+		return _scene_cache[map_id]
+	if _threaded.has(map_id):
+		_threaded.erase(map_id)
+		var got := ResourceLoader.load_threaded_get(MAPS[map_id]) as PackedScene
+		if got:
+			_scene_cache[map_id] = got
+			return got
+	var scene := load(MAPS[map_id]) as PackedScene
+	if map_id in KEEP_SCENES:
+		_scene_cache[map_id] = scene
+	return scene
+
+# ------------------------------------------------------------------ tiles por chunk
+
+## Camada grande entrando na árvore: desliga (só dados) e agenda o
+## TileStreamer do pai. Pedaços do próprio streamer não contam.
+func _on_node_added(n: Node) -> void:
+	if not tile_streaming or not (n is TileMapLayer) or n.is_in_group(TileStreamer.GROUP):
+		return
+	var layer := n as TileMapLayer
+	if not layer.enabled or layer.tile_set == null:
+		return
+	var r := layer.get_used_rect()
+	if maxi(r.size.x, r.size.y) <= STREAM_MIN_CELLS:
+		return
+	layer.enabled = false
+	layer.set_meta("tile_streamed", true)
+	# No meio do enter_tree o pai está ocupado: cria o streamer depois.
+	_ensure_streamer.call_deferred(layer.get_parent())
+
+## Cria (uma vez) os streamers das camadas desligadas dentro de `root_node`.
+func _ensure_streamers_in(root_node: Node) -> void:
+	var parents: Array[Node] = []
+	for n in root_node.find_children("*", "TileMapLayer", true, false):
+		if n.has_meta("tile_streamed") and not parents.has(n.get_parent()):
+			parents.append(n.get_parent())
+	for p in parents:
+		_ensure_streamer(p)
+
+func _ensure_streamer(parent: Node) -> Node:
+	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return null
+	var existing := parent.get_node_or_null("TileStreamer")
+	if existing:
+		return existing
+	var layers: Array[TileMapLayer] = []
+	for c in parent.get_children():
+		if c is TileMapLayer and c.has_meta("tile_streamed"):
+			layers.append(c)
+	if layers.is_empty():
+		return null
+	var st := TileStreamer.new()
+	st.name = "TileStreamer"
+	st.setup(layers)
+	parent.add_child(st)
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player:
+		st.focus_now(player.global_position)
+	return st
 
 ## Remove projéteis/FX soltos no Main (o player adiciona os dele no
 ## current_scene) e qualquer coisa marcada como projétil/corpo. Só mexe em
