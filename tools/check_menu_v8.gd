@@ -424,35 +424,19 @@ func _click(pos: Vector2, double: bool) -> void:
 
 func _check_skills() -> void:
 	print("=== skills")
+	# v9 (Agente U): a aba virou a DISTRIBUIÇÃO das 10 skills (o teste
+	# completo — gastar ponto, arquétipo, teclado/gamepad — está em
+	# tools/check_ui_v9.gd). Aqui só a integração com o menu.
 	var m := _menu()
-	var stats: Node = _player().get_node("Stats")
-	for i in 23:
-		stats.register_skill_use("melee")
-	for i in 7:
-		stats.register_skill_use("ranged")
 	m.open_tab("skills")
 	await _wait(3)
 	var tab: Node = m.get_provider("skills")
-	var info: Dictionary = tab.skill_info("melee")
-	var per: int = load("res://scripts/combat/stats.gd").HITS_PER_SKILL_UP
-	_check(int(info["level"]) == stats.melee_skill, "nível melee = Stats.melee_skill (%d)" % stats.melee_skill)
-	var uses: int = stats.serialize()["melee_uses"]
-	_check(int(info["into"]) == uses % per, "progresso melee = usos %% %d (%d)" % [per, uses % per])
-	var card: Dictionary = tab._cards["melee"]
-	_check((card["level"] as Label).text == "Nível %d" % stats.melee_skill, "card mostra o nível")
-	_check(int((card["bar"] as ProgressBar).value) == uses % per and int((card["bar"] as ProgressBar).max_value) == per, "barra de progresso real")
-	var body: String = (card["body"] as RichTextLabel).get_parsed_text()
-	var pct := int(round(stats.melee_skill * 2.0))
-	_check(body.contains("+%d%% de dano" % pct), "bônus +%d%% (nível × 2%%)" % pct)
-	_check(body.contains("sai com %d" % stats.compute_damage(100, "melee", false)), "exemplo usa compute_damage")
-	var rinfo: Dictionary = tab.skill_info("ranged")
-	_check(int(rinfo["level"]) == stats.ranged_skill and int(rinfo["into"]) == int(stats.serialize()["ranged_uses"]) % per, "distância com os valores reais")
-	# Sobe skill com a aba aberta: atualiza.
-	var lv0: int = stats.melee_skill
-	for i in per:
-		stats.register_skill_use("melee")
-	await _wait(2)
-	_check((card["level"] as Label).text == "Nível %d" % (lv0 + 1), "aba atualiza quando a skill sobe")
+	_check(tab != null and m.is_tab_open("skills"), "aba Skills abre")
+	_check(tab._rows.size() == 10, "aba Skills lista as 10 skills (%d)" % tab._rows.size())
+	var stats: Node = _player().get_node("Stats")
+	var pts = stats.get("skill_points")
+	_check((tab._points_label as Label).text == "Pontos de skill: %d" % (int(pts) if pts != null else 0), "pontos de skill no topo")
+	_check(root.gui_get_focus_owner() != null and tab.is_ancestor_of(root.gui_get_focus_owner()), "foco dentro da aba Skills")
 	m.close()
 	await _wait(2)
 
