@@ -2097,6 +2097,65 @@ mais pontos para o nível máximo, ativas mais espaçadas entre as passivas".
   com `punch_base` por ele, e `punch_pct` (Punhos do Trovão) entrou nas
   frações escaladas pelo poder. O sim faz o mesmo.
 
+### Balanceamento (B)
+
+Pedido: bárbaro, cavaleiro e monge tinham caído com as árvores novas
+(objetivo era granularidade, não nerf) e o curandeiro estava no limite do
+"trivializa" contra bando. Só dados, em `tools/build_perks_v14.py` (ids,
+posições, `requires`, `gates` e formato iguais).
+
+- **Por que caíram**: comparando por nível, a perda estava toda entre os
+  níveis 9 e 45 (no fim do jogo já estavam acima da v13). Na v13 o bárbaro
+  tinha Couro Grosso (+40 HP) e a Fúria Sangrenta (roubo de vida) já no
+  nível 6; agora a Fúria fica na camada Mestre (20 pontos no ramo) e chega
+  por volta do nível 30 — no nível 15 a cura/s dele era 0,3 (v13: 6,0).
+  Correção: vida e **regeneração** nas passivas **novas** do começo do
+  tronco (rows 2–7), que é o que sustenta a luta contra bando.
+- **Bárbaro**: Selvageria +2,5% dano/+0,4 HP/s; Endurecido +14 HP/+0,7
+  HP/s (era +8 HP/+4 stamina); Embalo +2% dano/+0,2 HP/s; Talho Largo 2,5%;
+  Fúria Contida +10 HP/+0,4 HP/s; Berserker 0,6 HP/s; Imparável -2% dano
+  recebido/+12 HP; Chefe Tribal +10 HP; Marcas Tribais +6 HP/+0,4 HP/s;
+  Pião de Aço +0,2 HP/s; Couro Grosso (antigo) 12 HP/0,3 HP/s por rank.
+- **Cavaleiro**: Treino de Escudo +4 HP; Placas Pesadas +1 def/+12 HP/+0,2
+  HP/s; Inabalável +12 HP/+0,6 HP/s; Fortitude 12 HP; Postura de Guarda
+  -1,5%/+4 HP; Vigilância 0,5 HP/s; Baluarte +10 HP/-1,2%; Último
+  Bastião (antigo) 0,5 HP/s e -2,5% por rank (= metade da v13);
+  Guardião +10 HP; Paragão +10 HP; Escudeiro +7 HP/+0,2 HP/s; Muralha Viva
+  -1%/+0,3 HP/s.
+- **Guerreiro** (2º ramo de bárbaro e cavaleiro): Exercícios 2%; Trabalho de
+  Pés +0,3 HP/s; Couro Curtido +12 HP/+1 def; Veterano 8 HP; Vontade de
+  Ferro -1,2%/+9 HP.
+- **Monge**: Respiração +4 HP/+0,2 HP/s; Corpo de Pedra +10 HP/+1 def; Pele
+  de Ferro -1,5%/+8 HP; Meditação 0,3 HP/s.
+- **Curandeiro**: escala de rank das ativas de cura +6% → **+5%** de poder;
+  Devoção 2,5% (era 3,5%), Toque Gentil e Pureza 1,5%, Graça 1%, Graça Eterna
+  1,5%, Santo 2% (a sobra estava nos níveis altos: 127 de cura/s no nível
+  90 contra 84 da v13); Lança de Luz e Fogo Sagrado 1,2% de dano mágico.
+- Passivas seguem com 3–5 ranks e valores pequenos por rank; ativas com rank
+  5. Assassino, arqueiro, mago, necromante e druida não mudaram.
+
+Simulação (`sim_balance_v9`; margem média 1×1 / contra bando de 3; "v13" =
+números da v13 citados acima):
+
+| build | v13 | T | B | B vs v13 |
+|---|---|---|---|---|
+| bárbaro | 40,3 / 15,2 | 30,2 / 9,5 | 38,0 / 13,5 | -6% / -11% |
+| cavaleiro | 36,2 / 17,7 | 29,5 / 11,0 | 35,1 / 16,0 | -3% / -10% |
+| monge | 25,1 / 5,4 | 22,5 / 4,3 | 24,6 / 5,1 | -2% / -6% |
+| curandeiro | 47,6 / 18,8 | 49,1 / 19,8 | 48,3 / 18,6 | +1% / -1% |
+| assassino | 13,3 / 2,4 | 14,2 / 2,6 | 14,2 / 2,6 | = T |
+| arqueiro | 11,4 / 2,6 | 12,1 / 2,8 | 12,1 / 2,8 | = T |
+| mago | 10,4 / 1,8 | 10,7 / 1,9 | 10,7 / 1,9 | = T |
+| necromante | 47,9 / 19,6 | 47,6 / 18,0 | 47,6 / 18,0 | = T |
+| druida | 39,9 / 11,2 | 40,1 / 10,8 | 40,1 / 10,8 | = T |
+
+Retrato nível 15/30 (HP; cura/s): bárbaro 309/510 → 334/555 HP, cura/s
+0,3/6,6 → 2,9/10,7; cavaleiro 319/511 → 351/551; monge 261/427 → 273/444.
+
+Bateria: 36/36 (todos os `tools/check_*.gd` e `tools/sim_*.gd`, `APPDATA` e
+`--save-path` isolados, `check_perf_v7` com `--fixed-fps 60`), 0 falhas;
+`sim_balance_v9` sem alertas.
+
 ## Rodada v14 — parte W (animação de dual wield) — 2026-12-23
 
 Agente W da v14 (contrato em `docs/roadmap_v14.md`). Pedido: uma animação
