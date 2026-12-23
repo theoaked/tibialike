@@ -1,0 +1,84 @@
+# Roadmap v9 — personagem sem classe (skills distribuídas e árvore livre)
+
+Planejada em 2026-12-22; começa depois da v8 (controles e interface).
+Merge local pelo coordenador sem pedir ok (o usuário liberou), sem push.
+0 gerações PixelLab (efeitos por código / `vfx_workbench`).
+
+## Pedido do usuário
+
+- Remover as **travas de classe** dos equipamentos.
+- Na criação, em vez de escolher uma classe pronta, **distribuir pontos de
+  skill**. No fim, o jogo mostra a **classe que mais se parece** com a
+  distribuição — só informativo, sem efeito no jogo.
+- Classes (no mínimo): arqueiro, ladrão, assassino, mago, mago de batalha,
+  necromante, bruxo, feiticeiro, guerreiro, cavaleiro, paladino, bárbaro,
+  monge, druida, xamã, curandeiro (pode haver mais).
+- Para cada classe, skills e habilidades de árvore coerentes.
+- **Árvore livre**: todas as habilidades de todas as classes disponíveis; o
+  jogador molda o estilo pelos pontos.
+- A cada nível: **1 ponto de árvore + 1 ponto de skill**.
+- Skill **não sobe mais pelo uso** — só pelos pontos de nível.
+- Tipos de skill definidos pelo coordenador, coerentes com o tema.
+
+## Decisões do coordenador
+
+### Skills (10)
+
+| id | Nome | Afeta |
+|---|---|---|
+| `blades` | Lâminas | dano de espadas, adagas e cimitarras; crítico leve |
+| `heavy` | Armas Pesadas | dano de machados, maças e montantes; vigor |
+| `archery` | Arquearia | dano e alcance de arcos; precisão |
+| `unarmed` | Punhos | dano desarmado/manoplas e cajados de monge; esquiva |
+| `defense` | Defesa | vida máxima, defesa de escudo e armadura, bloqueio |
+| `stealth` | Furtividade | crítico, dano pelas costas/veneno, velocidade |
+| `elemental` | Magia Elemental | fogo, gelo e raio; mana |
+| `shadow` | Magia Sombria | necromancia, maldições, dreno; mana |
+| `holy` | Magia Sagrada | cura, luz, proteção; mana |
+| `nature` | Magia Natural | natureza, espíritos, invocações, veneno; mana |
+
+- Criação: **10 pontos** para distribuir (máx. 5 numa skill na criação); cada
+  nível dá +1 ponto de skill e +1 ponto de árvore. Cada ponto numa skill
+  aumenta o dano/efeito do que ela afeta (fórmula única, documentada) e dá
+  crescimento de atributos (vida/mana/vigor) por nível conforme as skills
+  mais altas. Teto por skill (ex.: 100) para resolver a pendência "skill sem
+  teto" da v7.
+- O arquétipo (classe informativa) é calculado comparando a distribuição com
+  um perfil por classe (similaridade de cosseno); recalculado a cada nível e
+  mostrado na criação, na aba Skills e na placa/tela de personagem.
+- **Equipamento sem trava de classe**; o dano/efeito de cada item escala com
+  a skill correspondente (espada → Lâminas, cajado → magia do elemento etc.).
+  Kit inicial escolhido pelas 2 skills mais altas da criação.
+
+### Árvore livre
+
+- Um ramo por classe (16 ramos, ~6 nós cada: ~2–3 habilidades ativas/magias
+  + passivas), todos disponíveis. Dentro do ramo, nós em sequência (precisa
+  do anterior); entre ramos, livre. Habilidades ativas entram na barra
+  (loadout). Poder escala com a skill do tipo.
+- Dados divididos em arquivos por grupo para os agentes não conflitarem:
+  `data/perks/*.json` e `data/spells/*.json` (carregados junto com os
+  `data/perks.json`/`data/spells.json` atuais).
+
+### Migração
+
+Save antigo (com classe): converte a classe numa distribuição equivalente
+(knight → Lâminas/Defesa/Armas Pesadas; mage → Elemental/Sagrada; paladin →
+Arquearia/Sagrada/Defesa), devolve os pontos de árvore gastos e mantém
+inventário/equipamento.
+
+## Agentes (após a v8)
+
+- **S — sistema**: skills/pontos/fórmulas/arquétipo, criação de personagem
+  (substitui a seleção de classe, mantendo o criador de aparência da v6),
+  fim das travas, escala de itens por skill, kit inicial, migração de save,
+  fim do skill-up por uso.
+- **T1 — ramos físicos**: guerreiro, cavaleiro, paladino, bárbaro, monge,
+  arqueiro, ladrão, assassino (habilidades, passivas, VFX por código).
+- **T2 — ramos mágicos**: mago, mago de batalha, feiticeiro, necromante,
+  bruxo, druida, xamã, curandeiro.
+- **U — interface**: árvore livre com 16 ramos (navegação, filtro por
+  ramo/skill, busca), aba Skills com distribuição de pontos e arquétipo,
+  integração com o menu de abas da v8.
+
+Depois: QA (balanceamento com `tools/sim_balance_v7.gd` adaptado) + docs.
