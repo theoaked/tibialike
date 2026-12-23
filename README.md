@@ -231,12 +231,12 @@ teste** em `data/debug.json`:
 
 ```json
 {
-    "enabled": true,
-    "start_gold": 100000,
-    "start_perk_points": 50,
-    "f10_gold": 10000,
-    "f10_perk_points": 10,
-    "f11_levels": 5
+	"enabled": true,
+	"start_gold": 100000,
+	"start_perk_points": 50,
+	"f10_gold": 10000,
+	"f10_perk_points": 10,
+	"f11_levels": 5
 }
 ```
 
@@ -344,14 +344,14 @@ Roteiro:
    vilarejos nenhum mob fica (a **cidade em ruínas** de Valgelo **não** é
    segura, e é nv 58–68).
 10. **Entradas de dungeon**: as 11 escadas espalhadas pelos biomas
-    (que na parte 2 mostravam "Em breve") **abriram na parte 4** — ver
-    [Testar a v7 parte 4](#testar-a-v7-parte-4-dungeons-por-bioma). A
-    Cripta e a Caverna funcionam como antes.
+	(que na parte 2 mostravam "Em breve") **abriram na parte 4** — ver
+	[Testar a v7 parte 4](#testar-a-v7-parte-4-dungeons-por-bioma). A
+	Cripta e a Caverna funcionam como antes.
 11. **Lendários de todos os biomas**: agora há regiões de Planícies,
-    Deserto, Neve e Cataclismo, então os lendários desses biomas também
-    podem cair (continua raro).
+	Deserto, Neve e Cataclismo, então os lendários desses biomas também
+	podem cair (continua raro).
 12. **Desempenho**: mobs só existem perto de você (~40 tiles). Longe, o
-    ponto de mob "dorme"; ao voltar, os mobs reaparecem.
+	ponto de mob "dorme"; ao voltar, os mobs reaparecem.
 
 ### Testar a v7 parte 3 (mobs por bioma)
 
@@ -372,25 +372,25 @@ teste](#modo-de-teste-ouro-e-talentos) ligado (`"enabled": true` em
    mapa](#o-mapa) para se orientar.
 3. **Roteiro** (passe o mouse nos mobs para ver nome e level na placa):
    - **Floresta funda** (longe das estradas, oeste): **Árvore Apodrecida**
-     (grande, lenta). Nos **acampamentos tribais** da Floresta (Presa-Rubra,
-     Toco Podre, Totem dos Uivos): **Guerreiro** e **Xamã Presa-Rubra** (o
-     xamã atira bolas de fogo vermelhas de longe).
+	 (grande, lenta). Nos **acampamentos tribais** da Floresta (Presa-Rubra,
+	 Toco Podre, Totem dos Uivos): **Guerreiro** e **Xamã Presa-Rubra** (o
+	 xamã atira bolas de fogo vermelhas de longe).
    - **Planícies** (leste do Bastião): Lobo Pardo, Goblin Pardo, **Javali
-     Selvagem** perto das estradas; **Bandoleiro** nos ermos e nas
-     profundezas.
+	 Selvagem** perto das estradas; **Bandoleiro** nos ermos e nas
+	 profundezas.
    - **Deserto** (sul): Chacal e Aranha das Areias na estrada; Esqueleto
-     das Areias, Orc do Deserto e **Múmia** mais longe; **Escorpião
-     Gigante** só nas profundezas (raro: poucos pontos); **Saqueador das
-     Dunas** nos acampamentos do Deserto.
+	 das Areias, Orc do Deserto e **Múmia** mais longe; **Escorpião
+	 Gigante** só nas profundezas (raro: poucos pontos); **Saqueador das
+	 Dunas** nos acampamentos do Deserto.
    - **Neve** (norte): Lobo da Neve, Aranha Gélida e Slime de Gelo na
-     estrada; Esqueleto Gélido e Troll do Gelo nos ermos; **Espectro
-     Gélido** (lança de gelo à distância) e **Yeti** nas profundezas;
-     Ruínas de Valgelo só com esqueletos e espectros.
+	 estrada; Esqueleto Gélido e Troll do Gelo nos ermos; **Espectro
+	 Gélido** (lança de gelo à distância) e **Yeti** nas profundezas;
+	 Ruínas de Valgelo só com esqueletos e espectros.
    - **Cratera** (extremo nordeste; entre pela Passagem das Cinzas ou pela
-     Garganta do Fim): Cão Infernal, Esqueleto de Cinzas, Morcego de Brasa
-     e Slime de Lava; nas bordas também Troll de Cinzas e **Golem de
-     Magma**; no **coração** (centro) o **Horror do Vazio** (magia sombria
-     de longe).
+	 Garganta do Fim): Cão Infernal, Esqueleto de Cinzas, Morcego de Brasa
+	 e Slime de Lava; nas bordas também Troll de Cinzas e **Golem de
+	 Magma**; no **coração** (centro) o **Horror do Vazio** (magia sombria
+	 de longe).
 4. **Loot**: mate um de cada (com o godmode é 1 golpe) e abra o corpo — vem
    o **material do bioma** (ex.: Pelo de Yeti, Núcleo de Magma) + ouro,
    além do loot por tier da região. O cadáver tem o tamanho do mob (1:1).
@@ -427,20 +427,20 @@ ligado. Roteiro:
    baixo precisa do de cima; entre ramos é livre. Com o F10 (+10 pontos)
    compre, por exemplo:
    - **Ladrão → Ágil → Furto → Sumir**: fica invisível, os mobs param de
-     perseguir; o 1º golpe ao sair causa +60%.
+	 perseguir; o 1º golpe ao sair causa +60%.
    - **Druida → Chamar Lobo / Forma de Lobo**: um lobo aliado segue e ataca
-     o seu alvo; a forma muda o boneco (tint/escala).
+	 o seu alvo; a forma muda o boneco (tint/escala).
    - **Feiticeiro → Mimetismo**: com a mira travada (`Tab`) num mob, vira
-     ele e herda o ataque.
+	 ele e herda o ataque.
    - **Curandeiro → Portal**: abre a lista de cidades/vilarejos já
-     visitados; escolha um e vá. Com **Portal de Volta**, fica um portal
-     para retornar ao ponto de partida por 60 s.
+	 visitados; escolha um e vá. Com **Portal de Volta**, fica um portal
+	 para retornar ao ponto de partida por 60 s.
    - **Curandeiro → Ressurreição**: ao morrer, volta com parte da vida
-     (1× a cada 5 min).
+	 (1× a cada 5 min).
    - **Arqueiro → Disparo Múltiplo / Chuva de Flechas**, **Bárbaro →
-     Turbilhão / Salto Esmagador**, **Cavaleiro → Provocação**, **Necromante
-     → Erguer Esqueleto**, **Bruxo → Maldição da Fraqueza**, **Mago de
-     Batalha → Escudo de Mana**…
+	 Turbilhão / Salto Esmagador**, **Cavaleiro → Provocação**, **Necromante
+	 → Erguer Esqueleto**, **Bruxo → Maldição da Fraqueza**, **Mago de
+	 Batalha → Escudo de Mana**…
    A habilidade comprada vai para o 1º slot vazio da barra (ou pede um
    slot). Os passivos mostram o efeito em português ("+2 s de
    invisibilidade", "+1 invocação simultânea").
@@ -732,10 +732,10 @@ knight/mage/paladin) está vazio (`{}`).
    mínimo; **entre ramos** é livre (dá para misturar Ladrão + Necromante).
 5. Tipos de nó:
    - **Ativo** (azul): ensina uma habilidade. Ela vai para o 1º slot vazio
-     da barra; com a barra (5 slots) cheia, a árvore pede o slot.
+	 da barra; com a barra (5 slots) cheia, a árvore pede o slot.
    - **Passivo** (verde): bônus permanente, às vezes com vários ranks. O
-     texto do efeito sai em português (ex.: "+2 s de invisibilidade",
-     "+1 invocação simultânea", "ressurreição própria (1× a cada 5 min)").
+	 texto do efeito sai em português (ex.: "+2 s de invisibilidade",
+	 "+1 invocação simultânea", "ressurreição própria (1× a cada 5 min)").
 6. Cores: **dourado** = no máximo, **amarelo-claro** = parcial, **verde** =
    dá pra comprar, **branco** = liberado sem pontos, **cinza** = bloqueado.
    Nomes longos encolhem a fonte em vez de cortar.
@@ -1237,9 +1237,9 @@ continua como antes (0,6 s, 16 + 3).
   por outra coisa devolve a faca da oposta; tirar a faca principal passa
   a da oposta para a principal.
   - Para pôr a faca na mão oposta: selecione a faca na mochila e use o
-    botão **"Mão oposta"** (ao lado de Equipar), a tecla **R** ou o **R3**
-    do controle. Equipar normal (clique duplo, A, Enter) põe na mão
-    principal.
+	botão **"Mão oposta"** (ao lado de Equipar), a tecla **R** ou o **R3**
+	do controle. Equipar normal (clique duplo, A, Enter) põe na mão
+	principal.
 - **Focos mágicos** (grimório, orbe, pedra, relíquia) dão **habilidades**
   enquanto equipados: elas entram nas magias conhecidas, vão para os slots
   livres da barra ao equipar, podem ser o ataque padrão e **saem da barra**
@@ -1320,15 +1320,15 @@ O texto mostra, nesta ordem:
   luta.
 - **Layout (v8)**, em três colunas:
   - **Mochila em lista**: uma linha por pilha — ícone, nome na cor da
-    raridade, resumo (tipo e atributos, ou o efeito da poção) e
-    quantidade. Botão de **ordenar** (tipo → nome → raridade → valor; `Y`
-    no controle) e **filtros** (Tudo, Equipáveis, Consumíveis, Materiais,
-    Missão).
+	raridade, resumo (tipo e atributos, ou o efeito da poção) e
+	quantidade. Botão de **ordenar** (tipo → nome → raridade → valor; `Y`
+	no controle) e **filtros** (Tudo, Equipáveis, Consumíveis, Materiais,
+	Missão).
   - **Boneco**: o seu personagem (com a aparência e o equipamento atuais)
-    com os slots em volta — **elmo em cima, arma à esquerda, escudo à
-    direita, armadura embaixo** — e o bônus total do equipamento.
+	com os slots em volta — **elmo em cima, arma à esquerda, escudo à
+	direita, armadura embaixo** — e o bônus total do equipamento.
   - **Detalhes**: descrição e comparação com o equipado, e os botões
-    **Usar/Equipar/Desequipar** e **Soltar**.
+	**Usar/Equipar/Desequipar** e **Soltar**.
 - **Soltar**: botão "Soltar", `Delete` ou `X` no controle — **duas
   vezes** (a primeira pede confirmação; desarma sozinho em 3 s). O item
   vai para um tile livre ao lado do player e some ao trocar de mapa, como
@@ -1369,7 +1369,7 @@ entrando por escada). Visão geral (norte em cima):
    Lenhafria                  |  Campo dos Ossos                                   ~ (leste)
    ----------------------------------------------------------------------------
    DESERTO (nv 25–50)  Poço Amargo · Pedra do Sol · Oásis · SOLMORTO · Duna · Escorpião
-                                         ~ mar (sul) ~
+										 ~ mar (sul) ~
 ```
 
 | Bioma | Levels (estrada → longe) | Cidades | Vilarejos | Acampamentos tribais (hostis) | Entradas de dungeon (abertas desde a parte 4) |
@@ -1410,12 +1410,12 @@ entrando por escada). Visão geral (norte em cima):
 lugar**:
 
 ```
-                    [Caverna] (bem ao nordeste, trilha a partir da clareira NE)
-                        |
+					[Caverna] (bem ao nordeste, trilha a partir da clareira NE)
+						|
  [Cemitério/Cripta]  [Norte]   [Nordeste]
-          \            |           /
+		  \            |           /
  [Oeste] -- estrada em anel em volta da muralha -- [Leste]
-          /     ( CIDADE murada — zona segura )      \
+		  /     ( CIDADE murada — zona segura )      \
  [Sudoeste]          [Sul]                     [Sudeste]
 ```
 
@@ -1486,11 +1486,11 @@ mobs na entrada → nas partes fundas.
 - **Chefes** têm placa dourada, nome maior e uma **barra de vida grande no
   topo da tela** enquanto você luta com eles. Eles:
   - **entram em fúria** com pouca vida (ficam mais rápidos e atacam mais
-    rápido — ex.: Guerreiro abaixo de 50%, Necromante e chefes novos
-    abaixo de 40%);
+	rápido — ex.: Guerreiro abaixo de 50%, Necromante e chefes novos
+	abaixo de 40%);
   - **invocam lacaios** de tempos em tempos enquanto você está perto
-    (esqueletos nas antigas; nas novas, um mob do bioma — aranhas na Toca
-    das Raízes, goblins na Mina…).
+	(esqueletos nas antigas; nas novas, um mob do bioma — aranhas na Toca
+	das Raízes, goblins na Mina…).
 - ⚠️ **Pendência**: pela simulação do QA, os chefes novos **morrem
   rápido** para builds fortes no level da faixa (ver
   [`docs/resumo_manha.md`](docs/resumo_manha.md)).
@@ -1498,7 +1498,7 @@ mobs na entrada → nas partes fundas.
   - mobs normais: 90 s + 9 s por level acima do 1 (máximo 180 s);
   - elites (Troll, Troll das Cavernas…): 300 s;
   - chefes: só **ao sair e entrar de novo na dungeon** (o mapa é recriado) —
-    ou depois de ~10 min se você ficar lá dentro.
+	ou depois de ~10 min se você ficar lá dentro.
 - Morrer dentro de uma dungeon leva você de volta à cidade.
 
 ## Baús
@@ -1587,7 +1587,7 @@ Cadeia completa (a seta indica pré-requisito):
 
 ```
 O problema dos ratos (Aldeã) ──► Carta urgente (Guarda) ──► Caçada de lobos (Guarda) ──┬──► O Guerreiro da Cripta (Guarda) ──┐
-                                                                                        │                                    │
+																						│                                    │
 Remédio de ervas (Curandeira, livre desde o início) ──────────────────────────────────┴──► O amuleto roubado (Curandeira) ──┴──► A sombra na caverna (Curandeira)
 ```
 
@@ -2061,51 +2061,51 @@ scenes/          Cenas .tscn (+ scripts de cena: player.gd, main.gd, UI)
   npcs/          npc.tscn genérico
   combat/        projectile.tscn, corpse.tscn
   world/         mapas world_overworld/crypt/cave e world_dg_<id> (11 dungeons por bioma;
-                 overworld e dungeons novas são gerados), TileMaps (*_tiles.tscn;
-                 town_tiles = fonte da cidade), spawner, baú, item no chão
+				 overworld e dungeons novas são gerados), TileMaps (*_tiles.tscn;
+				 town_tiles = fonte da cidade), spawner, baú, item no chão
   ui/            HUD (orbes hud_orb, linha de XP hud_xp_line), menu de personagem
-                 com abas (character_menu, skills_tab, quest_log_tab), minimapa,
-                 mapa-múndi (world_map), MapRender, placas, barra de magias, seletor
-                 do ataque padrão (attack_picker), inventário, diálogo, loja, loot,
-                 árvore livre (perk_tree), criação de personagem (class_select),
-                 SkillUI (skill_ui: nomes/cores/ícones das skills), seletor de portal
-                 (portal_picker); helpers UIPause, UIFocus, ItemInfo/ItemDetails/
-                 ItemButton/ItemLabel
+				 com abas (character_menu, skills_tab, quest_log_tab), minimapa,
+				 mapa-múndi (world_map), MapRender, placas, barra de magias, seletor
+				 do ataque padrão (attack_picker), inventário, diálogo, loja, loot,
+				 árvore livre (perk_tree), criação de personagem (class_select),
+				 SkillUI (skill_ui: nomes/cores/ícones das skills), seletor de portal
+				 (portal_picker); helpers UIPause, UIFocus, ItemInfo/ItemDetails/
+				 ItemButton/ItemLabel
 scripts/
   globals/       Autoloads (GameState, EventBus, *DB, QuestLog, SaveSystem, PerkSystem,
-                 LegendaryRegistry, WorldRegions, MapFog) + SpriteLookup
+				 LegendaryRegistry, WorldRegions, MapFog) + SpriteLookup
   combat/        Stats (skills v9), SpellCaster, Projectile, AreaFX, MeleeFX, Corpse,
-                 ItemEffects, TargetMarker (marcador da mira travada)
+				 ItemEffects, TargetMarker (marcador da mira travada)
   abilities/     (v9) scripts das habilidades "ability" da árvore livre: ability_util e
-                 arcane_util (utilitários), invisibility, weapon_enchant, traps, movement,
-                 strike, volley, shout, counter, summon, transmutation, portal,
-                 portal_gate, curse, heal_area, chain, drain, arcane_strike, arcane_hooks
+				 arcane_util (utilitários), invisibility, weapon_enchant, traps, movement,
+				 strike, volley, shout, counter, summon, transmutation, portal,
+				 portal_gate, curse, heal_area, chain, drain, arcane_strike, arcane_hooks
   allies/        (v9) Ally: invocações com IA (segue o dono, ataca o alvo dele)
   inventory/     Inventory, Equipment, ItemPickup
   enemies/       Enemy (IA)
   npcs/          NPC
   world/         WorldManager e Grid (autoloads), GridMover, GameMap, MapExit, SafeZone,
-                 EnemySpawner, BossBehavior, Chest, Travel (carroça/barco),
-                 TileStreamer (pedaços de tiles perto do player)
+				 EnemySpawner, BossBehavior, Chest, Travel (carroça/barco),
+				 TileStreamer (pedaços de tiles perto do player)
   visual/        CharacterVisual (paper doll das sheets PixelLab + fallback) e LpcAppearance
   vfx/           VFX (autoload): efeitos, auras, números de dano, tremor
 data/            JSON de conteúdo (items, mobs, spells, perks, quests, dialogues,
-                 shops, classes, archetypes, chests, appearance, vfx,
-                 character_options, regions, loot_tiers, world_layout) + debug.json
-                 (modo de teste)
+				 shops, classes, archetypes, chests, appearance, vfx,
+				 character_options, regions, loot_tiers, world_layout) + debug.json
+				 (modo de teste)
   perks/         (v9) ramos da árvore livre: physical.json (8) e arcane.json (8)
   spells/        (v9) habilidades dos ramos: physical.json e arcane.json
 assets/          chars/ (sheets PixelLab dos personagens), sprites/ (ícones,
-                 projéteis, fallbacks), tiles/ (atlas world_tiles + biome_tiles +
-                 biome_blend e fontes PixelLab em src_v6/ e src_biomes/),
-                 shaders/ (troca de paleta), ui/ (tema, texturas, fontes),
-                 vfx/ (texturas de partícula) e CREDITS.md
+				 projéteis, fallbacks), tiles/ (atlas world_tiles + biome_tiles +
+				 biome_blend e fontes PixelLab em src_v6/ e src_biomes/),
+				 shaders/ (troca de paleta), ui/ (tema, texturas, fontes),
+				 vfx/ (texturas de partícula) e CREDITS.md
 tools/           Scripts de geração/validação (sheets PixelLab, correções de sheet,
-                 atlas de tiles, TileMaps, dungeons (build_dungeons_v7.gd), chefes
-                 (build_bosses_v7.py), NPCs (build_npcs_v7.py), transições de bioma
-                 (build_biome_blend.py), gerador do mundo build_overworld.gd,
-                 colisões/alinhamento, tema da UI, texturas de VFX, ícones, checagens
-                 check_*.gd e simulações sim_balance_*.gd)
+				 atlas de tiles, TileMaps, dungeons (build_dungeons_v7.gd), chefes
+				 (build_bosses_v7.py), NPCs (build_npcs_v7.py), transições de bioma
+				 (build_biome_blend.py), gerador do mundo build_overworld.gd,
+				 colisões/alinhamento, tema da UI, texturas de VFX, ícones, checagens
+				 check_*.gd e simulações sim_balance_*.gd)
 docs/            Documentação
 ```
 
@@ -2142,54 +2142,54 @@ Documentação:
 8. ✅ Magias, ranged, skill-up + respawn de mobs
 9. ✅ Save/load JSON completo
 10. Mais conteúdo
-    - ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
-    - ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
-    - ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
-      4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
-    - ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
-      arredores da cidade, árvore de talentos, corpos lootáveis, animação
-      LPC com paper doll, minimapa/placas/barra de chefe, gamepad
-    - ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
-      personagens ~1 tile, inventário pausa, foco/scroll da loja no
-      controle, tema medieval, descrição e comparação de itens, efeitos
-      visuais nas magias, números de dano e tremor de tela
-    - ✅ 10f — Rodada v5: arte própria do PixelLab (paper doll do player
-      com os 25 equipáveis visíveis, 6 NPCs, 14 mobs/chefes, 61 ícones),
-      LPC removido
-    - ✅ 10g — Rodada v6: criador de personagem (pele, cabelo, roupa por
-      troca de paleta), tiles do mapa PixelLab, armas com ângulo suave,
-      escudo de perfil e corda do arco, mobs e ícones corrigidos por código,
-      números de dano acima da cabeça, modo de teste (F10)
-    - ✅ 10h — Rodada v7, parte 1 (fundação): regiões com faixa de level,
-      mob com level próprio e escala por fórmula, loot por tier, aviso de
-      região perigosa, F11, 15 lendários únicos com efeitos elementais
-    - ✅ 10i — Rodada v7, parte 2 (mundo grande): overworld contínuo
-      600 × 450 gerado por script, 5 biomas com cidades, vilarejos,
-      acampamentos, estradas e cratera, tiles de bioma PixelLab, spawners
-      dormentes, mapa-múndi com névoa, save v3
-    - ✅ 10j — Rodada v7, parte 3 (mobs por bioma): 12 mobs novos
-      PixelLab e 16 variantes por código, cada bioma com mobs e material
-      de loot próprios, `spawn_min` no gerador, simulação de
-      balanceamento, modo de teste com godmode (F12) e teleporte
-    - ✅ 10k — Rodada v8 (controles e interface): HUD estilo Diablo,
-      level-up sem janela, ataque padrão escolhível (Golpe, Flecha
-      Simples, Faísca do Vento), travar mira, menu de personagem com abas
-      (Inventário em lista com boneco, Talentos, Skills, Mapa, Missões)
-    - ✅ 10l — Rodada v9: personagem sem classe (10 skills por pontos,
-      criação, 16 arquétipos informativos, sem trava de item), árvore livre
-      de 16 ramos com ~60 habilidades (invisibilidade, encantamentos,
-      armadilhas, invocações, transmutação, portais, maldições,
-      ressurreição), save v4 com migração, QA de balanceamento (ver
-      `docs/roadmap_v9.md`)
-    - ✅ 10m — Rodada v7, partes 4–5: 11 dungeons por bioma com chefes e
-      baús; 65 NPCs, 12 lojas, carroça e barco, confirmação de venda de
-      lendário, F8 (ver `docs/roadmap_v7.md`)
-    - ✅ 10n — Pendências da noite: carga do mundo por streaming e cache,
-      placas empilhadas, aviso que some na cidade, transições de bioma,
-      cor do xamã, clique sobre o HUD
-    - ⏳ Próximo: decisões do [resumo da manhã](docs/resumo_manha.md)
-      (dificuldade dos chefes, loot do baú por arquétipo, builds frágeis
-      contra chefes)
+	- ✅ 10a — Classes (Cavaleiro, Mago, Paladino) + tela de seleção
+	- ✅ 10b — Mobs data-driven (aranha, lobo, esqueleto, troll)
+	- ✅ 10c — Rodada v2: equipamento, magias novas, mobs à distância,
+	  4 NPCs, cadeia de 5 quests, arte CC0 e TileMap da cidade
+	- ✅ 10d — Rodada v3: dungeons (Cripta e Caverna) com chefes e baús,
+	  arredores da cidade, árvore de talentos, corpos lootáveis, animação
+	  LPC com paper doll, minimapa/placas/barra de chefe, gamepad
+	- ✅ 10e — Rodada v4: movimento em grade de tiles (player e mobs, A*),
+	  personagens ~1 tile, inventário pausa, foco/scroll da loja no
+	  controle, tema medieval, descrição e comparação de itens, efeitos
+	  visuais nas magias, números de dano e tremor de tela
+	- ✅ 10f — Rodada v5: arte própria do PixelLab (paper doll do player
+	  com os 25 equipáveis visíveis, 6 NPCs, 14 mobs/chefes, 61 ícones),
+	  LPC removido
+	- ✅ 10g — Rodada v6: criador de personagem (pele, cabelo, roupa por
+	  troca de paleta), tiles do mapa PixelLab, armas com ângulo suave,
+	  escudo de perfil e corda do arco, mobs e ícones corrigidos por código,
+	  números de dano acima da cabeça, modo de teste (F10)
+	- ✅ 10h — Rodada v7, parte 1 (fundação): regiões com faixa de level,
+	  mob com level próprio e escala por fórmula, loot por tier, aviso de
+	  região perigosa, F11, 15 lendários únicos com efeitos elementais
+	- ✅ 10i — Rodada v7, parte 2 (mundo grande): overworld contínuo
+	  600 × 450 gerado por script, 5 biomas com cidades, vilarejos,
+	  acampamentos, estradas e cratera, tiles de bioma PixelLab, spawners
+	  dormentes, mapa-múndi com névoa, save v3
+	- ✅ 10j — Rodada v7, parte 3 (mobs por bioma): 12 mobs novos
+	  PixelLab e 16 variantes por código, cada bioma com mobs e material
+	  de loot próprios, `spawn_min` no gerador, simulação de
+	  balanceamento, modo de teste com godmode (F12) e teleporte
+	- ✅ 10k — Rodada v8 (controles e interface): HUD estilo Diablo,
+	  level-up sem janela, ataque padrão escolhível (Golpe, Flecha
+	  Simples, Faísca do Vento), travar mira, menu de personagem com abas
+	  (Inventário em lista com boneco, Talentos, Skills, Mapa, Missões)
+	- ✅ 10l — Rodada v9: personagem sem classe (10 skills por pontos,
+	  criação, 16 arquétipos informativos, sem trava de item), árvore livre
+	  de 16 ramos com ~60 habilidades (invisibilidade, encantamentos,
+	  armadilhas, invocações, transmutação, portais, maldições,
+	  ressurreição), save v4 com migração, QA de balanceamento (ver
+	  `docs/roadmap_v9.md`)
+	- ✅ 10m — Rodada v7, partes 4–5: 11 dungeons por bioma com chefes e
+	  baús; 65 NPCs, 12 lojas, carroça e barco, confirmação de venda de
+	  lendário, F8 (ver `docs/roadmap_v7.md`)
+	- ✅ 10n — Pendências da noite: carga do mundo por streaming e cache,
+	  placas empilhadas, aviso que some na cidade, transições de bioma,
+	  cor do xamã, clique sobre o HUD
+	- ⏳ Próximo: decisões do [resumo da manhã](docs/resumo_manha.md)
+	  (dificuldade dos chefes, loot do baú por arquétipo, builds frágeis
+	  contra chefes)
 
 ## Solução de problemas
 
