@@ -81,11 +81,11 @@
 			},
 			"warrior_drill": {
 				"name": "Exercícios de Esgrima",
-				"description": "Golpes mais firmes e fôlego para a luta. Por rank: +1,5% dano corpo a corpo, +4 stamina máxima.",
+				"description": "Golpes mais firmes e fôlego para a luta. Por rank: +2% dano corpo a corpo, +4 stamina máxima.",
 				"type": "passive",
 				"skill": "blades",
 				"effects": {
-					"melee_damage_pct": 0.015,
+					"melee_damage_pct": 0.02,
 					"max_stamina": 4
 				},
 				"max_rank": 4,
@@ -98,12 +98,13 @@
 			},
 			"warrior_footwork": {
 				"name": "Trabalho de Pés",
-				"description": "Pés leves no campo de batalha. Por rank: +1% velocidade, +0,4 stamina/s.",
+				"description": "Pés leves no campo de batalha. Por rank: +1% velocidade, +0,4 stamina/s, +0,3 HP/s.",
 				"type": "passive",
 				"skill": "blades",
 				"effects": {
 					"move_speed_pct": 0.01,
-					"stamina_regen": 0.4
+					"stamina_regen": 0.4,
+					"hp_regen": 0.3
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -135,12 +136,12 @@
 			},
 			"warrior_tough_hide": {
 				"name": "Couro Curtido",
-				"description": "Calos de cem batalhas. Por rank: +8 HP máximo, +0,5 defesa.",
+				"description": "Calos de cem batalhas. Por rank: +12 HP máximo, +1 defesa.",
 				"type": "passive",
 				"skill": "blades",
 				"effects": {
-					"max_hp": 8,
-					"defense": 0.5
+					"max_hp": 12,
+					"defense": 1
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -257,11 +258,11 @@
 			},
 			"warrior_veteran": {
 				"name": "Veterano",
-				"description": "Experiência: vida, defesa e contra-ataques mais fortes. Por rank: +6 HP máximo, +0,5 defesa, +8% dano do contra-ataque.",
+				"description": "Experiência: vida, defesa e contra-ataques mais fortes. Por rank: +8 HP máximo, +0,5 defesa, +8% dano do contra-ataque.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"max_hp": 6,
+					"max_hp": 8,
 					"defense": 0.5,
 					"counter_pct": 0.08
 				},
@@ -346,12 +347,12 @@
 			},
 			"warrior_iron_will": {
 				"name": "Vontade de Ferro",
-				"description": "Não cai fácil. Por rank: -1% dano recebido, +7 HP máximo.",
+				"description": "Não cai fácil. Por rank: -1,2% dano recebido, +9 HP máximo.",
 				"type": "passive",
 				"skill": "blades",
 				"effects": {
-					"damage_reduction_pct": 0.01,
-					"max_hp": 7
+					"damage_reduction_pct": 0.012,
+					"max_hp": 9
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -449,11 +450,12 @@
 		"nodes": {
 			"knight_shield_training": {
 				"name": "Treino de Escudo",
-				"description": "Treino com escudo. Por rank: +1 defesa.",
+				"description": "Treino com escudo. Por rank: +1 defesa, +4 HP máximo.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"defense": 1
+					"defense": 1,
+					"max_hp": 4
 				},
 				"max_rank": 5,
 				"cost": 1,
@@ -481,12 +483,12 @@
 			},
 			"knight_squire": {
 				"name": "Escudeiro",
-				"description": "Lições do tempo de escudeiro. Por rank: +5 HP máximo, +0,5 defesa.",
+				"description": "Lições do tempo de escudeiro. Por rank: +7 HP máximo, +0,2 HP/s.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"max_hp": 5,
-					"defense": 0.5
+					"max_hp": 7,
+					"hp_regen": 0.2
 				},
 				"max_rank": 3,
 				"cost": 1,
@@ -498,12 +500,13 @@
 			},
 			"knight_heavy_plate": {
 				"name": "Placas Pesadas",
-				"description": "Armadura que aguenta pancada. Por rank: +0,5 defesa, +6 HP máximo.",
+				"description": "Armadura que aguenta pancada. Por rank: +1 defesa, +12 HP máximo, +0,2 HP/s.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"defense": 0.5,
-					"max_hp": 6
+					"defense": 1,
+					"max_hp": 12,
+					"hp_regen": 0.2
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -515,12 +518,12 @@
 			},
 			"knight_stalwart": {
 				"name": "Inabalável",
-				"description": "Firme no lugar. Por rank: +6 HP máximo, +0,3 stamina/s.",
+				"description": "Firme no lugar. Por rank: +12 HP máximo, +0,6 HP/s.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"max_hp": 6,
-					"stamina_regen": 0.3
+					"max_hp": 12,
+					"hp_regen": 0.6
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -552,11 +555,11 @@
 			},
 			"knight_fortitude": {
 				"name": "Fortitude",
-				"description": "Mais HP máximo. Por rank: +10 HP máximo.",
+				"description": "Mais HP máximo. Por rank: +12 HP máximo.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"max_hp": 10
+					"max_hp": 12
 				},
 				"max_rank": 5,
 				"cost": 1,
@@ -569,11 +572,12 @@
 			},
 			"knight_guard_stance": {
 				"name": "Postura de Guarda",
-				"description": "Escudo sempre erguido. Por rank: -1% dano recebido.",
+				"description": "Escudo sempre erguido. Por rank: -1,5% dano recebido, +4 HP máximo.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"damage_reduction_pct": 0.01
+					"damage_reduction_pct": 0.015,
+					"max_hp": 4
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -655,12 +659,12 @@
 			},
 			"knight_vigilance": {
 				"name": "Vigilância",
-				"description": "Nunca baixa a guarda. Por rank: +0,5 defesa, +0,2 HP/s.",
+				"description": "Nunca baixa a guarda. Por rank: +0,5 defesa, +0,5 HP/s.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
 					"defense": 0.5,
-					"hp_regen": 0.2
+					"hp_regen": 0.5
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -672,12 +676,12 @@
 			},
 			"knight_bulwark": {
 				"name": "Baluarte",
-				"description": "Uma muralha de aço. Por rank: +8 HP máximo, -0,6% dano recebido.",
+				"description": "Uma muralha de aço. Por rank: +10 HP máximo, -1,2% dano recebido.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"max_hp": 8,
-					"damage_reduction_pct": 0.006
+					"max_hp": 10,
+					"damage_reduction_pct": 0.012
 				},
 				"max_rank": 5,
 				"cost": 1,
@@ -709,12 +713,12 @@
 			},
 			"knight_last_stand": {
 				"name": "Último Bastião",
-				"description": "Resiste até o fim. Por rank: +0,4 HP/s, -1,5% dano recebido.",
+				"description": "Resiste até o fim. Por rank: +0,5 HP/s, -2,5% dano recebido.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"hp_regen": 0.4,
-					"damage_reduction_pct": 0.015
+					"hp_regen": 0.5,
+					"damage_reduction_pct": 0.025
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -727,11 +731,11 @@
 			},
 			"knight_oathkeeper": {
 				"name": "Guardião do Juramento",
-				"description": "Promessa de proteger. Por rank: +8 HP máximo, +0,5 defesa.",
+				"description": "Promessa de proteger. Por rank: +10 HP máximo, +0,5 defesa.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"max_hp": 8,
+					"max_hp": 10,
 					"defense": 0.5
 				},
 				"max_rank": 4,
@@ -744,12 +748,12 @@
 			},
 			"knight_rampart": {
 				"name": "Muralha Viva",
-				"description": "Fica de pé quando os outros caem. Por rank: -0,8% dano recebido, +0,2 HP/s.",
+				"description": "Fica de pé quando os outros caem. Por rank: -1% dano recebido, +0,3 HP/s.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"damage_reduction_pct": 0.008,
-					"hp_regen": 0.2
+					"damage_reduction_pct": 0.01,
+					"hp_regen": 0.3
 				},
 				"max_rank": 3,
 				"cost": 1,
@@ -777,12 +781,12 @@
 			},
 			"knight_paragon": {
 				"name": "Paragão da Cavalaria",
-				"description": "O escudo do reino. Por rank: +1 defesa, +6 HP máximo.",
+				"description": "O escudo do reino. Por rank: +1 defesa, +10 HP máximo.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
 					"defense": 1,
-					"max_hp": 6
+					"max_hp": 10
 				},
 				"max_rank": 5,
 				"cost": 1,
@@ -1310,12 +1314,12 @@
 			},
 			"barbarian_tribal_marks": {
 				"name": "Marcas Tribais",
-				"description": "Sinais de força. Por rank: +4 stamina máxima, +4 HP máximo.",
+				"description": "Sinais de força. Por rank: +6 HP máximo, +0,4 HP/s.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
-					"max_stamina": 4,
-					"max_hp": 4
+					"max_hp": 6,
+					"hp_regen": 0.4
 				},
 				"max_rank": 3,
 				"cost": 1,
@@ -1327,11 +1331,12 @@
 			},
 			"barbarian_savage": {
 				"name": "Selvageria",
-				"description": "Ataca como fera. Por rank: +2% dano corpo a corpo.",
+				"description": "Ataca como fera. Por rank: +2,5% dano corpo a corpo, +0,4 HP/s.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
-					"melee_damage_pct": 0.02
+					"melee_damage_pct": 0.025,
+					"hp_regen": 0.4
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -1343,12 +1348,12 @@
 			},
 			"barbarian_hardened": {
 				"name": "Endurecido",
-				"description": "Vida dura no norte gelado. Por rank: +8 HP máximo, +4 stamina máxima.",
+				"description": "Vida dura no norte gelado. Por rank: +14 HP máximo, +0,7 HP/s.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
-					"max_hp": 8,
-					"max_stamina": 4
+					"max_hp": 14,
+					"hp_regen": 0.7
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -1380,12 +1385,12 @@
 			},
 			"barbarian_thick_skin": {
 				"name": "Couro Grosso",
-				"description": "Couro grosso: HP e regeneração. Por rank: +10 HP máximo, +0,25 HP/s.",
+				"description": "Couro grosso: HP e regeneração. Por rank: +12 HP máximo, +0,3 HP/s.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"max_hp": 10,
-					"hp_regen": 0.25
+					"max_hp": 12,
+					"hp_regen": 0.3
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -1398,12 +1403,13 @@
 			},
 			"barbarian_momentum": {
 				"name": "Embalo",
-				"description": "Quanto mais corre, mais forte bate. Por rank: +1% velocidade, +1% dano corpo a corpo.",
+				"description": "Quanto mais corre, mais forte bate. Por rank: +1% velocidade, +2% dano corpo a corpo, +0,2 HP/s.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
 					"move_speed_pct": 0.01,
-					"melee_damage_pct": 0.01
+					"melee_damage_pct": 0.02,
+					"hp_regen": 0.2
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -1434,12 +1440,13 @@
 			},
 			"barbarian_whirl_master": {
 				"name": "Pião de Aço",
-				"description": "Gira sem perder o fôlego. Por rank: +1% dano corpo a corpo, +0,3 stamina/s.",
+				"description": "Gira sem perder o fôlego. Por rank: +1% dano corpo a corpo, +0,3 stamina/s, +0,2 HP/s.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
 					"melee_damage_pct": 0.01,
-					"stamina_regen": 0.3
+					"stamina_regen": 0.3,
+					"hp_regen": 0.2
 				},
 				"max_rank": 3,
 				"cost": 1,
@@ -1451,11 +1458,11 @@
 			},
 			"barbarian_cleave": {
 				"name": "Talho Largo",
-				"description": "Golpes que pegam vários. Por rank: +2% dano corpo a corpo, +0,5% chance de crítico.",
+				"description": "Golpes que pegam vários. Por rank: +2,5% dano corpo a corpo, +0,5% chance de crítico.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
-					"melee_damage_pct": 0.02,
+					"melee_damage_pct": 0.025,
 					"crit_chance": 0.005
 				},
 				"max_rank": 4,
@@ -1468,12 +1475,13 @@
 			},
 			"barbarian_rage": {
 				"name": "Fúria Contida",
-				"description": "Nunca cansa de lutar. Por rank: +0,3 stamina/s, +5 HP máximo.",
+				"description": "Nunca cansa de lutar. Por rank: +0,3 stamina/s, +10 HP máximo, +0,4 HP/s.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
 					"stamina_regen": 0.3,
-					"max_hp": 5
+					"max_hp": 10,
+					"hp_regen": 0.4
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -1538,12 +1546,12 @@
 			},
 			"barbarian_berserker": {
 				"name": "Berserker",
-				"description": "Quanto mais apanha, mais bate. Por rank: +1,5% dano corpo a corpo, +0,2 HP/s.",
+				"description": "Quanto mais apanha, mais bate. Por rank: +1,5% dano corpo a corpo, +0,6 HP/s.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
 					"melee_damage_pct": 0.015,
-					"hp_regen": 0.2
+					"hp_regen": 0.6
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -1575,12 +1583,12 @@
 			},
 			"barbarian_unstoppable": {
 				"name": "Imparável",
-				"description": "Nada o derruba. Por rank: -1% dano recebido, +8 HP máximo.",
+				"description": "Nada o derruba. Por rank: -2% dano recebido, +12 HP máximo.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
-					"damage_reduction_pct": 0.01,
-					"max_hp": 8
+					"damage_reduction_pct": 0.02,
+					"max_hp": 12
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -1609,12 +1617,12 @@
 			},
 			"barbarian_chieftain": {
 				"name": "Chefe Tribal",
-				"description": "Lidera pelo exemplo. Por rank: +2% dano corpo a corpo, +6 HP máximo.",
+				"description": "Lidera pelo exemplo. Por rank: +2% dano corpo a corpo, +10 HP máximo.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
 					"melee_damage_pct": 0.02,
-					"max_hp": 6
+					"max_hp": 10
 				},
 				"max_rank": 5,
 				"cost": 1,
@@ -1743,11 +1751,11 @@
 			},
 			"monk_meditation": {
 				"name": "Meditação",
-				"description": "Mente calma, corpo forte. Por rank: +0,2 HP/s, +0,3 stamina/s.",
+				"description": "Mente calma, corpo forte. Por rank: +0,3 HP/s, +0,3 stamina/s.",
 				"type": "passive",
 				"skill": "unarmed",
 				"effects": {
-					"hp_regen": 0.2,
+					"hp_regen": 0.3,
 					"stamina_regen": 0.3
 				},
 				"max_rank": 3,
@@ -1776,12 +1784,14 @@
 			},
 			"monk_breathing": {
 				"name": "Respiração",
-				"description": "O ar certo na hora certa. Por rank: +5 stamina máxima, +0,3 stamina/s.",
+				"description": "O ar certo na hora certa. Por rank: +5 stamina máxima, +0,3 stamina/s, +4 HP máximo, +0,2 HP/s.",
 				"type": "passive",
 				"skill": "unarmed",
 				"effects": {
 					"max_stamina": 5,
-					"stamina_regen": 0.3
+					"stamina_regen": 0.3,
+					"max_hp": 4,
+					"hp_regen": 0.2
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -1830,12 +1840,12 @@
 			},
 			"monk_stone_body": {
 				"name": "Corpo de Pedra",
-				"description": "Treino de resistência. Por rank: +6 HP máximo, +0,5 defesa.",
+				"description": "Treino de resistência. Por rank: +10 HP máximo, +1 defesa.",
 				"type": "passive",
 				"skill": "unarmed",
 				"effects": {
-					"max_hp": 6,
-					"defense": 0.5
+					"max_hp": 10,
+					"defense": 1
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -1988,12 +1998,12 @@
 			},
 			"monk_iron_skin": {
 				"name": "Pele de Ferro",
-				"description": "O corpo como armadura. Por rank: -1% dano recebido, +5 HP máximo.",
+				"description": "O corpo como armadura. Por rank: -1,5% dano recebido, +8 HP máximo.",
 				"type": "passive",
 				"skill": "unarmed",
 				"effects": {
-					"damage_reduction_pct": 0.01,
-					"max_hp": 5
+					"damage_reduction_pct": 0.015,
+					"max_hp": 8
 				},
 				"max_rank": 4,
 				"cost": 1,

@@ -2933,11 +2933,11 @@
 		"nodes": {
 			"he_devotion": {
 				"name": "Devoção",
-				"description": "Devoção: curas mais fortes. Por rank: +3,5% força das curas.",
+				"description": "Devoção: curas mais fortes. Por rank: +2,5% força das curas.",
 				"type": "passive",
 				"skill": "holy",
 				"effects": {
-					"heal_power": 0.035
+					"heal_power": 0.025
 				},
 				"max_rank": 5,
 				"cost": 1,
@@ -2946,14 +2946,14 @@
 			},
 			"he_healing_circle": {
 				"name": "Círculo de Cura",
-				"description": "Cura você e seus aliados em volta. Cada rank acima do 1º: +6% de poder, -3% de recarga.",
+				"description": "Cura você e seus aliados em volta. Cada rank acima do 1º: +5% de poder, -3% de recarga.",
 				"type": "active",
 				"spell": "healing_circle",
 				"skill": "holy",
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.06,
+					"power_pct": 0.05,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 2,
@@ -2981,11 +2981,11 @@
 			},
 			"he_gentle_touch": {
 				"name": "Toque Gentil",
-				"description": "Mãos que acalmam. Por rank: +2% força das curas, +4 mana máxima.",
+				"description": "Mãos que acalmam. Por rank: +1,5% força das curas, +4 mana máxima.",
 				"type": "passive",
 				"skill": "holy",
 				"effects": {
-					"heal_power": 0.02,
+					"heal_power": 0.015,
 					"max_mana": 4
 				},
 				"max_rank": 4,
@@ -3031,14 +3031,14 @@
 			},
 			"he_renew": {
 				"name": "Renovar",
-				"description": "Cura ao longo do tempo em você e nos aliados. Cada rank acima do 1º: +6% de poder, -3% de recarga.",
+				"description": "Cura ao longo do tempo em você e nos aliados. Cada rank acima do 1º: +5% de poder, -3% de recarga.",
 				"type": "active",
 				"spell": "renew",
 				"skill": "holy",
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.06,
+					"power_pct": 0.05,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 4,
@@ -3084,11 +3084,11 @@
 			},
 			"he_purity": {
 				"name": "Pureza",
-				"description": "Coração limpo. Por rank: +2% força das curas.",
+				"description": "Coração limpo. Por rank: +1,5% força das curas.",
 				"type": "passive",
 				"skill": "holy",
 				"effects": {
-					"heal_power": 0.02
+					"heal_power": 0.015
 				},
 				"max_rank": 3,
 				"cost": 1,
@@ -3100,11 +3100,11 @@
 			},
 			"he_light_lance": {
 				"name": "Lança de Luz",
-				"description": "A luz também fere. Por rank: +1,5% dano mágico.",
+				"description": "A luz também fere. Por rank: +1,2% dano mágico.",
 				"type": "passive",
 				"skill": "holy",
 				"effects": {
-					"magic_damage_pct": 0.015
+					"magic_damage_pct": 0.012
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -3151,11 +3151,11 @@
 			},
 			"he_holy_fire": {
 				"name": "Fogo Sagrado",
-				"description": "Queima o mal. Por rank: +1,5% dano mágico.",
+				"description": "Queima o mal. Por rank: +1,2% dano mágico.",
 				"type": "passive",
 				"skill": "holy",
 				"effects": {
-					"magic_damage_pct": 0.015
+					"magic_damage_pct": 0.012
 				},
 				"max_rank": 4,
 				"cost": 1,
@@ -3236,11 +3236,11 @@
 			},
 			"he_grace": {
 				"name": "Graça",
-				"description": "A graça renova. Por rank: +1,5% força das curas, +0,15 mana/s.",
+				"description": "A graça renova. Por rank: +1% força das curas, +0,15 mana/s.",
 				"type": "passive",
 				"skill": "holy",
 				"effects": {
-					"heal_power": 0.015,
+					"heal_power": 0.01,
 					"mana_regen": 0.15
 				},
 				"max_rank": 4,
@@ -3253,13 +3253,13 @@
 			},
 			"he_martyr": {
 				"name": "Graça Eterna",
-				"description": "O sacrifício que salva. Por rank: -10% recarga da ressurreição, +4% vida ao ressuscitar, +2% força das curas.",
+				"description": "O sacrifício que salva. Por rank: -10% recarga da ressurreição, +4% vida ao ressuscitar, +1,5% força das curas.",
 				"type": "passive",
 				"skill": "holy",
 				"effects": {
 					"resurrect_cd_pct": 0.1,
 					"resurrect_hp_pct": 0.04,
-					"heal_power": 0.02
+					"heal_power": 0.015
 				},
 				"max_rank": 5,
 				"cost": 1,
@@ -3272,11 +3272,11 @@
 			},
 			"he_saint": {
 				"name": "Santo",
-				"description": "Milagres em cada gesto. Por rank: +3% força das curas, +5 HP máximo.",
+				"description": "Milagres em cada gesto. Por rank: +2% força das curas, +5 HP máximo.",
 				"type": "passive",
 				"skill": "holy",
 				"effects": {
-					"heal_power": 0.03,
+					"heal_power": 0.02,
 					"max_hp": 5
 				},
 				"max_rank": 5,
