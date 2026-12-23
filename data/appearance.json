@@ -4,9 +4,9 @@
 		"scale": {"_doc": "v4 (grade de tiles): personagem cabe ~1 tile. lpc = escala base de todo personagem LPC (multiplica o 'scale' de cada entrada; troll/chefes <= ~1,5 tile). static_div = sprite DCSS de mob: escala = maior lado do body_size (mobs.json) / static_div, entre 0,7 e 1,4.", "lpc": 0.7, "static_div": 28.0}
 	},
 	"classes": {
-		"knight": {"body": "male", "native": true, "layers": ["plb_base", "plb_pants", "plb_boots"], "slot_defaults": {"armor": ["plb_tunic"], "helmet": ["plb_hair"]}},
-		"paladin": {"body": "male", "native": true, "layers": ["plb_base", "plb_pants", "plb_boots"], "slot_defaults": {"armor": ["plb_tunic"], "helmet": ["plb_hair"]}},
-		"mage": {"body": "male", "native": true, "layers": ["plb_base", "plb_pants", "plb_boots"], "slot_defaults": {"armor": ["plb_tunic"], "helmet": ["plb_hair"]}}
+		"knight": {"body": "male", "native": true, "layers": ["plb_base", "plb_pants", "plb_boots"], "slot_defaults": {"armor": ["plb_tunic"], "helmet": ["plb_hair"], "legs": ["plb_pants"], "boots": ["plb_boots"]}},
+		"paladin": {"body": "male", "native": true, "layers": ["plb_base", "plb_pants", "plb_boots"], "slot_defaults": {"armor": ["plb_tunic"], "helmet": ["plb_hair"], "legs": ["plb_pants"], "boots": ["plb_boots"]}},
+		"mage": {"body": "male", "native": true, "layers": ["plb_base", "plb_pants", "plb_boots"], "slot_defaults": {"armor": ["plb_tunic"], "helmet": ["plb_hair"], "legs": ["plb_pants"], "boots": ["plb_boots"]}}
 	},
 	"items": {
 		"rusty_sword": {"pl": ["plb_rusty_sword"]},
@@ -73,7 +73,22 @@
 		"frost_orb": {"pl": ["plb_frost_orb"]},
 		"ember_stone": {"pl": ["plb_ember_stone"]},
 		"necro_tome": {"pl": ["plb_necro_tome"]},
-		"sun_relic": {"pl": ["plb_sun_relic"]}
+		"sun_relic": {"pl": ["plb_sun_relic"]},
+		"cloth_pants": {"pl": ["plb_cloth_pants"]},
+		"leather_pants": {"pl": ["plb_leather_pants"]},
+		"plate_greaves": {"pl": ["plb_plate_greaves"]},
+		"leather_boots": {"pl": ["plb_leather_boots"]},
+		"iron_boots": {"pl": ["plb_iron_boots"]},
+		"swift_boots": {"pl": ["plb_swift_boots"]},
+		"leather_gloves": {"pl": ["plb_leather_gloves"]},
+		"iron_gauntlets": {"pl": ["plb_iron_gauntlets"]},
+		"silk_gloves": {"pl": ["plb_silk_gloves"]},
+		"leather_pauldrons": {"pl": ["plb_leather_pauldrons"]},
+		"iron_pauldrons": {"pl": ["plb_iron_pauldrons"]},
+		"arcane_mantle": {"pl": ["plb_arcane_mantle"]},
+		"rope_belt": {"pl": ["plb_rope_belt"]},
+		"leather_belt": {"pl": ["plb_leather_belt"]},
+		"warlord_belt": {"pl": ["plb_warlord_belt"]}
 	},
 	"npcs": {
 		"merchant": {"native": true, "layers": ["pl_npc_merchant"]},

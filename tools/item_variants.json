@@ -1,0 +1,3 @@
+{
+	"_doc": "Variações de item por cor (v12, fase 2). Chave = id novo; o item precisa existir no data/items.json. Campos: base, ramp (escuro -> claro) ou palette ({\"#de\"|letra: \"#para\"}), gray_ramp, keep_dark, steps, icon_ramp, layer_ramp. Ver o topo de tools/build_item_variants.py. Rodar: python tools/build_item_variants.py --appearance"
+}

@@ -40,6 +40,34 @@ O visual do jogo vem de:
   desenhada à mão no próprio projeto (`pixellab_held.V11_HELD`, CC0),
   posta na mão do corpo base PixelLab por `tools/build_weapons_v11.py`
   (0 gerações).
+- **Slots novos (v12, 15 itens base, 22 gerações)**, em 2026-12-23:
+  - Ícones `sprites/items/{cloth_pants,leather_pants,plate_greaves,
+    leather_boots,iron_boots,swift_boots,leather_gloves,iron_gauntlets,
+    silk_gloves,leather_pauldrons,iron_pauldrons,arcane_mantle,rope_belt,
+    leather_belt,warlord_belt}.png` = arte própria gerada com **PixelLab** na
+    mesma conta — um lote de `create_1_direction_object` (64 candidatos
+    32x32, 10 gerações, objeto `d27ad6ca-ba96-4728-a94a-92c34a1dc292`, 4
+    ícones da v5 como referência de estilo), escolhidos e copiados por
+    `tools/build_icons_v12.py` (alfa parcial zerado).
+  - Ombreiras e cintos: UMA peça base de cada gerada com **PixelLab**
+    (`character_equipment` make_item no personagem base
+    `5c623572-6924-4f41-8df4-4c3e10168332`, slots shoulders e waist, 6
+    gerações cada; item `508767f2-f0db-4147-8d69-10bedc218b34` e
+    `ce6b3ba8-f6bf-47fc-a948-7c31be4c0054`), só as rotações
+    (`tools/src_v12/`). Postas em cada quadro das animações **por código**
+    (`tools/build_slots_v12.py`, CC0: casamento de modelo no corpo nu,
+    contorno) e com os tiers por cor (mapa de gradiente, barra dourada,
+    brilho, trama de corda, rebites). Camadas `chars/plb_{leather_pauldrons,
+    iron_pauldrons,arcane_mantle,rope_belt,leather_belt,warlord_belt}`.
+  - Calças, botas e luvas: **0 gerações**. Calças/botas = as sheets PixelLab
+    `plb_pants` / `plb_boots` (roupa inicial) recoloridas e retocadas por
+    código (placas das grevas, canos das botas); luvas = os pixels da mão do
+    corpo base PixelLab recoloridos por código (mesmo script). Camadas
+    `chars/plb_{cloth_pants,leather_pants,plate_greaves,leather_boots,
+    iron_boots,swift_boots,leather_gloves,iron_gauntlets,silk_gloves}`.
+  - Variações por cor da fase 2: `tools/build_item_variants.py` (CC0),
+    sem gerar nada — derivam da arte acima.
+  Mesmos termos de serviço do PixelLab.
 - **NPCs, mobs e chefes (v5)**: arte própria gerada com **PixelLab** na
   mesma conta, em 2026-12-22 — `chars/pl_npc_*.png` (6 NPCs) e
   `chars/pl_mob_*.png` (14 mobs/chefes), montadas por
