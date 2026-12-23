@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scenes/ui/minimap.gd" id="5_minimap"]
 [ext_resource type="Theme" path="res://assets/ui/medieval_hud_theme.tres" id="6_hudtheme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/world_map.tscn" id="7_worldmap"]
+[ext_resource type="PackedScene" path="res://scenes/ui/character_menu.tscn" id="8_charmenu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_bossfill"]
 bg_color = Color(0.75, 0.12, 0.15, 1)
@@ -195,3 +196,5 @@ modulate = Color(1, 1, 0.8, 0)
 text = ""
 
 [node name="WorldMap" parent="." instance=ExtResource("7_worldmap")]
+
+[node name="CharacterMenu" parent="." instance=ExtResource("8_charmenu")]

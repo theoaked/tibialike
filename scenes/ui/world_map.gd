@@ -15,10 +15,19 @@ class_name WorldMap
 ##  - saídas do mapa (escadas), marcadores das quests e a posição do player.
 ##
 ## Controles: setas/WASD/d-pad/analógico = mover a vista; + / - (ou roda do
-## mouse, PageUp/PageDown, LB/RB) = zoom; Enter/Espaço/A ou C = centralizar
-## no player; arrastar com o mouse = mover.
+## mouse, PageUp/PageDown, analógico direito para cima/baixo) = zoom;
+## Enter/Espaço/A, X ou C = centralizar no player; arrastar com o mouse =
+## mover. (v8: LB/RB trocam de aba no menu; o zoom do controle foi para o
+## analógico direito.)
+##
+## v8: é a aba "map" do menu de personagem (CharacterMenu): o conteúdo vai
+## para a página da aba e open/close/is_open/toggle passam pelo menu. Sem
+## menu, abre sozinho como antes.
 
+const TAB_ID := "map"
 const LAYOUT_PATH := "res://data/world_layout.json"
+## Zoom pelo analógico direito: fator por segundo com ele todo inclinado.
+const STICK_ZOOM_PER_SEC := 3.0
 const ZOOM_MIN := 1.0
 const ZOOM_MAX := 16.0
 const ZOOM_STEP := 1.5
@@ -70,19 +79,97 @@ var _info: Label
 var _view: Control
 var _fog: Control
 var _overlay: Control
+var _content: Control
+var _hint: Label
+var _menu: Node = null
+var _center_pending := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 9
 	_build()
 	hide()
+	add_to_group("character_menu_tab")
+	_register_with_menu.call_deferred()
 
 func is_open() -> bool:
+	if _menu:
+		return _menu.is_tab_open(TAB_ID)
 	return visible
+
+# --- Aba do CharacterMenu ----------------------------------------------------
+
+func _register_with_menu() -> void:
+	var m := CharacterMenu.instance()
+	if m and _menu == null:
+		m.register_tab(TAB_ID, self)
+
+func get_tab_content() -> Control:
+	return _content
+
+func attach_menu(menu: Node) -> void:
+	_menu = menu
+	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_hint.text = "Setas/WASD/analógico: mover   +/- · roda · analógico direito: zoom   Enter/A/X: voltar ao jogador   M/Esc/B: fechar"
+	if visible:
+		hide()
+		UIPause.release(self)
+
+## Sem chão (cena sem mapa): a aba não abre.
+func can_show_tab() -> bool:
+	var g := QuestTarget.find_ground(get_tree())
+	return g != null and g.tile_set != null
+
+func tab_unavailable_reason() -> String:
+	return "Sem mapa para mostrar aqui."
+
+func on_tab_shown() -> void:
+	_prepare()
+	# A página pode ainda não ter tamanho (acabou de aparecer): centraliza
+	# de novo quando a vista ganhar o tamanho final (ver _on_view_resized).
+	_center_pending = _view.size.x <= 1.0
+	center_on_player()
+	_view.queue_redraw()
+
+func on_tab_hidden() -> void:
+	_drag = false
+
+## Teclas próprias do mapa (o menu já tratou abas, atalhos e Esc).
+func tab_input(event: InputEvent) -> bool:
+	if event.is_action_pressed("ui_accept"):
+		center_on_player()
+		return true
+	if event is InputEventKey and event.pressed:
+		match (event as InputEventKey).physical_keycode:
+			KEY_EQUAL, KEY_KP_ADD, KEY_PAGEUP:
+				zoom_by(ZOOM_STEP)
+				return true
+			KEY_MINUS, KEY_KP_SUBTRACT, KEY_PAGEDOWN:
+				zoom_by(1.0 / ZOOM_STEP)
+				return true
+			KEY_C:
+				center_on_player()
+				return true
+			KEY_T:
+				_debug_teleport(view_center)
+				return true
+	elif event is InputEventJoypadButton and event.pressed:
+		match (event as InputEventJoypadButton).button_index:
+			JOY_BUTTON_X:
+				center_on_player()
+				return true
+			JOY_BUTTON_Y:
+				_debug_teleport(view_center)
+				return true
+	return false
 
 # --- Abrir / fechar ----------------------------------------------------------
 
 func open() -> void:
+	if _menu:
+		_menu.open_tab(TAB_ID)
+		return
 	if visible or UIPause.is_blocked(self):
 		return
 	if not _prepare():
@@ -94,6 +181,10 @@ func open() -> void:
 	_view.queue_redraw()
 
 func close() -> void:
+	if _menu:
+		if _menu.is_tab_open(TAB_ID):
+			_menu.close()
+		return
 	if not visible:
 		return
 	hide()
@@ -101,12 +192,14 @@ func close() -> void:
 	UIPause.release(self)
 
 func toggle() -> void:
-	if visible:
+	if is_open():
 		close()
 	else:
 		open()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _menu:
+		return  # o menu trata atalhos/Esc e repassa o resto (tab_input)
 	if event.is_action_pressed("world_map"):
 		toggle()
 		get_viewport().set_input_as_handled()
@@ -115,27 +208,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		close()
-	elif event.is_action_pressed("ui_accept"):
-		center_on_player()
-	elif event is InputEventKey and event.pressed:
-		match (event as InputEventKey).physical_keycode:
-			KEY_EQUAL, KEY_KP_ADD, KEY_PAGEUP:
-				zoom_by(ZOOM_STEP)
-			KEY_MINUS, KEY_KP_SUBTRACT, KEY_PAGEDOWN:
-				zoom_by(1.0 / ZOOM_STEP)
-			KEY_C:
-				center_on_player()
-			KEY_T:
-				_debug_teleport(view_center)
-	elif event is InputEventJoypadButton and event.pressed:
-		match (event as InputEventJoypadButton).button_index:
-			JOY_BUTTON_RIGHT_SHOULDER:
-				zoom_by(ZOOM_STEP)
-			JOY_BUTTON_LEFT_SHOULDER:
-				zoom_by(1.0 / ZOOM_STEP)
-			JOY_BUTTON_Y:
-				_debug_teleport(view_center)
+	else:
+		tab_input(event)
 	get_viewport().set_input_as_handled()
+
+func _on_view_resized() -> void:
+	if not is_open():
+		return
+	if _center_pending and _view.size.x > 1.0:
+		_center_pending = false
+		center_on_player()
+	else:
+		_clamp_center()
 
 ## Mouse sobre o mapa: roda = zoom no ponto do cursor; arrastar = mover.
 func _on_view_gui_input(event: InputEvent) -> void:
@@ -157,11 +241,15 @@ func _on_view_gui_input(event: InputEvent) -> void:
 		_view.accept_event()
 
 func _process(delta: float) -> void:
-	if not visible:
+	if not is_open():
 		return
 	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if v.length() > 0.05:
 		view_center += v * PAN_SPEED * delta / scale_px()
+	# Zoom no controle: analógico direito para cima aproxima, para baixo afasta.
+	var zy := Input.get_axis("aim_down", "aim_up")
+	if absf(zy) > 0.3:
+		zoom_by(pow(STICK_ZOOM_PER_SEC, zy * delta))
 	_clamp_center()
 	_view.queue_redraw()
 
@@ -402,8 +490,10 @@ func _build() -> void:
 	var panel := PanelContainer.new()
 	margin.add_child(panel)
 	var vbox := VBoxContainer.new()
+	vbox.name = "MapTab"
 	vbox.add_theme_constant_override("separation", 6)
 	panel.add_child(vbox)
+	_content = vbox
 	var header := HBoxContainer.new()
 	vbox.add_child(header)
 	_title = Label.new()
@@ -423,7 +513,7 @@ func _build() -> void:
 	_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	_view.gui_input.connect(_on_view_gui_input)
 	_view.draw.connect(_draw_map)
-	_view.resized.connect(func(): if visible: _clamp_center())
+	_view.resized.connect(_on_view_resized)
 	vbox.add_child(_view)
 	_fog = Control.new()
 	_fog.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -436,10 +526,10 @@ func _build() -> void:
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.draw.connect(_draw_overlay)
 	_view.add_child(_overlay)
-	var hint := Label.new()
-	hint.text = "Setas/WASD/analógico: mover   +/- · roda · LB/RB: zoom   Enter/A: voltar ao jogador   M/Esc/B: fechar"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(hint)
+	_hint = Label.new()
+	_hint.text = "Setas/WASD/analógico: mover   +/- · roda · analógico direito: zoom   Enter/A: voltar ao jogador   M/Esc/B: fechar"
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(_hint)
 
 func _draw_map() -> void:
 	_fog.queue_redraw()

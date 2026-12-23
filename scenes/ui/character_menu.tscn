@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://b8charmenu01"]
+
+[ext_resource type="Script" path="res://scenes/ui/character_menu.gd" id="1_charmenu"]
+
+[node name="CharacterMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 9
+script = ExtResource("1_charmenu")
