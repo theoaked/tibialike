@@ -1413,24 +1413,299 @@ falhas (1280×720 e 1920×1080, com screenshots).
   transições entre biomas, cor do projétil do xamã, skill sem teto, mago
   frágil no cataclismo.
 
+## Rodada noturna — 2026-12-22 → 2026-12-23
+
+O usuário pediu para o coordenador seguir sozinho até de manhã
+(`docs/plano_noturno.md`): v8 final, v9, v7 partes 4 e 5, pendências e um
+resumo. Merge na `main` local sem pedir ok, sem push; agentes por papel
+em worktrees, save real nunca tocado, checagens antes de cada merge, teto
+da noite de 60 gerações PixelLab (gastas **13**). Ordem real dos merges
+depois da documentação da v8 (`142a7ef`): v7 parte 4 (`9e30d2a`) → v9 S
+(`f8a240b`), U (`e295679`), T1 (`2854470`), T2 (`b11060d`) → v7 parte 5
+(`2da6d28`) → pendências (`2fe700f`) → QA v9 (`0efe216`) → esta
+documentação.
+
+## Rodada v9 — 2026-12-22/23
+
+### O que o usuário pediu
+
+Personagem **sem classe** (`docs/roadmap_v9.md`): tirar as travas de
+classe dos itens; na criação, distribuir pontos de skill e mostrar a
+classe mais parecida (só informativo); 16 classes com skills e
+habilidades coerentes; **árvore livre** com todas as habilidades; +1
+ponto de árvore e +1 de skill por nível; skill não sobe mais pelo uso.
+Backlog da árvore: transmutação (animais, inimigo, outras), portais,
+invocações, invisibilidade, encantamento de arma (inclusive sangue) e
+mais variedade (auras, armadilhas, provocação, contra-ataque, investida,
+piscar, escudo de mana, maldições, cura em área, ressurreição, roubo de
+mana, explosões em cadeia, chuva de flechas, disparo múltiplo, giro).
+
+### Agentes e donos
+
+| Agente | Responsabilidade | Entregou | Gerações |
+|---|---|---|---|
+| **Coordenador** (antes) | contrato técnico | `PerkSystem`/`SpellDB` leem `data/perks/*.json` e `data/spells/*.json` (`1e77505`); tipo `"ability"` no `SpellCaster` (`b224863`) | 0 |
+| **S — sistema** | `stats.gd`, criação, itens, migração | 10 skills (`SKILL_IDS`, `SKILL_INFO`, teto 100, `skill_mult` 5%/pt, crescimento de atributos, regen), criação por pontos (`class_select`), 16 arquétipos (`data/archetypes.json`, cosseno), `classes.json` = `adventurer` + `skill_kits`, fim das travas e do skill-up por uso, árvore livre no `PerkSystem`, save v4 + `LEGACY_CLASS_SKILLS`, `check_skills_v9.gd` | 0 |
+| **U — interface** | `perk_tree.gd`, `skills_tab.gd`, selo | árvore livre de 16 ramos (lista em 2 colunas, grafo, busca, filtro por skill), aba Skills com `+` e arquétipo, `skill_ui.gd`, selo com bolinha de skill, `check_ui_v9.gd` | 0 |
+| **T1 — ramos físicos** | `data/perks/physical.json`, `data/spells/physical.json`, `scripts/abilities/*` | 8 ramos × 7 nós, 31 habilidades; `ability_util.gd`; invisibilidade, encantamentos (7 elementos, sangue), armadilhas, investida/salto/piscar, giro, disparo múltiplo/chuva, provocação, contra-ataque; metas `v9_invisible`/`v9_taunted`/`v9_backstab`; flag `keeps_stealth`; `check_abilities_v9_t1.gd` | 0 |
+| **T2 — ramos mágicos** | `data/perks/arcane.json`, `data/spells/arcane.json`, `scripts/abilities/*`, `scripts/allies/` | 8 ramos × 8 nós, 28 magias; `arcane_util.gd`; invocações (`ally.gd`), transmutação (`CharacterVisual.morph`), portal + `portal_picker` + portal de volta, maldições, cura em área, dreno, corrente, escudo de mana, ressurreição (`arcane_hooks.gd`); `check_abilities_v9_t2.gd` | 0 |
+| **QA v9** | balanceamento, integração | `tools/sim_balance_v9.gd`, `tools/check_v9_integration.gd`, rótulos pt-BR (`EFFECT_LABELS`/`PERCENT_KEYS`/`FLAG_LABELS`), `data/perks.json` = `{}`, mira em alvo liberado, `PerkTree.fit_font`, "Magic Bolt" → "Projétil Mágico" | 0 |
+
+### Ordem de merge
+
+1. `1e77505`, `b224863` — contrato técnico (coordenador, ainda na v8).
+2. `f8a240b` — S (`3e50b4f`).
+3. `e295679` — U (`909ee0d`).
+4. `2854470` — T1 (`79d31db`).
+5. `b11060d` — T2 (`447534c`); o utilitário do T2 foi renomeado para
+   `arcane_util.gd` no merge (o T1 já tinha `ability_util.gd`).
+6. `44ccc81`, `ac54cb4` — ajustes do coordenador: ramos longos em 2
+   colunas; checagens ajustadas à API real (selo, arquétipo, godmode nas
+   dungeons); uids.
+7. `0efe216` — QA (`00c03a4`, `b9e96dd`, `ee23cca`, `eb8cb7f`).
+
+### Gerações gastas
+
+**0** PixelLab. Ícones por `tools/build_icons_v9_t1.py` e
+`build_icons_v9_t2.py`; 64 VFX novos em `data/vfx.json`; transmutações e
+invocações reaproveitam sprites com tint/escala.
+
+### Decisões e porquês
+
+- **Fórmula única por ponto** (`1 + 5%`): fácil de explicar na tela
+  ("Cada ponto: +5%…") e de simular. Defesa e cura escalam **menos**
+  (2% e 2,5%) — com 5% a armadura pesada ficava imune e uma build de cura
+  curava mais que 3 mobs batendo (medido no `sim_balance_v9`).
+- **Arquétipo por cosseno**: só a proporção importa, então o nome não
+  muda ao subir de nível se você mantém o estilo; e 16 perfis num JSON
+  são fáceis de mexer.
+- **Kit pelas 2 skills mais altas** (não pelo arquétipo): o jogador vê
+  na hora o que cada ponto dá; arquétipo continua só nome.
+- **Árvore = 1 ramo por arquétipo, livre entre ramos**: o pedido era
+  "todas as habilidades disponíveis"; dentro do ramo os `requires` dão a
+  progressão.
+- **Pastas `data/perks/` e `data/spells/`** com chaves somadas: T1 e T2
+  trabalharam em paralelo sem conflito de merge.
+- **`"type": "ability"` com script**: cada mecânica nova é um script
+  pequeno + JSON, sem crescer o `SpellCaster`.
+- **Migração devolvendo pontos** em vez de adivinhar a build: o jogador
+  redistribui; inventário fica.
+- **QA**: invocações sem fator de nível no dano, vida +2%/nível, teto
+  geral 4 aliados (druida nv 50 tinha 4.600 de DPS contra 400 do mago);
+  Dreno 50% → 30% e recarga maior; mana por ponto mágico 0,35 → 0,15/s
+  (teto 12 → 8); Elemental 1 → 2 de vida por ponto.
+
+### QA
+
+`check_v9_integration.gd` (119 ok): 5 personagens (bárbaro, necromante,
+druida, assassino, curandeiro) criados por pontos, F11, pontos pela aba
+Skills, nós em 2 ramos, combate com IA no overworld e em dungeon, aliados
+nunca ferem o player, Mimetismo, invisibilidade, provocação,
+ressurreição, portal (inclusive de dentro da dungeon), mira em alvo
+liberado e save v3 → v4 jogável; um Logger próprio falha com qualquer
+erro de script/engine. `sim_balance_v9.gd`: 9 builds contra todos os
+pools e chefes, 0 alertas. Margem média 1×1 / contra 3 depois do QA:
+bárbaro 38,0/15,5, cavaleiro 33,6/16,8, assassino 12,7/2,3, monge
+23,3/4,6, arqueiro 11,1/2,5, mago 9,9/1,7, necromante 46,3/18,1, druida
+36,4/9,3, curandeiro 46,2/17,4.
+
+### Lições aprendidas
+
+- **Toda chave nova de efeito precisa de rótulo**: os agentes criaram dezenas de
+  chaves e a árvore mostrava "summon limit"; o QA pôs os rótulos.
+  Agora está nas receitas.
+- **Objeto liberado compara igual a `null`**: `if alvo:` não pega um
+  nó que foi liberado sem morrer; use `is_instance_valid`.
+- **Dois agentes, mesmo nome de arquivo** (`ability_util.gd`): renomear no
+  merge funcionou, mas vale reservar nomes no contrato.
+- **Medir antes de balancear**: os números do QA vieram todos do
+  `sim_balance_v9`, não de chute.
+
+### Pendências (v9)
+
+- **Assassino, arqueiro e mago puro dependem de poção contra chefes**
+  (margem contra 3 mobs ~1,7–2,5).
+- **Chefes morrem rápido** para builds fortes no level da faixa.
+- **Loot de baú usa o arquétipo** (`PlayerClassDB.chest_class`): é o único
+  efeito do arquétipo no jogo — decidir se fica.
+- **Personagem migrado começa com pouca vida** até gastar os pontos de
+  skill livres.
+- **Magias antigas sem ramo** (Redemoinho, Pisão, Tiro Triplo, Bênção,
+  Grande Cura, Nova de Gelo, Escudo Arcano, Flecha Sagrada, Grito de
+  Guerra, Pele de Ferro, `arrow_rain`): continuam no `spells.json`, mas
+  nenhum nó ensina.
+- Não há reset de **skills** (só da árvore).
+
+## Rodada v7 — parte 4 — 2026-12-22/23
+
+### O que o usuário pediu
+
+Abrir as 11 entradas "Em breve" com dungeons geradas, chefes por bioma e
+loot forte; cataclismo com o melhor loot.
+
+### Agentes e donos
+
+| Agente | Responsabilidade | Entregou | Gerações |
+|---|---|---|---|
+| **D — dungeons** | gerador, chefes, baús, registro | `tools/build_dungeons_v7.gd` (`THEMES`, dados em `world_layout.json` → `dungeons`), `tools/build_bosses_v7.py` (`BOSSES`, `MODS`), Wyrm Branco PixelLab, baús `dg_<id>_reward`, `WorldManager.MAPS`, `FromDungeon_<id>` no overworld, `check_dungeons_v7.gd` (496 ok) | 13 |
+
+### Ordem de merge
+
+`9e30d2a` (`247d44b`); `10fd22c` — crédito do Wyrm em `assets/CREDITS.md`
+e plano noturno.
+
+### Gerações gastas
+
+**13** (Wyrm Branco, sheet `pl_mob_wyrm_branco`). Os outros 10 chefes por
+recolor/escala/aura (0).
+
+### Decisões e porquês
+
+- **Gerador novo por tema** em vez de dungeons à mão: 11 mapas
+  reprodutíveis (seed por tema), com BFS garantindo que chefe e spawners
+  são alcançáveis.
+- **Chefes por recolor** a partir do mob do bioma: coerência visual e 0
+  gerações; só o Wyrm (dragão, sem base parecida) foi gerado.
+- **Sheet base lida do git (`SRC_REV`)**: rodar de novo dá o mesmo
+  resultado mesmo que a sheet base mude depois.
+- **Stats dos chefes pela fórmula de level** × `MODS` do rank: escala
+  igual à dos mobs, sem tabela à mão.
+
+| Dungeon | Bioma | Faixa | Chefe |
+|---|---|---|---|
+| Toca das Raízes | Floresta | 12–16 → 15–19 | Raiz-Mãe Apodrecida (nv 20) |
+| Mina dos Anões Perdidos | Floresta | 14–18 → 17–21 | Capataz Pedra-Negra (nv 22) |
+| Catacumbas de Altarrubra | Planícies | 24–28 → 27–32 | Bispo Ossudo de Altarrubra (nv 33) |
+| Forte dos Bandidos | Planícies | 26–30 → 29–34 | Barão Corvo (nv 35) |
+| Farol Afogado | Planícies | 33–37 → 36–40 | Capitão Afogado (nv 42) |
+| Tumba do Rei Sem Nome | Deserto | 34–40 → 39–46 | O Rei Sem Nome (nv 48) |
+| Ninho das Escorpiãs | Deserto | 40–45 → 44–50 | Rainha Escorpiã (nv 52) |
+| Cripta Congelada | Neve | 68–72 → 71–76 | Arquilich Gélido (nv 78) |
+| Caverna do Wyrm Branco | Neve | 69–74 → 73–78 | Wyrm Branco (nv 80) |
+| Coração da Cratera | Cataclismo | 92–96 → 95–99 | Coração da Estrela Caída (nv 100) |
+| Abismo de Cinzas | Cataclismo | 88–93 → 92–97 | Arauto das Cinzas (nv 100) |
+
+### QA
+
+`check_dungeons_v7.gd` 496 ok; `check_tile_collisions` 0 em 14 mapas;
+`check_overworld_v7` com as entradas abertas.
+
+### Lições aprendidas
+
+- Checagem antiga que exigia "entrada reservada" precisou mudar junto —
+  contrato bom lista as checagens que vão quebrar de propósito.
+
+### Pendências (v7 parte 4)
+
+- Chefes fáceis para builds fortes (ver v9). Loot do baú por arquétipo.
+
+## Rodada v7 — parte 5 — 2026-12-22/23
+
+### O que o usuário pediu
+
+Vida nas cidades: NPCs (recolor de sheets existentes), lojas por cidade,
+barco no porto e carroças entre cidades; e, das pendências, confirmação
+ao vender lendário e tecla de teste com os 15 lendários.
+
+### Agentes e donos
+
+| Agente | Responsabilidade | Entregou | Gerações |
+|---|---|---|---|
+| **C — cidades** | NPCs, lojas, viagem | 65 NPCs (bloco `npcs` em `world_layout.json`, colocados pelo gerador), 18 sheets por recolor (`tools/build_npcs_v7.py`), 12 lojas, diálogos locais, `scripts/world/travel.gd` (ação `travel_menu`, bloco `travel` com `landings`/`names`, preço por distância, só visitados), confirmação de venda de lendário, F8, `check_cities_v7.gd` (886 ok) | 0 |
+
+### Ordem de merge
+
+`2da6d28` (`7305b07`, `dacc1ba`); `0c88d39` — plano noturno.
+
+### Gerações gastas
+
+**0**.
+
+### Decisões e porquês
+
+- **NPCs no layout, não nas cenas**: o overworld é gerado; editar a cena
+  seria perdido na próxima geração.
+- **Viagem só para lugares visitados** (névoa do mapa): mantém a
+  exploração; a Enseada é `always_open` para o barco ter destino logo.
+- **Preço por distância em linha reta**, arredondado a 5: simples e
+  previsível.
+- **Lojas por bioma/level**: mais longe do Bastião = itens mais fortes
+  (Fortefrio vende Couraça de Obsidiana).
+
+### QA
+
+`check_cities_v7.gd` 886 ok; `check_overworld_v7` conta as placas dos
+desembarques (227 ok).
+
+### Pendências (v7 parte 5)
+
+- NPCs novos não dão quests (só falas, lojas e viagem): as 7 quests
+  continuam no Bastião.
+
+## Pendências (noite) — 2026-12-23
+
+### O que o usuário pediu
+
+Travada de carga do overworld, placas de nome sobrepostas, aviso de
+perigo que persiste, transições entre biomas, cor do projétil do xamã (e,
+já resolvidos na parte 5, confirmação de lendário e F8).
+
+### Agentes e donos
+
+| Agente | Entregou | Gerações |
+|---|---|---|
+| **P — pendências** | `scripts/world/tile_streamer.gd` (camadas mestras desligadas, pedaços 32 × 32 no grupo `tile_chunk`), PackedScene do overworld em memória carregada em thread, cache em disco `user://cache` (Grid e MapRender), placas empilhadas por prioridade (`nameplate_layer.gd`), aviso some na zona segura, transições de bioma (`tools/build_biome_blend.py` → `biome_blend.png` source 2, camadas `BlendEdges`/`BlendCorners`), cor do xamã, clique passa pelos orbes, `check_pending_v9.gd` (40 ok) | 0 |
+
+### Ordem de merge
+
+`2fe700f` (`d38b9bb` carga, `d74edc8` placas, `abbf9c3` aviso/xamã/HUD,
+`6126285` transições, `71a4821` checagem).
+
+### Números
+
+1º frame do boot 1,5 s → **0,4 s** (0,85 s a frio, refazendo o cache);
+volta de dungeon 1,6 s → **0,3 s**.
+
+### Decisões e porquês
+
+- **Streaming com camadas mestras desligadas**: tudo que lê tiles (Grid,
+  MapRender, minimapa, checagens) continua igual; só o desenho/colisão
+  vira pedaços. Menos risco que trocar o formato do mapa.
+- **Cache com assinatura**: se o mapa mudar, o cache se refaz sozinho —
+  ninguém precisa lembrar de apagar.
+- **Transições por código** (0 gerações), em camadas sem colisão: chão,
+  walkability, regiões e spawners ficaram idênticos (cenas regeradas
+  iguais).
+- **Placas empilhadas** em vez de esconder: em grupo ainda dá para ver
+  quem é quem; teto de 3 andares para não poluir.
+
+### Lições aprendidas
+
+- **Procurar tiles por nome na cena** passou a achar pedaços do streamer:
+  ignore o grupo `tile_chunk` (está nas receitas).
+- Tempos de carga variam por máquina: os tetos da checagem ficam ~2×
+  acima do medido.
+
+### Pendências (noite)
+
+- Nenhuma nova além das da v9. Ressalvas de arte da parte 3 continuam.
+
 ## Próximos passos
 
-0. **v9** (`docs/roadmap_v9.md`): personagem sem classe e árvore livre
-   (tira o "outra classe"); depois as **v7 partes 4–5**
-   (`docs/roadmap_v7.md`): dungeons por bioma (abrir
-   as entradas reservadas, chefes, loot do cataclismo), vida nas cidades;
-   teto do skill, mago no cataclismo; travada de carga do overworld;
-   confirmação ao vender lendário.
+0. **Decisões do usuário** (ver `docs/resumo_manha.md`): chefes fáceis
+   demais?; loot do baú pelo arquétipo (manter, trocar pela skill mais
+   alta ou tirar); builds frágeis contra chefes (assassino/arqueiro/mago);
+   ramo para as magias órfãs; reset de skills; quests nas cidades novas.
 
 1. **Múltiplos saves** com slot picker na tela inicial (o save
    alternativo para testes já existe).
 2. **Penalidade de morte** — perder parte do XP/ouro ou deixar um corpo do
    player para recuperar (estilo Tibia).
-3. **Feedback** — ícones de buff/lentidão na HUD, sons (o painel de
-   skills veio na v8).
+3. **Feedback** — ícones de buff/lentidão na HUD (útil agora com
+   invisibilidade, encantamentos e formas), sons.
 4. **Menu de opções** — tremor de tela, volume, escala da UI.
-5. **Arte (pendências da v6)** — transições de terreno e autotile de
-   parede (ou um tileset com transição), flores menores e grama com mais
+5. **Arte (pendências da v6)** — autotile de parede (as transições de
+   bioma vieram nas pendências da v9), flores menores e grama com mais
    variação, `door_open` próprio para as casas, contraste da cripta e
    `limestone` fora do chão da caverna; números de dano que não se
    encostam; ajustes finos de aranha/morcego/chefe esqueleto; um segundo
@@ -1439,6 +1714,6 @@ falhas (1280×720 e 1920×1080, com screenshots).
 6. **Validação de dados** — script que confere se todos os IDs citados nos
    JSON existem (spell de perk, item de baú, mob de spawner, sheet do
    `appearance.json`, ids de `vfx` das magias e de `projectiles`).
-7. **Mais conteúdo** — terceira dungeon, mais talentos (exige aumentar a
-   tela da árvore: as 5 linhas de cada ramo já estão ocupadas), quests
-   repetíveis, `tier`/`lore` nos itens especiais.
+7. **Mais conteúdo** — quests nas cidades novas, quests repetíveis,
+   itens novos por bioma (as lojas e baús das dungeons reaproveitam os
+   itens da v2–v5), `tier`/`lore` nos itens especiais.

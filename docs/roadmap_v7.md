@@ -30,15 +30,15 @@ agente.
 
 ## Partes
 
-1. **Fundação (esta rodada, 0 gerações)** — regiões com faixa de level,
+1. ✅ **Fundação (0 gerações)** — regiões com faixa de level,
    escala de mobs por level, loot por tier de área, lendários.
-2. **Mundo grande** — overworld contínuo bem maior (gerador por script),
+2. ✅ **Mundo grande** — overworld contínuo bem maior (gerador por script),
    5 biomas com cidades/vilarejos/tribos/estradas, tiles de bioma (PixelLab
    standard), spawners ativados por proximidade (desempenho).
-3. **Mobs por bioma** — variantes por código + ~12 mobs novos gerados.
-4. **Dungeons por bioma** — gerador reaproveitado, chefes, loot do
+3. ✅ **Mobs por bioma** — variantes por código + ~12 mobs novos gerados.
+4. ✅ **Dungeons por bioma** — gerador reaproveitado, chefes, loot do
    cataclismo.
-5. **Vida nas cidades** — NPCs, lojas, viagem rápida (porto/carroça).
+5. ✅ **Vida nas cidades** — NPCs, lojas, viagem rápida (porto/carroça).
 
 ---
 
@@ -521,3 +521,67 @@ Pendências para as próximas partes:
 - Parte 4: dungeons por bioma (abrir as 11 entradas, chefes, loot do
   cataclismo) — os mobs de bioma já servem de população. Parte 5: NPCs
   nas cidades novas.
+
+## Status da parte 4 (2026-12-23)
+
+Parte 4 concluída na rodada noturna. Merge na `main` local, sem push:
+`9e30d2a` (Agente D, `247d44b`); crédito do Wyrm em `10fd22c`.
+Documentação: README ("Dungeons e chefes", "Testar a v7 parte 4"),
+`docs/architecture.md` ("Dungeons por bioma"), `docs/adding_content.md`
+("Dungeon nova por bioma"), devlog ("Rodada v7 — parte 4").
+
+Gerações: **13** (Wyrm Branco). Saldo PixelLab ~882.
+
+Checagens: dungeons 496, colisões 0 em 14 mapas, overworld 227 (entradas
+abertas) — 0 falhas.
+
+| Item | Status | Onde |
+|---|---|---|
+| Abrir as 11 entradas "Em breve" | ✅ `Dungeon_<id>` abertos, volta em `FromDungeon_<id>` | `tools/build_overworld.gd`, `WorldManager.MAPS` |
+| Dungeons geradas | ✅ 11, determinísticas por tema | `tools/build_dungeons_v7.gd` (`THEMES`), `world_layout.json` → `dungeons`, `scenes/world/world_dg_<id>.tscn` |
+| Chefes por bioma | ✅ 10 por recolor/escala/aura + Wyrm Branco PixelLab | `tools/build_bosses_v7.py` (`BOSSES`, `MODS`), `mobs.json` |
+| Loot forte; cataclismo com o melhor | ✅ baús `dg_<id>_reward` por tier (cataclismo 7500–8000 ouro + melhor equipamento) | `data/chests.json` |
+| Regiões das dungeons | ✅ `dg_<id>`, `dg_<id>_deep`, sala do chefe | `data/regions.json` (gerado) |
+| Checagem | ✅ | `tools/check_dungeons_v7.gd` |
+
+| Dungeon | Bioma | Faixa | Chefe |
+|---|---|---|---|
+| Toca das Raízes | Floresta | 12–16 → 15–19 | Raiz-Mãe Apodrecida (nv 20) |
+| Mina dos Anões Perdidos | Floresta | 14–18 → 17–21 | Capataz Pedra-Negra (nv 22) |
+| Catacumbas de Altarrubra | Planícies | 24–28 → 27–32 | Bispo Ossudo de Altarrubra (nv 33) |
+| Forte dos Bandidos | Planícies | 26–30 → 29–34 | Barão Corvo (nv 35) |
+| Farol Afogado | Planícies | 33–37 → 36–40 | Capitão Afogado (nv 42) |
+| Tumba do Rei Sem Nome | Deserto | 34–40 → 39–46 | O Rei Sem Nome (nv 48) |
+| Ninho das Escorpiãs | Deserto | 40–45 → 44–50 | Rainha Escorpiã (nv 52) |
+| Cripta Congelada | Neve | 68–72 → 71–76 | Arquilich Gélido (nv 78) |
+| Caverna do Wyrm Branco | Neve | 69–74 → 73–78 | Wyrm Branco (nv 80) |
+| Coração da Cratera | Cataclismo | 92–96 → 95–99 | Coração da Estrela Caída (nv 100) |
+| Abismo de Cinzas | Cataclismo | 88–93 → 92–97 | Arauto das Cinzas (nv 100) |
+
+Pendências: chefes morrem rápido para builds fortes da v9; o conteúdo
+do baú escolhe a variante pelo arquétipo (`chest_class`).
+
+## Status da parte 5 (2026-12-23)
+
+Parte 5 concluída. Merge `2da6d28` (Agente C, `7305b07`). Documentação:
+README ("NPCs, lojas e viagem", "Testar a v7 parte 5"),
+`docs/architecture.md` ("Cidades, NPCs e viagem"),
+`docs/adding_content.md` ("NPC, loja e rota de viagem"), devlog.
+
+Gerações: **0**. Checagens: cidades 886, overworld 227 — 0 falhas.
+
+| Item | Status | Onde |
+|---|---|---|
+| NPCs nas cidades e vilarejos (recolor) | ✅ 65 NPCs, 18 sheets por recolor | `world_layout.json` → `npcs`, `tools/build_npcs_v7.py`, `appearance.json` |
+| Lojas por cidade | ✅ 12 novas (2 por cidade grande + 1 por bioma nos vilarejos) | `data/shops.json` |
+| Carroça entre cidades | ✅ 5 cidades grandes | `scripts/world/travel.gd`, `world_layout.json` → `travel.cart` |
+| Barco no porto | ✅ Porto da Bruma → Enseada do Sol Poente, Cabo Gelado | `travel.boat`, `travel.landings` |
+| Confirmação ao vender lendário (pendência) | ✅ | `scenes/ui/shop_panel.gd` |
+| Tecla de teste com os 15 lendários (pendência) | ✅ F8 | `scenes/main.gd` |
+| Checagem | ✅ | `tools/check_cities_v7.gd` |
+
+Pendências: NPCs novos sem quests. As herdadas da parte 3 (carga do
+overworld, placas sobrepostas, aviso persistente, transições, xamã) foram
+resolvidas nas pendências da v9 (`2fe700f`); "skill sem teto" e "mago
+frágil no cataclismo" viraram a v9 (teto 100; mago puro ainda frágil
+contra chefes). Ressalvas de arte da parte 3 continuam.

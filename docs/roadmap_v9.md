@@ -1,6 +1,7 @@
 # Roadmap v9 — personagem sem classe (skills distribuídas e árvore livre)
 
-Planejada em 2026-12-22; começa depois da v8 (controles e interface).
+Planejada em 2026-12-22; começou depois da v8 (controles e interface).
+**Concluída em 2026-12-23** — ver [Status](#status-2026-12-23).
 Merge local pelo coordenador sem pedir ok (o usuário liberou), sem push.
 0 gerações PixelLab (efeitos por código / `vfx_workbench`).
 
@@ -155,3 +156,51 @@ Entra na v9 (ramos T1/T2), distribuído pelos ramos onde fizer sentido —
 - VFX novos podem ir no `data/vfx.json` (só acrescentar chaves; o
   coordenador junta) ou ser desenhados pelo próprio script.
 
+## Status (2026-12-23)
+
+Rodada concluída na noite de 2026-12-22 → 23. Merges na `main` local,
+sem push: contrato `1e77505`/`b224863`; S `f8a240b` (`3e50b4f`); U
+`e295679` (`909ee0d`); T1 `2854470` (`79d31db`); T2 `b11060d` (`447534c`);
+ajustes `44ccc81`, `ac54cb4`; QA `0efe216` (`00c03a4`, `b9e96dd`,
+`ee23cca`, `eb8cb7f`). Documentação: README (criação, skills, árvore
+livre, testar a v9), `docs/architecture.md` (seções "Personagem sem
+classe" e "Árvore livre e habilidades"), `docs/adding_content.md`
+(habilidade `ability`, ramo, arquétipo, fórmulas), devlog ("Rodada v9") e
+`docs/resumo_manha.md`.
+
+Gerações PixelLab: **0** (como planejado).
+
+Checagens finais (0 falhas, save isolado): skills 258, interface v9 100,
+habilidades T1 181, T2 118, integração v9 119, `sim_balance_v9` 0 alertas
+— e as antigas adaptadas (jornada 1474, controles 81, HUD 142, menu 115,
+regiões 784, overworld 227…).
+
+| Item do pedido / contrato | Status | Onde |
+|---|---|---|
+| Sem travas de classe nos itens | ✅ | `items.json` (`equip.skill`), inventário, loja, tooltip "Escala com" |
+| 10 skills por pontos, teto 100, fórmula única | ✅ `skill_mult` 1 + 5%/pt; Defesa 2%/pt; cura 2,5%/pt | `scripts/combat/stats.gd` |
+| Criação: 10 pontos (máx. 5), sugestões, kit pelas 2 skills mais altas | ✅ | `scenes/ui/class_select.*`, `classes.json` → `skill_kits` |
+| Classe mais parecida (informativa) | ✅ 16 arquétipos, cosseno; ⚠️ o baú usa `chest_class` | `data/archetypes.json`, `PlayerClassDB` |
+| +1 ponto de árvore e +1 de skill por nível | ✅ | `Stats`, `PerkSystem`, selo do HUD |
+| Skill não sobe pelo uso | ✅ `register_skill_use` no-op | `stats.gd` |
+| Árvore livre de 16 ramos | ✅ 120 nós (8×7 físicos + 8×8 mágicos), busca e filtro | `data/perks/*.json`, `scenes/ui/perk_tree.gd` |
+| Aba Skills com distribuição e arquétipo | ✅ | `scenes/ui/skills_tab.gd`, `skill_ui.gd` |
+| Migração do save (classe → skills, pontos devolvidos) | ✅ save v4; ⚠️ pouca vida até gastar | `save_system.gd` (`LEGACY_CLASS_SKILLS`) |
+| Backlog: transmutação (animais, inimigo, outras) | ✅ lobo, urso, corvo, sombra, gárgula, elemental de fogo, Mimetismo | `transmutation.gd`, `CharacterVisual.morph` |
+| Backlog: portais (visitados, volta) | ✅ | `portal.gd`, `portal_picker.gd`, `portal_gate.gd` |
+| Backlog: invocações (limite simultâneo) | ✅ teto geral 4 | `summon.gd`, `scripts/allies/ally.gd` |
+| Backlog: invisibilidade | ✅ | `invisibility.gd` |
+| Backlog: encantamento de arma (inclusive sangue) | ✅ 7 elementos | `weapon_enchant.gd`, `item_effects.gd` |
+| Backlog: variedade (auras, armadilhas, provocação, contra-ataque, investida, piscar, escudo de mana, maldições, cura em área, ressurreição, roubo de mana, cadeia, chuva, múltiplo, giro) | ✅ | `scripts/abilities/*` |
+| Rótulos pt-BR dos efeitos | ✅ (QA) | `PerkSystem.EFFECT_LABELS`/`PERCENT_KEYS`/`FLAG_LABELS` |
+| QA de balanceamento | ✅ 9 builds, 0 alertas | `tools/sim_balance_v9.gd` |
+
+Pendências:
+
+- Assassino, arqueiro e mago puro dependem de poção contra chefes.
+- Chefes (inclusive os das dungeons da v7 parte 4) morrem rápido para
+  builds fortes.
+- Loot de baú pelo arquétipo (`PlayerClassDB.chest_class`) é o único efeito
+  do arquétipo — decidir se fica.
+- Personagem migrado começa com pouca vida até gastar os pontos.
+- Magias antigas sem ramo no `spells.json`; sem reset de skills.
