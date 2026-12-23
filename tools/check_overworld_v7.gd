@@ -200,6 +200,9 @@ func _check_game() -> void:
 	var world: Node = wm.get_current_map()
 	_check(wm.current_map_id == "overworld" and world.get("map_id") == "overworld", "partida nova no overworld (%s)" % wm.current_map_id)
 	var p := _player()
+	var relief := world.get_node("OverworldRelief")
+	_check(_main.y_sort_enabled and world.y_sort_enabled and relief.y_sort_enabled
+		and p.z_index == world.z_index + relief.z_index, "jogador e cenário compartilham a ordenação por Y")
 	var pc: Vector2i = grid.world_to_cell(p.global_position)
 	_check(String(wr.region_at("overworld", pc).get("id", "")) == "town_walls", "player nasce na cidade da Floresta (%s)" % [pc])
 	var rect: Rect2i = grid.get_rect()
@@ -362,6 +365,7 @@ func _check_game() -> void:
 		await _wait(6)
 		_unpause()
 		_check(wm.current_map_id == pair[0], "entrou em %s" % pair[0])
+		_check(not _main.y_sort_enabled, "preserva a ordem das camadas em %s" % pair[0])
 		var exit: Node = wm.get_current_map().get_node_or_null(pair[1])
 		if exit == null:
 			for n in get_nodes_in_group("map_exit"):
@@ -377,6 +381,7 @@ func _check_game() -> void:
 			await _wait(4)
 			_unpause()
 			_check(wm.current_map_id == "overworld", "%s → overworld" % pair[0])
+			_check(_main.y_sort_enabled, "restaura a ordenação por Y ao voltar de %s" % pair[0])
 			_check(_player().global_position.distance_to(pair[2]) < 48.0, "%s: volta perto da entrada (%s)" % [pair[0], _player().global_position])
 	# --- migração de save
 	await _check_migration()

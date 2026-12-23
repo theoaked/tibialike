@@ -15,6 +15,7 @@ const DEBUG_PATH := "res://data/debug.json"
 func _ready() -> void:
 	# Mapa inicial (World = world_overworld). O WorldManager troca este nó por
 	# outro mapa (crypt/cave) via MapExit ou no load do save.
+	EventBus.map_changed.connect(_sync_depth_order)
 	WorldManager.attach_initial_map.call_deferred()
 	# Adiado: precisa do Player/Stats/Inventory/HUD já no _ready deles
 	# antes de aplicar classe / estado salvo.
@@ -22,6 +23,11 @@ func _ready() -> void:
 		call_deferred("_auto_load")
 	else:
 		call_deferred("_show_class_select")
+
+func _sync_depth_order(_map_id: String) -> void:
+	# Player e World são irmãos. Só o pai comum pode ordenar o jogador
+	# entre as fileiras de árvores, construções e NPCs do mapa atual.
+	y_sort_enabled = $World.y_sort_enabled
 
 func _auto_load() -> void:
 	if SaveSystem.load_game():
