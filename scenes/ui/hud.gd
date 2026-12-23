@@ -206,7 +206,7 @@ func _on_gold(amount: int) -> void:
 ## dos pontos. Os pontos em si são do PerkSystem (ouve player_leveled_up).
 func _on_leveled_up(level: int) -> void:
 	level_banner_title.text = "Nível %d" % level
-	level_banner_sub.text = ("+1 ponto de talento e +1 de skill" if stats and stats.has_signal("skills_changed") else "+1 ponto de talento") + " — clique no selo ou aperte P"
+	level_banner_sub.text = (("+%d pontos de talento e +1 de skill" if stats and stats.has_signal("skills_changed") else "+%d pontos de talento") % PerkSystem.POINTS_PER_LEVEL) + " — clique no selo ou aperte P"
 	if _banner_tween:
 		_banner_tween.kill()
 	level_banner.modulate.a = 0.0

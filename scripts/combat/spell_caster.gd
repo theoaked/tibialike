@@ -295,6 +295,16 @@ func get_spell_id(slot: int) -> String:
 		return ""
 	return loadout[slot]
 
+## v14: a magia como este dono a lança — no player, com o rank da ativa da
+## árvore aplicado (PerkSystem.ranked_spell: dano, cura, buffs, duração e
+## recarga). Outros donos (mobs, invocações) usam a magia crua.
+func ranked_spell(spell_id: String, spell: Dictionary = {}) -> Dictionary:
+	var sp := spell if not spell.is_empty() else SpellDB.get_spell(spell_id)
+	var owner_node := get_parent()
+	if owner_node == null or not owner_node.is_in_group("player"):
+		return sp
+	return PerkSystem.ranked_spell(spell_id, sp)
+
 ## Custo efetivo (com redução de custo dos perks) — usado também pela UI.
 func effective_cost(spell: Dictionary) -> float:
 	var stats := get_parent().get_node_or_null("Stats") as Stats
@@ -330,6 +340,8 @@ func _cast_spell(spell_id: String) -> float:
 	var spell := SpellDB.get_spell(spell_id)
 	if spell.is_empty() or String(spell.get("type", "")) == "melee":
 		return -1.0
+	# v14: rank da ativa (talento) escala dano/cura/buff/duração/recarga.
+	spell = ranked_spell(spell_id, spell)
 	if not weapon_ok(spell_id):
 		return -1.0
 	var owner_node := get_parent()

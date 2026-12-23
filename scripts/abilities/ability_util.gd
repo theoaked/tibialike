@@ -42,7 +42,8 @@ static func mod(stats: Node, key: String) -> float:
 ## o poder da skill já entra lá — não multiplica de novo).
 static func damage(caster: Node, spell: Dictionary, stats: Stats, mult: float = 1.0, base_override: int = -1) -> int:
 	if bool(spell.get("punch_base", false)) and base_override < 0:
-		return Punch.damage(caster, stats, true, mult)
+		# v14 (T): rank da ativa (PerkSystem.scale_spell grava `rank_power`).
+		return Punch.damage(caster, stats, true, mult * float(spell.get("rank_power", 1.0)))
 	var track := String(spell.get("skill_track", "melee"))
 	var base := int(spell.get("damage", 0)) if base_override < 0 else base_override
 	var eq := caster.get_node_or_null("Equipment")

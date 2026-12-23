@@ -42,6 +42,8 @@ const BRANCH_BTN_SIZE := Vector2(156, 40)
 const NODE_W_MAX := 190.0
 const NODE_H := 42.0
 const COL_W_MAX := 220.0
+## v14: 5 colunas (árvores maiores) cabem na largura; a altura rola.
+const COL_W_MIN := 100.0
 const ROW_H_MAX := 74.0
 const ROW_H_MIN := 48.0
 const TREE_TOP := 8.0
@@ -817,7 +819,7 @@ func _rebuild_graph() -> void:
 			pos[k] = Vector2i(q.y / per_col, q.y % per_col)
 		cols = 2
 		rows = per_col
-	var col_w := clampf((avail.x - TREE_LEFT - 12) / cols, 150.0, COL_W_MAX)
+	var col_w := clampf((avail.x - TREE_LEFT - 12) / cols, COL_W_MIN, COL_W_MAX)
 	var row_h := clampf((avail.y - TREE_TOP - 4) / rows, ROW_H_MIN, ROW_H_MAX)
 	_geo = {"col_w": col_w, "row_h": row_h, "node_w": minf(NODE_W_MAX, col_w - 22.0)}
 	var node_size := Vector2(float(_geo["node_w"]), NODE_H)
@@ -931,7 +933,7 @@ func _refresh() -> void:
 	var spent := PerkSystem.spent_points()
 	_points_label.text = "Pontos livres: %d" % PerkSystem.points
 	_points_label.add_theme_color_override("font_color", INK_GREEN if PerkSystem.points > 0 else INK_MUTED)
-	_points_label.tooltip_text = "Pontos gastos na árvore: %d\nCada nível dá 1 ponto de talento." % spent
+	_points_label.tooltip_text = "Pontos gastos na árvore: %d\nCada nível dá %d pontos de talento." % [spent, PerkSystem.POINTS_PER_LEVEL]
 	for id in _branch_ids:
 		var b: Button = _branch_buttons[id]
 		var bs := branch_spent(id)
@@ -1004,7 +1006,7 @@ func _select(perk_id: String) -> void:
 func _refresh_details() -> void:
 	if _selected.is_empty() or PerkSystem.get_perk(_selected).is_empty():
 		_detail_name.text = "Árvore livre"
-		_detail_body.text = "Todos os ramos estão abertos: gaste pontos em qualquer um. Dentro do ramo, cada talento pede o anterior.\nCada nível dá [b]1 ponto de talento[/b] e 1 de skill; o poder dos talentos [b]escala com a skill[/b] deles.\n\n[color=#2e7d1f]Verde[/color]: dá pra comprar.\n[color=#8a5a00]Dourado[/color]: comprado.\n[color=#7a7068]Cinza[/color]: bloqueado."
+		_detail_body.text = "Todos os ramos estão abertos: gaste pontos em qualquer um. Dentro do ramo, cada talento pede o anterior e as camadas mais fundas pedem pontos gastos no ramo.\nCada nível dá [b]2 pontos de talento[/b] e 1 de skill; o poder dos talentos [b]escala com a skill[/b] deles.\n\n[color=#2e7d1f]Verde[/color]: dá pra comprar.\n[color=#8a5a00]Dourado[/color]: comprado.\n[color=#7a7068]Cinza[/color]: bloqueado."
 		_buy_button.disabled = true
 		_buy_button.text = "Comprar"
 		_place_button.visible = false
@@ -1053,10 +1055,14 @@ func _describe(perk_id: String, bbcode: bool) -> String:
 	if is_active:
 		var sid := String(def.get("spell", ""))
 		var sp := SpellDB.get_spell(sid) if SpellDB.has_spell(sid) else {}
-		lines.append("Magia: %s (%s %d, recarga %.1fs)" % [sp.get("name", sid), sp.get("resource", "?"), int(sp.get("cost", 0)), float(sp.get("cooldown", 0))])
+		# v14: recarga e poder no rank atual (rank_scaling do nó).
+		var rm := PerkSystem.rank_mods_for(perk_id, maxi(1, rank))
+		lines.append("Magia: %s (%s %d, recarga %.1fs)" % [sp.get("name", sid), sp.get("resource", "?"), int(sp.get("cost", 0)), float(sp.get("cooldown", 0)) * float(rm["cooldown"])])
+		if rank > 1:
+			lines.append("Poder do rank %d: %d%%" % [rank, int(round(float(rm["power"]) * 100.0))])
 	else:
 		var effects: Dictionary = def.get("effects", {})
-		if not effects.is_empty():
+		if not effects.is_empty() and not desc.contains("Por rank:"):
 			lines.append("Por rank: " + PerkSystem.describe_effects(effects))
 			if rank > 0:
 				lines.append("Atual: " + PerkSystem.describe_effects(effects, rank))
@@ -1070,6 +1076,13 @@ func _describe(perk_id: String, bbcode: bool) -> String:
 	var min_level := int(def.get("min_level", 0))
 	if min_level > 1:
 		lines.append("Nível mínimo: %d" % min_level)
+	# v14: camada (portão) do nó.
+	if not tree_id.is_empty():
+		var g := PerkSystem.gate_for_row(tree_id, int(def.get("row", 0)))
+		if int(g["points"]) > 0:
+			var gate_ok := PerkSystem.gate_points_missing(perk_id) <= 0
+			var gtxt := "Camada %s: %d pontos gastos no ramo (%d/%d)" % [String(g["name"]), int(g["points"]), PerkSystem.tree_points(tree_id), int(g["points"])]
+			lines.append(("[color=%s]%s[/color]" % ["#2e7d1f" if gate_ok else "#b0281a", gtxt]) if bbcode else gtxt)
 	if not bbcode:
 		var reason := PerkSystem.buy_block_reason(perk_id)
 		lines.append("Clique / A: comprar" if reason.is_empty() else reason)

@@ -645,9 +645,10 @@ func _check_real_data() -> void:
 		for id in IDS:
 			pt.select_branch(id)
 			await _wait(2)
-			if pt._tree_area.custom_minimum_size.y > pt._graph_scroll.size.y + 1 or pt._tree_area.custom_minimum_size.x > pt._graph_scroll.size.x + 1:
+			# v14: árvores de ~18 linhas rolam na vertical; na largura (5 colunas) cabem.
+			if pt._tree_area.custom_minimum_size.x > pt._graph_scroll.size.x + 1:
 				big.append(id)
-		_check(big.is_empty(), "reais: todo ramo cabe sem rolar %s" % [big])
+		_check(big.is_empty(), "reais: todo ramo cabe na largura sem rolar (v14: a altura rola) %s" % [big])
 		# Compra um nó raiz de cada um de 2 ramos diferentes.
 		ps.points = 10
 		ps.points_changed.emit(10)

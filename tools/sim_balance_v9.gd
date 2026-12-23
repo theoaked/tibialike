@@ -11,9 +11,10 @@ extends SceneTree
 ##
 ## BUILDS: perfil do arquétipo na criação (10 pontos, data/archetypes.json) +
 ## 1 ponto de skill por nível nas skills `levels` da build (proporção) +
-## pontos de árvore (nível − 1) comprados em sequência nos ramos `branches`
-## (respeita requires/min_level/max_rank). Habilidades usadas = os ativos
-## comprados que estão em `rotation` (até 5, como a barra).
+## pontos de árvore (v14: PerkSystem.earned_points = 2 por nível) comprados
+## nos ramos `branches` (respeita requires/min_level/max_rank/portões; ver
+## `_buy_tree`). Habilidades usadas = os ativos comprados que estão em
+## `rotation` (até 5, como a barra), com o rank deles aplicado (`_spell`).
 ##
 ## Modelo por segundo (números saem das MESMAS fórmulas do jogo: Stats real
 ## com skills e passivos; dano = compute_damage × skill_mult como em
@@ -220,8 +221,9 @@ func _make(b: String, lv: int) -> Dictionary:
 	var base: Dictionary = _db.base_def()
 	st.level = lv
 	st.set_skills(skills, 0)
-	# Árvore: compra em sequência nos ramos da build.
-	var ranks := _buy_tree(def["branches"], lv - 1, lv)
+	# Árvore: compra em sequência nos ramos da build. v14: 2 pontos por nível
+	# (PerkSystem.earned_points), portões por ramo e ativas até rank 5.
+	var ranks := _buy_tree(def["branches"], _perks.earned_points(lv), lv)
 	var mods := {}
 	for pid: String in ranks:
 		var eff: Dictionary = _perks.get_perk(pid).get("effects", {})
@@ -238,33 +240,71 @@ func _make(b: String, lv: int) -> Dictionary:
 			active.append(sp)
 	return {"st": st, "active": active, "ranks": ranks, "atk": int(g[1]), "mp": int(g[2])}
 
+## v14: um rank por ramo por volta (como um jogador que alterna ramos). Em
+## cada ramo: primeiro abre um nó novo (o de menor linha — avança no tronco
+## e nas folhas); sem nó novo comprável (portão/requisito), aprofunda o nó de
+## menor rank relativo (rank/max). Respeita requires, min_level, max_rank,
+## custo por rank e os portões (pontos gastos no ramo).
 func _buy_tree(branches: Array, points: int, lv: int) -> Dictionary:
 	var ranks := {}
+	var spent := {}
 	var left := points
 	var progress := true
+	# O 1º ramo é o principal: com N ramos, ele recebe N ranks por volta, o
+	# 2º N−1… (com 2 pontos por nível e portões, espalhar igual entre 3
+	# ramos deixa todos rasos — um jogador de verdade foca o principal).
+	var order: Array[String] = []
+	for i in branches.size():
+		for k in branches.size() - i:
+			order.append(String(branches[i]))
 	while left > 0 and progress:
 		progress = false
-		for tree: String in branches:
-			# Um rank por ramo por volta (como um jogador que alterna ramos).
+		for tree: String in order:
+			var best := ""
+			var best_key := 1e9
 			for pid: String in _perks.get_nodes(tree):
 				var n: Dictionary = _perks.get_perk(pid)
 				var r := int(ranks.get(pid, 0))
-				if r >= int(n.get("max_rank", 1)) or lv < int(n.get("min_level", 0)):
+				var mr := int(n.get("max_rank", 1))
+				if r >= mr or lv < int(n.get("min_level", 0)):
 					continue
 				var ok := true
 				for req in n.get("requires", []):
 					if int(ranks.get(String(req), 0)) < 1:
 						ok = false
 				var cost := int(n.get("cost", 1))
+				var gate: Dictionary = _perks.gate_for_row(tree, int(n.get("row", 0))) if _perks.has_method("gate_for_row") else {}
+				if int(spent.get(tree, 0)) < int(gate.get("points", 0)):
+					ok = false
 				if not ok or cost > left:
 					continue
-				ranks[pid] = r + 1
-				left -= cost
+				# Folhas (bordas, col 0/4) ficam para depois do tronco próximo.
+				var row := float(int(n.get("row", 0))) + (4.0 if int(n.get("col", 2)) in [0, 4] else 0.0)
+				var key := row if r == 0 else 1000.0 + float(r) / mr * 100.0 + row * 0.01
+				if key < best_key:
+					best_key = key
+					best = pid
+			if not best.is_empty():
+				var c := int(_perks.get_perk(best).get("cost", 1))
+				ranks[best] = int(ranks.get(best, 0)) + 1
+				spent[tree] = int(spent.get(tree, 0)) + c
+				left -= c
 				progress = true
-				break
 			if left <= 0:
 				break
 	return ranks
+
+## v14: a magia como a build a lança — com o rank da ativa que a concede
+## (PerkSystem.scale_spell/rank_mods_for, as mesmas do SpellCaster).
+func _spell(p: Dictionary, sid: String) -> Dictionary:
+	var sp: Dictionary = _spells.get_spell(sid)
+	if not _perks.has_method("rank_mods_for"):
+		return sp
+	for pid: String in p["ranks"]:
+		var n: Dictionary = _perks.get_perk(pid)
+		if String(n.get("spell", "")) == sid and String(n.get("type", "")) == "active":
+			return _perks.scale_spell(sp, _perks.rank_mods_for(pid, int(p["ranks"][pid])))
+	return sp
 
 func _skill_str(st: Node) -> String:
 	var parts: Array[String] = []
@@ -296,7 +336,7 @@ func _punch(st: Node) -> float:
 ## v14: `punch_base` (ativas de monge) = dano do Soco × mult.
 func _phys(st: Node, sp: Dictionary, atk: int, mult := 1.0, base_override := -1) -> float:
 	if bool(sp.get("punch_base", false)) and base_override < 0:
-		return _punch(st) * mult
+		return _punch(st) * mult * float(sp.get("rank_power", 1.0))
 	var track := String(sp.get("skill_track", "melee"))
 	var base := (int(sp.get("damage", 0)) if base_override < 0 else base_override) + int(round(atk * float(sp.get("gear_scale", 1.0))))
 	return float(st.compute_damage(base, track, false)) * st.skill_mult(String(sp.get("skill", ""))) * mult
@@ -316,7 +356,7 @@ func _classic(st: Node, sp: Dictionary, atk: int, mp: int) -> float:
 ## Valor de um uso: {dmg, heal, summon_dps, summon_hp, uptime_mods, weaken, dr, enchant}
 func _ability_value(b: String, p: Dictionary, sid: String, mob: Dictionary) -> Dictionary:
 	var st: Node = p["st"]
-	var sp: Dictionary = _spells.get_spell(sid)
+	var sp: Dictionary = _spell(p, sid)
 	var atk: int = p["atk"]
 	var mp: int = p["mp"]
 	var v := {"dmg": 0.0, "heal": 0.0, "summon_dps": 0.0, "summon_hp": 0.0, "mods": {}, "dur": 0.0, "weaken": 0.0, "enchant": 0.0}
@@ -479,7 +519,7 @@ func _offense(b: String, p: Dictionary, lv: int, mob: Dictionary) -> Dictionary:
 	var uptime_mods := {}
 	var crit: float = _crit_factor(st)
 	for sid in p["active"]:
-		var sp: Dictionary = _spells.get_spell(sid)
+		var sp: Dictionary = _spell(p, sid)
 		var v := _ability_value(b, p, sid, mob)
 		var cd := float(sp.get("cooldown", 1.0)) + CAST_TIME
 		var rate := 1.0 / cd

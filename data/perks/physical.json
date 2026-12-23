@@ -4,130 +4,413 @@
 			"Guerreiro"
 		],
 		"skill": "blades",
+		"gates": [
+			{
+				"row": 0,
+				"points": 0,
+				"name": "Básico"
+			},
+			{
+				"row": 4,
+				"points": 6,
+				"name": "Núcleo"
+			},
+			{
+				"row": 8,
+				"points": 12,
+				"name": "Avançado"
+			},
+			{
+				"row": 12,
+				"points": 20,
+				"name": "Mestre"
+			},
+			{
+				"row": 16,
+				"points": 30,
+				"name": "Supremo"
+			}
+		],
 		"nodes": {
 			"warrior_weapon_mastery": {
 				"name": "Maestria em Armas",
-				"description": "+4% de dano corpo a corpo por rank.",
+				"description": "Treino constante com lâminas. Por rank: +2% dano corpo a corpo.",
 				"type": "passive",
 				"skill": "blades",
 				"effects": {
-					"melee_damage_pct": 0.04
+					"melee_damage_pct": 0.02
 				},
-				"max_rank": 3,
+				"max_rank": 5,
 				"cost": 1,
-				"col": 0,
+				"col": 2,
 				"row": 0
 			},
 			"warrior_charge": {
 				"name": "Investida",
-				"description": "Avança até 4 tiles em linha reta na direção da mira (para antes de paredes e criaturas) e golpeia o inimigo à frente: 18 de dano + arma e atordoa por 1,2 s. Escala com Lâminas.",
+				"description": "Avança até 4 tiles em linha reta na direção da mira (para antes de paredes e criaturas) e golpeia o inimigo à frente: 18 de dano + arma e atordoa por 1,2 s. Escala com Lâminas. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
 				"type": "active",
 				"spell": "warrior_charge",
 				"skill": "blades",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
 				"requires": [
 					"warrior_weapon_mastery"
-				]
-			},
-			"warrior_flame_blade": {
-				"name": "Lâmina Flamejante",
-				"description": "Encanta a arma com fogo por 20 s: +25% do dano como fogo e 35% de chance de queimar (5/s por 3 s). Vale para golpes, flechas e áreas. Escala com Lâminas.",
-				"type": "active",
-				"spell": "warrior_flame_blade",
-				"skill": "blades",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 2,
-				"requires": [
-					"warrior_charge"
 				],
-				"min_level": 4
+				"col": 2,
+				"row": 1
 			},
-			"warrior_riposte": {
-				"name": "Contra-ataque",
-				"description": "Postura de 4 s: recebe 20% menos dano e revida cada golpe corpo a corpo recebido (80% de 16 + arma). Escala com Lâminas.",
-				"type": "active",
-				"spell": "warrior_riposte",
-				"skill": "blades",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 2,
-				"requires": [
-					"warrior_charge"
-				],
-				"min_level": 4
-			},
-			"warrior_arcane_temper": {
-				"name": "Têmpera Arcana",
-				"description": "Todo encantamento de arma (de qualquer ramo) fica 20% mais forte e dura +5 s por rank.",
+			"warrior_sharpening": {
+				"name": "Pedra de Amolar",
+				"description": "Fio renovado entre as lutas. Por rank: +1% dano corpo a corpo.",
 				"type": "passive",
 				"skill": "blades",
 				"effects": {
-					"enchant_power_pct": 0.2,
-					"enchant_duration": 5
-				},
-				"max_rank": 2,
-				"cost": 1,
-				"col": 0,
-				"row": 3,
-				"requires": [
-					"warrior_flame_blade"
-				],
-				"min_level": 6
-			},
-			"warrior_veteran": {
-				"name": "Veterano",
-				"description": "+15 de vida máxima e +1 de defesa por rank; contra-ataques revidam +20% por rank.",
-				"type": "passive",
-				"skill": "defense",
-				"effects": {
-					"max_hp": 15,
-					"defense": 1,
-					"counter_pct": 0.2
+					"melee_damage_pct": 0.01
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"col": 1,
-				"row": 3,
 				"requires": [
-					"warrior_riposte"
+					"warrior_drill"
 				],
-				"min_level": 6
-			},
-			"warrior_execution": {
-				"name": "Golpe Executor",
-				"description": "Golpe pesado no arco à frente: 30 de dano + arma; dano dobrado em inimigos com 30% de vida ou menos. Escala com Lâminas.",
-				"type": "active",
-				"spell": "warrior_execution",
-				"skill": "blades",
-				"max_rank": 1,
-				"cost": 1,
 				"col": 0,
-				"row": 4,
+				"row": 2
+			},
+			"warrior_drill": {
+				"name": "Exercícios de Esgrima",
+				"description": "Golpes mais firmes e fôlego para a luta. Por rank: +1,5% dano corpo a corpo, +4 stamina máxima.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"max_stamina": 4
+				},
+				"max_rank": 4,
+				"cost": 1,
 				"requires": [
-					"warrior_arcane_temper"
+					"warrior_charge"
 				],
-				"min_level": 9
+				"col": 1,
+				"row": 2
+			},
+			"warrior_footwork": {
+				"name": "Trabalho de Pés",
+				"description": "Pés leves no campo de batalha. Por rank: +1% velocidade, +0,4 stamina/s.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"move_speed_pct": 0.01,
+					"stamina_regen": 0.4
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"warrior_drill"
+				],
+				"col": 1,
+				"row": 3
 			},
 			"warrior_roll": {
 				"name": "Rolamento de Combate",
-				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano.",
+				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
 				"type": "active",
 				"spell": "warrior_roll",
 				"skill": "blades",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.08,
+					"cooldown_pct": -0.07
+				},
+				"min_level": 2,
 				"requires": [
-					"warrior_weapon_mastery"
+					"warrior_footwork"
 				],
-				"min_level": 2
+				"col": 2,
+				"row": 4
+			},
+			"warrior_tough_hide": {
+				"name": "Couro Curtido",
+				"description": "Calos de cem batalhas. Por rank: +8 HP máximo, +0,5 defesa.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"max_hp": 8,
+					"defense": 0.5
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"warrior_roll"
+				],
+				"col": 3,
+				"row": 5
+			},
+			"warrior_keen_edge": {
+				"name": "Fio Afiado",
+				"description": "A lâmina sempre bem amolada. Por rank: +0,8% chance de crítico.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"crit_chance": 0.008
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"warrior_tough_hide"
+				],
+				"col": 3,
+				"row": 6
+			},
+			"warrior_flame_blade": {
+				"name": "Lâmina Flamejante",
+				"description": "Encanta a arma com fogo por 20 s: +25% do dano como fogo e 35% de chance de queimar (5/s por 3 s). Vale para golpes, flechas e áreas. Escala com Lâminas. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
+				"type": "active",
+				"spell": "warrior_flame_blade",
+				"skill": "blades",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 4,
+				"requires": [
+					"warrior_keen_edge"
+				],
+				"col": 2,
+				"row": 7
+			},
+			"warrior_flame_mastery": {
+				"name": "Domínio da Chama",
+				"description": "A chama da lâmina arde mais. Por rank: +6% força dos encantamentos de arma.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"enchant_power_pct": 0.06
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"warrior_arcane_temper"
+				],
+				"col": 0,
+				"row": 8
+			},
+			"warrior_arcane_temper": {
+				"name": "Têmpera Arcana",
+				"description": "Encantamentos de arma mais fortes e longos. Por rank: +8% força dos encantamentos de arma, +2 s de encantamento de arma.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"enchant_power_pct": 0.08,
+					"enchant_duration": 2
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 6,
+				"requires": [
+					"warrior_flame_blade"
+				],
+				"col": 1,
+				"row": 8
+			},
+			"warrior_steady_hand": {
+				"name": "Mão Firme",
+				"description": "Cada golpe no lugar certo. Por rank: +2% dano corpo a corpo.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"melee_damage_pct": 0.02
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"warrior_arcane_temper"
+				],
+				"col": 1,
+				"row": 9
+			},
+			"warrior_riposte": {
+				"name": "Contra-ataque",
+				"description": "Postura de 4 s: recebe 20% menos dano e revida cada golpe corpo a corpo recebido (80% de 16 + arma). Escala com Lâminas. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
+				"type": "active",
+				"spell": "warrior_riposte",
+				"skill": "blades",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 4,
+				"requires": [
+					"warrior_steady_hand"
+				],
+				"col": 2,
+				"row": 10
+			},
+			"warrior_veteran": {
+				"name": "Veterano",
+				"description": "Experiência: vida, defesa e contra-ataques mais fortes. Por rank: +6 HP máximo, +0,5 defesa, +8% dano do contra-ataque.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"max_hp": 6,
+					"defense": 0.5,
+					"counter_pct": 0.08
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"min_level": 6,
+				"requires": [
+					"warrior_riposte"
+				],
+				"col": 3,
+				"row": 11
+			},
+			"warrior_battle_rhythm": {
+				"name": "Ritmo de Batalha",
+				"description": "Gasta menos fôlego em cada golpe. Por rank: -1,2% custo de magias/golpes, +0,3 stamina/s.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"cost_reduction_pct": 0.012,
+					"stamina_regen": 0.3
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"warrior_veteran"
+				],
+				"col": 3,
+				"row": 12
+			},
+			"warrior_second_wind": {
+				"name": "Segundo Fôlego",
+				"description": "Recupera o fôlego no meio da luta. Por rank: +0,2 HP/s, +0,3 stamina/s.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"hp_regen": 0.2,
+					"stamina_regen": 0.3
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"warrior_battle_rhythm"
+				],
+				"col": 4,
+				"row": 12
+			},
+			"warrior_execution": {
+				"name": "Golpe Executor",
+				"description": "Golpe pesado no arco à frente: 30 de dano + arma; dano dobrado em inimigos com 30% de vida ou menos. Escala com Lâminas. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
+				"type": "active",
+				"spell": "warrior_execution",
+				"skill": "blades",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 9,
+				"requires": [
+					"warrior_battle_rhythm"
+				],
+				"col": 2,
+				"row": 13
+			},
+			"warrior_killer_instinct": {
+				"name": "Instinto Assassino",
+				"description": "Sente o momento de acabar a luta. Por rank: +0,8% chance de crítico, +1% dano corpo a corpo.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"crit_chance": 0.008,
+					"melee_damage_pct": 0.01
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"warrior_execution"
+				],
+				"col": 1,
+				"row": 14
+			},
+			"warrior_iron_will": {
+				"name": "Vontade de Ferro",
+				"description": "Não cai fácil. Por rank: -1% dano recebido, +7 HP máximo.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"damage_reduction_pct": 0.01,
+					"max_hp": 7
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"warrior_killer_instinct"
+				],
+				"col": 1,
+				"row": 15
+			},
+			"warrior_warlord": {
+				"name": "Senhor da Guerra",
+				"description": "O ápice do guerreiro. Por rank: +2% dano corpo a corpo, +0,5 defesa.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"melee_damage_pct": 0.02,
+					"defense": 0.5
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"warrior_iron_will"
+				],
+				"col": 2,
+				"row": 16
+			},
+			"warrior_blademaster": {
+				"name": "Mestre das Lâminas",
+				"description": "Lâmina e mente são uma coisa só. Por rank: +1,5% dano corpo a corpo, +0,6% chance de crítico.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"crit_chance": 0.006
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"warrior_warlord"
+				],
+				"col": 1,
+				"row": 17
+			},
+			"warrior_juggernaut": {
+				"name": "Rolo Compressor",
+				"description": "Avança sem recuar. Por rank: +8 HP máximo, -0,8% dano recebido.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"max_hp": 8,
+					"damage_reduction_pct": 0.008
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"warrior_warlord"
+				],
+				"col": 3,
+				"row": 17
 			}
 		}
 	},
@@ -136,131 +419,412 @@
 			"Cavaleiro"
 		],
 		"skill": "defense",
+		"gates": [
+			{
+				"row": 0,
+				"points": 0,
+				"name": "Básico"
+			},
+			{
+				"row": 4,
+				"points": 6,
+				"name": "Núcleo"
+			},
+			{
+				"row": 8,
+				"points": 12,
+				"name": "Avançado"
+			},
+			{
+				"row": 12,
+				"points": 20,
+				"name": "Mestre"
+			},
+			{
+				"row": 16,
+				"points": 30,
+				"name": "Supremo"
+			}
+		],
 		"nodes": {
 			"knight_shield_training": {
 				"name": "Treino de Escudo",
-				"description": "+2 de defesa por rank.",
+				"description": "Treino com escudo. Por rank: +1 defesa.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"defense": 2
+					"defense": 1
 				},
-				"max_rank": 3,
+				"max_rank": 5,
 				"cost": 1,
-				"col": 0,
+				"col": 2,
 				"row": 0
 			},
 			"knight_taunt": {
 				"name": "Provocação",
-				"description": "Desafia os inimigos a até 5 tiles: por 5 s eles perseguem só você (mesmo de longe) e causam 15% menos dano. Escala com Defesa.",
+				"description": "Desafia os inimigos a até 5 tiles: por 5 s eles perseguem só você (mesmo de longe) e causam 15% menos dano. Escala com Defesa. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
 				"type": "active",
 				"spell": "knight_taunt",
 				"skill": "defense",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
 				"requires": [
 					"knight_shield_training"
-				]
-			},
-			"knight_shield_bash": {
-				"name": "Golpe de Escudo",
-				"description": "Bate com o escudo no arco à frente: 10 + sua defesa total de dano e atordoa por 1,5 s. Escala com Defesa.",
-				"type": "active",
-				"spell": "knight_shield_bash",
-				"skill": "defense",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 2,
-				"requires": [
-					"knight_taunt"
 				],
-				"min_level": 3
+				"col": 2,
+				"row": 1
 			},
-			"knight_fortitude": {
-				"name": "Fortitude",
-				"description": "+20 de vida máxima por rank.",
+			"knight_squire": {
+				"name": "Escudeiro",
+				"description": "Lições do tempo de escudeiro. Por rank: +5 HP máximo, +0,5 defesa.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"max_hp": 20
+					"max_hp": 5,
+					"defense": 0.5
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"col": 1,
-				"row": 2,
+				"requires": [
+					"knight_heavy_plate"
+				],
+				"col": 0,
+				"row": 2
+			},
+			"knight_heavy_plate": {
+				"name": "Placas Pesadas",
+				"description": "Armadura que aguenta pancada. Por rank: +0,5 defesa, +6 HP máximo.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"defense": 0.5,
+					"max_hp": 6
+				},
+				"max_rank": 4,
+				"cost": 1,
 				"requires": [
 					"knight_taunt"
 				],
-				"min_level": 3
-			},
-			"knight_shield_wall": {
-				"name": "Muralha de Escudo",
-				"description": "Ergue o escudo por 6 s: +6 de defesa e 20% menos dano, mas anda 20% mais devagar. Escala com Defesa.",
-				"type": "active",
-				"spell": "knight_shield_wall",
-				"skill": "defense",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 3,
-				"requires": [
-					"knight_shield_bash"
-				],
-				"min_level": 6
-			},
-			"knight_imposing": {
-				"name": "Presença Imponente",
-				"description": "Provocações duram +2 s e enfraquecem +10% por rank (vale para qualquer provocação).",
-				"type": "passive",
-				"skill": "defense",
-				"effects": {
-					"taunt_duration": 2,
-					"taunt_weaken_pct": 0.1
-				},
-				"max_rank": 2,
-				"cost": 1,
 				"col": 1,
-				"row": 3,
-				"requires": [
-					"knight_fortitude"
-				],
-				"min_level": 6
+				"row": 2
 			},
-			"knight_last_stand": {
-				"name": "Último Bastião",
-				"description": "+1 de vida por segundo e 5% menos dano recebido por rank.",
+			"knight_stalwart": {
+				"name": "Inabalável",
+				"description": "Firme no lugar. Por rank: +6 HP máximo, +0,3 stamina/s.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"hp_regen": 1.0,
-					"damage_reduction_pct": 0.05
+					"max_hp": 6,
+					"stamina_regen": 0.3
 				},
-				"max_rank": 2,
-				"cost": 2,
-				"col": 0,
-				"row": 4,
+				"max_rank": 4,
+				"cost": 1,
 				"requires": [
-					"knight_shield_wall"
+					"knight_heavy_plate"
 				],
-				"min_level": 10
+				"col": 1,
+				"row": 3
 			},
 			"knight_dash": {
 				"name": "Arremetida",
-				"description": "Arranca 3 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Por 2 s recebe 20% menos dano.",
+				"description": "Arranca 3 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Por 2 s recebe 20% menos dano. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
 				"type": "active",
 				"spell": "knight_dash",
 				"skill": "defense",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.08,
+					"cooldown_pct": -0.07
+				},
+				"min_level": 2,
 				"requires": [
-					"knight_shield_training"
+					"knight_stalwart"
 				],
-				"min_level": 2
+				"col": 2,
+				"row": 4
+			},
+			"knight_fortitude": {
+				"name": "Fortitude",
+				"description": "Mais HP máximo. Por rank: +10 HP máximo.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"max_hp": 10
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"min_level": 3,
+				"requires": [
+					"knight_dash"
+				],
+				"col": 3,
+				"row": 5
+			},
+			"knight_guard_stance": {
+				"name": "Postura de Guarda",
+				"description": "Escudo sempre erguido. Por rank: -1% dano recebido.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"damage_reduction_pct": 0.01
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"knight_fortitude"
+				],
+				"col": 3,
+				"row": 6
+			},
+			"knight_bash_practice": {
+				"name": "Prática de Escudada",
+				"description": "O escudo também é arma. Por rank: +1,2% dano corpo a corpo, +0,5 defesa.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"melee_damage_pct": 0.012,
+					"defense": 0.5
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"knight_guard_stance"
+				],
+				"col": 3,
+				"row": 7
+			},
+			"knight_shield_bash": {
+				"name": "Golpe de Escudo",
+				"description": "Bate com o escudo no arco à frente: 10 + sua defesa total de dano e atordoa por 1,5 s. Escala com Defesa. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
+				"type": "active",
+				"spell": "knight_shield_bash",
+				"skill": "defense",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 3,
+				"requires": [
+					"knight_bash_practice"
+				],
+				"col": 2,
+				"row": 8
+			},
+			"knight_challenge": {
+				"name": "Desafio",
+				"description": "Quem é provocado bate mais fraco. Por rank: +3% enfraquecimento da provocação.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"taunt_weaken_pct": 0.03
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"knight_imposing"
+				],
+				"col": 0,
+				"row": 9
+			},
+			"knight_imposing": {
+				"name": "Presença Imponente",
+				"description": "Provocação mais longa e que enfraquece mais. Por rank: +1 s de provocação, +4% enfraquecimento da provocação.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"taunt_duration": 1,
+					"taunt_weaken_pct": 0.04
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 6,
+				"requires": [
+					"knight_shield_bash"
+				],
+				"col": 1,
+				"row": 9
+			},
+			"knight_vigilance": {
+				"name": "Vigilância",
+				"description": "Nunca baixa a guarda. Por rank: +0,5 defesa, +0,2 HP/s.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"defense": 0.5,
+					"hp_regen": 0.2
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"knight_imposing"
+				],
+				"col": 1,
+				"row": 10
+			},
+			"knight_bulwark": {
+				"name": "Baluarte",
+				"description": "Uma muralha de aço. Por rank: +8 HP máximo, -0,6% dano recebido.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"max_hp": 8,
+					"damage_reduction_pct": 0.006
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"knight_vigilance"
+				],
+				"col": 1,
+				"row": 11
+			},
+			"knight_shield_wall": {
+				"name": "Muralha de Escudo",
+				"description": "Ergue o escudo por 6 s: +6 de defesa e 20% menos dano, mas anda 20% mais devagar. Escala com Defesa. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
+				"type": "active",
+				"spell": "knight_shield_wall",
+				"skill": "defense",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 6,
+				"requires": [
+					"knight_bulwark"
+				],
+				"col": 2,
+				"row": 12
+			},
+			"knight_last_stand": {
+				"name": "Último Bastião",
+				"description": "Resiste até o fim. Por rank: +0,4 HP/s, -1,5% dano recebido.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"hp_regen": 0.4,
+					"damage_reduction_pct": 0.015
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 10,
+				"requires": [
+					"knight_shield_wall"
+				],
+				"col": 3,
+				"row": 13
+			},
+			"knight_oathkeeper": {
+				"name": "Guardião do Juramento",
+				"description": "Promessa de proteger. Por rank: +8 HP máximo, +0,5 defesa.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"max_hp": 8,
+					"defense": 0.5
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"knight_last_stand"
+				],
+				"col": 3,
+				"row": 14
+			},
+			"knight_rampart": {
+				"name": "Muralha Viva",
+				"description": "Fica de pé quando os outros caem. Por rank: -0,8% dano recebido, +0,2 HP/s.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"damage_reduction_pct": 0.008,
+					"hp_regen": 0.2
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"knight_oathkeeper"
+				],
+				"col": 4,
+				"row": 14
+			},
+			"knight_honed_blade": {
+				"name": "Espada Fiel",
+				"description": "O cavaleiro também ataca. Por rank: +2% dano corpo a corpo.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"melee_damage_pct": 0.02
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"knight_oathkeeper"
+				],
+				"col": 3,
+				"row": 15
+			},
+			"knight_paragon": {
+				"name": "Paragão da Cavalaria",
+				"description": "O escudo do reino. Por rank: +1 defesa, +6 HP máximo.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"defense": 1,
+					"max_hp": 6
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"knight_honed_blade"
+				],
+				"col": 2,
+				"row": 16
+			},
+			"knight_aegis": {
+				"name": "Égide",
+				"description": "Proteção quase perfeita. Por rank: +1 defesa, -0,6% dano recebido.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"defense": 1,
+					"damage_reduction_pct": 0.006
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"knight_paragon"
+				],
+				"col": 1,
+				"row": 17
+			},
+			"knight_crusade": {
+				"name": "Cruzada",
+				"description": "Ataque e defesa em equilíbrio. Por rank: +1,5% dano corpo a corpo, +5 HP máximo.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"max_hp": 5
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"knight_paragon"
+				],
+				"col": 3,
+				"row": 17
 			}
 		}
 	},
@@ -269,114 +833,412 @@
 			"Paladino"
 		],
 		"skill": "holy",
+		"gates": [
+			{
+				"row": 0,
+				"points": 0,
+				"name": "Básico"
+			},
+			{
+				"row": 4,
+				"points": 6,
+				"name": "Núcleo"
+			},
+			{
+				"row": 8,
+				"points": 12,
+				"name": "Avançado"
+			},
+			{
+				"row": 12,
+				"points": 20,
+				"name": "Mestre"
+			},
+			{
+				"row": 16,
+				"points": 30,
+				"name": "Supremo"
+			}
+		],
 		"nodes": {
 			"paladin_faith": {
 				"name": "Fé",
-				"description": "+10 de mana máxima e +0,3 de vida por segundo por rank.",
+				"description": "Fé que sustenta. Por rank: +5 mana máxima, +0,1 HP/s.",
 				"type": "passive",
 				"skill": "holy",
 				"effects": {
-					"max_mana": 10,
-					"hp_regen": 0.3
+					"max_mana": 5,
+					"hp_regen": 0.1
 				},
-				"max_rank": 3,
+				"max_rank": 5,
 				"cost": 1,
-				"col": 0,
+				"col": 2,
 				"row": 0
 			},
 			"paladin_consecrate": {
 				"name": "Arma Consagrada",
-				"description": "Abençoa a arma por 20 s: +25% do dano como sagrado e rouba 4% do dano como vida. Escala com Magia Sagrada.",
+				"description": "Abençoa a arma por 20 s: +25% do dano como sagrado e rouba 4% do dano como vida. Escala com Magia Sagrada. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
 				"type": "active",
 				"spell": "paladin_consecrate",
 				"skill": "holy",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
 				"requires": [
 					"paladin_faith"
-				]
+				],
+				"col": 2,
+				"row": 1
+			},
+			"paladin_hymn": {
+				"name": "Hino",
+				"description": "Cantos que renovam a mana. Por rank: +0,15 mana/s.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"mana_regen": 0.15
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"paladin_prayer"
+				],
+				"col": 0,
+				"row": 2
+			},
+			"paladin_prayer": {
+				"name": "Oração Matinal",
+				"description": "Começa o dia em oração. Por rank: +5 mana máxima, +0,15 mana/s.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"max_mana": 5,
+					"mana_regen": 0.15
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"paladin_consecrate"
+				],
+				"col": 1,
+				"row": 2
+			},
+			"paladin_holy_strength": {
+				"name": "Força Sagrada",
+				"description": "A luz guia o martelo. Por rank: +1,2% dano corpo a corpo, +1% dano mágico.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"melee_damage_pct": 0.012,
+					"magic_damage_pct": 0.01
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"paladin_prayer"
+				],
+				"col": 1,
+				"row": 3
+			},
+			"paladin_vow": {
+				"name": "Voto de Proteção",
+				"description": "Jurou proteger os fracos. Por rank: +0,5 defesa, +4 HP máximo.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"defense": 0.5,
+					"max_hp": 4
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"paladin_holy_strength"
+				],
+				"col": 1,
+				"row": 4
 			},
 			"paladin_hammer": {
 				"name": "Martelo da Justiça",
-				"description": "Golpe sagrado no ponto mirado (até 5 tiles, raio 1,2 tile): 26 de dano + arma, cura 25% do dano causado; +50% contra mortos-vivos. Escala com Magia Sagrada.",
+				"description": "Golpe sagrado no ponto mirado (até 5 tiles, raio 1,2 tile): 26 de dano + arma, cura 25% do dano causado; +50% contra mortos-vivos. Escala com Magia Sagrada. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
 				"type": "active",
 				"spell": "paladin_hammer",
 				"skill": "holy",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 2,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 3,
 				"requires": [
-					"paladin_consecrate"
+					"paladin_vow"
 				],
-				"min_level": 3
+				"col": 2,
+				"row": 5
 			},
 			"paladin_guardian": {
 				"name": "Guardião",
-				"description": "+2 de defesa e +10 de vida máxima por rank.",
+				"description": "Mais defesa e HP. Por rank: +1 defesa, +5 HP máximo.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
-					"defense": 2,
-					"max_hp": 10
+					"defense": 1,
+					"max_hp": 5
 				},
-				"max_rank": 2,
+				"max_rank": 4,
 				"cost": 1,
-				"col": 1,
-				"row": 2,
-				"requires": [
-					"paladin_consecrate"
-				],
-				"min_level": 3
-			},
-			"paladin_devotion_aura": {
-				"name": "Aura de Devoção",
-				"description": "Aura de grupo por 15 s em você e aliados a até 5 tiles: +4 de defesa e +1,5 de vida por segundo. Escala com Magia Sagrada.",
-				"type": "active",
-				"spell": "paladin_devotion_aura",
-				"skill": "holy",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 3,
-				"requires": [
-					"paladin_guardian"
-				],
-				"min_level": 5
-			},
-			"paladin_zeal": {
-				"name": "Zelo",
-				"description": "Auras e gritos de grupo (de qualquer ramo) ficam 20% mais fortes por rank.",
-				"type": "passive",
-				"skill": "holy",
-				"effects": {
-					"aura_power_pct": 0.2
-				},
-				"max_rank": 2,
-				"cost": 1,
-				"col": 0,
-				"row": 3,
+				"min_level": 3,
 				"requires": [
 					"paladin_hammer"
 				],
-				"min_level": 5
+				"col": 3,
+				"row": 6
 			},
-			"paladin_divine_shield": {
-				"name": "Escudo Divino",
-				"description": "Proteção divina por 4 s: 50% menos dano e cura 20 + 10% da vida máxima. Escala com Magia Sagrada.",
-				"type": "active",
-				"spell": "paladin_divine_shield",
+			"paladin_righteous": {
+				"name": "Justo",
+				"description": "Golpes da justiça. Por rank: +1,2% dano corpo a corpo, +0,6% chance de crítico.",
+				"type": "passive",
 				"skill": "holy",
-				"max_rank": 1,
+				"effects": {
+					"melee_damage_pct": 0.012,
+					"crit_chance": 0.006
+				},
+				"max_rank": 4,
 				"cost": 1,
-				"col": 1,
-				"row": 4,
+				"requires": [
+					"paladin_guardian"
+				],
+				"col": 3,
+				"row": 7
+			},
+			"paladin_lay_on_hands": {
+				"name": "Imposição das Mãos",
+				"description": "Toque que cura. Por rank: +3% força das curas.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"heal_power": 0.03
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"paladin_righteous"
+				],
+				"col": 4,
+				"row": 7
+			},
+			"paladin_radiance": {
+				"name": "Radiância",
+				"description": "As auras brilham mais forte. Por rank: +6% força das auras e gritos.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"aura_power_pct": 0.06
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"paladin_righteous"
+				],
+				"col": 3,
+				"row": 8
+			},
+			"paladin_devotion_aura": {
+				"name": "Aura de Devoção",
+				"description": "Aura de grupo por 15 s em você e aliados a até 5 tiles: +4 de defesa e +1,5 de vida por segundo. Escala com Magia Sagrada. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
+				"type": "active",
+				"spell": "paladin_devotion_aura",
+				"skill": "holy",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 5,
+				"requires": [
+					"paladin_radiance"
+				],
+				"col": 2,
+				"row": 9
+			},
+			"paladin_zeal": {
+				"name": "Zelo",
+				"description": "Auras e gritos mais fortes. Por rank: +8% força das auras e gritos.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"aura_power_pct": 0.08
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 5,
 				"requires": [
 					"paladin_devotion_aura"
 				],
-				"min_level": 9
+				"col": 1,
+				"row": 10
+			},
+			"paladin_holy_ward": {
+				"name": "Proteção Sagrada",
+				"description": "A luz desvia golpes. Por rank: -0,8% dano recebido.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"damage_reduction_pct": 0.008
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"paladin_blessed_armor"
+				],
+				"col": 0,
+				"row": 11
+			},
+			"paladin_blessed_armor": {
+				"name": "Armadura Abençoada",
+				"description": "Aço bento. Por rank: +0,5 defesa, -0,8% dano recebido.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"defense": 0.5,
+					"damage_reduction_pct": 0.008
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"paladin_zeal"
+				],
+				"col": 1,
+				"row": 11
+			},
+			"paladin_mercy": {
+				"name": "Misericórdia",
+				"description": "Cura quem precisa. Por rank: +2% força das curas, +0,1 HP/s.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"heal_power": 0.02,
+					"hp_regen": 0.1
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"paladin_blessed_armor"
+				],
+				"col": 1,
+				"row": 12
+			},
+			"paladin_divine_shield": {
+				"name": "Escudo Divino",
+				"description": "Proteção divina por 4 s: 50% menos dano e cura 20 + 10% da vida máxima. Escala com Magia Sagrada. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
+				"type": "active",
+				"spell": "paladin_divine_shield",
+				"skill": "holy",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 9,
+				"requires": [
+					"paladin_mercy"
+				],
+				"col": 2,
+				"row": 13
+			},
+			"paladin_sanctity": {
+				"name": "Santidade",
+				"description": "Uma reserva de fé. Por rank: +5 mana máxima, +0,2 mana/s.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"max_mana": 5,
+					"mana_regen": 0.2
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"paladin_divine_shield"
+				],
+				"col": 3,
+				"row": 14
+			},
+			"paladin_avenger": {
+				"name": "Vingador",
+				"description": "Castiga os ímpios. Por rank: +1,5% dano corpo a corpo, +1% dano mágico.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"magic_damage_pct": 0.01
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"paladin_sanctity"
+				],
+				"col": 3,
+				"row": 15
+			},
+			"paladin_templar": {
+				"name": "Templário",
+				"description": "O braço armado da luz. Por rank: +1 defesa, +6 HP máximo, +3% força das auras e gritos.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"defense": 1,
+					"max_hp": 6,
+					"aura_power_pct": 0.03
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"paladin_avenger"
+				],
+				"col": 2,
+				"row": 16
+			},
+			"paladin_lightbringer": {
+				"name": "Portador da Luz",
+				"description": "A própria luz caminha. Por rank: +1,5% dano mágico, +4% força das auras e gritos.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"magic_damage_pct": 0.015,
+					"aura_power_pct": 0.04
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"paladin_templar"
+				],
+				"col": 1,
+				"row": 17
+			},
+			"paladin_bastion": {
+				"name": "Bastião da Fé",
+				"description": "Inquebrável na fé. Por rank: +1 defesa, +0,2 HP/s.",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"defense": 1,
+					"hp_regen": 0.2
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"paladin_templar"
+				],
+				"col": 3,
+				"row": 17
 			}
 		}
 	},
@@ -385,130 +1247,416 @@
 			"Bárbaro"
 		],
 		"skill": "heavy",
+		"gates": [
+			{
+				"row": 0,
+				"points": 0,
+				"name": "Básico"
+			},
+			{
+				"row": 4,
+				"points": 6,
+				"name": "Núcleo"
+			},
+			{
+				"row": 8,
+				"points": 12,
+				"name": "Avançado"
+			},
+			{
+				"row": 12,
+				"points": 20,
+				"name": "Mestre"
+			},
+			{
+				"row": 16,
+				"points": 30,
+				"name": "Supremo"
+			}
+		],
 		"nodes": {
 			"barbarian_brute": {
 				"name": "Brutamontes",
-				"description": "+5% de dano corpo a corpo e +10 de vigor máximo por rank.",
+				"description": "Força bruta. Por rank: +2,5% dano corpo a corpo, +5 stamina máxima.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
-					"melee_damage_pct": 0.05,
-					"max_stamina": 10
+					"melee_damage_pct": 0.025,
+					"max_stamina": 5
 				},
-				"max_rank": 3,
+				"max_rank": 5,
 				"cost": 1,
-				"col": 0,
+				"col": 2,
 				"row": 0
 			},
 			"barbarian_war_cry": {
 				"name": "Grito Bárbaro",
-				"description": "Grito de grupo por 10 s (você e aliados a até 5 tiles): +20% de dano corpo a corpo e +10% de velocidade. Inimigos a até 3 tiles ficam 40% mais lentos por 2 s. Escala com Armas Pesadas.",
+				"description": "Grito de grupo por 10 s (você e aliados a até 5 tiles): +20% de dano corpo a corpo e +10% de velocidade. Inimigos a até 3 tiles ficam 40% mais lentos por 2 s. Escala com Armas Pesadas. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
 				"type": "active",
 				"spell": "barbarian_war_cry",
 				"skill": "heavy",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
 				"requires": [
 					"barbarian_brute"
-				]
-			},
-			"barbarian_whirl": {
-				"name": "Turbilhão",
-				"description": "Gira 3 vezes em 0,9 s acertando todos os 8 tiles em volta: 14 + arma de dano por giro. Escala com Armas Pesadas.",
-				"type": "active",
-				"spell": "barbarian_whirl",
-				"skill": "heavy",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 2,
-				"requires": [
-					"barbarian_war_cry"
 				],
-				"min_level": 3
+				"col": 2,
+				"row": 1
 			},
-			"barbarian_thick_skin": {
-				"name": "Couro Grosso",
-				"description": "+20 de vida máxima e +0,5 de vida por segundo por rank.",
-				"type": "passive",
-				"skill": "defense",
-				"effects": {
-					"max_hp": 20,
-					"hp_regen": 0.5
-				},
-				"max_rank": 2,
-				"cost": 1,
-				"col": 1,
-				"row": 2,
-				"requires": [
-					"barbarian_war_cry"
-				],
-				"min_level": 3
-			},
-			"barbarian_leap": {
-				"name": "Salto Esmagador",
-				"description": "Salta por cima de obstáculos até o ponto mirado (até 4 tiles) e esmaga o chão: 22 + arma de dano em 1,5 tile e lentidão de 50% por 2 s. Escala com Armas Pesadas.",
-				"type": "active",
-				"spell": "barbarian_leap",
-				"skill": "heavy",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 3,
-				"requires": [
-					"barbarian_whirl"
-				],
-				"min_level": 6
-			},
-			"barbarian_blood_rage": {
-				"name": "Fúria Sangrenta",
-				"description": "Fúria por 15 s: +15% de dano corpo a corpo, +15% do dano como sangue, rouba 8% do dano como vida e 30% de chance de sangrar (4/s por 4 s). Escala com Armas Pesadas.",
-				"type": "active",
-				"spell": "barbarian_blood_rage",
-				"skill": "heavy",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 3,
-				"requires": [
-					"barbarian_thick_skin"
-				],
-				"min_level": 6
-			},
-			"barbarian_bloodlust": {
-				"name": "Sede de Sangue",
-				"description": "Turbilhão gira +1 vez; sangramentos (de qualquer fonte sua) +25% de dano por rank.",
+			"barbarian_tribal_marks": {
+				"name": "Marcas Tribais",
+				"description": "Sinais de força. Por rank: +4 stamina máxima, +4 HP máximo.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
-					"whirl_ticks": 1,
-					"bleed_pct": 0.25
+					"max_stamina": 4,
+					"max_hp": 4
 				},
-				"max_rank": 2,
+				"max_rank": 3,
 				"cost": 1,
-				"col": 0,
-				"row": 4,
 				"requires": [
-					"barbarian_leap"
+					"barbarian_savage"
 				],
-				"min_level": 9
+				"col": 0,
+				"row": 2
+			},
+			"barbarian_savage": {
+				"name": "Selvageria",
+				"description": "Ataca como fera. Por rank: +2% dano corpo a corpo.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"melee_damage_pct": 0.02
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"barbarian_war_cry"
+				],
+				"col": 1,
+				"row": 2
+			},
+			"barbarian_hardened": {
+				"name": "Endurecido",
+				"description": "Vida dura no norte gelado. Por rank: +8 HP máximo, +4 stamina máxima.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"max_hp": 8,
+					"max_stamina": 4
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"barbarian_savage"
+				],
+				"col": 1,
+				"row": 3
 			},
 			"barbarian_dash": {
 				"name": "Arrancada Brutal",
-				"description": "Arranca 4 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas.",
+				"description": "Arranca 4 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
 				"type": "active",
 				"spell": "barbarian_dash",
 				"skill": "heavy",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.08,
+					"cooldown_pct": -0.07
+				},
+				"min_level": 2,
 				"requires": [
-					"barbarian_brute"
+					"barbarian_hardened"
 				],
-				"min_level": 2
+				"col": 2,
+				"row": 4
+			},
+			"barbarian_thick_skin": {
+				"name": "Couro Grosso",
+				"description": "Couro grosso: HP e regeneração. Por rank: +10 HP máximo, +0,25 HP/s.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"max_hp": 10,
+					"hp_regen": 0.25
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 3,
+				"requires": [
+					"barbarian_dash"
+				],
+				"col": 3,
+				"row": 5
+			},
+			"barbarian_momentum": {
+				"name": "Embalo",
+				"description": "Quanto mais corre, mais forte bate. Por rank: +1% velocidade, +1% dano corpo a corpo.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"move_speed_pct": 0.01,
+					"melee_damage_pct": 0.01
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"barbarian_thick_skin"
+				],
+				"col": 3,
+				"row": 6
+			},
+			"barbarian_whirl": {
+				"name": "Turbilhão",
+				"description": "Gira 3 vezes em 0,9 s acertando todos os 8 tiles em volta: 14 + arma de dano por giro. Escala com Armas Pesadas. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
+				"type": "active",
+				"spell": "barbarian_whirl",
+				"skill": "heavy",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 3,
+				"requires": [
+					"barbarian_momentum"
+				],
+				"col": 2,
+				"row": 7
+			},
+			"barbarian_whirl_master": {
+				"name": "Pião de Aço",
+				"description": "Gira sem perder o fôlego. Por rank: +1% dano corpo a corpo, +0,3 stamina/s.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"melee_damage_pct": 0.01,
+					"stamina_regen": 0.3
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"barbarian_whirl"
+				],
+				"col": 4,
+				"row": 7
+			},
+			"barbarian_cleave": {
+				"name": "Talho Largo",
+				"description": "Golpes que pegam vários. Por rank: +2% dano corpo a corpo, +0,5% chance de crítico.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"melee_damage_pct": 0.02,
+					"crit_chance": 0.005
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"barbarian_whirl"
+				],
+				"col": 1,
+				"row": 8
+			},
+			"barbarian_rage": {
+				"name": "Fúria Contida",
+				"description": "Nunca cansa de lutar. Por rank: +0,3 stamina/s, +5 HP máximo.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"stamina_regen": 0.3,
+					"max_hp": 5
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"barbarian_cleave"
+				],
+				"col": 1,
+				"row": 9
+			},
+			"barbarian_leap": {
+				"name": "Salto Esmagador",
+				"description": "Salta por cima de obstáculos até o ponto mirado (até 4 tiles) e esmaga o chão: 22 + arma de dano em 1,5 tile e lentidão de 50% por 2 s. Escala com Armas Pesadas. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
+				"type": "active",
+				"spell": "barbarian_leap",
+				"skill": "heavy",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 6,
+				"requires": [
+					"barbarian_rage"
+				],
+				"col": 2,
+				"row": 10
+			},
+			"barbarian_bloodlust": {
+				"name": "Sede de Sangue",
+				"description": "Turbilhão mais longo e sangramentos mais fortes. Por rank: +1 giro no Turbilhão a cada 2 ranks, +12% dano de sangramento.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"whirl_ticks": 0.5,
+					"bleed_pct": 0.12
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 9,
+				"requires": [
+					"barbarian_leap"
+				],
+				"col": 3,
+				"row": 11
+			},
+			"barbarian_gore": {
+				"name": "Carnificina",
+				"description": "Feridas que não fecham. Por rank: +10% dano de sangramento.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"bleed_pct": 0.1
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"barbarian_bloodlust"
+				],
+				"col": 4,
+				"row": 11
+			},
+			"barbarian_berserker": {
+				"name": "Berserker",
+				"description": "Quanto mais apanha, mais bate. Por rank: +1,5% dano corpo a corpo, +0,2 HP/s.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"hp_regen": 0.2
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"barbarian_bloodlust"
+				],
+				"col": 3,
+				"row": 12
+			},
+			"barbarian_blood_rage": {
+				"name": "Fúria Sangrenta",
+				"description": "Fúria por 15 s: +15% de dano corpo a corpo, +15% do dano como sangue, rouba 8% do dano como vida e 30% de chance de sangrar (4/s por 4 s). Escala com Armas Pesadas. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
+				"type": "active",
+				"spell": "barbarian_blood_rage",
+				"skill": "heavy",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 6,
+				"requires": [
+					"barbarian_berserker"
+				],
+				"col": 2,
+				"row": 13
+			},
+			"barbarian_unstoppable": {
+				"name": "Imparável",
+				"description": "Nada o derruba. Por rank: -1% dano recebido, +8 HP máximo.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"damage_reduction_pct": 0.01,
+					"max_hp": 8
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"barbarian_blood_rage"
+				],
+				"col": 1,
+				"row": 14
+			},
+			"barbarian_warpaint": {
+				"name": "Pintura de Guerra",
+				"description": "Gritos que assustam. Por rank: +6% força das auras e gritos, +0,5% chance de crítico.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"aura_power_pct": 0.06,
+					"crit_chance": 0.005
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"barbarian_unstoppable"
+				],
+				"col": 1,
+				"row": 15
+			},
+			"barbarian_chieftain": {
+				"name": "Chefe Tribal",
+				"description": "Lidera pelo exemplo. Por rank: +2% dano corpo a corpo, +6 HP máximo.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"melee_damage_pct": 0.02,
+					"max_hp": 6
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"barbarian_warpaint"
+				],
+				"col": 2,
+				"row": 16
+			},
+			"barbarian_titan": {
+				"name": "Titã",
+				"description": "Tamanho e força lendários. Por rank: +12 HP máximo, +1% dano corpo a corpo.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"max_hp": 12,
+					"melee_damage_pct": 0.01
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"barbarian_chieftain"
+				],
+				"col": 1,
+				"row": 17
+			},
+			"barbarian_wrath": {
+				"name": "Ira Ancestral",
+				"description": "A ira dos antepassados. Por rank: +1,5% dano corpo a corpo, +0,6% chance de crítico.",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"crit_chance": 0.006
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"barbarian_chieftain"
+				],
+				"col": 3,
+				"row": 17
 			}
 		}
 	},
@@ -517,115 +1665,411 @@
 			"Monge"
 		],
 		"skill": "unarmed",
+		"gates": [
+			{
+				"row": 0,
+				"points": 0,
+				"name": "Básico"
+			},
+			{
+				"row": 4,
+				"points": 6,
+				"name": "Núcleo"
+			},
+			{
+				"row": 8,
+				"points": 12,
+				"name": "Avançado"
+			},
+			{
+				"row": 12,
+				"points": 20,
+				"name": "Mestre"
+			},
+			{
+				"row": 16,
+				"points": 30,
+				"name": "Supremo"
+			}
+		],
 		"nodes": {
 			"monk_iron_fist": {
 				"name": "Punho de Ferro",
-				"description": "+4% de dano corpo a corpo e +1 de vigor por segundo por rank.",
+				"description": "Punhos de ferro. Por rank: +2% dano corpo a corpo, +0,5 stamina/s.",
 				"type": "passive",
 				"skill": "unarmed",
 				"effects": {
-					"melee_damage_pct": 0.04,
-					"stamina_regen": 1.0
+					"melee_damage_pct": 0.02,
+					"stamina_regen": 0.5
 				},
-				"max_rank": 3,
+				"max_rank": 5,
 				"cost": 1,
-				"col": 0,
+				"col": 2,
 				"row": 0
 			},
 			"monk_flurry": {
 				"name": "Rajada de Golpes",
-				"description": "5 socos rápidos no arco à frente em 0,6 s, cada um com 45% de 16 + arma. Escala com Punhos.",
+				"description": "5 socos rápidos no arco à frente em 0,6 s, cada um com 45% de 16 + arma. Escala com Punhos. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
 				"type": "active",
 				"spell": "monk_flurry",
 				"skill": "unarmed",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
 				"requires": [
 					"monk_iron_fist"
-				]
-			},
-			"monk_wind_step": {
-				"name": "Passo do Vento",
-				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado); durante o rolamento não recebe dano e depois, por 1,5 s, recebe 50% menos dano e anda 30% mais rápido. Não quebra a invisibilidade. Escala com Punhos.",
-				"type": "active",
-				"spell": "monk_wind_step",
-				"skill": "unarmed",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 2,
-				"requires": [
-					"monk_flurry"
 				],
-				"min_level": 3
+				"col": 2,
+				"row": 1
 			},
-			"monk_focus": {
-				"name": "Foco Interior",
-				"description": "+3% de chance de crítico por rank.",
+			"monk_knuckles": {
+				"name": "Nós dos Dedos",
+				"description": "Socos mais pesados. Por rank: +3% dano do Soco e das técnicas de monge.",
 				"type": "passive",
 				"skill": "unarmed",
 				"effects": {
-					"crit_chance": 0.03
+					"punch_damage_pct": 0.03
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"monk_flurry"
+				],
+				"col": 1,
+				"row": 2
+			},
+			"monk_meditation": {
+				"name": "Meditação",
+				"description": "Mente calma, corpo forte. Por rank: +0,2 HP/s, +0,3 stamina/s.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"hp_regen": 0.2,
+					"stamina_regen": 0.3
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"col": 0,
-				"row": 2,
 				"requires": [
-					"monk_flurry"
+					"monk_quick_hands"
 				],
-				"min_level": 3
-			},
-			"monk_thunder_fists": {
-				"name": "Punhos do Trovão",
-				"description": "Carrega os punhos/arma com raio por 15 s: +20% do dano como raio e 25% de chance de corrente em até 2 inimigos próximos (50% do dano). Escala com Punhos.",
-				"type": "active",
-				"spell": "monk_thunder_fists",
-				"skill": "unarmed",
-				"max_rank": 1,
-				"cost": 1,
 				"col": 0,
-				"row": 3,
-				"requires": [
-					"monk_focus"
-				],
-				"min_level": 5
+				"row": 3
 			},
-			"monk_inner_peace": {
-				"name": "Paz Interior",
-				"description": "+0,6 de vida por segundo, +10 de vigor máximo e +5% de velocidade por rank.",
+			"monk_quick_hands": {
+				"name": "Mãos Rápidas",
+				"description": "Socos mais rápidos. Por rank: +3% velocidade do Soco.",
 				"type": "passive",
-				"skill": "defense",
+				"skill": "unarmed",
 				"effects": {
-					"hp_regen": 0.6,
-					"max_stamina": 10,
-					"move_speed_pct": 0.05
+					"punch_speed_pct": 0.03
 				},
-				"max_rank": 2,
+				"max_rank": 4,
 				"cost": 1,
+				"requires": [
+					"monk_knuckles"
+				],
 				"col": 1,
-				"row": 3,
+				"row": 3
+			},
+			"monk_breathing": {
+				"name": "Respiração",
+				"description": "O ar certo na hora certa. Por rank: +5 stamina máxima, +0,3 stamina/s.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"max_stamina": 5,
+					"stamina_regen": 0.3
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"monk_quick_hands"
+				],
+				"col": 1,
+				"row": 4
+			},
+			"monk_wind_step": {
+				"name": "Passo do Vento",
+				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado); durante o rolamento não recebe dano e depois, por 1,5 s, recebe 50% menos dano e anda 30% mais rápido. Não quebra a invisibilidade. Escala com Punhos. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
+				"type": "active",
+				"spell": "monk_wind_step",
+				"skill": "unarmed",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.08,
+					"cooldown_pct": -0.07
+				},
+				"min_level": 3,
+				"requires": [
+					"monk_breathing"
+				],
+				"col": 2,
+				"row": 5
+			},
+			"monk_focus": {
+				"name": "Foco Interior",
+				"description": "Concentração: mais crítico. Por rank: +1,5% chance de crítico.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"crit_chance": 0.015
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"min_level": 3,
 				"requires": [
 					"monk_wind_step"
 				],
-				"min_level": 5
+				"col": 3,
+				"row": 6
 			},
-			"monk_counter_palm": {
-				"name": "Palma Refletora",
-				"description": "Apara por 1,5 s: 60% menos dano e revida cada golpe corpo a corpo com 150% de 18 + arma, atordoando por 0,8 s. Escala com Punhos.",
-				"type": "active",
-				"spell": "monk_counter_palm",
+			"monk_stone_body": {
+				"name": "Corpo de Pedra",
+				"description": "Treino de resistência. Por rank: +6 HP máximo, +0,5 defesa.",
+				"type": "passive",
 				"skill": "unarmed",
-				"max_rank": 1,
+				"effects": {
+					"max_hp": 6,
+					"defense": 0.5
+				},
+				"max_rank": 4,
 				"cost": 1,
+				"requires": [
+					"monk_focus"
+				],
+				"col": 3,
+				"row": 7
+			},
+			"monk_tiger_strike": {
+				"name": "Golpe do Tigre",
+				"description": "Garras de tigre. Por rank: +3% dano do Soco e das técnicas de monge, +0,5% chance de crítico.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"punch_damage_pct": 0.03,
+					"crit_chance": 0.005
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"monk_stone_body"
+				],
+				"col": 3,
+				"row": 8
+			},
+			"monk_pressure_points": {
+				"name": "Pontos de Pressão",
+				"description": "Sabe onde dói. Por rank: +0,8% chance de crítico.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"crit_chance": 0.008
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"monk_tiger_strike"
+				],
+				"col": 4,
+				"row": 8
+			},
+			"monk_thunder_fists": {
+				"name": "Punhos do Trovão",
+				"description": "Carrega os punhos/arma com raio por 15 s: +20% do dano como raio e 25% de chance de corrente em até 2 inimigos próximos (50% do dano). Escala com Punhos. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
+				"type": "active",
+				"spell": "monk_thunder_fists",
+				"skill": "unarmed",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 5,
+				"requires": [
+					"monk_tiger_strike"
+				],
+				"col": 2,
+				"row": 9
+			},
+			"monk_inner_peace": {
+				"name": "Paz Interior",
+				"description": "Paz interior: regeneração, stamina e velocidade. Por rank: +0,3 HP/s, +5 stamina máxima, +2,5% velocidade.",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"hp_regen": 0.3,
+					"max_stamina": 5,
+					"move_speed_pct": 0.025
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 5,
+				"requires": [
+					"monk_thunder_fists"
+				],
 				"col": 1,
-				"row": 4,
+				"row": 10
+			},
+			"monk_crane_stance": {
+				"name": "Postura da Garça",
+				"description": "Esquiva graciosa. Por rank: +1,2% chance de esquiva.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"dodge_chance": 0.012
+				},
+				"max_rank": 4,
+				"cost": 1,
 				"requires": [
 					"monk_inner_peace"
 				],
-				"min_level": 8
+				"col": 1,
+				"row": 11
+			},
+			"monk_wind_walker": {
+				"name": "Andarilho do Vento",
+				"description": "Leve como o vento. Por rank: +1,2% velocidade, +0,6% chance de esquiva.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"move_speed_pct": 0.012,
+					"dodge_chance": 0.006
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"monk_flowing_water"
+				],
+				"col": 0,
+				"row": 12
+			},
+			"monk_flowing_water": {
+				"name": "Água que Flui",
+				"description": "Movimento sem pausa. Por rank: +3% velocidade do Soco, +1% velocidade.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"punch_speed_pct": 0.03,
+					"move_speed_pct": 0.01
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"monk_crane_stance"
+				],
+				"col": 1,
+				"row": 12
+			},
+			"monk_counter_palm": {
+				"name": "Palma Refletora",
+				"description": "Apara por 1,5 s: 60% menos dano e revida cada golpe corpo a corpo com 150% de 18 + arma, atordoando por 0,8 s. Escala com Punhos. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
+				"type": "active",
+				"spell": "monk_counter_palm",
+				"skill": "unarmed",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 8,
+				"requires": [
+					"monk_flowing_water"
+				],
+				"col": 2,
+				"row": 13
+			},
+			"monk_iron_skin": {
+				"name": "Pele de Ferro",
+				"description": "O corpo como armadura. Por rank: -1% dano recebido, +5 HP máximo.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"damage_reduction_pct": 0.01,
+					"max_hp": 5
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"monk_counter_palm"
+				],
+				"col": 3,
+				"row": 14
+			},
+			"monk_dragon_fist": {
+				"name": "Punho do Dragão",
+				"description": "O golpe que devolve o ataque. Por rank: +3% dano do Soco e das técnicas de monge, +8% dano do contra-ataque.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"punch_damage_pct": 0.03,
+					"counter_pct": 0.08
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"monk_iron_skin"
+				],
+				"col": 3,
+				"row": 15
+			},
+			"monk_grandmaster": {
+				"name": "Grão-Mestre",
+				"description": "Mestre de todas as formas. Por rank: +3% dano do Soco e das técnicas de monge, +0,6% chance de crítico.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"punch_damage_pct": 0.03,
+					"crit_chance": 0.006
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"monk_dragon_fist"
+				],
+				"col": 2,
+				"row": 16
+			},
+			"monk_enlightenment": {
+				"name": "Iluminação",
+				"description": "O soco perfeito. Por rank: +2,5% dano do Soco e das técnicas de monge, +2% velocidade do Soco.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"punch_damage_pct": 0.025,
+					"punch_speed_pct": 0.02
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"monk_grandmaster"
+				],
+				"col": 1,
+				"row": 17
+			},
+			"monk_diamond_soul": {
+				"name": "Alma de Diamante",
+				"description": "Inquebrável por dentro. Por rank: +8 HP máximo, +0,6% chance de esquiva.",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"max_hp": 8,
+					"dodge_chance": 0.006
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"monk_grandmaster"
+				],
+				"col": 3,
+				"row": 17
 			}
 		}
 	},
@@ -634,129 +2078,411 @@
 			"Arqueiro"
 		],
 		"skill": "archery",
+		"gates": [
+			{
+				"row": 0,
+				"points": 0,
+				"name": "Básico"
+			},
+			{
+				"row": 4,
+				"points": 6,
+				"name": "Núcleo"
+			},
+			{
+				"row": 8,
+				"points": 12,
+				"name": "Avançado"
+			},
+			{
+				"row": 12,
+				"points": 20,
+				"name": "Mestre"
+			},
+			{
+				"row": 16,
+				"points": 30,
+				"name": "Supremo"
+			}
+		],
 		"nodes": {
 			"archer_marksman": {
 				"name": "Atirador",
-				"description": "+5% de dano à distância por rank.",
+				"description": "Pontaria apurada. Por rank: +2,5% dano à distância.",
 				"type": "passive",
 				"skill": "archery",
 				"effects": {
-					"ranged_damage_pct": 0.05
+					"ranged_damage_pct": 0.025
 				},
-				"max_rank": 3,
+				"max_rank": 5,
 				"cost": 1,
-				"col": 0,
+				"col": 2,
 				"row": 0
 			},
 			"archer_multishot": {
 				"name": "Disparo Múltiplo",
-				"description": "Dispara 5 flechas em leque de 40°, cada uma com 11 + arco de dano. Escala com Arquearia.",
+				"description": "Dispara 5 flechas em leque de 40°, cada uma com 11 + arco de dano. Escala com Arquearia. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
 				"type": "active",
 				"spell": "archer_multishot",
 				"skill": "archery",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 1,
-				"requires": [
-					"archer_marksman"
-				]
-			},
-			"archer_snare_trap": {
-				"name": "Armadilha de Laço",
-				"description": "Arma um laço no tile mirado (até 5 tiles; máx. 2, dura 40 s). Quem pisar leva 10 + arco de dano e fica preso por 3 s. Escala com Arquearia.",
-				"type": "active",
-				"spell": "archer_snare_trap",
-				"skill": "archery",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
 				"requires": [
 					"archer_marksman"
 				],
-				"min_level": 2
+				"col": 2,
+				"row": 1
 			},
-			"archer_arrow_rain": {
-				"name": "Chuva de Flechas",
-				"description": "3 ondas de flechas no ponto mirado (até 8 tiles, raio 2 tiles), cada onda com 12 + arco de dano em todos na área. Escala com Arquearia.",
-				"type": "active",
-				"spell": "archer_arrow_rain",
+			"archer_draw_strength": {
+				"name": "Força no Arco",
+				"description": "Puxa a corda até a orelha. Por rank: +1% dano à distância.",
+				"type": "passive",
 				"skill": "archery",
-				"max_rank": 1,
+				"effects": {
+					"ranged_damage_pct": 0.01
+				},
+				"max_rank": 3,
 				"cost": 1,
+				"requires": [
+					"archer_steady_aim"
+				],
 				"col": 0,
-				"row": 2,
+				"row": 2
+			},
+			"archer_steady_aim": {
+				"name": "Mira Firme",
+				"description": "Respira e solta. Por rank: +1,5% dano à distância.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"ranged_damage_pct": 0.015
+				},
+				"max_rank": 4,
+				"cost": 1,
 				"requires": [
 					"archer_multishot"
 				],
-				"min_level": 4
+				"col": 1,
+				"row": 2
 			},
-			"archer_trapper": {
-				"name": "Caçador Armadilheiro",
-				"description": "+1 armadilha simultânea e +25% de dano/efeito das armadilhas por rank (vale para Estrepes).",
+			"archer_quiver": {
+				"name": "Aljava Ajustada",
+				"description": "Flechas sempre à mão. Por rank: +5 stamina máxima, -1% custo de magias/golpes.",
 				"type": "passive",
 				"skill": "archery",
 				"effects": {
-					"trap_max": 1,
-					"trap_power_pct": 0.25
+					"max_stamina": 5,
+					"cost_reduction_pct": 0.01
 				},
-				"max_rank": 2,
+				"max_rank": 4,
 				"cost": 1,
+				"requires": [
+					"archer_steady_aim"
+				],
 				"col": 1,
-				"row": 2,
-				"requires": [
-					"archer_snare_trap"
-				],
-				"min_level": 4
-			},
-			"archer_volley_mastery": {
-				"name": "Saraivada",
-				"description": "+1 flecha no Disparo Múltiplo e +1 onda na Chuva de Flechas por rank.",
-				"type": "passive",
-				"skill": "archery",
-				"effects": {
-					"multishot_extra": 1,
-					"rain_waves": 1
-				},
-				"max_rank": 2,
-				"cost": 1,
-				"col": 0,
-				"row": 3,
-				"requires": [
-					"archer_arrow_rain"
-				],
-				"min_level": 7
-			},
-			"archer_frost_arrows": {
-				"name": "Flechas Congelantes",
-				"description": "Pontas de gelo por 20 s: +15% do dano como gelo e 40% de chance de deixar o alvo 40% mais lento por 2 s. Escala com Arquearia.",
-				"type": "active",
-				"spell": "archer_frost_arrows",
-				"skill": "archery",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 3,
-				"requires": [
-					"archer_trapper"
-				],
-				"min_level": 7
+				"row": 3
 			},
 			"archer_roll": {
 				"name": "Cambalhota",
-				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano.",
+				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
 				"type": "active",
 				"spell": "archer_roll",
 				"skill": "archery",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 2,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.08,
+					"cooldown_pct": -0.07
+				},
+				"min_level": 2,
 				"requires": [
-					"archer_marksman"
+					"archer_quiver"
 				],
-				"min_level": 2
+				"col": 2,
+				"row": 4
+			},
+			"archer_light_step": {
+				"name": "Passo Leve",
+				"description": "Sempre a uma distância segura. Por rank: +1,2% velocidade.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"move_speed_pct": 0.012
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"archer_roll"
+				],
+				"col": 3,
+				"row": 5
+			},
+			"archer_eagle_eye": {
+				"name": "Olho de Águia",
+				"description": "Vê o ponto fraco de longe. Por rank: +0,8% chance de crítico.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"crit_chance": 0.008
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"archer_light_step"
+				],
+				"col": 3,
+				"row": 6
+			},
+			"archer_snare_trap": {
+				"name": "Armadilha de Laço",
+				"description": "Arma um laço no tile mirado (até 5 tiles; máx. 2, dura 40 s). Quem pisar leva 10 + arco de dano e fica preso por 3 s. Escala com Arquearia. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
+				"type": "active",
+				"spell": "archer_snare_trap",
+				"skill": "archery",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"requires": [
+					"archer_eagle_eye"
+				],
+				"col": 2,
+				"row": 7
+			},
+			"archer_snare_expert": {
+				"name": "Laço Experiente",
+				"description": "Armadilhas que seguram mais. Por rank: +10% dano/efeito das armadilhas.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"trap_power_pct": 0.1
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"archer_trapper"
+				],
+				"col": 0,
+				"row": 8
+			},
+			"archer_trapper": {
+				"name": "Caçador Armadilheiro",
+				"description": "Mais armadilhas simultâneas e mais fortes. Por rank: +1 armadilha simultânea a cada 2 ranks, +12% dano/efeito das armadilhas.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"trap_max": 0.5,
+					"trap_power_pct": 0.12
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 4,
+				"requires": [
+					"archer_snare_trap"
+				],
+				"col": 1,
+				"row": 8
+			},
+			"archer_hunter_lore": {
+				"name": "Saber do Caçador",
+				"description": "Conhece cada presa. Por rank: +1,2% dano à distância, +4 HP máximo.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"ranged_damage_pct": 0.012,
+					"max_hp": 4
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"archer_trapper"
+				],
+				"col": 1,
+				"row": 9
+			},
+			"archer_arrow_rain": {
+				"name": "Chuva de Flechas",
+				"description": "3 ondas de flechas no ponto mirado (até 8 tiles, raio 2 tiles), cada onda com 12 + arco de dano em todos na área. Escala com Arquearia. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
+				"type": "active",
+				"spell": "archer_arrow_rain",
+				"skill": "archery",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 4,
+				"requires": [
+					"archer_hunter_lore"
+				],
+				"col": 2,
+				"row": 10
+			},
+			"archer_volley_mastery": {
+				"name": "Saraivada",
+				"description": "Mais flechas no leque e mais ondas na chuva. Por rank: +1 flecha no Disparo Múltiplo a cada 2 ranks, +1 onda na Chuva de Flechas a cada 2 ranks.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"multishot_extra": 0.5,
+					"rain_waves": 0.5
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 7,
+				"requires": [
+					"archer_arrow_rain"
+				],
+				"col": 3,
+				"row": 11
+			},
+			"archer_wind_reading": {
+				"name": "Ler o Vento",
+				"description": "O vento a favor. Por rank: +1,2% dano à distância, +0,5% chance de crítico.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"ranged_damage_pct": 0.012,
+					"crit_chance": 0.005
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"archer_volley_mastery"
+				],
+				"col": 3,
+				"row": 12
+			},
+			"archer_camouflage": {
+				"name": "Camuflagem",
+				"description": "Difícil de acertar. Por rank: +1% chance de esquiva.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"dodge_chance": 0.01
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"archer_wind_reading"
+				],
+				"col": 4,
+				"row": 12
+			},
+			"archer_frost_arrows": {
+				"name": "Flechas Congelantes",
+				"description": "Pontas de gelo por 20 s: +15% do dano como gelo e 40% de chance de deixar o alvo 40% mais lento por 2 s. Escala com Arquearia. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
+				"type": "active",
+				"spell": "archer_frost_arrows",
+				"skill": "archery",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 7,
+				"requires": [
+					"archer_wind_reading"
+				],
+				"col": 2,
+				"row": 13
+			},
+			"archer_fletcher": {
+				"name": "Flecheiro",
+				"description": "Pontas encantadas duram mais. Por rank: +6% força dos encantamentos de arma, +2 s de encantamento de arma.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"enchant_power_pct": 0.06,
+					"enchant_duration": 2
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"archer_frost_arrows"
+				],
+				"col": 1,
+				"row": 14
+			},
+			"archer_ranger": {
+				"name": "Patrulheiro",
+				"description": "Anda o dia todo. Por rank: +0,4 stamina/s, +1% velocidade.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"stamina_regen": 0.4,
+					"move_speed_pct": 0.01
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"archer_fletcher"
+				],
+				"col": 1,
+				"row": 15
+			},
+			"archer_deadeye": {
+				"name": "Olho Mortal",
+				"description": "Nunca erra. Por rank: +2,5% dano à distância, +0,5% chance de crítico.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"ranged_damage_pct": 0.025,
+					"crit_chance": 0.005
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"archer_ranger"
+				],
+				"col": 2,
+				"row": 16
+			},
+			"archer_sniper": {
+				"name": "Franco-Atirador",
+				"description": "Um tiro, uma queda. Por rank: +2% dano à distância, +0,6% chance de crítico.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"ranged_damage_pct": 0.02,
+					"crit_chance": 0.006
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"archer_deadeye"
+				],
+				"col": 1,
+				"row": 17
+			},
+			"archer_wild_hunt": {
+				"name": "Caçada Selvagem",
+				"description": "Persegue sem parar. Por rank: +1% velocidade, +1,2% dano à distância, +4 HP máximo.",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"move_speed_pct": 0.01,
+					"ranged_damage_pct": 0.012,
+					"max_hp": 4
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"archer_deadeye"
+				],
+				"col": 3,
+				"row": 17
 			}
 		}
 	},
@@ -765,129 +2491,416 @@
 			"Ladrão"
 		],
 		"skill": "stealth",
+		"gates": [
+			{
+				"row": 0,
+				"points": 0,
+				"name": "Básico"
+			},
+			{
+				"row": 4,
+				"points": 6,
+				"name": "Núcleo"
+			},
+			{
+				"row": 8,
+				"points": 12,
+				"name": "Avançado"
+			},
+			{
+				"row": 12,
+				"points": 20,
+				"name": "Mestre"
+			},
+			{
+				"row": 16,
+				"points": 30,
+				"name": "Supremo"
+			}
+		],
 		"nodes": {
 			"thief_nimble": {
 				"name": "Ágil",
-				"description": "+4% de velocidade e +2% de crítico por rank.",
+				"description": "Ágil e esperto. Por rank: +1,5% velocidade, +0,8% chance de crítico.",
 				"type": "passive",
 				"skill": "stealth",
 				"effects": {
-					"move_speed_pct": 0.04,
-					"crit_chance": 0.02
+					"move_speed_pct": 0.015,
+					"crit_chance": 0.008
 				},
-				"max_rank": 2,
+				"max_rank": 5,
 				"cost": 1,
-				"col": 0,
+				"col": 2,
 				"row": 0
 			},
 			"thief_pickpocket": {
 				"name": "Furto",
-				"description": "Golpe rápido no arco à frente (8 + arma) que furta ouro de cada inimigo atingido (3 + 1,5 × nível do mob; uma vez por mob). Invisível, ganha o bônus da emboscada. Escala com Furtividade.",
+				"description": "Golpe rápido no arco à frente (8 + arma) que furta ouro de cada inimigo atingido (3 + 1,5 × nível do mob; uma vez por mob). Invisível, ganha o bônus da emboscada. Escala com Furtividade. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
 				"type": "active",
 				"spell": "thief_pickpocket",
 				"skill": "stealth",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
 				"requires": [
 					"thief_nimble"
-				]
-			},
-			"thief_vanish": {
-				"name": "Sumir",
-				"description": "Fica invisível por 6 s: os inimigos perdem você de vista e param de perseguir; anda 15% mais rápido. Atacar ou usar outra habilidade revela — o primeiro acerto causa +60% de dano. Escala com Furtividade.",
-				"type": "active",
-				"spell": "thief_vanish",
-				"skill": "stealth",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 2,
-				"requires": [
-					"thief_pickpocket"
 				],
-				"min_level": 3
+				"col": 2,
+				"row": 1
 			},
-			"thief_poison_blade": {
-				"name": "Lâmina Envenenada",
-				"description": "Envenena a arma por 20 s: +10% do dano como veneno e 50% de chance de envenenar (5/s por 5 s, ignora defesa). Não quebra a invisibilidade. Escala com Furtividade.",
-				"type": "active",
-				"spell": "thief_poison_blade",
-				"skill": "stealth",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 2,
-				"requires": [
-					"thief_pickpocket"
-				],
-				"min_level": 3
-			},
-			"thief_shadow_walker": {
-				"name": "Andarilho das Sombras",
-				"description": "Invisibilidade dura +2 s e dá +10% de velocidade a mais por rank.",
+			"thief_light_fingers": {
+				"name": "Dedos Leves",
+				"description": "Rápido no bolso e na faca. Por rank: +0,8% chance de crítico.",
 				"type": "passive",
 				"skill": "stealth",
 				"effects": {
-					"stealth_duration": 2,
-					"stealth_speed_pct": 0.1
+					"crit_chance": 0.008
 				},
-				"max_rank": 2,
+				"max_rank": 4,
 				"cost": 1,
-				"col": 0,
-				"row": 3,
 				"requires": [
-					"thief_vanish"
+					"thief_pickpocket"
 				],
-				"min_level": 5
-			},
-			"thief_caltrops": {
-				"name": "Estrepes",
-				"description": "Espalha estrepes envenenados no tile mirado (máx. 3, duram 30 s). Ao pisar: 6 + arma de dano, lentidão de 50% por 3 s e veneno (4/s por 5 s) em 1,2 tile. Escala com Furtividade.",
-				"type": "active",
-				"spell": "thief_caltrops",
-				"skill": "stealth",
-				"max_rank": 1,
-				"cost": 1,
 				"col": 1,
-				"row": 3,
-				"requires": [
-					"thief_poison_blade"
-				],
-				"min_level": 5
+				"row": 2
 			},
-			"thief_ambush": {
-				"name": "Emboscada",
-				"description": "O primeiro acerto ao sair da invisibilidade causa +40% de dano a mais por rank.",
+			"thief_street_smarts": {
+				"name": "Esperteza de Rua",
+				"description": "Sobrevive na cidade. Por rank: +5 HP máximo, +0,3 stamina/s.",
 				"type": "passive",
 				"skill": "stealth",
 				"effects": {
-					"stealth_bonus_pct": 0.4
+					"max_hp": 5,
+					"stamina_regen": 0.3
 				},
-				"max_rank": 2,
+				"max_rank": 3,
 				"cost": 1,
-				"col": 0,
-				"row": 4,
 				"requires": [
-					"thief_shadow_walker"
+					"thief_alley_cat"
 				],
-				"min_level": 8
+				"col": 0,
+				"row": 3
+			},
+			"thief_alley_cat": {
+				"name": "Gato de Beco",
+				"description": "Conhece todos os atalhos. Por rank: +1% velocidade, +4 stamina máxima.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"move_speed_pct": 0.01,
+					"max_stamina": 4
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"thief_light_fingers"
+				],
+				"col": 1,
+				"row": 3
 			},
 			"thief_dash": {
 				"name": "Disparada",
-				"description": "Arranca 5 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Não quebra a invisibilidade.",
+				"description": "Arranca 5 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Não quebra a invisibilidade. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
 				"type": "active",
 				"spell": "thief_dash",
 				"skill": "stealth",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.08,
+					"cooldown_pct": -0.07
+				},
+				"min_level": 2,
 				"requires": [
-					"thief_nimble"
+					"thief_alley_cat"
 				],
-				"min_level": 2
+				"col": 2,
+				"row": 4
+			},
+			"thief_lockpick": {
+				"name": "Gazua",
+				"description": "Abre qualquer defesa. Por rank: +1,2% dano corpo a corpo, -0,8% custo de magias/golpes.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"melee_damage_pct": 0.012,
+					"cost_reduction_pct": 0.008
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"thief_dash"
+				],
+				"col": 3,
+				"row": 5
+			},
+			"thief_shadows": {
+				"name": "Penumbra",
+				"description": "Some nas sombras. Por rank: +4% velocidade invisível, +0,6% chance de esquiva.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"stealth_speed_pct": 0.04,
+					"dodge_chance": 0.006
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"thief_lockpick"
+				],
+				"col": 3,
+				"row": 6
+			},
+			"thief_vanish": {
+				"name": "Sumir",
+				"description": "Fica invisível por 6 s: os inimigos perdem você de vista e param de perseguir; anda 15% mais rápido. Atacar ou usar outra habilidade revela — o primeiro acerto causa +60% de dano. Escala com Furtividade. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
+				"type": "active",
+				"spell": "thief_vanish",
+				"skill": "stealth",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 3,
+				"requires": [
+					"thief_shadows"
+				],
+				"col": 2,
+				"row": 7
+			},
+			"thief_ghost_step": {
+				"name": "Passo Fantasma",
+				"description": "Ninguém ouve seus passos. Por rank: +0,5 s de invisibilidade, +3% velocidade invisível.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"stealth_duration": 0.5,
+					"stealth_speed_pct": 0.03
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"thief_shadow_walker"
+				],
+				"col": 0,
+				"row": 8
+			},
+			"thief_shadow_walker": {
+				"name": "Andarilho das Sombras",
+				"description": "Invisibilidade mais longa e rápida. Por rank: +1 s de invisibilidade, +4% velocidade invisível.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"stealth_duration": 1,
+					"stealth_speed_pct": 0.04
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 5,
+				"requires": [
+					"thief_vanish"
+				],
+				"col": 1,
+				"row": 8
+			},
+			"thief_dirty_tricks": {
+				"name": "Truques Sujos",
+				"description": "Luta sem honra. Por rank: +1,2% dano corpo a corpo, +0,5% chance de crítico.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"melee_damage_pct": 0.012,
+					"crit_chance": 0.005
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"thief_shadow_walker"
+				],
+				"col": 1,
+				"row": 9
+			},
+			"thief_poison_blade": {
+				"name": "Lâmina Envenenada",
+				"description": "Envenena a arma por 20 s: +10% do dano como veneno e 50% de chance de envenenar (5/s por 5 s, ignora defesa). Não quebra a invisibilidade. Escala com Furtividade. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
+				"type": "active",
+				"spell": "thief_poison_blade",
+				"skill": "stealth",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 3,
+				"requires": [
+					"thief_dirty_tricks"
+				],
+				"col": 2,
+				"row": 10
+			},
+			"thief_venom_lore": {
+				"name": "Saber dos Venenos",
+				"description": "Venenos mais fortes e longos. Por rank: +6% força dos encantamentos de arma, +2 s de encantamento de arma.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"enchant_power_pct": 0.06,
+					"enchant_duration": 2
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"thief_poison_blade"
+				],
+				"col": 3,
+				"row": 11
+			},
+			"thief_escape_artist": {
+				"name": "Mestre da Fuga",
+				"description": "Escapa de tudo. Por rank: +1% chance de esquiva, +0,8% velocidade.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"dodge_chance": 0.01,
+					"move_speed_pct": 0.008
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"thief_venom_lore"
+				],
+				"col": 3,
+				"row": 12
+			},
+			"thief_caltrops": {
+				"name": "Estrepes",
+				"description": "Espalha estrepes envenenados no tile mirado (máx. 3, duram 30 s). Ao pisar: 6 + arma de dano, lentidão de 50% por 3 s e veneno (4/s por 5 s) em 1,2 tile. Escala com Furtividade. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
+				"type": "active",
+				"spell": "thief_caltrops",
+				"skill": "stealth",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 5,
+				"requires": [
+					"thief_escape_artist"
+				],
+				"col": 2,
+				"row": 13
+			},
+			"thief_caltrop_maker": {
+				"name": "Ferreiro de Estrepes",
+				"description": "Estrepes mais afiados. Por rank: +10% dano/efeito das armadilhas.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"trap_power_pct": 0.1
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"thief_caltrops"
+				],
+				"col": 4,
+				"row": 13
+			},
+			"thief_ambush": {
+				"name": "Emboscada",
+				"description": "Primeiro golpe ao sair da invisibilidade mais forte. Por rank: +15% dano do 1º golpe ao sair da invisibilidade.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"stealth_bonus_pct": 0.15
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"min_level": 8,
+				"requires": [
+					"thief_caltrops"
+				],
+				"col": 1,
+				"row": 14
+			},
+			"thief_cutpurse": {
+				"name": "Corta-Bolsas",
+				"description": "Rápido e lucrativo. Por rank: +1,5% dano corpo a corpo, +0,3 stamina/s.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"stamina_regen": 0.3
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"thief_ambush"
+				],
+				"col": 1,
+				"row": 15
+			},
+			"thief_master_thief": {
+				"name": "Mestre Ladrão",
+				"description": "O melhor da guilda. Por rank: +0,8% chance de crítico, +8% dano do 1º golpe ao sair da invisibilidade, +0,8% velocidade.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"crit_chance": 0.008,
+					"stealth_bonus_pct": 0.08,
+					"move_speed_pct": 0.008
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"thief_cutpurse"
+				],
+				"col": 2,
+				"row": 16
+			},
+			"thief_phantom": {
+				"name": "Fantasma",
+				"description": "Lenda das ruas. Por rank: +0,8% chance de esquiva, +0,5 s de invisibilidade.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"dodge_chance": 0.008,
+					"stealth_duration": 0.5
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"thief_master_thief"
+				],
+				"col": 1,
+				"row": 17
+			},
+			"thief_kingpin": {
+				"name": "Chefão",
+				"description": "Manda no submundo. Por rank: +1,5% dano corpo a corpo, +0,6% chance de crítico.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"crit_chance": 0.006
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"thief_master_thief"
+				],
+				"col": 3,
+				"row": 17
 			}
 		}
 	},
@@ -896,128 +2909,412 @@
 			"Assassino"
 		],
 		"skill": "stealth",
+		"gates": [
+			{
+				"row": 0,
+				"points": 0,
+				"name": "Básico"
+			},
+			{
+				"row": 4,
+				"points": 6,
+				"name": "Núcleo"
+			},
+			{
+				"row": 8,
+				"points": 12,
+				"name": "Avançado"
+			},
+			{
+				"row": 12,
+				"points": 20,
+				"name": "Mestre"
+			},
+			{
+				"row": 16,
+				"points": 30,
+				"name": "Supremo"
+			}
+		],
 		"nodes": {
 			"assassin_precision": {
 				"name": "Precisão Letal",
-				"description": "+3% de chance de crítico por rank.",
+				"description": "Precisão: mais crítico. Por rank: +1,5% chance de crítico.",
 				"type": "passive",
 				"skill": "stealth",
 				"effects": {
-					"crit_chance": 0.03
+					"crit_chance": 0.015
 				},
-				"max_rank": 3,
+				"max_rank": 5,
 				"cost": 1,
-				"col": 0,
+				"col": 2,
 				"row": 0
 			},
 			"assassin_backstab": {
 				"name": "Golpe pelas Costas",
-				"description": "Estocada no arco à frente: 22 + arma de dano; ×2 se você estiver invisível, acabou de usar Passo Sombrio ou o alvo estiver lento/atordoado. Escala com Lâminas.",
+				"description": "Estocada no arco à frente: 22 + arma de dano; ×2 se você estiver invisível, acabou de usar Passo Sombrio ou o alvo estiver lento/atordoado. Escala com Lâminas. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
 				"type": "active",
 				"spell": "assassin_backstab",
 				"skill": "blades",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
 				"requires": [
 					"assassin_precision"
-				]
-			},
-			"assassin_shadow_step": {
-				"name": "Passo Sombrio",
-				"description": "Some e reaparece nas costas do inimigo mais perto da mira (até 5 tiles; sem inimigo, pisca até lá). Por 3 s: +25% de crítico e o próximo Golpe pelas Costas vale como pelas costas. Não quebra a invisibilidade. Escala com Furtividade.",
-				"type": "active",
-				"spell": "assassin_shadow_step",
-				"skill": "stealth",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 2,
-				"requires": [
-					"assassin_backstab"
 				],
-				"min_level": 3
+				"col": 2,
+				"row": 1
 			},
-			"assassin_serrated": {
-				"name": "Lâminas Serrilhadas",
-				"description": "Seus acertos têm 12% de chance por rank de sangrar (3/s por 4 s, ignora defesa).",
-				"type": "passive",
-				"skill": "blades",
-				"effects": {
-					"bleed_chance": 0.12
-				},
-				"max_rank": 2,
-				"cost": 1,
-				"col": 1,
-				"row": 2,
-				"requires": [
-					"assassin_backstab"
-				],
-				"min_level": 3
-			},
-			"assassin_hemorrhage": {
-				"name": "Hemorragia",
-				"description": "Corte profundo no arco à frente: 12 + arma de dano e sangramento forte (6/s por 6 s, ignora defesa). Escala com Furtividade.",
-				"type": "active",
-				"spell": "assassin_hemorrhage",
-				"skill": "stealth",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 3,
-				"requires": [
-					"assassin_serrated"
-				],
-				"min_level": 5
-			},
-			"assassin_shadow_blade": {
-				"name": "Lâmina Sombria",
-				"description": "Envolve a arma em sombra por 15 s: +25% do dano como sombra, +5% de crítico e 30% de chance de corroer (5/s por 3 s). Escala com Furtividade.",
-				"type": "active",
-				"spell": "assassin_shadow_blade",
-				"skill": "stealth",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 0,
-				"row": 3,
-				"requires": [
-					"assassin_shadow_step"
-				],
-				"min_level": 6
-			},
-			"assassin_deathmark": {
-				"name": "Marca da Morte",
-				"description": "Golpe pelas Costas +0,25× pelas costas e Passo Sombrio/piscar +1 tile de alcance por rank.",
+			"assassin_studied": {
+				"name": "Estudo do Alvo",
+				"description": "Observa antes de agir. Por rank: +0,6% chance de crítico.",
 				"type": "passive",
 				"skill": "stealth",
 				"effects": {
-					"backstab_pct": 0.25,
-					"blink_range": 1
+					"crit_chance": 0.006
 				},
-				"max_rank": 2,
+				"max_rank": 3,
 				"cost": 1,
-				"col": 0,
-				"row": 4,
 				"requires": [
-					"assassin_shadow_blade"
+					"assassin_poised"
 				],
-				"min_level": 9
+				"col": 0,
+				"row": 2
+			},
+			"assassin_poised": {
+				"name": "Pronto para Matar",
+				"description": "Sempre no ponto. Por rank: +1,5% dano corpo a corpo.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"melee_damage_pct": 0.015
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"assassin_backstab"
+				],
+				"col": 1,
+				"row": 2
+			},
+			"assassin_silent": {
+				"name": "Silêncio",
+				"description": "Sem um ruído. Por rank: +1% velocidade, +4% velocidade invisível.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"move_speed_pct": 0.01,
+					"stealth_speed_pct": 0.04
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"assassin_poised"
+				],
+				"col": 1,
+				"row": 3
 			},
 			"assassin_roll": {
 				"name": "Rolamento Furtivo",
-				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano. Não quebra a invisibilidade.",
+				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano. Não quebra a invisibilidade. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
 				"type": "active",
 				"spell": "assassin_roll",
 				"skill": "stealth",
-				"max_rank": 1,
-				"cost": 1,
-				"col": 1,
-				"row": 1,
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.08,
+					"cooldown_pct": -0.07
+				},
+				"min_level": 2,
 				"requires": [
-					"assassin_precision"
+					"assassin_silent"
 				],
-				"min_level": 2
+				"col": 2,
+				"row": 4
+			},
+			"assassin_serrated": {
+				"name": "Lâminas Serrilhadas",
+				"description": "Lâmina serrilhada: chance de sangrar. Por rank: +5% chance de sangrar.",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"bleed_chance": 0.05
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"min_level": 3,
+				"requires": [
+					"assassin_roll"
+				],
+				"col": 3,
+				"row": 5
+			},
+			"assassin_anatomy": {
+				"name": "Anatomia",
+				"description": "Sabe onde cortar. Por rank: +10% dano pelas costas.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"backstab_pct": 0.1
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"assassin_serrated"
+				],
+				"col": 3,
+				"row": 6
+			},
+			"assassin_hemorrhage": {
+				"name": "Hemorragia",
+				"description": "Corte profundo no arco à frente: 12 + arma de dano e sangramento forte (6/s por 6 s, ignora defesa). Escala com Furtividade. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
+				"type": "active",
+				"spell": "assassin_hemorrhage",
+				"skill": "stealth",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.1,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 5,
+				"requires": [
+					"assassin_anatomy"
+				],
+				"col": 2,
+				"row": 7
+			},
+			"assassin_rupture": {
+				"name": "Ruptura",
+				"description": "Mais sangramentos. Por rank: +3% chance de sangrar.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"bleed_chance": 0.03
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"assassin_hemorrhage"
+				],
+				"col": 4,
+				"row": 7
+			},
+			"assassin_deep_cuts": {
+				"name": "Cortes Fundos",
+				"description": "Feridas que sangram mais. Por rank: +10% dano de sangramento, +0,8% dano corpo a corpo.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"bleed_pct": 0.1,
+					"melee_damage_pct": 0.008
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"assassin_hemorrhage"
+				],
+				"col": 1,
+				"row": 8
+			},
+			"assassin_cold_blood": {
+				"name": "Sangue-Frio",
+				"description": "Nem o coração acelera. Por rank: +0,8% chance de crítico, +4 stamina máxima.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"crit_chance": 0.008,
+					"max_stamina": 4
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"assassin_deep_cuts"
+				],
+				"col": 1,
+				"row": 9
+			},
+			"assassin_shadow_step": {
+				"name": "Passo Sombrio",
+				"description": "Some e reaparece nas costas do inimigo mais perto da mira (até 5 tiles; sem inimigo, pisca até lá). Por 3 s: +25% de crítico e o próximo Golpe pelas Costas vale como pelas costas. Não quebra a invisibilidade. Escala com Furtividade. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
+				"type": "active",
+				"spell": "assassin_shadow_step",
+				"skill": "stealth",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.08,
+					"cooldown_pct": -0.07
+				},
+				"min_level": 3,
+				"requires": [
+					"assassin_cold_blood"
+				],
+				"col": 2,
+				"row": 10
+			},
+			"assassin_deathmark": {
+				"name": "Marca da Morte",
+				"description": "Mais dano pelas costas e piscar mais longo. Por rank: +12% dano pelas costas, +0,5 tile de alcance do piscar.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"backstab_pct": 0.12,
+					"blink_range": 0.5
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"min_level": 9,
+				"requires": [
+					"assassin_shadow_step"
+				],
+				"col": 3,
+				"row": 11
+			},
+			"assassin_vital_strike": {
+				"name": "Golpe Vital",
+				"description": "Direto no coração. Por rank: +1,5% dano corpo a corpo, +0,5% chance de crítico.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"crit_chance": 0.005
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"assassin_deathmark"
+				],
+				"col": 3,
+				"row": 12
+			},
+			"assassin_vanishing_act": {
+				"name": "Desaparecer",
+				"description": "Some antes do golpe. Por rank: +0,5 tile de alcance do piscar, +0,6% chance de esquiva.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"blink_range": 0.5,
+					"dodge_chance": 0.006
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"requires": [
+					"assassin_vital_strike"
+				],
+				"col": 4,
+				"row": 12
+			},
+			"assassin_shadow_blade": {
+				"name": "Lâmina Sombria",
+				"description": "Envolve a arma em sombra por 15 s: +25% do dano como sombra, +5% de crítico e 30% de chance de corroer (5/s por 3 s). Escala com Furtividade. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
+				"type": "active",
+				"spell": "assassin_shadow_blade",
+				"skill": "stealth",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 6,
+				"requires": [
+					"assassin_vital_strike"
+				],
+				"col": 2,
+				"row": 13
+			},
+			"assassin_umbral": {
+				"name": "Umbral",
+				"description": "A sombra protege e fere. Por rank: +6% força dos encantamentos de arma, +0,6% chance de esquiva.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"enchant_power_pct": 0.06,
+					"dodge_chance": 0.006
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"assassin_shadow_blade"
+				],
+				"col": 1,
+				"row": 14
+			},
+			"assassin_lethality": {
+				"name": "Letalidade",
+				"description": "Cada corte é fatal. Por rank: +1,5% dano corpo a corpo, +8% dano de sangramento.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"bleed_pct": 0.08
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"assassin_umbral"
+				],
+				"col": 1,
+				"row": 15
+			},
+			"assassin_grandmaster": {
+				"name": "Mão da Morte",
+				"description": "A morte em pessoa. Por rank: +1% chance de crítico, +10% dano pelas costas.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"crit_chance": 0.01,
+					"backstab_pct": 0.1
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"assassin_lethality"
+				],
+				"col": 2,
+				"row": 16
+			},
+			"assassin_nightblade": {
+				"name": "Lâmina da Noite",
+				"description": "Ataca no escuro. Por rank: +1,5% dano corpo a corpo, +8% dano pelas costas.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"melee_damage_pct": 0.015,
+					"backstab_pct": 0.08
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"assassin_grandmaster"
+				],
+				"col": 1,
+				"row": 17
+			},
+			"assassin_executioner": {
+				"name": "Carrasco",
+				"description": "Termina o serviço. Por rank: +0,8% chance de crítico, +8% dano de sangramento.",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"crit_chance": 0.008,
+					"bleed_pct": 0.08
+				},
+				"max_rank": 5,
+				"cost": 1,
+				"requires": [
+					"assassin_grandmaster"
+				],
+				"col": 3,
+				"row": 17
 			}
 		}
 	}

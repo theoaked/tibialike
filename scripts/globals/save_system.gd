@@ -25,9 +25,15 @@ const SAVE_FILE_NAME := "save_slot_1.json"
 ## Versões: 1 = até a v5; 2 = v6, com `appearance` (criador de personagem);
 ## 3 = v7 parte 2, mapa `overworld` no lugar de `town`; 4 = v9, personagem
 ## sem classe (skills em `player.stats.skills`/`skill_points`).
+## 5 = v14, árvores de talentos refeitas (2 pontos por nível, ativas até
+## rank 5): save ≤ 4 tem os talentos devolvidos (ver `_migrate_v5`).
 ## Save mais antigo carrega normalmente (sem `appearance` = aparência padrão;
 ## `town` vira `overworld`; classe vira skills — ver migrate()).
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
+## v14: aviso mostrado ao carregar um save com as árvores antigas.
+const TALENTS_RESET_NOTICE := "As árvores de talentos foram refeitas: seus pontos foram devolvidos."
+## Avisos do último load (migração), mostrados como toast; checagens leem.
+var last_load_notices: Array[String] = []
 ## v9: classe antiga (save ≤ 3) → distribuição equivalente de skills (10
 ## pontos, = o perfil do arquétipo de mesmo nome em data/archetypes.json).
 ## Classe vazia/desconhecida usa a do knight.
@@ -116,6 +122,9 @@ func load_game() -> bool:
 		push_error("SaveSystem.load_game: JSON inválido em %s." % save_path)
 		return false
 	var data: Dictionary = migrate(parsed)
+	last_load_notices.clear()
+	if bool(data.get("_talents_reset", false)):
+		last_load_notices.append(TALENTS_RESET_NOTICE)
 	if int(data.get("version", 0)) > SAVE_VERSION:
 		push_warning("SaveSystem.load_game: save de versão mais nova (%s vs %s) — tentando carregar mesmo assim." % [data.get("version"), SAVE_VERSION])
 	var player := _get_player()
@@ -145,6 +154,9 @@ func load_game() -> bool:
 	LegendaryRegistry.deserialize(data.get("legendaries", []))
 	MapFog.deserialize(data.get("map_fog", {}))
 	LegendaryRegistry.refresh_player_passives()
+	# v14: avisos da migração (depois do load, com o HUD já de pé).
+	for msg in last_load_notices:
+		EventBus.toast_requested.emit.call_deferred(msg)
 	return true
 
 ## Atualiza um save antigo para o formato atual (sem efeitos colaterais).
@@ -160,8 +172,28 @@ static func migrate(data: Dictionary) -> Dictionary:
 		_migrate_v3(out)
 	if version < 4:
 		_migrate_v4(out)
+	if version < 5:
+		_migrate_v5(out)
 		out["version"] = SAVE_VERSION
 	return out
+
+## v5 (v14): árvores refeitas — os ids antigos continuam, mas custos, ranks e
+## portões mudaram. Todos os pontos voltam (ranks zerados, pontos =
+## PerkSystem.earned_points(nível), já com 2 por nível). As magias que vinham
+## de talentos saem da barra no load (PerkSystem.sanitize_loadout); as da
+## base (e o Soco) ficam. Marca `_talents_reset` para o aviso ao jogador.
+static func _migrate_v5(out: Dictionary) -> void:
+	var player: Dictionary = out.get("player", {})
+	if player.is_empty():
+		return
+	var st: Dictionary = player.get("stats", {})
+	var level := maxi(1, int(st.get("level", 1)))
+	var old_perks: Dictionary = player.get("perks", {})
+	var had_ranks := not (old_perks.get("ranks", {}) as Dictionary).is_empty()
+	player["perks"] = {"ranks": {}, "points": PerkSystem.earned_points(level)}
+	out["player"] = player
+	if had_ranks or level > 1:
+		out["_talents_reset"] = true
 
 ## v4 (v9): a classe antiga vira skills — a distribuição equivalente
 ## (LEGACY_CLASS_SKILLS) + 1 ponto de skill LIVRE por nível já ganho (o

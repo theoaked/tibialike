@@ -2,7 +2,7 @@ extends SceneTree
 ## Checagem dos ramos mágicos da v9 (Agente T2): data/perks/arcane.json,
 ## data/spells/arcane.json e scripts/abilities/* + scripts/allies/ally.gd.
 ##  - dados: 8 árvores (mago, mago de batalha, feiticeiro, necromante, bruxo,
-##    druida, xamã, curandeiro), 1 ramo cada, 6–8 nós, 2–4 ativos, `skill`
+##    druida, xamã, curandeiro), 1 ramo cada, 20–26 nós (v14; eram 6–8), 2–4 ativos, `skill`
 ##    em todo nó e magia, requires em sequência, magias com custo/recarga,
 ##    scripts de habilidade com `cast`, ícones;
 ##  - toda magia do arcane.json dispara sem erro (mana gasta ou devolvida);
@@ -232,7 +232,7 @@ func _check_data() -> void:
 		_check(branches.size() == 1 and String(branches[0]).length() > 2, "%s: 1 ramo com nome (%s)" % [t, branches])
 		var nodes: Dictionary = ps.get_nodes(t)
 		total += nodes.size()
-		_check(nodes.size() >= 6 and nodes.size() <= 8, "%s: 6–8 nós (%d)" % [t, nodes.size()])
+		_check(nodes.size() >= 20 and nodes.size() <= 26, "%s: 20–26 nós (%d, v14)" % [t, nodes.size()])
 		var actives := 0
 		var bad: Array = []
 		for id in nodes.keys():

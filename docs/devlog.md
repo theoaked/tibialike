@@ -1973,6 +1973,130 @@ weapons_art_v11 (299), weapons_v11 (453), sim_balance_v7 e v9 (0 alertas).
   Cais 37): a lista rola, mas um filtro por slot na loja ajudaria.
 - Sem consumíveis/materiais novos nesta parte (opcional no pedido).
 
+## Rodada v14 — parte T (árvores de talentos maiores) — 2026-12-23
+
+Pedido: "expandir as árvores de habilidades, deixando elas maiores e cada
+habilidade menos determinante: passivas mais fracas, ativas precisando de
+mais pontos para o nível máximo, ativas mais espaçadas entre as passivas".
+
+### O que entrou
+
+- **Dados** (`data/perks/*.json`), gerados por `tools/build_perks_v14.py`
+  (fonte dos nós antigos: `tools/src_v14/perks_v13.json`, snapshot da v13):
+  - 16 ramos × **22 nós** (352; eram 120) numa grade col 0..4 × row 0..17;
+  - **tronco** (cadeia de `requires`, rows 0..16): raiz, ativa, 2–3
+    passivas, ativa, …, capstone; **folhas** (3 passivas opcionais nas
+    bordas) e **Supremo** (2 passivas na row 17);
+  - todas as ativas antigas, com os mesmos ids e magias: `max_rank` 5,
+    `cost` 2 por rank, `rank_scaling` por tipo (dano: +10% poder, -3%
+    recarga; cura: +6/-3; buff: +6% poder, +5% duração, -3% recarga;
+    forma: +6/+6/-4; invocação: +5/+4/-3; movimento: +6/+8/-7; portal:
+    -10% recarga);
+  - passivas antigas com ~metade do valor por rank e 4–5 ranks; chaves
+    inteiras (armadilha, invocação, salto, onda, giro, flecha) com 0,5 por
+    rank (= +1 a cada 2 ranks, o jogo usa `int()`); passivas novas variadas
+    (no monge, `punch_damage_pct`/`punch_speed_pct` do agente G);
+  - `gates` por ramo: Básico (row 0, 0 pts), Núcleo (4, 6), Avançado
+    (8, 12), Mestre (12, 20), Supremo (16, 30). Completar um ramo custa
+    ~105–123 pontos.
+- **Regras** (`PerkSystem`): `POINTS_PER_LEVEL` = 2 (`earned_points`, level
+  up); `tree_points`, `get_gates`, `gate_for_row`, `layer_index`,
+  `layer_name`, `gate_points_missing`, `gate_block_reason` (entra no
+  `buy_block_reason` e no `is_unlocked`); rank das ativas: `spell_perk`,
+  `spell_rank`, `rank_scaling`, `rank_mods_for`, `rank_mods`, `rank_power`,
+  `ranked_spell` e `scale_spell` (estático, puro). Comprar rank 2+ de uma
+  ativa não "reensina" a magia (só o toast do rank).
+- **SpellCaster**: `_cast_spell` lança `ranked_spell(id)` — no player, a
+  magia com o rank aplicado (cópia). `scale_spell` escala em qualquer nível
+  do dicionário `damage`, `amount`, `dps`, `flat`, `hot`, `hp` (invocação),
+  `mana_flat` e as frações `pct`, `heal_pct`, `weaken`, `weaken_pct`,
+  `bonus_pct` (teto 1,0); valores positivos dos blocos `buff`,
+  `self_buff`, `party_buff` e `mods` (com teto em redução de dano, esquiva,
+  escudo de mana, crítico); durações (`duration`, `buff_duration`,
+  `hot_duration`, `slow_duration`) e a `cooldown` do topo (mín. 50%).
+  Visual (`vfx`, `color`, `tint`…) e regras fixas nunca escalam. Os scripts
+  de `scripts/abilities/` não mudaram: recebem a magia já escalada.
+- **Save** v5 (`SaveSystem._migrate_v5`): save ≤ 4 tem os ranks zerados,
+  pontos = `earned_points(nível)`, magias de talento saem da barra
+  (sanitize no load) e aparece o toast "As árvores de talentos foram
+  refeitas: seus pontos foram devolvidos." (`last_load_notices`).
+- **UI mínima** (`perk_tree.gd`): detalhe mostra a camada e os pontos do
+  portão, recarga/poder no rank atual da ativa; textos "2 pontos por
+  nível" no HUD, na aba Skills, no diálogo do Mestre Arcano e no menu.
+  `describe_effects` mostra frações com 1 casa ("+1,5% dano mágico") e as
+  chaves em degrau como "+1 … a cada 2 ranks".
+- `tools/build_catalog.py`: a origem de cada magia de árvore mostra camada,
+  pontos por rank, rank máximo e a escala por rank.
+- `tools/check_v14_trees.gd` (novo).
+
+### Decisões e porquês
+
+- **Valor por ponto igual ao de antes**: o ponto vale metade (2 por
+  nível), a passiva dá metade por rank e o rank 1 da ativa custa 2 —
+  então um personagem de nível N tem o mesmo "orçamento" de antes; os
+  ranks 2–5 das ativas competem com as passivas pelo mesmo ponto.
+- **Poder do rank escala a base da magia**, não o bônus de equipamento
+  (`base + gear`): assim os scripts não mudam e o rank não multiplica a
+  arma. Medido: Seta de Fogo rank 1 → 5 = 45 → 60 de dano (×1,33; a base
+  sozinha ×1,40); Círculo de Cura 43 → 52.
+- Portões contam só pontos **do ramo** (estilo Diablo 4): misturar ramos
+  continua livre, mas aprofundar exige investir.
+- `min_level` dos nós antigos foi mantido (a linha do tempo das magias
+  continua parecida); nós novos não têm `min_level` (os portões fazem o
+  papel).
+- **Balanceamento** (`sim_balance_v9`, mesma estratégia de compra nos dados
+  da v13 e nos novos; margem média 1×1 / contra bando de 3): assassino
+  13,3/2,4 → 14,2/2,6; monge 25,1/5,4 → 22,8/4,5; arqueiro 11,4/2,6 →
+  12,1/2,8; mago 10,4/1,8 → 10,7/1,9; necromante 47,9/19,6 → 47,6/18,0;
+  druida 39,9/11,2 → 40,1/10,8; curandeiro 47,6/18,8 → 49,1/19,8;
+  bárbaro 40,3/15,2 → 30,2/9,5; cavaleiro 36,2/17,7 → 29,5/11,0. Retrato
+  nível 15/30 (DPS): mago 100/206 → 96/185, assassino 102/167 → 84/194,
+  monge 115/255 → 110/209, druida 199/362 → 137/317. Bárbaro e cavaleiro
+  ficaram um pouco mais fracos (as árvores antigas deles eram densas em
+  vida e o sim compra 3 ramos), mas seguem as builds mais seguras. Ajustes
+  feitos para chegar aqui: escala por rank menor em cura (+6%) e invocação
+  (+5%), menos densidade de `drain_power`/`summon_power`/`heal_power` nas
+  passivas novas e um pouco mais de vida nos ramos de bárbaro, cavaleiro e
+  guerreiro.
+- `sim_balance_v9` mudou a compra: 2 pontos por nível, portões, rank das
+  ativas aplicado nas magias (`_spell`), o 1º ramo da build é o principal
+  (recebe mais ranks por volta) e cada ramo abre um nó novo antes de subir
+  rank (com a compra antiga "em ordem até o máximo", um ramo de 22 nós
+  prendia todos os pontos na raiz e na 1ª ativa).
+
+### Checagens antigas ajustadas (regra mudou de propósito)
+
+- `check_abilities_v9_t1/t2`: 6–8 nós por ramo → 20–26.
+- `check_skills_v9`: nível 2 dá `POINTS_PER_LEVEL` (2) pontos; save v3
+  migra para a versão atual (5) com `earned_points(8)` = 14 pontos.
+- `check_hud_v8`: o selo mostra 2 pontos por nível (2 e depois 6).
+- `check_v9_integration`: 2 pontos por nível; a compra da build alterna os
+  ramos e abre nó novo antes de subir rank (em sequência, o 1º ramo de 22
+  nós levava todos os pontos); fluxos especiais com 600 pontos (cada ramo
+  custa ~115); save v3 de nível 30 devolve `earned_points(30)` = 58; as
+  chaves `punch_*` (rótulo do agente G) não contam como "crus".
+- `check_ui_v9`: com dados reais, o ramo precisa caber na **largura** (5
+  colunas); a altura (18 linhas) rola. `perk_tree.gd` aceita colunas de
+  100 px (`COL_W_MIN`).
+- `sim_balance_v9`: ver acima.
+
+### Resultado das checagens
+
+36/36 depois do merge com W e G (todos os `tools/check_*.gd` e `tools/sim_*.gd`, `APPDATA` e
+`--save-path` isolados, `check_perf_v7` com `--fixed-fps 60`), 0 falhas /
+0 alertas; `check_v14_trees` com 96 ok.
+
+### Pendências
+
+- O menu de talentos ainda é o da v9 (só com o detalhe do portão e do
+  rank): o agente U refaz no estilo Diablo 4 usando a API acima.
+- A barra/tooltip da magia mostram a recarga crua do SpellDB (o lançamento
+  usa a do rank); o U pode ler `PerkSystem.rank_mods(spell_id)`.
+- Depois do merge com W e G: `scale_spell` grava `rank_power` na magia
+  escalada; `ability_util.damage` multiplica o dano das ativas de monge
+  com `punch_base` por ele, e `punch_pct` (Punhos do Trovão) entrou nas
+  frações escaladas pelo poder. O sim faz o mesmo.
+
 ## Rodada v14 — parte W (animação de dual wield) — 2026-12-23
 
 Agente W da v14 (contrato em `docs/roadmap_v14.md`). Pedido: uma animação
