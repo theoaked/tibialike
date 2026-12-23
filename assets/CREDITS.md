@@ -24,6 +24,22 @@ O visual do jogo vem de:
   brilho laranja e faíscas; camadas `chars/plb_legend_*` = sheet da arma /
   escudo base com troca exata de paleta (`pixellab_held.LEGENDARY_HELD`) ou
   da armadura / elmo base com mapa de gradiente. Mesmos termos do PixelLab.
+- **Classes de armas (v11, 25 itens, 10 gerações)**: ícones
+  `sprites/items/{rusty_dagger,iron_dagger,shadow_fang,ashigaru_katana,
+  moonlit_katana,hunting_spear,iron_spear,dragoon_spear,hatchet,bearded_axe,
+  runic_axe,apprentice_wand,ember_wand,void_wand,knight_longsword,war_maul,
+  iron_warhammer,thunder_hammer,tower_shield,bastion_shield,apprentice_tome,
+  frost_orb,ember_stone,necro_tome,sun_relic}.png` = arte própria gerada com
+  **PixelLab** na mesma conta, em 2026-12-23 — um lote de
+  `create_1_direction_object` (64 candidatos 32x32, 10 gerações, 4 ícones da
+  v5 como referência de estilo), escolhidos e copiados por
+  `tools/build_icons_v11.py` (alfa parcial zerado). Mesmos termos de serviço
+  do PixelLab. As camadas de mão `chars/plb_<id>.png` (+ `_back`) desses 25
+  itens e as facas na mão esquerda para o dual wield
+  (`chars/plb_{rusty_dagger,iron_dagger,shadow_fang}_off.png`) são pixel art
+  desenhada à mão no próprio projeto (`pixellab_held.V11_HELD`, CC0),
+  posta na mão do corpo base PixelLab por `tools/build_weapons_v11.py`
+  (0 gerações).
 - **NPCs, mobs e chefes (v5)**: arte própria gerada com **PixelLab** na
   mesma conta, em 2026-12-22 — `chars/pl_npc_*.png` (6 NPCs) e
   `chars/pl_mob_*.png` (14 mobs/chefes), montadas por
