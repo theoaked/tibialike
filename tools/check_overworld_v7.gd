@@ -210,6 +210,31 @@ func _check_game() -> void:
 	_check(rect.size.x >= 550 and rect.size.y >= 400, "tamanho do overworld %s" % rect.size)
 	# --- BFS na grade real
 	var reach := _bfs(grid, pc, rect)
+	for npc in get_nodes_in_group("npc"):
+		var cell: Vector2i = grid.world_to_cell(npc.global_position)
+		var accessible := false
+		for d in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+			if rect.has_point(cell + d) and reach[_i(rect, cell + d)] == 1:
+				accessible = true
+				break
+		_check(accessible, "NPC acessível a pé: " + npc.npc_id)
+	var caches := get_nodes_in_group("chest")
+	_check(caches.size() == 25, "25 baús de exploração")
+	var unique := {}
+	for chest in caches:
+		var cell: Vector2i = grid.world_to_cell(chest.global_position)
+		var id: String = chest.chest_id
+		var region: Dictionary = wr.region_at("overworld", cell)
+		_check(not unique.has(cell) and not grid.is_walkable(cell), id + " ocupa uma célula própria")
+		unique[cell] = true
+		_check(reach[_i(rect, cell + Vector2i.DOWN)] == 1, id + " acessível a pé pelo sul")
+		_check(not region.is_empty() and not wr.is_safe(region), id + " fora das cidades")
+		for entry in wm.get_chest_items(id):
+			var item: Dictionary = _g("ItemDB").get_item(entry.item_id)
+			if item.get("rarity") == "legendary":
+				_check(wr.level_range(region).x >= 55 and item.biome == wr.biome(region), id + " lendário de área avançada")
+			elif item.get("rarity") == "epic":
+				_check(wr.level_range(region).x >= 40, id + " épico de área avançada")
 	var targets := []
 	for s: Dictionary in _layout["settlements"]:
 		targets.append([String(s["name"]), _v2(s["cell"])])

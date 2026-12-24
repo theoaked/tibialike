@@ -30,6 +30,8 @@ func _ready() -> void:
 		relief.setup(tiles)
 		add_child(relief)
 		move_child(relief, tiles.get_index() + 1)
+		if map_id == "overworld":
+			WorldManager.place_exploration_chests(self)
 
 ## TileMapLayer de chão (primeiro do grupo `minimap_ground` dentro do mapa).
 func get_ground() -> TileMapLayer:

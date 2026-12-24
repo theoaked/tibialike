@@ -1,10 +1,7 @@
 extends HBoxContainer
 ## Aba "quests" (Missões) do menu de personagem (v8): diário de missões.
-## À esquerda, a lista — em andamento (na cor do marcador do minimapa, como
-## no tracker do HUD) e concluídas; à direita, os detalhes da missão em
-## foco: descrição, progresso (`QuestLog.describe_progress`), quem deu e a
-## recompensa. Só lê o QuestLog/QuestDB (nenhuma regra de missão aqui).
-## Teclado/gamepad: d-pad/setas navegam a lista; mouse: clique/hover.
+## A lista usa a cor do minimapa para as missões com marcador.
+## Foco ou hover mostra detalhes. A, Enter ou clique destaca a missão.
 
 const TAB_ID := "quests"
 const INK_GREEN := "#2e7d1f"
@@ -66,7 +63,7 @@ func on_tab_shown() -> void:
 	if first:
 		UIFocus.grab_deferred(first)
 
-## Ids na ordem da lista: em andamento (ordem de início) e concluídas.
+## Em destaque, demais em andamento e concluídas.
 func quest_ids() -> Array[String]:
 	var out: Array[String] = QuestLog.get_active_ids()
 	for id in QuestDB.all_ids():
@@ -84,7 +81,7 @@ func refresh() -> void:
 		var l := Label.new()
 		l.theme_type_variation = &"MutedLabel"
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.text = "Nenhuma missão ainda. Fale com os moradores das cidades (\"!\" em cima da cabeça)."
+		l.text = "Nenhuma missão ainda. Procure pessoas com um ! nas cidades e pelas estradas."
 		_list.add_child(l)
 	var header_done := false
 	for i in ids.size():
@@ -108,19 +105,26 @@ func refresh() -> void:
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		var qname := String(QuestDB.get_quest(id).get("name", id))
 		b.text = ("✓ " if done else "") + qname
-		if not done:
+		if not done and i < QuestLog.TRACKER_LIMIT:
 			var col := QuestTarget.color_for_index(i)
 			for k in ["font_color", "font_hover_color", "font_focus_color"]:
 				b.add_theme_color_override(k, col.lightened(0.25))
-		else:
+		elif done:
 			b.add_theme_color_override("font_color", Color(0.75, 0.7, 0.6))
 		b.focus_entered.connect(_show.bind(id))
 		b.mouse_entered.connect(_show.bind(id))
-		b.pressed.connect(_show.bind(id))
+		b.pressed.connect(_select_quest.bind(id))
 		_list.add_child(b)
 	if _selected.is_empty() or not ids.has(_selected):
 		_selected = ids[0] if not ids.is_empty() else ""
 	_show(_selected)
+
+func _select_quest(id: String) -> void:
+	if id == QuestLog.get_active_id() or QuestLog.get_status_string(id) == "completed":
+		_show(id)
+		return
+	QuestLog.track(id)
+	on_tab_shown()
 
 func _show(quest_id: String) -> void:
 	_selected = quest_id
@@ -141,21 +145,20 @@ func _show(quest_id: String) -> void:
 			lines.append("[color=%s][b]Objetivo cumprido — volte para entregar![/b][/color]" % INK_GOLD)
 		_:
 			lines.append("[b]Progresso:[/b] " + QuestLog.describe_progress(quest_id))
-	var giver := _npc_name(String(q.get("giver_npc_id", "")))
+	var giver := String(q.get("return_to", ""))
+	if giver.is_empty():
+		giver = _npc_name(String(q.get("giver_npc_id", "")))
 	if not giver.is_empty():
 		lines.append("[b]Quem pediu:[/b] " + giver)
-	var reward: Dictionary = q.get("reward", {})
-	var parts: Array[String] = []
-	if int(reward.get("gold", 0)) > 0:
-		parts.append("%d de ouro" % int(reward["gold"]))
-	if int(reward.get("xp", 0)) > 0:
-		var amount := int(reward["xp"]) * GameOptions.xp_multiplier
-		parts.append(String.num(amount, 2).replace(".", ",") + " XP")
-	for it in reward.get("items", []):
-		var iid := String((it as Dictionary).get("item_id", ""))
-		parts.append("%s x%d" % [ItemDB.get_item(iid).get("name", iid), int((it as Dictionary).get("count", 1))])
-	if not parts.is_empty():
-		lines.append("[b]Recompensa:[/b] " + ", ".join(parts))
+	var reward := QuestDB.reward_text(quest_id)
+	if not reward.is_empty():
+		lines.append("[b]Recompensa:[/b] " + reward)
+	if status != "completed":
+		lines.append("")
+		if quest_id == QuestLog.get_active_id():
+			lines.append("[color=%s]Em destaque no minimapa.[/color]" % INK_GREEN)
+		else:
+			lines.append("Pressione A ou Enter ou clique na missão para destacá-la no minimapa.")
 	_body.text = "\n".join(lines)
 
 func _npc_name(npc_id: String) -> String:

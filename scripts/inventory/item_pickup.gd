@@ -33,10 +33,13 @@ func _ready() -> void:
 	label.text = ("x%d" % count) if count > 1 else ""
 	if ItemDB.is_legendary(item_id):
 		_add_legendary_glow()
-	var left := WorldManager.pickup_respawn_left(get_persist_id())
-	if left > 0.0:
-		_set_active(false)
-		_schedule_respawn(left)
+	if item_data.has("quest_until"):
+		EventBus.quest_completed.connect(_check_quest)
+		QuestLog.restored.connect(_check_quest)
+	_respawn()
+
+func _check_quest(_quest: String = "") -> void:
+	_set_active(not QuestLog.is_retired_item(item_id) and WorldManager.pickup_respawn_left(get_persist_id()) <= 0.0)
 
 ## Id estável do pickup no mapa ("" = não persiste). Só nós salvos na cena
 ## do mapa (owner = raiz do mapa, que tem `map_id`).
@@ -54,9 +57,10 @@ func _schedule_respawn(seconds: float) -> void:
 
 func _respawn() -> void:
 	if WorldManager.pickup_respawn_left(get_persist_id()) > 0.0:
+		_set_active(false)
 		_schedule_respawn(WorldManager.pickup_respawn_left(get_persist_id()))
 		return
-	_set_active(true)
+	_check_quest()
 
 ## Ícone do item no chão (assets/sprites/items/<id>.png). Sem arte, fica o
 ## quadradinho colorido por categoria.

@@ -1,5 +1,5 @@
 {
-	"_doc": "Loot extra por tier de região (v7), SOMADO ao loot fixo do mob (mobs.json). Por tier: gold [min,max] (ouro extra, sempre cai), rolls (quantas tentativas de item), item_chance (chance de cada tentativa dar item), items (tabela sorteada por peso; rare=true = item raro, peso cresce com o bônus de level), legendary_chance (chance base de um lendário do bioma da região). rank: multiplicadores por rank do mob (gold, rolls extras, legendary). level_bonus: bônus quando o mob tem level ACIMA do player (diff = mob - player, só positivo): mult = 1 + min(diff * per_level, max). Ouro e item_chance usam mult; peso dos raros usa 1 + (mult-1) * rare_weight_scale; chance de lendário usa 1 + (mult-1) * legendary_scale.",
+	"_doc": "Loot extra por tier de região (v7), SOMADO ao loot fixo do mob (mobs.json). Por tier: gold [min,max] (ouro extra, sempre cai), rolls (quantas tentativas de item), item_chance (chance de cada tentativa dar item), items (tabela sorteada por peso; rare=true = item raro, peso cresce com o bônus de level), legendary_chance (chance base de um lendário do bioma, exclusiva de chefes). rank: multiplicadores por rank do mob (gold, rolls extras, legendary). level_bonus: bônus quando o mob tem level ACIMA do player (diff = mob - player, só positivo): mult = 1 + min(diff * per_level, max). Ouro e item_chance usam mult; peso dos raros usa 1 + (mult-1) * rare_weight_scale; chance de lendário usa 1 + (mult-1) * legendary_scale.",
 	"tiers": {
 		"1": {
 			"gold": [0, 3],
@@ -377,8 +377,8 @@
 		}
 	},
 	"rank": {
-		"normal": { "gold": 1.0, "extra_rolls": 0, "legendary": 1.0 },
-		"elite": { "gold": 2.5, "extra_rolls": 1, "legendary": 3.0 },
+		"normal": { "gold": 1.0, "extra_rolls": 0, "legendary": 0.0 },
+		"elite": { "gold": 2.5, "extra_rolls": 1, "legendary": 0.0 },
 		"boss": { "gold": 6.0, "extra_rolls": 2, "legendary": 15.0 }
 	},
 	"level_bonus": {

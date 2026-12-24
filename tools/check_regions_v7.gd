@@ -263,7 +263,7 @@ func _check_legendaries() -> void:
 	var wr: Node = _g("WorldRegions")
 	var forest: Dictionary = wr.get_region("cave_boss")
 	_check(wr.legendary_chance(5, "boss", 20, 10) > wr.legendary_chance(1, "normal", 5, 5), "chance de lendário: tier 5 chefe ≫ tier 1 normal")
-	_check(wr.legendary_chance(3, "normal", 30, 10) > wr.legendary_chance(3, "normal", 10, 10), "chance de lendário sobe com o level do mob")
+	_check(wr.legendary_chance(3, "boss", 30, 10) > wr.legendary_chance(3, "boss", 10, 10), "chance de lendário sobe com o level do mob")
 	var real_l := _g("ItemDB").has_method("legendaries") or root.get_node_or_null("/root/LegendaryRegistry") != null
 	var mock: Node = null
 	if not real_l:

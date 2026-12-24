@@ -308,10 +308,11 @@ I("glacial_greaves", "Grevas Glaciais", "legs:heavy", "snow", 4, "uncommon",
   forma nova do lote PixelLab de 2026-12-23 + camada de uma base parecida.
   As rampas ficam em `R` (uma por material/bioma).
 - Distribuição automática: lojas do bioma (forja / geral / magia; comum de
-  tier 1–2 também no vilarejo; só comum e incomum — **raro e épico só em
-  baú/loot**), baús das
+  tier 1–2 também no vilarejo), baús das
   masmorras do bioma (épicos e alguns raros) e loot do tier com `"biome"`
   (só cai em região daquele bioma; peso somado ≤ 3 por bioma e tier).
+  Em `data/shops.json`, lojas fora de Bastião podem ter equipamentos
+  incomuns e raros. O filtro de `ShopDB` reserva épicos e lendários para loot.
 
 Rodar:
 
@@ -329,8 +330,8 @@ item.
 ## Item lendário (efeitos + arte por código)
 
 Lendário = item equipável comum + 3 campos. Ele é **único por save**
-(`LegendaryRegistry`), cai só pelo loot de região do **bioma** dele e não
-exige level.
+(`LegendaryRegistry`) e vem de chefes ou de baús especiais do **bioma** dele.
+O personagem pode equipá-lo em qualquer nível.
 
 1. Em `data/items.json` (id começando com `legend_` por convenção):
    ```json
@@ -417,12 +418,10 @@ exige level.
 4. Valide: `check_legendaries_v7.gd` (esquema, ícone, camada, efeitos,
    3 por bioma — se você passar de 3 num bioma, ajuste a checagem) e
    `check_paperdoll.gd` ([Validações](#rodar-as-validações-headless)).
-5. Teste no jogo: como a chance é baixa, veja a dica de `legendary_chance`
-   temporário no README → "Testar a v7".
-
-> Nenhuma loja vende lendário. Se você colocar um numa loja ou baú, ele
-> funciona, mas o "único por save" só é garantido no loot (o registro
-> marca ao pegar, então ele para de cair depois).
+5. Use `check_v7_integration.gd` para testar os chefes e `check_progression.gd`
+   para validar os baús. Em `data/chests.json`, use `"legendary": true` em
+   um baú com `cell` de região hostil de nível mínimo 55 ou superior.
+   O jogo escolhe um item ainda disponível no bioma ao abrir o baú.
 
 ## Magia nova
 
@@ -1133,7 +1132,7 @@ fixo do mob. Para mudar o que cai numa faixa de áreas:
    - `legendary_chance`: chance base de um lendário do bioma (antes dos
      multiplicadores de rank e de level).
 2. `rank` (mesmo arquivo): multiplicadores por rank do mob — `gold`,
-   `extra_rolls` e `legendary` (hoje elite ×3 e chefe ×15 no lendário).
+   `extra_rolls` e `legendary` (apenas o chefe tem chance de lendário, ×15).
 3. `level_bonus`: `per_level` (0,05) e `max` (1,5) definem
    `mult = 1 + min(0,05 × (mob − player), 1,5)`; `rare_weight_scale` e
    `legendary_scale` dizem quanto isso pesa nos raros e no lendário.
@@ -2009,6 +2008,21 @@ Como o marcador do minimapa decide (sem você programar nada):
 
 Sem `marker_map` funciona igual para alvos na cidade. Escreva na
 `description` onde fica a entrada — ajuda quem não olha o minimapa.
+
+### Pedidos simples de moradores
+
+Para um único pedido de coleta ou abate, use `seamstress_thread` em
+`data/quests.json` e `bastiao_lia_greet` em `data/dialogues.json` como modelo.
+O campo `quest` na saudação aponta para a missão. O painel mostra `lines`
+na oferta, acrescenta o botão de aceite, acompanha o progresso e mostra
+`thanks` depois da entrega. Reserve esse formato para NPCs sem outras
+ações após a entrega. Em `return_to`, informe o nome e o local do NPC
+para o diário. Se o alvo estiver numa masmorra, indique seu ID em `marker_map`.
+
+Em `data/world_layout.json`, use `npcs` e `at` para posições relativas a
+um povoado ou `field_npcs` e `cell` para células absolutas do mundo.
+Associe o ID à aparência, regenere o mapa e rode `tools/check_quests.gd`
+com um diretório de save temporário.
 
 ### Diálogos da quest (passo a passo)
 

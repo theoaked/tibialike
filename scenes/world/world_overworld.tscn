@@ -4177,6 +4177,27 @@ metadata/travel_net = "cart"
 metadata/travel_stop = "bastiao"
 metadata/arrive_cell = Vector2i(14, 2)
 
+[node name="NPC_bastiao_lia" parent="." instance=ExtResource("2_npc")]
+position = Vector2(272, -144)
+npc_id = "bastiao_lia"
+npc_name = "Costureira Lia"
+dialogue_id = "bastiao_lia_greet"
+metadata/place = "bastiao"
+
+[node name="NPC_bastiao_nilo" parent="." instance=ExtResource("2_npc")]
+position = Vector2(-304, 208)
+npc_id = "bastiao_nilo"
+npc_name = "Sineiro Nilo"
+dialogue_id = "bastiao_nilo_greet"
+metadata/place = "bastiao"
+
+[node name="NPC_bastiao_tito" parent="." instance=ExtResource("2_npc")]
+position = Vector2(496, 240)
+npc_id = "bastiao_tito"
+npc_name = "Aprendiz Tito"
+dialogue_id = "bastiao_tito_greet"
+metadata/place = "bastiao"
+
 [node name="NPC_altarrubra_ferreira" parent="." instance=ExtResource("2_npc")]
 position = Vector2(7184, -80)
 npc_id = "altarrubra_ferreira"
@@ -4223,6 +4244,27 @@ metadata/place = "altarrubra"
 metadata/travel_net = "cart"
 metadata/travel_stop = "altarrubra"
 metadata/arrive_cell = Vector2i(205, -3)
+
+[node name="NPC_altarrubra_irma" parent="." instance=ExtResource("2_npc")]
+position = Vector2(7248, -304)
+npc_id = "altarrubra_irma"
+npc_name = "Irmã Cora"
+dialogue_id = "altarrubra_irma_greet"
+metadata/place = "altarrubra"
+
+[node name="NPC_altarrubra_ivo" parent="." instance=ExtResource("2_npc")]
+position = Vector2(6768, 16)
+npc_id = "altarrubra_ivo"
+npc_name = "Entalhador Ivo"
+dialogue_id = "altarrubra_ivo_greet"
+metadata/place = "altarrubra"
+
+[node name="NPC_altarrubra_joca" parent="." instance=ExtResource("2_npc")]
+position = Vector2(7344, 16)
+npc_id = "altarrubra_joca"
+npc_name = "Mensageiro Joca"
+dialogue_id = "altarrubra_joca_greet"
+metadata/place = "altarrubra"
 
 [node name="NPC_porto_armeiro" parent="." instance=ExtResource("2_npc")]
 position = Vector2(13424, 2320)
@@ -4281,6 +4323,27 @@ metadata/travel_net = "boat"
 metadata/travel_stop = "porto_bruma"
 metadata/arrive_cell = Vector2i(431, 69)
 
+[node name="NPC_porto_rui" parent="." instance=ExtResource("2_npc")]
+position = Vector2(13488, 2096)
+npc_id = "porto_rui"
+npc_name = "Faroleiro Rui"
+dialogue_id = "porto_rui_greet"
+metadata/place = "porto_bruma"
+
+[node name="NPC_porto_alda" parent="." instance=ExtResource("2_npc")]
+position = Vector2(13008, 2416)
+npc_id = "porto_alda"
+npc_name = "Escrivã Alda"
+dialogue_id = "porto_alda_greet"
+metadata/place = "porto_bruma"
+
+[node name="NPC_porto_vigia" parent="." instance=ExtResource("2_npc")]
+position = Vector2(13584, 2416)
+npc_id = "porto_vigia"
+npc_name = "Vigia Gil"
+dialogue_id = "porto_vigia_greet"
+metadata/place = "porto_bruma"
+
 [node name="NPC_solmorto_ferreiro" parent="." instance=ExtResource("2_npc")]
 position = Vector2(3504, 4880)
 npc_id = "solmorto_ferreiro"
@@ -4328,6 +4391,27 @@ metadata/travel_net = "cart"
 metadata/travel_stop = "solmorto"
 metadata/arrive_cell = Vector2i(90, 152)
 
+[node name="NPC_solmorto_amin" parent="." instance=ExtResource("2_npc")]
+position = Vector2(3568, 4656)
+npc_id = "solmorto_amin"
+npc_name = "Leitor Amin"
+dialogue_id = "solmorto_amin_greet"
+metadata/place = "solmorto"
+
+[node name="NPC_solmorto_nara" parent="." instance=ExtResource("2_npc")]
+position = Vector2(3088, 4976)
+npc_id = "solmorto_nara"
+npc_name = "Tecelã Nara"
+dialogue_id = "solmorto_nara_greet"
+metadata/place = "solmorto"
+
+[node name="NPC_solmorto_daro" parent="." instance=ExtResource("2_npc")]
+position = Vector2(3664, 4976)
+npc_id = "solmorto_daro"
+npc_name = "Oleiro Daro"
+dialogue_id = "solmorto_daro_greet"
+metadata/place = "solmorto"
+
 [node name="NPC_fortefrio_ferreiro" parent="." instance=ExtResource("2_npc")]
 position = Vector2(3504, -5360)
 npc_id = "fortefrio_ferreiro"
@@ -4374,6 +4458,27 @@ metadata/place = "fortefrio"
 metadata/travel_net = "cart"
 metadata/travel_stop = "fortefrio"
 metadata/arrive_cell = Vector2i(90, -168)
+
+[node name="NPC_fortefrio_einar" parent="." instance=ExtResource("2_npc")]
+position = Vector2(3568, -5584)
+npc_id = "fortefrio_einar"
+npc_name = "Capitão Einar"
+dialogue_id = "fortefrio_einar_greet"
+metadata/place = "fortefrio"
+
+[node name="NPC_fortefrio_saga" parent="." instance=ExtResource("2_npc")]
+position = Vector2(3088, -5264)
+npc_id = "fortefrio_saga"
+npc_name = "Boticária Saga"
+dialogue_id = "fortefrio_saga_greet"
+metadata/place = "fortefrio"
+
+[node name="NPC_fortefrio_brum" parent="." instance=ExtResource("2_npc")]
+position = Vector2(3664, -5264)
+npc_id = "fortefrio_brum"
+npc_name = "Fundidor Brum"
+dialogue_id = "fortefrio_brum_greet"
+metadata/place = "fortefrio"
 
 [node name="NPC_musgo_mercador" parent="." instance=ExtResource("2_npc")]
 position = Vector2(2192, -2480)
@@ -4664,6 +4769,90 @@ npc_id = "lareira_guarda"
 npc_name = "Sentinela Rolf"
 dialogue_id = "lareira_guarda_greet"
 metadata/place = "lareira"
+
+[node name="NPC_mina_oslo" parent="." instance=ExtResource("2_npc")]
+position = Vector2(2224, 1392)
+npc_id = "mina_oslo"
+npc_name = "Mineiro Oslo"
+dialogue_id = "mina_oslo_greet"
+metadata/place = "field"
+
+[node name="NPC_trilha_bia" parent="." instance=ExtResource("2_npc")]
+position = Vector2(-752, -2480)
+npc_id = "trilha_bia"
+npc_name = "Batedora Bia"
+dialogue_id = "trilha_bia_greet"
+metadata/place = "field"
+
+[node name="NPC_toca_mila" parent="." instance=ExtResource("2_npc")]
+position = Vector2(-2704, -1072)
+npc_id = "toca_mila"
+npc_name = "Botânica Mila"
+dialogue_id = "toca_mila_greet"
+metadata/place = "field"
+
+[node name="NPC_estrada_raul" parent="." instance=ExtResource("2_npc")]
+position = Vector2(9296, 752)
+npc_id = "estrada_raul"
+npc_name = "Tropeiro Raul"
+dialogue_id = "estrada_raul_greet"
+metadata/place = "field"
+
+[node name="NPC_farol_cora" parent="." instance=ExtResource("2_npc")]
+position = Vector2(13680, 240)
+npc_id = "farol_cora"
+npc_name = "Náufraga Cora"
+dialogue_id = "farol_cora_greet"
+metadata/place = "field"
+
+[node name="NPC_lua_zafir" parent="." instance=ExtResource("2_npc")]
+position = Vector2(5456, 3824)
+npc_id = "lua_zafir"
+npc_name = "Alfaiate Zafir"
+dialogue_id = "lua_zafir_greet"
+metadata/place = "field"
+
+[node name="NPC_tumba_salim" parent="." instance=ExtResource("2_npc")]
+position = Vector2(4496, 5424)
+npc_id = "tumba_salim"
+npc_name = "Vigia Salim"
+dialogue_id = "tumba_salim_greet"
+metadata/place = "field"
+
+[node name="NPC_pico_siv" parent="." instance=ExtResource("2_npc")]
+position = Vector2(5360, -6480)
+npc_id = "pico_siv"
+npc_name = "Alpinista Siv"
+dialogue_id = "pico_siv_greet"
+metadata/place = "field"
+
+[node name="NPC_cinzas_otto" parent="." instance=ExtResource("2_npc")]
+position = Vector2(10768, -4784)
+npc_id = "cinzas_otto"
+npc_name = "Sentinela Otto"
+dialogue_id = "cinzas_otto_greet"
+metadata/place = "field"
+
+[node name="NPC_borda_runa" parent="." instance=ExtResource("2_npc")]
+position = Vector2(11216, -4112)
+npc_id = "borda_runa"
+npc_name = "Artífice Runa"
+dialogue_id = "borda_runa_greet"
+metadata/place = "field"
+
+[node name="NPC_abismo_noa" parent="." instance=ExtResource("2_npc")]
+position = Vector2(11376, -5552)
+npc_id = "abismo_noa"
+npc_name = "Oráculo Noa"
+dialogue_id = "abismo_noa_greet"
+metadata/place = "field"
+
+[node name="NPC_cratera_iris" parent="." instance=ExtResource("2_npc")]
+position = Vector2(12080, -4752)
+npc_id = "cratera_iris"
+npc_name = "Astrônoma Íris"
+dialogue_id = "cratera_iris_greet"
+metadata/place = "field"
 
 [node name="NPC_enseada_barqueira" parent="." instance=ExtResource("2_npc")]
 position = Vector2(7120, 6160)

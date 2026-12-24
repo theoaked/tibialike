@@ -192,14 +192,17 @@ static func npc_quest_icon(npc_id: String) -> String:
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
+	var bounds := get_viewport_rect().grow(32)
 	for npc in get_tree().get_nodes_in_group("npc"):
 		if not (npc is Node2D) or not npc.is_visible_in_tree():
+			continue
+		var pos: Vector2 = (npc as Node2D).get_global_transform_with_canvas() * Vector2(0, -44)
+		if not bounds.has_point(pos):
 			continue
 		var icon := npc_quest_icon(str(npc.get("npc_id")))
 		if icon.is_empty():
 			continue
 		# Acima do NameLabel do NPC (~ -40 px de mundo).
-		var pos: Vector2 = (npc as Node2D).get_global_transform_with_canvas() * Vector2(0, -44)
 		var bob := sin(Time.get_ticks_msec() / 250.0) * 2.0
 		var fsize := 22
 		var w := font.get_string_size(icon, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x

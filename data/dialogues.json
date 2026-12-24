@@ -726,6 +726,8 @@
 		]
 	},
 	"musgo_ancia_greet": {
+		"quest": "sick_roots",
+		"thanks": "Hoje nasceu um broto no meu quintal. O primeiro em sete anos.",
 		"lines": [
 			"As raízes da floresta estão doentes. Na Toca das Raízes, a oeste, algo bebe a seiva da terra.",
 			"Se for lá, leve fogo. E coragem."
@@ -745,6 +747,8 @@
 		]
 	},
 	"corvos_pescadora_greet": {
+		"quest": "rubra_fangs",
+		"thanks": "Fiz anzóis com as presas. Da próxima vez que o peixe morder, não leva a linha junto.",
 		"lines": [
 			"O rio anda frio demais para esta época. Os peixes fugiram para o sul.",
 			"Os bárbaros da Presa-Rubra acampam ao norte. Não chegue perto do totem."
@@ -772,6 +776,8 @@
 		]
 	},
 	"lenhafria_moradora_greet": {
+		"quest": "cold_firewood",
+		"thanks": "Achei o problema. A seiva preta passa de uma tora para outra. Já separei as boas para o inverno.",
 		"lines": [
 			"Lenhafria tem esse nome porque a lenha daqui nunca pega fogo direito.",
 			"Dizem que é a floresta reclamando de ser cortada."
@@ -791,6 +797,8 @@
 		]
 	},
 	"trigal_camponesa_greet": {
+		"quest": "grain_thieves",
+		"thanks": "As galinhas voltaram ao poleiro. Uma delas trouxe um chapéu que não é meu.",
 		"lines": [
 			"Os goblins roubam as galinhas toda semana.",
 			"Se encontrar uma galinha de chapéu, é deles. Não pergunte."
@@ -875,6 +883,8 @@
 		]
 	},
 	"cruz_viuva_greet": {
+		"quest": "raven_debt",
+		"thanks": "Um corvo deixou um botão de cobre na janela. Eu mesma costurei esse botão na capa dele.",
 		"lines": [
 			"Meu marido foi cobrar imposto no Forte dos Bandidos.",
 			"Volta e meia vejo a capa dele num corvo que passa. Será o barão?"
@@ -921,6 +931,8 @@
 		]
 	},
 	"poco_aguadeira_greet": {
+		"quest": "bitter_water",
+		"thanks": "Provei a primeira caneca. Depois de tanto tempo, tinha esquecido que água não tem gosto.",
 		"lines": [
 			"O poço ficou amargo quando o Ninho das Escorpiãs abriu, a leste.",
 			"A rainha delas envenena até a água debaixo da terra."
@@ -959,6 +971,8 @@
 		]
 	},
 	"duna_pastora_greet": {
+		"quest": "goat_trail",
+		"thanks": "Recuperei dois chocalhos. A terceira cabra voltou sozinha, comendo a minha horta.",
 		"lines": [
 			"Perdi três cabras para as aranhas da areia esta semana.",
 			"A Tumba do Rei Sem Nome fica a oeste. Nem as aranhas chegam perto."
@@ -978,6 +992,8 @@
 		]
 	},
 	"escorpiao_cacadora_greet": {
+		"quest": "desert_antidote",
+		"thanks": "Dois ferrões dão antídoto para a vila inteira. Desta vez não vou vender nenhum.",
 		"lines": [
 			"Ferrão de escorpião gigante vale ouro na cidade. Eu caço, você caça, todo mundo caça.",
 			"Os do Crânio Branco, ao sul, caçam a gente."
@@ -1024,6 +1040,8 @@
 		]
 	},
 	"pinhal_lenhador_greet": {
+		"quest": "silent_crypt",
+		"thanks": "O vento parou de madrugada. Pela primeira vez em anos só ouvi o machado do vizinho.",
 		"lines": [
 			"A Cripta Congelada fica a leste, debaixo do gelo. Ouço ossos batendo lá dentro quando o vento para.",
 			"Não vá sem fogo."
@@ -1043,6 +1061,8 @@
 		]
 	},
 	"nevasca_moradora_greet": {
+		"quest": "winter_pelts",
+		"thanks": "A última coberta ficou pequena. O cachorro da aldeia achou que era dele.",
 		"lines": [
 			"Os lobos da neve descem a montanha quando a nevasca aperta.",
 			"Fortefrio fica a nordeste, na estrada. Lá é seguro."
@@ -1062,6 +1082,8 @@
 		]
 	},
 	"lareira_velha_greet": {
+		"quest": "ruin_lanterns",
+		"thanks": "Da minha janela voltei a ver as estrelas. Antes só havia aquelas luzes azuis.",
 		"lines": [
 			"Eu vi Valgelo cair. O céu ficou branco e os mortos se levantaram do gelo.",
 			"Se for lá, não durma nas ruínas."
@@ -1097,5 +1119,151 @@
 			{ "label": "Quero embarcar.", "action": "travel_menu" },
 			{ "label": "Fico por aqui.", "action": "close" }
 		]
+	},
+	"bastiao_lia_greet": {
+		"quest": "seamstress_thread",
+		"thanks": "Dei dois pontos a mais em cada alça. Agora até dá para carregar as bigornas do Tito.",
+		"lines": ["Os ratos roeram as alças das mochilas. Fio de linho arrebenta, mas a seda das aranhas daqui aguenta até uma espada."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"bastiao_nilo_greet": {
+		"quest": "bell_bats",
+		"thanks": "Ouviu? Três badaladas limpas. Fazia um mês que eu não conseguia tocar a terceira.",
+		"lines": ["Toda vez que puxo a corda do sino, saem morcegos. Ontem um deles ficou preso na barba do guarda."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"bastiao_tito_greet": {
+		"lines": ["O ferreiro me deixa fazer pregos antes de tentar uma espada. Hoje o meu primeiro prego ficou torto. Guardei mesmo assim."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"altarrubra_irma_greet": {
+		"quest": "last_mass",
+		"thanks": "A capela está silenciosa. Risquei os três nomes do livro dos mortos.",
+		"lines": ["Ouvi a missa dos mortos debaixo dos meus pés. O Bispo Ossudo chamou pelo nome três pessoas que ainda estão vivas."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"altarrubra_ivo_greet": {
+		"quest": "shepherd_whistles",
+		"thanks": "Experimentei um dos apitos e o rebanho inteiro veio atrás de mim. O pastor ficou com os outros quatro.",
+		"lines": ["Faço apitos de presa de javali. O som atravessa o trigal e os pastores ouvem mesmo quando o vento vira."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"altarrubra_joca_greet": {
+		"lines": ["Se o cocheiro ainda não conhece seu destino, faça a primeira viagem a pé. Ele só leva passageiros a lugares que já visitaram."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"porto_rui_greet": {
+		"quest": "false_beacon",
+		"thanks": "A primeira embarcação entrou pela barra sem raspar a quilha. Hoje eu volto ao meu posto.",
+		"lines": ["Desde que o capitão morreu, a luz do farol aponta para os recifes. Já perdemos dois barcos nesta neblina."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"porto_alda_greet": {
+		"quest": "stolen_wages",
+		"thanks": "Contei até o último cobre. Ninguém vai voltar para casa de mãos vazias hoje.",
+		"lines": ["Os bandoleiros levaram a paga dos estivadores. Reconheço cada bolsa pelo nó azul que dei no cordão."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"porto_vigia_greet": {
+		"lines": ["Na maré baixa dá para ver os mastros dos naufrágios. O barqueiro Tobias sabe onde o casco passa sem raspar."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"solmorto_amin_greet": {
+		"quest": "nameless_procession",
+		"thanks": "A pedra voltou a ficar lisa. Não vou escrever o nome dele de novo.",
+		"lines": ["Há uma linha nova na pedra da tumba. O rei quer que a cidade inteira o acompanhe no cortejo."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"solmorto_nara_greet": {
+		"quest": "well_linen",
+		"thanks": "A trama é dupla! Agora posso cobrir o poço sem perder uma gota para o sol.",
+		"lines": ["As múmias levam no peito um tecido que resiste a séculos de areia. Quero copiar a trama para cobrir a cisterna."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"solmorto_daro_greet": {
+		"lines": ["Enterro os potes até o gargalo. De manhã a água ainda está fria. Se vir uma tampa no chão, cuidado onde pisa!"],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"fortefrio_einar_greet": {
+		"quest": "white_claw",
+		"thanks": "Já mandei recolher as sentinelas. Vamos deixar as marcas na muralha para lembrar o que você fez.",
+		"lines": ["O Wyrm acordou. As marcas na muralha são das garras dele. A próxima coisa que vai levar é o telhado do quartel."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"fortefrio_saga_greet": {
+		"quest": "frozen_salve",
+		"thanks": "As pomadas sobreviveram à noite ao lado da fornalha. A sua parte está aqui.",
+		"lines": ["O calor da fornalha estraga as pomadas. Com gel dos slimes de gelo consigo manter os frascos frios."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"fortefrio_brum_greet": {
+		"lines": ["Meu avô escondeu a poupança num baú em Valgelo. Se for atrás de tesouros nas ruínas, deixe espaço na mochila."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"mina_oslo_greet": {
+		"quest": "miners_knock",
+		"thanks": "Três batidas curtas, uma longa. Era o sinal de saída do meu irmão. Ele está vindo!",
+		"lines": ["O capataz trancou a galeria com os mineiros lá dentro. Ainda ouço as picaretas respondendo às minhas batidas."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"trilha_bia_greet": {
+		"quest": "lost_patrol",
+		"thanks": "Voltaram os cinco, até o que jurava que ia ficar para trás. Guardei as flechas.",
+		"lines": ["Conto cinco lanças no acampamento e só tenho duas flechas. Preciso abrir passagem para tirar os feridos."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"toca_mila_greet": {
+		"lines": ["As folhas daqui estão verdes por cima e pretas por baixo. A Anciã Raiz, na Aldeia do Musgo, sabe de onde veio a doença."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"estrada_raul_greet": {
+		"quest": "road_pack",
+		"thanks": "Os cavalos voltaram a pastar. A égua mais velha foi a primeira a baixar a cabeça.",
+		"lines": ["Meus cavalos empacaram. Quando o capim começa a se mexer contra o vento, os lobos pardos já estão perto."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"farol_cora_greet": {
+		"lines": ["Nadei até aqui seguindo o som dos sinos. Se chegar ao Porto da Bruma, procure o faroleiro. Ele precisa saber que a luz nos traiu."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"lua_zafir_greet": {
+		"quest": "stolen_silk",
+		"thanks": "Remendei as tendas antes da tempestade. A linha de pescar voltou para a vara.",
+		"lines": ["Os saqueadores levaram os rolos de seda da caravana. Estou remendando as tendas com linha de pescar."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"tumba_salim_greet": {
+		"lines": ["Entrei na tumba ao meio-dia. Quando voltei, minha sombra ainda estava lá dentro. O Leitor Amin estuda essas coisas em Solmorto."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"pico_siv_greet": {
+		"quest": "fallen_ropes",
+		"thanks": "Busquei as cordas na trilha. Agora todos poderão descer juntos.",
+		"lines": ["Os yetis derrubam pedras sobre a trilha. Tive de cortar a corda para não levar a equipe inteira comigo."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"cinzas_otto_greet": {
+		"quest": "ash_hounds",
+		"thanks": "Recebi o primeiro sinal dos batedores do outro lado. A passagem está aberta.",
+		"lines": ["Os cães farejam o couro das nossas botas mesmo sobre as cinzas. Nenhum dos batedores consegue atravessar a passagem."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"borda_runa_greet": {
+		"quest": "living_coals",
+		"thanks": "Um para a forja, outro para manter a água fervendo. Até aqui alguém precisa fazer o café.",
+		"lines": ["Estamos sem carvão. O núcleo de um golem mantém a forja acesa por dias, mas não consigo arrancá-lo com o golem em pé."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"abismo_noa_greet": {
+		"quest": "last_verse",
+		"thanks": "A voz parou no meio de uma palavra. Espero nunca descobrir como ela terminava.",
+		"lines": ["O Arauto ensaia o fim do mundo lá embaixo. A cada verso, mais uma casa de Solmorto se enche de cinza."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
+	},
+	"cratera_iris_greet": {
+		"quest": "star_beat",
+		"thanks": "A agulha do meu instrumento parou. Fiquei um tempo ouvindo, até perceber que o pulso agora era o meu.",
+		"lines": ["Vim medir a estrela que caiu. Agora ela pulsa mais depressa a cada noite. A próxima batida pode partir a cratera."],
+		"choices": [{"label": "Até logo.", "action": "close"}]
 	}
 }

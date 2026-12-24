@@ -30,7 +30,7 @@ class_name CharacterMenu
 ##   attach_menu(menu)              recebe o menu (passa a se abrir por ele)
 ##   can_show_tab() -> bool         false = não abre agora (ex: mapa sem chão)
 ##   on_tab_shown() / on_tab_hidden()
-##   tab_cancel() -> bool           Esc/B: true = a aba consumiu (ex: sair
+##   tab_cancel(event) -> bool      Esc/B: true = a aba consumiu (ex: sair
 ##                                  do modo "escolher slot" dos talentos)
 ##   tab_input(event) -> bool       teclas próprias da aba (zoom do mapa...)
 ##
@@ -290,7 +290,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var p: Object = _providers.get(_current)
 	if event.is_action_pressed("ui_cancel"):
-		if not (p and p.has_method("tab_cancel") and p.tab_cancel()):
+		if not (p and p.has_method("tab_cancel") and p.tab_cancel(event)):
 			close()
 		get_viewport().set_input_as_handled()
 		return

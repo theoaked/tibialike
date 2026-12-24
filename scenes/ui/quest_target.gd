@@ -133,10 +133,9 @@ static func _exit_to(tree: SceneTree, map_id: String, from: Vector2) -> Dictiona
 
 static func _spawners_for(tree: SceneTree, pred: Callable) -> Array:
 	var out: Array = []
-	for n in map_root(tree).find_children("*", "Node2D", true, false):
-		if (n is EnemySpawner or n.is_in_group("enemy_spawner")) and n.get("mob_id") != null:
-			if pred.call(str(n.get("mob_id"))):
-				out.append(n)
+	for n in tree.get_nodes_in_group("enemy_spawner"):
+		if pred.call(str(n.mob_id)):
+			out.append(n)
 	return out
 
 static func _drops_item(mob_id: String, item_id: String) -> bool:

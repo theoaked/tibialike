@@ -31,12 +31,23 @@ var _time_left: float = LIFETIME
 func _ready() -> void:
 	add_to_group("interactable")
 	add_to_group("corpse")
+	for entry: Dictionary in loot:
+		if ItemDB.get_item(entry["item_id"]).has("quest_until"):
+			EventBus.quest_completed.connect(_remove_retired_items)
+			_remove_retired_items()
+			break
 	# z_index 0 (o chão do mapa também é 0; com -1 o corpo sumiria atrás
 	# dos tiles). O player fica fora do mapa, na Main, e é desenhado depois.
 	_apply_visual()
 	_update_empty_visual()
 	if not legendary_ids().is_empty():
 		_time_left = LEGENDARY_LIFETIME
+
+func _remove_retired_items(_quest: String = "") -> void:
+	for i in range(loot.size() - 1, -1, -1):
+		if QuestLog.is_retired_item(loot[i]["item_id"]):
+			loot.remove_at(i)
+	_after_change()
 
 ## v7: lendários ainda no corpo (não pegos).
 func legendary_ids() -> Array[String]:

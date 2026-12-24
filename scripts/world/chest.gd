@@ -1,6 +1,6 @@
 extends StaticBody2D
 class_name Chest
-## Baú de recompensa (fim de dungeon). Abre UMA vez por save: o estado fica
+## Baú de recompensa ou exploração. Abre UMA vez por save: o estado fica
 ## no WorldManager (`opened_chests`) e vai junto no save. Conteúdo fixo em
 ## `data/chests.json` (`chest_id` → gold / items / by_class).
 ##
@@ -44,7 +44,7 @@ func _process(_delta: float) -> void:
 func _refresh_look() -> void:
 	var opened := is_opened()
 	sprite.modulate = Color(0.55, 0.5, 0.45) if opened else Color.WHITE
-	label.text = "Vazio" if opened else "E para abrir"
+	label.text = "Vazio" if opened else "Abrir (E / A)"
 	label.visible = _player_near
 
 ## Interface `interactable`: o Player escolhe o alvo mais próximo e chama
@@ -65,11 +65,16 @@ func open() -> Array:
 	if inv == null:
 		return []
 	var items := WorldManager.get_chest_items(chest_id, PlayerClassDB.chest_class(GameState.player_class))
+	if WorldManager.get_chest(chest_id).has("cell") and not inv.can_fit_all(items):
+		EventBus.toast_requested.emit("Mochila cheia. Libere espaço e volte para abrir o baú.")
+		return []
 	var names: Array[String] = []
 	for entry: Dictionary in items:
 		var item_id := String(entry.get("item_id", ""))
 		var count := int(entry.get("count", 1))
 		var leftover := inv.add_item(item_id, count)
+		if ItemDB.is_legendary(item_id) and leftover == 0:
+			LegendaryRegistry.mark_found(item_id)
 		if leftover > 0:
 			_drop(item_id, leftover)
 		var item_name := String(ItemDB.get_item(item_id).get("name", item_id))

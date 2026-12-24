@@ -1686,6 +1686,13 @@ func _place_npcs() -> void:
 			if cell != want:
 				print("  npc %s: %s ocupada -> %s" % [e["id"], want, cell])
 			_add_npc(e, cell, sid, sid if e.has("travel") else "")
+	# Fora dos assentamentos, as posições são células globais do mapa.
+	for e: Dictionary in _layout.get("field_npcs", []):
+		var cell := _v2(e["cell"])
+		if not _npc_ok(cell):
+			push_error("NPC %s em célula indisponível: %s" % [e["id"], cell])
+			continue
+		_add_npc(e, cell, "field", "")
 	# Desembarques do barco: praia andável mais perto de `near`, longe de spawners.
 	var travel: Dictionary = _layout.get("travel", {})
 	for l: Dictionary in travel.get("landings", []):

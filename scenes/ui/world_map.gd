@@ -289,7 +289,7 @@ func _refresh_markers() -> void:
 	var player := _player()
 	var from := player.global_position if player else Vector2.ZERO
 	var ids: Array = QuestLog.get_active_ids()
-	for i in ids.size():
+	for i in mini(ids.size(), QuestLog.TRACKER_LIMIT):
 		var t := QuestTarget.find_target(get_tree(), ids[i], from)
 		if t.is_empty():
 			continue

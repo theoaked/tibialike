@@ -422,7 +422,7 @@ func _check_distribution() -> void:
 		_check(where.has(id), "%s aparece em loja/baú/loot (%s)" % [id, String(where.get(id, "nenhum"))])
 		_check(String(where.get(id, "")).contains("loot"), "%s cai no loot de região" % id)
 	var forge: Array = shops["blacksmith_shop"]["stock"].map(func(e): return String(e["item_id"]))
-	# v14: lojas só vendem equipamento comum.
+	# A cidade inicial continua restrita a equipamentos comuns.
 	for id in ["rusty_dagger", "hunting_spear", "hatchet", "war_maul"]:
 		_check(forge.has(id), "ferreiro vende %s" % id)
 	for id in ["knight_longsword", "tower_shield"]:
@@ -434,13 +434,18 @@ func _check_distribution() -> void:
 		_check(not magic.has(id), "Torre Arcana não vende %s (não é comum)" % id)
 	var late_magic: Array = shops["solmorto_alquimia"]["stock"].map(func(e): return String(e["item_id"]))
 	_check(not late_magic.has("necro_tome") and not late_magic.has("void_wand"), "loja de magia tardia não vende focos/varinhas tier 3")
-	var rare_sold := []
+	var special_stock := {"rare": 0, "uncommon": 0}
 	for sid in shops:
 		for e in _g("ShopDB").get_shop(String(sid)).get("stock", []):
 			var id := String(e["item_id"])
-			if _g("ItemDB").is_equipable(id) and _g("ItemDB").tier(id) != "common":
-				rare_sold.append(id)
-	_check(rare_sold.is_empty(), "lojas só vendem equipamento comum %s" % str(rare_sold))
+			if not _g("ItemDB").is_equipable(id):
+				continue
+			var tier: String = _g("ItemDB").tier(id)
+			if tier != "common":
+				_check(sid not in ["general_store", "blacksmith_shop", "mage_shop", "healer_shop"], id + " fora de Bastião")
+				_check(tier in special_stock, id + " de raridade permitida")
+				special_stock[tier] += 1
+	_check(special_stock.rare > 0 and special_stock.uncommon > 0, "estoques regionais aparecem no jogo")
 	_check(not _g("ShopDB").sells("knight_longsword") and _g("ShopDB").sells("rusty_sword") and _g("ShopDB").sells("mana_potion"), "ShopDB.sells: comum/consumível sim, incomum não")
 	var mk := true
 	for sid in shops:

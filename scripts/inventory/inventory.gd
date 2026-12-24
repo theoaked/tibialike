@@ -1,6 +1,6 @@
 extends Node
 class_name Inventory
-## Inventário do dono (geralmente o player). 20 slots; cada slot é {} vazio
+## Inventário do dono (geralmente o player). 20 espaços iniciais; cada slot é {} vazio
 ## ou {"item_id": String, "count": int}. Ouro fica numa carteira separada
 ## (não ocupa slot) — simplifica UI de loja.
 ##
@@ -10,6 +10,8 @@ class_name Inventory
 ## ao `Equipment` irmão. (Magias vêm da árvore de perks, não de itens.)
 
 const SLOTS_COUNT := 20
+const EXPANSION_SIZE := 10
+const EXPANSION_PRICES := [500, 1500, 3500, 7500]
 const MAX_STACK := 99
 
 signal changed
@@ -34,9 +36,27 @@ var quick: Array[String] = ["", ""]
 var _quick_ready_at := 0.0
 
 func _ready() -> void:
-	slots.resize(SLOTS_COUNT)
-	for i in SLOTS_COUNT:
+	_resize_bag(SLOTS_COUNT)
+
+func _resize_bag(capacity: int) -> void:
+	var previous := slots.size()
+	slots.resize(capacity)
+	for i in range(previous, capacity):
 		slots[i] = {}
+
+func _upgrades() -> int:
+	return floori(float(slots.size() - SLOTS_COUNT) / EXPANSION_SIZE)
+
+func expansion_price() -> int:
+	var n := _upgrades()
+	return EXPANSION_PRICES[n] if n >= 0 and n < EXPANSION_PRICES.size() else 0
+
+func expand_bag() -> bool:
+	var price := expansion_price()
+	if price <= 0 or gold < price:
+		return false
+	_resize_bag(slots.size() + EXPANSION_SIZE)
+	return spend_gold(price)
 
 # --- Poções rápidas (v13) ------------------------------------------------------
 
@@ -109,6 +129,27 @@ func use_quick(i: int) -> bool:
 			return true
 	return false
 
+## Simula a entrada do lote inteiro antes de consumir um baú único.
+func can_fit_all(items: Array) -> bool:
+	var free := 0
+	var room := {}
+	for slot: Dictionary in slots:
+		if slot.is_empty():
+			free += 1
+		elif ItemDB.get_item(slot.item_id).get("stack", false):
+			room[slot.item_id] = int(room.get(slot.item_id, 0)) + MAX_STACK - int(slot.count)
+	for item: Dictionary in items:
+		var id: String = item.item_id
+		var def := ItemDB.get_item(id)
+		if def.get("type") == "currency":
+			continue
+		var limit := MAX_STACK if def.get("stack", false) else 1
+		var missing := int(item.count) - int(room.get(id, 0))
+		var needed := maxi(0, ceili(float(missing) / limit))
+		free -= needed
+		room[id] = needed * limit - missing
+	return free >= 0
+
 ## Adiciona `count` do item. Retorna a quantidade que NÃO coube
 ## (0 quando tudo entrou). Currency vai pra carteira sem ocupar slot.
 func add_item(item_id: String, count: int) -> int:
@@ -125,7 +166,7 @@ func add_item(item_id: String, count: int) -> int:
 	var stackable: bool = item_data.get("stack", false)
 	var remaining := count
 	if stackable:
-		for i in SLOTS_COUNT:
+		for i in slots.size():
 			if remaining <= 0:
 				break
 			var slot: Dictionary = slots[i]
@@ -134,7 +175,7 @@ func add_item(item_id: String, count: int) -> int:
 				var to_add: int = mini(space, remaining)
 				slot["count"] += to_add
 				remaining -= to_add
-	for i in SLOTS_COUNT:
+	for i in slots.size():
 		if remaining <= 0:
 			break
 		if slots[i].is_empty():
@@ -150,7 +191,7 @@ func remove_item(item_id: String, count: int) -> bool:
 	if not has_item(item_id, count):
 		return false
 	var remaining := count
-	for i in SLOTS_COUNT:
+	for i in slots.size():
 		if remaining <= 0:
 			break
 		var slot: Dictionary = slots[i]
@@ -166,7 +207,7 @@ func remove_item(item_id: String, count: int) -> bool:
 ## Tira `count` unidades de um slot específico (ex: equipar o item clicado,
 ## não o primeiro do mesmo tipo). Retorna false se não havia o suficiente.
 func take_from_slot(index: int, count: int = 1) -> bool:
-	if index < 0 or index >= SLOTS_COUNT:
+	if index < 0 or index >= slots.size():
 		return false
 	var slot: Dictionary = slots[index]
 	if slot.is_empty() or int(slot["count"]) < count:
@@ -212,16 +253,15 @@ func serialize() -> Dictionary:
 		var slot: Dictionary = slots[i]
 		if slot.has("item_id"):
 			packed.append({"index": i, "item_id": slot["item_id"], "count": slot["count"]})
-	return {"slots": packed, "gold": gold, "quick": quick.duplicate()}
+	return {"bag_upgrades": _upgrades(), "slots": packed, "gold": gold, "quick": quick.duplicate()}
 
 func deserialize(data: Dictionary) -> void:
 	slots.clear()
-	slots.resize(SLOTS_COUNT)
-	for i in SLOTS_COUNT:
-		slots[i] = {}
+	var upgrades := clampi(int(data.get("bag_upgrades", 0)), 0, EXPANSION_PRICES.size())
+	_resize_bag(SLOTS_COUNT + EXPANSION_SIZE * upgrades)
 	for entry: Dictionary in data.get("slots", []):
 		var idx := int(entry.get("index", -1))
-		if idx < 0 or idx >= SLOTS_COUNT:
+		if idx < 0 or idx >= slots.size():
 			continue
 		slots[idx] = {"item_id": String(entry.get("item_id", "")), "count": int(entry.get("count", 0))}
 	gold = int(data.get("gold", 0))
@@ -234,7 +274,7 @@ func deserialize(data: Dictionary) -> void:
 	changed.emit()
 
 func use_item(index: int) -> void:
-	if index < 0 or index >= SLOTS_COUNT:
+	if index < 0 or index >= slots.size():
 		return
 	var slot: Dictionary = slots[index]
 	if slot.is_empty():

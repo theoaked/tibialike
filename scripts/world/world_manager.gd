@@ -56,6 +56,7 @@ const MAP_ALIASES := {"town": "overworld"}
 const DEFAULT_MAP := "overworld"
 const DEFAULT_SPAWN := "PlayerSpawn"
 const CHESTS_PATH := "res://data/chests.json"
+const LEGENDARY_CHEST_LEVEL := 55
 const FADE_TIME := 0.25
 ## Segundos de jogo (sem pausa) até um pickup de mapa coletado voltar.
 const PICKUP_RESPAWN := 600.0
@@ -346,6 +347,19 @@ func _load_chests() -> void:
 func get_chest(chest_id: String) -> Dictionary:
 	return _chests.get(chest_id, {})
 
+## Antes da construção do Grid, para que os baús bloqueiem a própria célula.
+func place_exploration_chests(world: Node2D) -> void:
+	var scene := load("res://scenes/world/chest.tscn") as PackedScene
+	for id in _chests:
+		var cell: Array = _chests[id].get("cell", [])
+		if cell.size() != 2:
+			continue
+		var chest := scene.instantiate() as Chest
+		chest.name = id
+		chest.chest_id = id
+		chest.position = Grid.cell_to_world(Vector2i(int(cell[0]), int(cell[1])))
+		world.add_child(chest)
+
 ## Itens do baú para a classe: `gold` + `items` + `by_class[class_id]`.
 func get_chest_items(chest_id: String, class_id: String = "") -> Array:
 	var def := get_chest(chest_id)
@@ -356,6 +370,13 @@ func get_chest_items(chest_id: String, class_id: String = "") -> Array:
 		out.append({"item_id": String(e.get("item_id", "")), "count": int(e.get("count", 1))})
 	for e in def.get("by_class", {}).get(class_id, []):
 		out.append({"item_id": String(e.get("item_id", "")), "count": int(e.get("count", 1))})
+	var cell: Array = def.get("cell", [])
+	if def.get("legendary", false) and cell.size() == 2:
+		var region := WorldRegions.region_at("overworld", Vector2i(int(cell[0]), int(cell[1])))
+		if not WorldRegions.is_safe(region) and WorldRegions.level_range(region).x >= LEGENDARY_CHEST_LEVEL:
+			var pool := LegendaryRegistry.available(WorldRegions.loot_biome(region))
+			if not pool.is_empty():
+				out.append({"item_id": pool[abs(chest_id.hash()) % pool.size()], "count": 1})
 	return out
 
 func is_chest_opened(chest_id: String) -> bool:

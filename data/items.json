@@ -317,6 +317,7 @@
 		"equip": { "slot": "armor", "defense": 10, "magic_power": 2 }
 	},
 	"healing_herb": {
+		"quest_until": "herbal_remedy",
 		"name": "Erva Curativa",
 		"description": "Folhas perfumadas que a Curandeira usa nos seus remédios. Leve-as até ela.",
 		"type": "quest",
@@ -331,6 +332,7 @@
 		"stack": false
 	},
 	"lost_amulet": {
+		"quest_until": "troll_amulet",
 		"name": "Amuleto Perdido",
 		"description": "Um amuleto de prata, arrancado das garras do troll. Alguém na cidade procura por ele.",
 		"type": "quest",

@@ -77,5 +77,256 @@
 			"xp": 3000,
 			"items": [{ "item_id": "health_potion", "count": 5 }, { "item_id": "mana_potion", "count": 5 }]
 		}
+	},
+	"seamstress_thread": {
+		"name": "Fio para a estrada",
+		"description": "Reúna 4 Sedas de Aranha das aranhas da floresta.",
+		"giver_npc_id": "bastiao_lia",
+		"return_to": "Costureira Lia — Bastião do Carvalho",
+		"objective": {"type": "collect", "target": "spider_silk", "count": 4},
+		"reward": {"gold": 90, "xp": 180}
+	},
+	"bell_bats": {
+		"name": "O sino da manhã",
+		"description": "Derrote 4 morcegos nos arredores de Bastião do Carvalho.",
+		"giver_npc_id": "bastiao_nilo",
+		"return_to": "Sineiro Nilo — Bastião do Carvalho",
+		"objective": {"type": "kill", "target": "bat", "count": 4},
+		"reward": {"gold": 85, "xp": 180}
+	},
+	"rubra_fangs": {
+		"name": "Dentes na rede",
+		"description": "Reúna 4 Presas Rubras dos guerreiros do acampamento Presa-Rubra, a nordeste do Vau dos Corvos.",
+		"giver_npc_id": "corvos_pescadora",
+		"return_to": "Pescadora Nena — Vau dos Corvos",
+		"objective": {"type": "collect", "target": "red_fang", "count": 4},
+		"reward": {"gold": 220, "xp": 540}
+	},
+	"lost_patrol": {
+		"name": "A última patrulha",
+		"description": "Derrote 4 Guerreiros Presa-Rubra no acampamento a noroeste da batedora.",
+		"giver_npc_id": "trilha_bia",
+		"return_to": "Batedora Bia — a sudeste do acampamento Presa-Rubra",
+		"objective": {"type": "kill", "target": "tribal_warrior", "count": 4},
+		"reward": {"gold": 240, "xp": 650}
+	},
+	"cold_firewood": {
+		"name": "Lenha que não arde",
+		"description": "Reúna 4 Cascas Apodrecidas das Árvores Apodrecidas nas profundezas da floresta.",
+		"giver_npc_id": "lenhafria_moradora",
+		"return_to": "Moradora Clara — Lenhafria",
+		"objective": {"type": "collect", "target": "rotten_bark", "count": 4},
+		"reward": {"gold": 300, "xp": 720}
+	},
+	"sick_roots": {
+		"name": "Seiva amarga",
+		"description": "Derrote a Raiz-Mãe Apodrecida na Toca das Raízes, no oeste da floresta.",
+		"giver_npc_id": "musgo_ancia",
+		"return_to": "Anciã Raiz — Aldeia do Musgo",
+		"marker_map": "dg_raizes",
+		"objective": {"type": "kill", "target": "raiz_mae", "count": 1},
+		"reward": {"gold": 520, "xp": 1500}
+	},
+	"miners_knock": {
+		"name": "Três batidas",
+		"description": "Derrote o Capataz Pedra-Negra na Mina dos Anões Perdidos, a nordeste de Oslo.",
+		"giver_npc_id": "mina_oslo",
+		"return_to": "Mineiro Oslo — a sudoeste da Mina dos Anões Perdidos",
+		"marker_map": "dg_mina",
+		"objective": {"type": "kill", "target": "capataz_pedra_negra", "count": 1},
+		"reward": {"gold": 580, "xp": 1700}
+	},
+	"grain_thieves": {
+		"name": "Ladrões de galinhas",
+		"description": "Derrote 5 Goblins Pardos nas planícies ao redor de Trigal Cinzento.",
+		"giver_npc_id": "trigal_camponesa",
+		"return_to": "Camponesa Rosa — Trigal Cinzento",
+		"objective": {"type": "kill", "target": "plains_goblin", "count": 5},
+		"reward": {"gold": 300, "xp": 750}
+	},
+	"shepherd_whistles": {
+		"name": "Assobio no trigo",
+		"description": "Reúna 5 Presas de Javali dos Javalis Selvagens das planícies.",
+		"giver_npc_id": "altarrubra_ivo",
+		"return_to": "Entalhador Ivo — Altarrubra",
+		"objective": {"type": "collect", "target": "boar_tusk", "count": 5},
+		"reward": {"gold": 360, "xp": 900}
+	},
+	"road_pack": {
+		"name": "Capim contra o vento",
+		"description": "Derrote 5 Lobos Pardos nas planícies entre Altarrubra e o porto.",
+		"giver_npc_id": "estrada_raul",
+		"return_to": "Tropeiro Raul — a noroeste da Cruz das Viúvas",
+		"objective": {"type": "kill", "target": "plains_wolf", "count": 5},
+		"reward": {"gold": 380, "xp": 950}
+	},
+	"stolen_wages": {
+		"name": "A paga do cais",
+		"description": "Recupere 4 Bolsas Roubadas dos Bandoleiros que rondam as planícies.",
+		"giver_npc_id": "porto_alda",
+		"return_to": "Escrivã Alda — Porto da Bruma",
+		"objective": {"type": "collect", "target": "stolen_pouch", "count": 4},
+		"reward": {"gold": 520, "xp": 1250}
+	},
+	"last_mass": {
+		"name": "Missa à meia-noite",
+		"description": "Derrote o Bispo Ossudo nas Catacumbas de Altarrubra, a sudoeste da cidade.",
+		"giver_npc_id": "altarrubra_irma",
+		"return_to": "Irmã Cora — Altarrubra",
+		"marker_map": "dg_catacumbas",
+		"objective": {"type": "kill", "target": "bispo_ossudo", "count": 1},
+		"reward": {"gold": 900, "xp": 2500}
+	},
+	"raven_debt": {
+		"name": "A dívida do barão",
+		"description": "Derrote o Barão Corvo no Forte dos Bandidos, a sudeste da Cruz das Viúvas.",
+		"giver_npc_id": "cruz_viuva",
+		"return_to": "Viúva Celeste — Cruz das Viúvas",
+		"marker_map": "dg_forte",
+		"objective": {"type": "kill", "target": "barao_corvo", "count": 1},
+		"reward": {"gold": 1000, "xp": 2700}
+	},
+	"false_beacon": {
+		"name": "Luz nos recifes",
+		"description": "Derrote o Capitão Afogado no Farol Afogado, ao norte do Porto da Bruma.",
+		"giver_npc_id": "porto_rui",
+		"return_to": "Faroleiro Rui — Porto da Bruma",
+		"marker_map": "dg_farol",
+		"objective": {"type": "kill", "target": "capitao_afogado", "count": 1},
+		"reward": {"gold": 1200, "xp": 3200}
+	},
+	"goat_trail": {
+		"name": "O preço das cabras",
+		"description": "Derrote 5 Aranhas das Areias no deserto perto de Duna Partida.",
+		"giver_npc_id": "duna_pastora",
+		"return_to": "Pastora Yara — Duna Partida",
+		"objective": {"type": "kill", "target": "sand_spider", "count": 5},
+		"reward": {"gold": 550, "xp": 1350}
+	},
+	"well_linen": {
+		"name": "O pano da cisterna",
+		"description": "Reúna 4 Bandagens de Múmia das múmias que vagam pelo deserto.",
+		"giver_npc_id": "solmorto_nara",
+		"return_to": "Tecelã Nara — Solmorto",
+		"objective": {"type": "collect", "target": "mummy_wrappings", "count": 4},
+		"reward": {"gold": 660, "xp": 1600}
+	},
+	"stolen_silk": {
+		"name": "Tendas rasgadas",
+		"description": "Recupere 4 Sedas das Dunas dos Saqueadores das Dunas no acampamento Lua Seca.",
+		"giver_npc_id": "lua_zafir",
+		"return_to": "Alfaiate Zafir — na borda oeste do acampamento Lua Seca",
+		"objective": {"type": "collect", "target": "desert_silk", "count": 4},
+		"reward": {"gold": 800, "xp": 1800}
+	},
+	"desert_antidote": {
+		"name": "Dose de veneno",
+		"description": "Reúna 2 Ferrões de Escorpião dos Escorpiões Gigantes no extremo sul do deserto.",
+		"giver_npc_id": "escorpiao_cacadora",
+		"return_to": "Caçadora Dália — Vila Escorpião",
+		"objective": {"type": "collect", "target": "scorpion_stinger", "count": 2},
+		"reward": {"gold": 840, "xp": 2000}
+	},
+	"nameless_procession": {
+		"name": "O cortejo do rei",
+		"description": "Derrote o Rei Sem Nome na tumba a sudeste de Solmorto.",
+		"giver_npc_id": "solmorto_amin",
+		"return_to": "Leitor Amin — Solmorto",
+		"marker_map": "dg_tumba",
+		"objective": {"type": "kill", "target": "rei_sem_nome", "count": 1},
+		"reward": {"gold": 1400, "xp": 3800}
+	},
+	"bitter_water": {
+		"name": "Água amarga",
+		"description": "Derrote a Rainha Escorpiã no Ninho das Escorpiãs, a sudeste de Poço Amargo.",
+		"giver_npc_id": "poco_aguadeira",
+		"return_to": "Aguadeira Samira — Poço Amargo",
+		"marker_map": "dg_ninho",
+		"objective": {"type": "kill", "target": "rainha_escorpia", "count": 1},
+		"reward": {"gold": 1550, "xp": 4200}
+	},
+	"winter_pelts": {
+		"name": "Cobertas de inverno",
+		"description": "Reúna 4 Peles de Lobo da Neve dos lobos das terras geladas.",
+		"giver_npc_id": "nevasca_moradora",
+		"return_to": "Moradora Freya — Aldeia da Nevasca",
+		"objective": {"type": "collect", "target": "snow_wolf_pelt", "count": 4},
+		"reward": {"gold": 900, "xp": 2100}
+	},
+	"frozen_salve": {
+		"name": "Frascos na neve",
+		"description": "Reúna 3 porções de Gel Congelado dos Slimes de Gelo da região de Fortefrio.",
+		"giver_npc_id": "fortefrio_saga",
+		"return_to": "Boticária Saga — Fortefrio",
+		"objective": {"type": "collect", "target": "ice_gel", "count": 3},
+		"reward": {"gold": 920, "xp": 2300}
+	},
+	"ruin_lanterns": {
+		"name": "Luzes de Valgelo",
+		"description": "Derrote 5 Espectros Gélidos na região das Ruínas de Valgelo, a nordeste de Lareira Velha.",
+		"giver_npc_id": "lareira_velha",
+		"return_to": "Velha Ingrid — Lareira Velha",
+		"objective": {"type": "kill", "target": "frost_wraith", "count": 5},
+		"reward": {"gold": 1200, "xp": 2900}
+	},
+	"fallen_ropes": {
+		"name": "A corda partida",
+		"description": "Derrote 2 Yetis nas montanhas mais ao norte da região de neve.",
+		"giver_npc_id": "pico_siv",
+		"return_to": "Alpinista Siv — a oeste da Caverna do Wyrm Branco",
+		"objective": {"type": "kill", "target": "yeti", "count": 2},
+		"reward": {"gold": 1350, "xp": 3300}
+	},
+	"silent_crypt": {
+		"name": "Silêncio sob o gelo",
+		"description": "Derrote o Arquilich Gélido na Cripta Congelada, a leste de Pinhal Branco.",
+		"giver_npc_id": "pinhal_lenhador",
+		"return_to": "Lenhador Gunnar — Pinhal Branco",
+		"marker_map": "dg_cripta_gelo",
+		"objective": {"type": "kill", "target": "arquilich_gelido", "count": 1},
+		"reward": {"gold": 2200, "xp": 6100}
+	},
+	"white_claw": {
+		"name": "Garras na muralha",
+		"description": "Derrote o Wyrm Branco na caverna a nordeste de Fortefrio.",
+		"giver_npc_id": "fortefrio_einar",
+		"return_to": "Capitão Einar — Fortefrio",
+		"marker_map": "dg_wyrm",
+		"objective": {"type": "kill", "target": "wyrm_branco", "count": 1},
+		"reward": {"gold": 2400, "xp": 6500}
+	},
+	"ash_hounds": {
+		"name": "Rastro nas cinzas",
+		"description": "Derrote 5 Cães Infernais nas passagens e na borda da cratera.",
+		"giver_npc_id": "cinzas_otto",
+		"return_to": "Sentinela Otto — na Passagem das Cinzas",
+		"objective": {"type": "kill", "target": "hellhound", "count": 5},
+		"reward": {"gold": 1500, "xp": 3800}
+	},
+	"living_coals": {
+		"name": "Carvão vivo",
+		"description": "Reúna 2 Núcleos de Magma dos Golens de Magma da cratera.",
+		"giver_npc_id": "borda_runa",
+		"return_to": "Artífice Runa — na borda sudoeste da cratera",
+		"objective": {"type": "collect", "target": "magma_core", "count": 2},
+		"reward": {"gold": 1800, "xp": 4500}
+	},
+	"last_verse": {
+		"name": "O último verso",
+		"description": "Derrote o Arauto das Cinzas no Abismo de Cinzas, a nordeste de Noa.",
+		"giver_npc_id": "abismo_noa",
+		"return_to": "Oráculo Noa — a sudoeste do Abismo de Cinzas",
+		"marker_map": "dg_abismo",
+		"objective": {"type": "kill", "target": "arauto_cinzas", "count": 1},
+		"reward": {"gold": 3200, "xp": 8500}
+	},
+	"star_beat": {
+		"name": "Pulso da estrela",
+		"description": "Derrote o Coração da Estrela Caída no Coração da Cratera, a leste de Íris.",
+		"giver_npc_id": "cratera_iris",
+		"return_to": "Astrônoma Íris — a oeste do Coração da Cratera",
+		"marker_map": "dg_coracao",
+		"objective": {"type": "kill", "target": "coracao_estrela", "count": 1},
+		"reward": {"gold": 3500, "xp": 9000}
 	}
 }

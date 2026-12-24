@@ -569,6 +569,9 @@ func roll_loot() -> Array:
 		var count := int(entry.get("count", 1))
 		if item_id.is_empty() or count <= 0 or not ItemDB.has_item(item_id):
 			continue
+		# Lendários passam exclusivamente pelo sorteio único de chefes.
+		if QuestLog.is_retired_item(item_id) or ItemDB.is_legendary(item_id):
+			continue
 		var merged := false
 		for existing: Dictionary in out:
 			if existing["item_id"] == item_id:

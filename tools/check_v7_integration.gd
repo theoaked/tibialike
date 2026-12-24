@@ -192,26 +192,21 @@ func _check_drops() -> void:
 		if legs.size() == 1:
 			_check(reg.is_found(legs[0]), "mark_found chamado (%s)" % legs[0])
 			got.append(legs[0])
-	# mobs comuns até esgotar a floresta
-	var tries := 0
-	while got.size() < 3 and tries < 6:
-		tries += 1
-		var mobs := _mobs("normal")
-		if mobs.is_empty():
-			break
-		var corpse := await _kill(mobs[0])
-		var legs := _legendaries_in(corpse)
-		_check(legs.size() == 1, "mob comum com chance forçada dropou 1 lendário %s" % [legs])
-		for l in legs:
-			_check(not got.has(l), "lendário %s não cai de novo" % l)
-			got.append(l)
-	_check(got.size() == 3 and reg.available("forest").is_empty(), "floresta esgotada (%s)" % [got])
+	# Nem com a chance forçada o loot de um mob comum inclui lendários.
 	var mobs := _mobs("normal")
 	if not mobs.is_empty():
 		var corpse := await _kill(mobs[0])
-		_check(corpse != null and _legendaries_in(corpse).is_empty(), "bioma esgotado: nada mais cai")
+		_check(corpse != null and _legendaries_in(corpse).is_empty(), "mob comum não derruba lendários")
+	var region: Dictionary = wr.get_region("crypt_boss")
+	for rank in ["normal", "elite"]:
+		_check(wr.roll_legendary(region, rank, 100, 1).is_empty(), "sem lendário para " + rank)
+	for i in 2:
+		var id: String = wr.roll_legendary(region, "boss", 13, 1)
+		_check(forest.has(id) and not got.has(id), "chefe não repete lendário")
+		reg.mark_found(id)
+		got.append(id)
+	_check(reg.available("forest").is_empty() and wr.roll_legendary(region, "boss", 13, 1).is_empty(), "bioma esgotado")
 	_force_legendary(false, saved)
-	# guarda o 1º corpo com lendário para o teste de pegar/salvar
 	_unpause()
 
 # --- 2. bônus por level ------------------------------------------------------------
@@ -278,12 +273,13 @@ func _check_pickup_save() -> void:
 	print("=== pegar do corpo + save/load")
 	var reg: Node = _g("LegendaryRegistry")
 	reg.reset()
-	var saved := _force_legendary(true)
-	var mobs := _mobs("normal")
-	_check(not mobs.is_empty(), "ainda há mobs na cripta")
+	await _load_map("cave")
+	await _load_map("crypt")
+	var mobs := _mobs("boss")
+	_check(not mobs.is_empty(), "chefe reaparece na cripta")
 	if mobs.is_empty():
-		_force_legendary(false, saved)
 		return
+	var saved := _force_legendary(true)
 	var corpse := await _kill(mobs[0])
 	_force_legendary(false, saved)
 	var legs := _legendaries_in(corpse)

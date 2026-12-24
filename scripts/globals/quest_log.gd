@@ -28,6 +28,16 @@ extends Node
 
 enum Status { NOT_STARTED, ACTIVE, COMPLETABLE, COMPLETED }
 
+signal restored
+signal tracking_changed
+
+const TRACKER_LIMIT := 3
+var _tracked := ""
+
+func is_retired_item(item_id: String) -> bool:
+	var quest := String(ItemDB.get_item(item_id).get("quest_until", ""))
+	return not quest.is_empty() and get_status(quest) == Status.COMPLETED
+
 # quest_id -> { status: int, progress: int }
 var _state: Dictionary = {}
 
@@ -51,14 +61,22 @@ func get_progress(quest_id: String) -> int:
 func get_total(quest_id: String) -> int:
 	return int(QuestDB.get_quest(quest_id).get("objective", {}).get("count", 1))
 
-## Todas as quests em andamento (active ou completable), em ordem de início.
+## A missão escolhida no diário tem prioridade sobre as demais.
 func get_active_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for id in _state.keys():
 		var s: int = _state[id].get("status", Status.NOT_STARTED)
 		if s == Status.ACTIVE or s == Status.COMPLETABLE:
-			ids.append(String(id))
+			if id == _tracked:
+				ids.push_front(String(id))
+			else:
+				ids.append(String(id))
 	return ids
+
+func track(quest_id: String) -> void:
+	if quest_id != _tracked and get_status(quest_id) in [Status.ACTIVE, Status.COMPLETABLE]:
+		_tracked = quest_id
+		tracking_changed.emit()
 
 ## Compat: primeira quest em andamento ("" se nenhuma).
 func get_active_id() -> String:
@@ -114,8 +132,10 @@ func complete_quest(quest_id: String) -> bool:
 		# Marca COMPLETED antes de remover: remove_item emite
 		# inventory_changed e o refresh de collect ignora quests completed.
 		_state[quest_id]["status"] = Status.COMPLETED
-		inv.remove_item(item_id, total)
+		inv.remove_item(item_id, inv.count_item(item_id) if is_retired_item(item_id) else total)
 	_state[quest_id]["status"] = Status.COMPLETED
+	if _tracked == quest_id:
+		_tracked = ""
 	_apply_reward(quest_id)
 	EventBus.quest_completed.emit(quest_id)
 	EventBus.toast_requested.emit("Quest concluída: %s" % QuestDB.get_quest(quest_id).get("name", quest_id))
@@ -244,16 +264,25 @@ func serialize() -> Dictionary:
 			"status": int(_state[quest_id].get("status", Status.NOT_STARTED)),
 			"progress": int(_state[quest_id].get("progress", 0)),
 		}
-	return {"quests": packed}
+	return {"quests": packed, "tracked": _tracked}
 
 func deserialize(data: Dictionary) -> void:
 	_state.clear()
+	_tracked = String(data.get("tracked", ""))
 	for quest_id in data.get("quests", {}).keys():
 		var entry: Dictionary = data["quests"][quest_id]
 		_state[quest_id] = {
 			"status": int(entry.get("status", Status.NOT_STARTED)),
 			"progress": int(entry.get("progress", 0)),
 		}
+	# Saves antigos podem ter sobras de itens exclusivos de uma missão.
+	var inv := _player_inventory()
+	if inv:
+		for slot: Dictionary in inv.slots:
+			var id := String(slot.get("item_id", ""))
+			if ItemDB.has_item(id) and is_retired_item(id):
+				inv.remove_item(id, inv.count_item(id))
+	restored.emit()
 	# Re-emite signals pra HUD reconfigurar o tracker e diálogos
 	# verificarem `condition` corretamente.
 	for quest_id in _state.keys():

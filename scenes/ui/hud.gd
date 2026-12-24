@@ -75,11 +75,11 @@ func _ready() -> void:
 	EventBus.quest_progress.connect(_on_quest_progress)
 	EventBus.quest_completable.connect(_on_quest_event)
 	EventBus.quest_completed.connect(_on_quest_completed)
+	QuestLog.tracking_changed.connect(_refresh_tracker)
 	EventBus.game_saved.connect(_on_game_saved)
 	EventBus.game_loaded.connect(_on_game_loaded)
 	EventBus.toast_requested.connect(show_toast)
-	# O tracker é montado dinamicamente (1 bloco por quest ativa); os 2
-	# labels do .tscn viram o primeiro bloco e os extras são criados aqui.
+	# Os dois labels do .tscn mostram a missão em destaque.
 	quest_progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Level-up sem janela modal (v8): mensagem + selo de pontos.
 	EventBus.player_leveled_up.connect(_on_leveled_up)
@@ -382,22 +382,20 @@ func _on_quest_progress(_quest_id: String, _current: int, _total: int) -> void:
 func _on_quest_completed(_quest_id: String) -> void:
 	_refresh_tracker()
 
-## Redesenha o tracker com TODAS as quests em andamento (QuestLog é a
-## fonte da verdade — não importa qual quest disparou o evento). Cada quest
-## ocupa um par de labels: nome + progresso (texto depende do tipo, ver
-## QuestLog.describe_progress).
+## O diário mantém a lista completa. O HUD e o minimapa destacam as primeiras.
 func _refresh_tracker() -> void:
 	var ids := QuestLog.get_active_ids()
 	var box := quest_name_label.get_parent()
 	# Remove blocos extras de refreshes anteriores (mantém os 2 do .tscn).
 	for child in box.get_children():
 		if child != quest_name_label and child != quest_progress_label:
+			box.remove_child(child)
 			child.queue_free()
 	if ids.is_empty():
 		quest_tracker.visible = false
 		return
 	quest_tracker.visible = true
-	for i in ids.size():
+	for i in mini(ids.size(), QuestLog.TRACKER_LIMIT):
 		var quest_id: String = ids[i]
 		var quest_name := String(QuestDB.get_quest(quest_id).get("name", quest_id))
 		var progress := QuestLog.describe_progress(quest_id)
@@ -417,6 +415,11 @@ func _refresh_tracker() -> void:
 		prog_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(name_l)
 		box.add_child(prog_l)
+	if ids.size() > QuestLog.TRACKER_LIMIT:
+		var more := Label.new()
+		more.text = "+%d no diário" % (ids.size() - QuestLog.TRACKER_LIMIT)
+		more.modulate = quest_progress_label.modulate
+		box.add_child(more)
 
 func _on_game_saved() -> void:
 	show_toast("Jogo salvo!")

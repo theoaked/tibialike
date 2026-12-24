@@ -80,7 +80,10 @@
 			{ "item_id": "militia_kite_shield", "price": 260 },
 			{ "item_id": "bronze_buckler", "price": 260 },
 			{ "item_id": "militia_mail", "price": 260 },
-			{ "item_id": "wanderer_hat", "price": 260 }
+			{ "item_id": "wanderer_hat", "price": 260 },
+			{ "item_id": "bronze_gladius", "price": 320 },
+			{ "item_id": "bronze_cuirass", "price": 840 },
+			{ "item_id": "altar_blade", "price": 1695 }
 		]
 	},
 	"altarrubra_botica": {
@@ -96,7 +99,9 @@
 			{ "item_id": "wheat_staff", "price": 260 },
 			{ "item_id": "wheat_trousers", "price": 260 },
 			{ "item_id": "apprentice_wand", "price": 60 },
-			{ "item_id": "apprentice_tome", "price": 80 }
+			{ "item_id": "apprentice_tome", "price": 80 },
+			{ "item_id": "wheat_prayer_book", "price": 320 },
+			{ "item_id": "storm_tome", "price": 1695 }
 		]
 	},
 	"porto_armas": {
@@ -114,7 +119,10 @@
 			{ "item_id": "militia_greaves", "price": 260 },
 			{ "item_id": "militia_gauntlets", "price": 260 },
 			{ "item_id": "militia_pauldrons", "price": 260 },
-			{ "item_id": "straw_belt", "price": 260 }
+			{ "item_id": "straw_belt", "price": 260 },
+			{ "item_id": "harbor_trident", "price": 840 },
+			{ "item_id": "ash_bow", "price": 320 },
+			{ "item_id": "raven_dagger", "price": 1695 }
 		]
 	},
 	"porto_ervas": {
@@ -146,7 +154,10 @@
 			{ "item_id": "nomad_sash", "price": 670 },
 			{ "item_id": "rusty_sword", "price": 40 },
 			{ "item_id": "oak_staff", "price": 60 },
-			{ "item_id": "short_bow", "price": 80 }
+			{ "item_id": "short_bow", "price": 80 },
+			{ "item_id": "dune_scimitar", "price": 840 },
+			{ "item_id": "solar_mail", "price": 840 },
+			{ "item_id": "chitin_bow", "price": 2100 }
 		]
 	},
 	"solmorto_alquimia": {
@@ -162,7 +173,9 @@
 			{ "item_id": "nomad_shawl", "price": 670 },
 			{ "item_id": "oak_staff", "price": 60 },
 			{ "item_id": "apprentice_wand", "price": 60 },
-			{ "item_id": "apprentice_tome", "price": 80 }
+			{ "item_id": "apprentice_tome", "price": 80 },
+			{ "item_id": "scarab_wand", "price": 840 },
+			{ "item_id": "scarab_relic", "price": 2100 }
 		]
 	},
 	"fortefrio_forja": {
@@ -178,7 +191,10 @@
 			{ "item_id": "leather_cap", "price": 30 },
 			{ "item_id": "wooden_shield", "price": 50 },
 			{ "item_id": "rusty_dagger", "price": 30 },
-			{ "item_id": "hunting_spear", "price": 60 }
+			{ "item_id": "hunting_spear", "price": 60 },
+			{ "item_id": "glacial_dagger", "price": 1700 },
+			{ "item_id": "glacial_plate", "price": 1700 },
+			{ "item_id": "runic_greatsword", "price": 3450 }
 		]
 	},
 	"fortefrio_runas": {
@@ -192,7 +208,9 @@
 			{ "item_id": "stamina_potion", "price": 45 },
 			{ "item_id": "oak_staff", "price": 60 },
 			{ "item_id": "apprentice_wand", "price": 60 },
-			{ "item_id": "apprentice_tome", "price": 80 }
+			{ "item_id": "apprentice_tome", "price": 80 },
+			{ "item_id": "rune_staff", "price": 1700 },
+			{ "item_id": "frost_hourglass", "price": 3450 }
 		]
 	},
 	"vila_floresta": {
@@ -232,7 +250,9 @@
 			{ "item_id": "deer_leather_boots", "price": 50 },
 			{ "item_id": "deer_leather_gloves", "price": 50 },
 			{ "item_id": "deer_pauldrons", "price": 50 },
-			{ "item_id": "vine_belt", "price": 50 }
+			{ "item_id": "vine_belt", "price": 50 },
+			{ "item_id": "wolf_pelt_hood", "price": 320 },
+			{ "item_id": "swamp_trident", "price": 320 }
 		]
 	},
 	"vila_planicies": {
@@ -262,7 +282,8 @@
 			{ "item_id": "militia_gauntlets", "price": 260 },
 			{ "item_id": "militia_pauldrons", "price": 260 },
 			{ "item_id": "straw_belt", "price": 260 },
-			{ "item_id": "bronze_mace", "price": 260 }
+			{ "item_id": "bronze_mace", "price": 260 },
+			{ "item_id": "bronze_boots", "price": 840 }
 		]
 	},
 	"vila_deserto": {
@@ -283,7 +304,8 @@
 			{ "item_id": "nomad_trousers", "price": 670 },
 			{ "item_id": "nomad_shawl", "price": 670 },
 			{ "item_id": "rusty_sword", "price": 40 },
-			{ "item_id": "oak_staff", "price": 60 }
+			{ "item_id": "oak_staff", "price": 60 },
+			{ "item_id": "sandstalker_pants", "price": 840 }
 		]
 	},
 	"vila_neve": {
@@ -304,7 +326,8 @@
 			{ "item_id": "leather_cap", "price": 30 },
 			{ "item_id": "wooden_shield", "price": 50 },
 			{ "item_id": "rusty_dagger", "price": 30 },
-			{ "item_id": "hunting_spear", "price": 60 }
+			{ "item_id": "hunting_spear", "price": 60 },
+			{ "item_id": "yeti_fur_hood", "price": 1700 }
 		]
 	}
 }

@@ -13,8 +13,8 @@ mago de batalha, feiticeiro, necromante, bruxo, druida, xamã, curandeiro),
 352 nós (v14: árvores maiores, ativas até rank 5) e ~60 habilidades novas — invisibilidade, armadilhas, investida,
 encantamentos de arma, invocações, transmutação (lobo, urso, corvo, até
 virar o inimigo), portais, maldições, ressurreição… Qualquer item serve
-para qualquer personagem. O mundo grande ganhou **11 dungeons por bioma**
-com chefes e baús, **65 NPCs** nas cidades e vilarejos, **12 lojas**
+para qualquer personagem. O mundo tem **100 NPCs** e **37 missões**.
+Os biomas ganharam **11 dungeons** com chefes e baús, **12 lojas**
 novas e **viagem rápida** de carroça e barco. Ver [Testar a
 v9](#testar-a-v9-personagem-sem-classe-e-árvore-livre), [Testar a v7 parte
 4](#testar-a-v7-parte-4-dungeons-por-bioma) e [Testar a v7 parte
@@ -295,15 +295,12 @@ ligado. Roteiro rápido:
 4. **Loot por tier**: mate mobs na Cripta/Caverna; o corpo traz, além do
    loot fixo do mob, ouro e às vezes poções/itens extras do tier da região.
    Matar mob acima do seu level rende mais.
-5. **Lendários**: a chance é bem pequena de propósito (ex.: tier 3 = 0,2%
-   por mob normal; chefe ×15) e nenhuma loja vende lendário. Para ver um
-   no jogo sem farmar: em `data/loot_tiers.json`, troque
-   **temporariamente** o `"legendary_chance"` do tier `"2"` para `1.0`,
-   rode com save de teste e mate um mob da Cripta — o corpo traz um
-   lendário de floresta. **Volte o valor depois** (`git checkout --
-   data/loot_tiers.json`). As checagens `check_legendaries_v7.gd` e
-   `check_v7_integration.gd` também forçam o drop. Com um lendário
-   equipado: o arco do golpe, o projétil e o número de dano saem **na cor
+5. **Lendários**. Só chefes podem derrubá-los. Na Cripta, o chefe tem
+   3% de chance antes do bônus de nível. Três baús de exploração em áreas
+   avançadas também concedem um lendário disponível do bioma. Para testar
+   o equipamento, use **Esc → Opções → Recursos de teste**. Para validar
+   o sorteio de chefes, rode `check_v7_integration.gd`. Com um lendário
+   equipado, o arco do golpe, o projétil e o número de dano saem **na cor
    do elemento**; no inventário o nome e a borda do slot ficam
    **laranja**; o tooltip lista os efeitos (◆) e "Único"; no chão ele
    brilha. Como cada lendário é único por save, depois de cair os 3 da
@@ -622,7 +619,7 @@ Botões próprios de cada aba do menu:
 | Talentos | d-pad navega entre ramos e nós (← da coluna da esquerda volta ao ramo, ↓ do fim da árvore desce para a barra); `A` compra o talento em foco; **analógico direito** move o quadro da árvore, `LT`/`RT` zoom, `L3` visão geral; `Y` troca o filtro de skill; botão **"Ataque: …"** abre o seletor do ataque padrão (é o caminho do controle — o slot dourado da barra só abre com o mouse); `B` no modo "escolher slot" só cancela o modo |
 | Mapa | d-pad/analógico esquerdo movem a vista, **analógico direito para cima/baixo = zoom** (até a v7 era `LB`/`RB`, que agora trocam de aba), `A` ou `X` centraliza; `B` ou `R3` fecha |
 | Skills | d-pad navega; `A` no botão `+` gasta um ponto de skill (v9) |
-| Missões | d-pad navega; só leitura |
+| Missões | D-pad navega. A destaca a missão no mapa e no minimapa. |
 
 Você pode alternar entre mouse e controle a qualquer momento: o jogo usa
 como mira o último dispositivo que você mexeu.
@@ -1134,9 +1131,9 @@ morte e deixam um **corpo** com o loot já sorteado.
    mapa), o lendário volta ao sorteio — não se perde.
 5. **Loot por região** (v7): além do loot fixo do mob (`mobs.json`), o
    corpo recebe o loot extra do **tier** da região (ouro, poções, às vezes
-   um equipamento raro e, bem raramente, um lendário do bioma). Matar mob
-   **acima do seu level** aumenta ouro, chance de item e chance de raro/
-   lendário (até +150%).
+   um equipamento raro). Matar um mob **acima do seu nível** aumenta
+   o ouro e a chance de equipamentos raros. Só os chefes têm um sorteio
+   adicional de lendário do bioma.
 
 ## Equipamento e aparência
 
@@ -1259,9 +1256,9 @@ bioma ("Botas · Raro · Neve").
   (fogo, gelo, raio, veneno, sagrado, sombra), queimadura, lentidão,
   roubo de vida ou corrente. Todos ficam abaixo dos lendários do mesmo
   tipo.
-- **Onde achar**: as lojas de cada bioma vendem os comuns e incomuns do
-  bioma (raros e épicos não são vendidos); os baús das
-  masmorras dão os épicos (ex.: Cajado da Raiz-Mãe na Toca das Raízes,
+- **Onde achar**. Fora da cidade inicial, alguns vendedores oferecem
+  equipamentos incomuns e raros do bioma. Épicos aparecem na exploração
+  de áreas avançadas e nos baús de masmorras (ex.: Cajado da Raiz-Mãe na Toca das Raízes,
   Espada Longa do Barão Corvo no Forte, Coroa do Faraó Esquecido na
   Tumba, Cota de Escamas do Wyrm Branco no Wyrm); e os mobs de cada região
   derrubam os itens do bioma e do tier dela.
@@ -1420,10 +1417,14 @@ O texto mostra, nesta ordem:
   vezes** (a primeira pede confirmação; desarma sozinho em 3 s). O item
   vai para um tile livre ao lado do player e some ao trocar de mapa, como
   qualquer item no chão. Itens de missão não saem.
-- 20 slots; itens empilháveis vão até 99 por slot. O ouro fica numa carteira
-  separada (não ocupa slot).
+- A mochila começa com 20 espaços. Escolha **+10 espaços** ao lado de
+  **Ordenar** e confirme a compra. As quatro expansões custam 500, 1.500,
+  3.500 e 7.500 de ouro e levam a capacidade a **60 espaços** por personagem.
+  Itens empilháveis vão até 99 por espaço. O ouro fica na carteira.
 - Itens no chão (as Ervas Curativas da floresta) são pegos ao passar por
-  cima. Se a mochila estiver cheia, ficam no chão.
+  cima. Se a mochila estiver cheia, ficam no chão. Após entregar **Remédio
+  de ervas**, a Erva Curativa deixa de aparecer no chão e nos corpos.
+  Sobras são removidas na entrega ou ao carregar um save antigo.
 - Duplo clique numa poção (ou `A` no controle, `Enter` no teclado) para usar:
 
 | Poção | Efeito | Onde comprar |
@@ -1590,10 +1591,16 @@ mobs na entrada → nas partes fundas.
 
 ## Baús
 
-- Ficam na sala do chefe de cada dungeon. Chegue perto e aperte `E` / `A`.
-- Cada baú abre **uma única vez por save** (fica salvo). Os itens vão direto
-  para a mochila; o que não couber cai no chão ao lado.
-- O conteúdo tem uma parte **para todos** (ouro, poções, materiais) e uma
+Chegue perto e aperte `E` / `A`. Cada baú abre **uma única vez por save**.
+
+- Há **25 baús de exploração** nos cinco biomas. Os das áreas iniciais
+  trazem suprimentos e equipamentos simples. Em áreas de nível alto há
+  épicos. Três tesouros em regiões de nível mínimo 55 ou superior também
+  entregam um lendário do bioma se ainda houver algum disponível. Se a
+  mochila estiver cheia, o baú permanece fechado até caber todo o conteúdo.
+- Os **baús de masmorra** ficam na sala do chefe. Os itens que não cabem
+  na mochila caem no chão ao lado.
+- O conteúdo dos baús de masmorra tem uma parte **para todos** (ouro, poções, materiais) e uma
   parte que depende do **arquétipo** (`data/chests.json` → `by_class`,
   com as variantes `knight`/`mage`/`paladin`). Desde a v9 o jogo escolhe a
   variante pelo `chest_class` do seu arquétipo em `data/archetypes.json`
@@ -1629,11 +1636,11 @@ você tem algo para entregar a ele.
 | **Mestre Arcano** | Torre Arcana: poções de mana e itens de magia (Cajado de Carvalho, Cajado Arcano, Manto, Chapéu). Explica a árvore de talentos e faz o **reset** dela por ouro |
 | **Cocheiro Tomé** (v7 parte 5) | Carroça para as outras cidades grandes |
 
-**Cidades e vilarejos novos** (v7 parte 5): **65 NPCs** no total
-(cidades, vilarejos e os 2 desembarques), com falas do lugar. A arte é
-**recolor** das sheets existentes por bioma (`tools/build_npcs_v7.py`, 0
-gerações). Eles são colocados pelo gerador do mundo a partir do bloco
-`npcs` de `data/world_layout.json`.
+**Há 100 NPCs no mundo.** Além dos moradores das cidades, vilarejos e
+desembarques, você encontra 12 viajantes perto de estradas, acampamentos
+e masmorras. Alguns só conversam sobre a região. O gerador usa os blocos
+`npcs`, `field_npcs` e `travel` de `data/world_layout.json` e as aparências
+em `data/appearance.json`.
 
 | Lugar | Lojas (`data/shops.json`) | Viagem |
 |---|---|---|
@@ -1663,14 +1670,31 @@ As Ruínas de Valgelo não têm NPCs.
 
 ## Quests
 
-As quests ficam em `data/quests.json`. Várias podem estar ativas ao mesmo
-tempo; o tracker (direita, abaixo do minimapa) mostra todas, cada uma na cor
-do seu marcador no minimapa. Ao aceitar ou entregar, aparece um aviso no topo.
-O **diário** completo (em andamento e concluídas, com descrição,
-progresso, quem deu e a recompensa) fica na aba **Missões** do [menu de
-personagem](#menu-de-personagem-abas) (v8).
+As **37 missões** ficam em `data/quests.json`. Você pode aceitar várias de
+uma vez. O painel abaixo do minimapa e os mapas mostram até três objetivos
+por vez. Abra a aba **Missões** do [menu de personagem](#menu-de-personagem-abas)
+e pressione **A**, **Enter** ou clique em uma missão para colocá-la em
+primeiro lugar. O destaque dourado fica salvo com a partida.
 
-Cadeia completa (a seta indica pré-requisito):
+### Pedidos independentes
+
+Há 11 coletas, 8 caçadas e 11 missões de chefes. Cada pedido pode ser feito
+uma vez, sem pré-requisitos. Os abates contam a partir do aceite. A coleta
+aproveita materiais que você já tenha na mochila e só consome a quantidade
+pedida. O diário indica a quem entregar e onde encontrar essa pessoa.
+
+| Onde procurar | Quem procurar | Objetivo |
+|---|---|---|
+| Bastião do Carvalho, a nordeste da praça | Costureira Lia | Reunir 4 Sedas de Aranha |
+| Trigal Cinzento | Camponesa Rosa | Derrotar 5 Goblins Pardos |
+| Porto da Bruma | Escrivã Alda | Recuperar 4 Bolsas Roubadas dos Bandoleiros |
+| Solmorto | Tecelã Nara | Reunir 4 Bandagens de Múmia |
+| Fortefrio | Boticária Saga | Reunir 3 porções de Gel Congelado |
+| A oeste do Coração da Cratera | Astrônoma Íris | Derrotar o Coração da Estrela Caída |
+
+### Sete missões da história de Bastião
+
+Cada seta indica um pré-requisito.
 
 ```
 O problema dos ratos (Aldeã) ──► Carta urgente (Guarda) ──► Caçada de lobos (Guarda) ──┬──► O Guerreiro da Cripta (Guarda) ──┐
@@ -1785,8 +1809,10 @@ aberta o jogo **pausa**.
   (controle). O cabeçalho lembra: "◀ Q / LB" e "E / RB ▶".
 - **Atalhos**: com o menu aberto, o atalho de **outra** aba troca para
   ela; o atalho da **mesma** aba fecha o menu (ex.: `I` abre e `I` fecha).
-- **Fechar**: `Esc` / `B` ou o botão "Fechar". Na aba Talentos, no modo
-  "escolher slot", o primeiro `Esc`/`B` só cancela o modo.
+- **Voltar e fechar**. Na árvore de talentos, `B` volta à classe atual na
+  lista. Na lista, `A` entra na árvore e `B` fecha o menu. Ao escolher ou
+  trocar um slot, `Esc` ou `B` primeiro cancela a edição. Para fechar o
+  menu diretamente, use `Esc` ou o botão "Fechar".
 - O menu não abre por cima da loja, do diálogo ou do saque.
 - Avisos que aparecem com o menu aberto (ex.: "Você não tem ouro") vão
   para o rodapé do menu, já que os do HUD ficam por trás.
@@ -1913,8 +1939,8 @@ pelo `tools/build_overworld.gd` — não edite à mão (ver
 - **Tier de loot**: cada tier soma ao corpo ouro e uma tabela própria de
   itens (tier 1 = poções e peças simples; tier 4–5 = armaduras/armas das
   dungeons; tier 5 = cataclismo). No loot do tier, mob
-  **elite** dá ×2,5 de ouro, +1 sorteio de item e ×3 de chance de
-  lendário; **chefe** ×6, +2 sorteios e ×15.
+  **elite** dá ×2,5 de ouro e +1 sorteio de item. O **chefe** dá ×6
+  de ouro, +2 sorteios de item e pode derrubar um lendário.
 
 ## Itens lendários (v7)
 
@@ -2386,8 +2412,8 @@ Documentação:
 - **Mob com o mesmo nome muito mais forte que o normal**: é o level da
   região (v7). Veja o nível na placa; a sala do chefe e as partes fundas
   das dungeons têm faixa bem mais alta.
-- **Nunca cai lendário**: é raro de propósito (0,03% a 1,2% por mob,
-  conforme o tier) e cada um só cai uma vez por save, e só no bioma dele.
+- **Nunca cai lendário**. Procure chefes de masmorra e os baús especiais
+  de áreas avançadas. Cada lendário só pode ser obtido uma vez por save.
   Para testar, ver [Testar a
   v7](#testar-a-v7-regiões-aviso-e-lendários).
 - **Save sumiu depois de rodar testes**: os testes/validações headless usam

@@ -31,3 +31,18 @@ func has_quest(quest_id: String) -> bool:
 
 func all_ids() -> Array:
 	return _quests.keys()
+
+## A oferta e o diário usam a mesma taxa de XP que a entrega.
+func reward_text(quest_id: String) -> String:
+	var reward: Dictionary = get_quest(quest_id).get("reward", {})
+	var parts: Array[String] = []
+	if int(reward.get("gold", 0)) > 0:
+		parts.append("%d de ouro" % int(reward["gold"]))
+	if int(reward.get("xp", 0)) > 0:
+		var amount := int(reward["xp"]) * GameOptions.xp_multiplier
+		var xp := str(int(amount)) if amount == floor(amount) else String.num(amount, 2).replace(".", ",")
+		parts.append(xp + " XP")
+	for it in reward.get("items", []):
+		var iid := String((it as Dictionary).get("item_id", ""))
+		parts.append("%s x%d" % [ItemDB.get_item(iid).get("name", iid), int((it as Dictionary).get("count", 1))])
+	return ", ".join(parts)

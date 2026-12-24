@@ -384,7 +384,9 @@ de quem emite e quem escuta, e acrescente aqui.
   `armor`, `helmet`, `shield`), guarda só o `item_id`; bônus lidos do
   ItemDB na hora. Signal local `changed` (InventoryPanel e Visual ouvem).
 
-- **`Inventory`** (`scripts/inventory/inventory.gd`) — 20 slots + carteira.
+- **`Inventory`** (`scripts/inventory/inventory.gd`) — 20 a 60 espaços e carteira.
+  `bag_upgrades` registra as compras de 10 espaços no save. A ausência
+  do campo equivale a zero compras. Use `slots.size()` como capacidade.
   `use_item`: tem `equip` → Equipment; `heal`/`mana`/`stamina` → Stats.
   (`learn_spell` foi removido junto com os pergaminhos.)
 
@@ -1238,7 +1240,7 @@ Input Map*). Números de botão = enum `JoyButton` do Godot (padrão Xbox).
 2. **Rola o loot primeiro** (`roll_loot`: `chance`, `only_during_quest`) —
    precisa ver a quest ainda `active`, porque o próprio abate pode completá-la.
    **v7**: `_add_region_loot` soma o loot do tier da região
-   (`WorldRegions.roll_tier_loot`) e talvez um lendário
+   (`WorldRegions.roll_tier_loot`) e, para chefes, talvez um lendário
    (`roll_legendary`); se cair, chama `mark_legendary_found` **na hora**
    (o lendário já está "fora do sorteio" enquanto espera no corpo). Fora
    de região ou em zona segura não soma nada.
@@ -1545,8 +1547,12 @@ UI/testes). A placa (`nameplate.gd`) mostra o `level` real do nó.
   de item), `item_chance` (por tentativa), `legendary_chance` (base) e
   `items` (`{item_id, weight, rare?, count?}`, sorteio por peso).
   Base de lendário: 0,0003 · 0,0008 · 0,002 · 0,004 · 0,012.
-- `rank`: multiplicadores por rank — `normal` 1/+0/×1, `elite` ouro ×2,5,
-  +1 sorteio, lendário ×3; `boss` ouro ×6, +2 sorteios, lendário ×15.
+- Apenas `boss` participa do sorteio de lendários (×15). Chefes dão ouro
+  ×6 e mais dois sorteios de itens. Elites dão ouro ×2,5 e mais um sorteio.
+- Em `data/chests.json`, `cell` posiciona um baú no mapa aberto antes de
+  construir o Grid. O campo `legendary` habilita uma recompensa do bioma em
+  área hostil de nível mínimo 55 ou superior. O registro de itens únicos é
+  compartilhado com os chefes. A mochila precisa comportar o lote inteiro.
 - `level_bonus`: `mult = 1 + min(0,05 × diferença, 1,5)` (diferença =
   level do mob − do player, só positiva). Ouro e `item_chance` × `mult`
   (`item_chance` no máximo 0,95); peso dos `rare` × `1 + (mult−1) × 3`;

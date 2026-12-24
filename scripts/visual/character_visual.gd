@@ -308,6 +308,7 @@ func _rebuild() -> void:
 	if _rig == null or _base_layers.is_empty():
 		return
 	var names: Array = _base_layers.duplicate()
+	var held := {}
 	for slot in EQUIP_ORDER:
 		# v9 (T2): transmutado em mob = sem camadas de equipamento.
 		var item_id := "" if _morph_active and not _morph_mob.is_empty() else String(_equipped.get(slot, ""))
@@ -320,6 +321,8 @@ func _rebuild() -> void:
 				for d in defs:
 					names.erase(d)
 			for n in sl:
+				if slot == "weapon" or (slot == "shield" and WeaponTypes.can_offhand(item_id)):
+					held[n] = "offhand" if slot == "shield" else WeaponTypes.of_item(item_id)
 				if not names.has(n):
 					names.append(n)
 		elif not item_id.is_empty():
@@ -348,6 +351,8 @@ func _rebuild() -> void:
 			s.material = preload("res://assets/shaders/npc_light.tres")
 		_rig.add_child(s)
 		var layer := {"sprite": s, "anims": l["anims"], "part": l["part"], "texture": l["texture"], "tex": s.texture}
+		if held.has(l.part):
+			layer["held"] = held[l.part]
 		if alt_tex.has(String(l["texture"])):
 			layer["alt"] = load(alt_tex[String(l["texture"])])
 		_layers.append(layer)
@@ -565,6 +570,59 @@ func _apply_frame() -> void:
 		row = 0 if rows == 1 else clampi(row, 0, rows - 1)
 		s.visible = true
 		s.region_rect = Rect2(float(info[0]) + col * fs, float(info[1]) + row * fs, fs, fs)
+		if l.has("held"):
+			_pose_weapon(s, l.held, row, col)
+
+# Centro do punho na sheet de 64 px, relativo ao centro do quadro.
+# Coluna 0 parada, seguida pelos oito passos. Oeste espelha leste.
+const GRIP_MAIN := {
+	ROW_DOWN: [Vector2(-8,1), Vector2(-8,0), Vector2(-8,-1), Vector2(-8,-2), Vector2(-7,-1), Vector2(-7,0), Vector2(-7,0), Vector2(-7,-1), Vector2(-8,-2)],
+	ROW_UP: [Vector2(7,2), Vector2(7,1), Vector2(7,0), Vector2(6,0), Vector2(6,1), Vector2(6,1), Vector2(6,1), Vector2(7,0), Vector2(7,0)],
+	ROW_RIGHT: [Vector2(2,2), Vector2(3,3), Vector2(-2,1), Vector2(2,2), Vector2(-5,4), Vector2(-5,4), Vector2(-4,4), Vector2(2,5), Vector2(0,3)],
+}
+const GRIP_OFF := {
+	ROW_DOWN: [Vector2(7,1), Vector2(6,0), Vector2(6,-1), Vector2(7,-2), Vector2(7,-1), Vector2(7,0), Vector2(7,0), Vector2(7,-1), Vector2(7,-2)],
+	ROW_UP: [Vector2(-8,2), Vector2(-8,1), Vector2(-8,0), Vector2(-9,0), Vector2(-9,1), Vector2(-9,1), Vector2(-9,1), Vector2(-8,0), Vector2(-8,0)],
+	ROW_RIGHT: [Vector2(-1,3), Vector2(-2,3), Vector2(1,1), Vector2(-3,3), Vector2(5,2), Vector2(6,2), Vector2(4,2), Vector2(0,3), Vector2(2,3)],
+}
+
+func _pose_weapon(sprite: Sprite2D, weapon: String, row: int, col: int) -> void:
+	# Golpes, disparos e conjurações já possuem poses próprias.
+	if _anim != "walk":
+		sprite.transform = Transform2D.IDENTITY
+		return
+	var view := ROW_RIGHT if row == ROW_LEFT else row
+	var off := weapon == "offhand" or weapon == "bow"
+	var grip: Vector2 = (GRIP_OFF if off else GRIP_MAIN)[view][col] + Vector2(0.5, 0.5)
+	var angle := 0.0
+	var side := view == ROW_RIGHT
+	match weapon:
+		"sword", "katana", "longsword":
+			angle = -72.0 if side else (46.0 if weapon == "longsword" else 34.0)
+		"dagger":
+			angle = -52.0 if side else 25.0
+		"offhand":
+			angle = 14.0 if side else -25.0
+		"spear", "staff":
+			angle = 23.0 if side else -12.0
+		"bow":
+			angle = 90.0  # Arco horizontal com a corda para cima.
+		"axe", "greataxe", "mace", "warhammer", "wand":
+			angle = -10.0 if side else -22.0
+	# Quando o braço recua, a ponta longa passa à frente do rosto.
+	if side and not off and weapon in ["staff", "spear", "wand", "mace", "warhammer", "axe", "greataxe"]:
+		angle += clampf((2.5 - grip.x) * 5.0, 0.0, 35.0)
+	if row == ROW_LEFT:
+		grip.x *= -1.0
+	if row == ROW_LEFT or row == ROW_UP:
+		angle *= -1.0
+	var pose := Transform2D(deg_to_rad(angle), Vector2.ZERO)
+	pose.origin = grip - pose * grip
+	# O arco está na mão distante. De perfil, apoia-se junto ao peito.
+	if side and weapon == "bow":
+		var facing := 1.0 if row == ROW_RIGHT else -1.0
+		pose.origin.x += facing * maxf(0.0, 4.5 - facing * grip.x)
+	sprite.transform = pose
 
 func _tick_static() -> void:
 	# Bob + leve inclinação ao andar; flip pelo lado do movimento.

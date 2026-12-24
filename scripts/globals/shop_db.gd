@@ -3,12 +3,11 @@ extends Node
 ## (fração do `value` do item ao vender, ex: 0.5) e `stock` (array de
 ## `{item_id, price}`).
 ##
-## v14: lojas só vendem equipamento **comum** (`ItemDB.tier == "common"`);
-## consumíveis e materiais não entram nessa regra. O filtro roda na 1ª
-## leitura de cada loja, então vale mesmo se o shops.json trouxer itens
-## mais raros.
+## Bastião vende equipamento comum. As demais lojas podem oferecer
+## equipamento incomum e raro do próprio estoque.
 
 const SHOPS_PATH := "res://data/shops.json"
+const STARTING_SHOPS := ["general_store", "blacksmith_shop", "healer_shop", "mage_shop"]
 
 var _shops: Dictionary = {}
 var _filtered: Dictionary = {}
@@ -31,14 +30,16 @@ func get_shop(shop_id: String) -> Dictionary:
 	if not _filtered.has(shop_id):
 		_filtered[shop_id] = true
 		var shop: Dictionary = _shops[shop_id]
-		shop["stock"] = shop.get("stock", []).filter(func(e): return sells(String(e.get("item_id", ""))))
+		shop["stock"] = shop.get("stock", []).filter(func(e): return sells(String(e.get("item_id", "")), shop_id))
 	return _shops[shop_id]
 
-## Equipável só se for comum; o resto (poções, materiais) sempre pode.
-static func sells(item_id: String) -> bool:
+static func sells(item_id: String, shop_id := "") -> bool:
 	if not ItemDB.is_equipable(item_id):
 		return true
-	return ItemDB.tier(item_id) == "common"
+	var tier := ItemDB.tier(item_id)
+	if shop_id.is_empty() or shop_id in STARTING_SHOPS:
+		return tier == "common"
+	return tier in ["common", "uncommon", "rare"]
 
 func has_shop(shop_id: String) -> bool:
 	return _shops.has(shop_id)

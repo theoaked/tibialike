@@ -317,7 +317,7 @@ func roll_tier_loot(t: int, rank: String, mob_level: int, player_level: int, rng
 			pick -= _weight(e, rare_mult)
 			if pick <= 0.0:
 				var id := String(e.get("item_id", ""))
-				if ItemDB.has_item(id):
+				if ItemDB.has_item(id) and not ItemDB.is_legendary(id):
 					_merge(out, id, int(e.get("count", 1)))
 				break
 	return out
@@ -335,6 +335,8 @@ func _merge(out: Array, id: String, count: int) -> void:
 
 ## Chance final de lendário (tier × rank × bônus de level).
 func legendary_chance(t: int, rank: String, mob_level: int, player_level: int) -> float:
+	if rank != "boss":
+		return 0.0
 	var base := float(_tier_cfg(t).get("legendary_chance", 0.0))
 	var lb: Dictionary = loot_tiers.get("level_bonus", {})
 	var mult := level_bonus_mult(mob_level, player_level)
@@ -344,7 +346,7 @@ func legendary_chance(t: int, rank: String, mob_level: int, player_level: int) -
 ## Sorteia um lendário do bioma da região (excluindo os já obtidos). Não
 ## marca como obtido — quem entrega o item (Enemy) chama mark_legendary_found.
 func roll_legendary(region: Dictionary, rank: String, mob_level: int, player_level: int, rng: RandomNumberGenerator = null) -> String:
-	if region.is_empty():
+	if rank != "boss" or region.is_empty():
 		return ""
 	var pool := legendary_pool(loot_biome(region))
 	if pool.is_empty():

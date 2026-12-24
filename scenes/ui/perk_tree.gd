@@ -41,7 +41,7 @@ extends CanvasLayer
 ## pula pro 1º resultado). Filtro por skill: árvores/nós daquela skill.
 ## Atalhos (aba aberta): `/` ou Ctrl+F = busca; Y (gamepad) / F = próxima
 ## skill no filtro; +/- (ou LT/RT) zoom; L3 alterna visão geral. Esc/B: sai da busca ou
-## do modo de slot; senão fecha.
+## do modo de slot. No controle, B volta dos talentos para a lista de classes.
 ##
 ## Navegação: setas/D-pad andam entre os nós pela grade (vizinhos
 ## explícitos); ← da coluna mais à esquerda volta pro brasão da árvore; →
@@ -330,9 +330,8 @@ func on_tab_hidden() -> void:
 	_reset_armed = false
 	_dragging = false
 
-## Esc/B: sai da busca, do modo "escolher slot"/"trocar" (true) ou deixa o
-## menu fechar.
-func tab_cancel() -> bool:
+## A busca e os modos de edição da barra têm prioridade sobre a navegação.
+func tab_cancel(event: InputEvent = null) -> bool:
 	if _search_edit.has_focus():
 		_focus_graph_or_list()
 		return true
@@ -342,6 +341,11 @@ func tab_cancel() -> bool:
 		_refresh_loadout()
 		_focus_graph_or_list()
 		return true
+	if event is InputEventJoypadButton and get_viewport().gui_get_focus_owner() is TalentNode:
+		var branch := branch_button(_branch)
+		if branch and branch.is_visible_in_tree():
+			branch.grab_focus()
+			return true
 	return false
 
 ## Teclas próprias da aba (o menu repassa o que ninguém usou).
@@ -493,7 +497,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event.is_action_pressed("ui_cancel"):
-		if not tab_cancel():
+		if not tab_cancel(event):
 			close()
 		get_viewport().set_input_as_handled()
 		return
@@ -1968,7 +1972,7 @@ func _refresh_loadout() -> void:
 		_hint_label.text = "Escolha outro slot para trocar com o slot %d." % (_swap_from + 1)
 		_hint_label.add_theme_color_override("font_color", INK_GOLD)
 	else:
-		_hint_label.text = "Clique / A: comprar 1 rank · Arrastar ou analógico dir.: mover · Roda, +/- ou LT/RT: zoom · L3: visão geral · Busca: / · Filtro: Y/F · Slots: clique em dois para trocar"
+		_hint_label.text = "Clique/A compra · B volta às classes · Arraste ou use o analógico dir. · Zoom com roda, +/- ou LT/RT · L3 visão geral · / busca · Y/F filtro · Clique em dois slots para trocar"
 		_hint_label.add_theme_color_override("font_color", INK_MUTED)
 
 func _enter_place_mode(spell_id: String) -> void:

@@ -54,6 +54,8 @@ func _show_dialogue(dialogue_id: String) -> void:
 		_close()
 		return
 	name_label.text = _current_npc.npc_name if _current_npc else ""
+	if data.has("quest"):
+		data = _request_page(dialogue_id, data)
 	var lines: Array = data.get("lines", [])
 	lines_label.text = _format("\n\n".join(lines))
 	_clear_choices()
@@ -72,6 +74,29 @@ func _show_dialogue(dialogue_id: String) -> void:
 	show()
 	UIPause.acquire(self)
 	UIFocus.focus_first(choices_box)
+
+## Pedido simples de um morador. Mantém as falas e opções originais
+## intactas no banco de diálogos para a próxima conversa.
+func _request_page(dialogue_id: String, data: Dictionary) -> Dictionary:
+	var id := String(data.quest)
+	var q := QuestDB.get_quest(id)
+	var status := QuestLog.get_status_string(id)
+	if status == "completed":
+		return {"lines": [data.thanks], "choices": [{"label": "Até logo.", "action": "close"}]}
+	var lines: Array = data.lines.duplicate()
+	var choices: Array = data.choices.duplicate()
+	var task := "[b]%s[/b]\n%s" % [q.name, q.description]
+	var reward := QuestDB.reward_text(id)
+	if status == "completable":
+		lines = [task, "Recompensa de " + reward]
+		var label := "Entregar os materiais" if q.objective.type == "collect" else "Informar a vitória"
+		choices.push_front({"label": label, "action": "turn_in_quest", "quest_id": id, "next": dialogue_id})
+	elif status == "active":
+		lines = [task, QuestLog.describe_progress(id)]
+	elif QuestLog.is_available(id):
+		lines.append(task)
+		choices.push_front({"label": "Aceitar missão · " + reward, "action": "start_quest", "quest_id": id})
+	return {"lines": lines, "choices": choices}
 
 ## Botão de escolha: texto alinhado à esquerda e quebrando linha (escolhas
 ## longas não alargam o painel).
