@@ -16,7 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="TibiaLikeRPG"
 config/description="Single-player 2D top-down RPG inspirado em Tibia."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/ui/start_menu.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
 [autoload]
@@ -32,6 +32,7 @@ QuestLog="*res://scripts/globals/quest_log.gd"
 SpellDB="*res://scripts/globals/spell_db.gd"
 PlayerClassDB="*res://scripts/globals/player_class_db.gd"
 SaveSystem="*res://scripts/globals/save_system.gd"
+GameOptions="*res://scripts/globals/game_options.gd"
 PerkSystem="*res://scripts/globals/perk_system.gd"
 WorldManager="*res://scripts/world/world_manager.gd"
 Grid="*res://scripts/world/grid.gd"

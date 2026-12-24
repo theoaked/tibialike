@@ -297,7 +297,7 @@ func refresh() -> void:
 	_points_label.add_theme_color_override("font_color", Color(INK_GREEN) if pts > 0 else Color(INK_MUTED))
 	if st:
 		var lvl = st.get("level")
-		_summary.text = "Nível %d · +1 ponto de skill e +1 de talento por nível" % int(lvl if lvl != null else 1)
+		_summary.text = "Nível %d · +1 ponto de skill e +2 de talento por nível" % int(lvl if lvl != null else 1)
 	else:
 		_summary.text = ""
 	for id in SkillUI.SKILL_IDS:

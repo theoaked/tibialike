@@ -10,7 +10,10 @@ const ENTRIES := [Vector2i(0,1), Vector2i(0,2), Vector2i(4,2), Vector2i(4,2),
 const WING := 2
 const OUTWARD := [Vector2i.LEFT, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.RIGHT,
 	Vector2i.UP, Vector2i.UP, Vector2i.DOWN, Vector2i.DOWN]
-const MATERIALS := {"house_wall": 0, "adobe_wall": 1, "timber_wall": 2}
+const HOUSE_WALLS := ["house_wall", "adobe_wall", "timber_wall"]
+# Ordem das linhas de build_houses.py, repetida para o segundo acabamento.
+const HOUSE_BIOMES := ["forest", "desert", "snow", "plains"]
+const CORNER_UV := [Vector2.ZERO, Vector2(0,64), Vector2(0,128), Vector2.ZERO]
 const WORLD := preload("res://assets/tiles/world_tiles.png")
 const BIOMES := preload("res://assets/tiles/biome_tiles.png")
 const STYLES := {
@@ -85,7 +88,7 @@ func _index_houses() -> void:
 			var origin: Vector2i = door - ENTRIES[plan]
 			var width := 5 if plan < 4 else 6
 			var material := _tile(ground, origin).trim_suffix("_0").trim_suffix("_1")
-			if not MATERIALS.has(material):
+			if material not in HOUSE_WALLS:
 				continue
 			var corners := [Vector2i(width-1,0), Vector2i(0,3), Vector2i(width-1,3)]
 			if plan == WING:
@@ -96,7 +99,15 @@ func _index_houses() -> void:
 					matched = false
 					break
 			if matched:
-				_houses[origin] = Rect2(plan * 192, MATERIALS[material] * 192, width * 32, 192 if plan == WING else 128)
+				# Mesmo tile de colisão na floresta e na planície. A região
+				# decide a arquitetura e a posição mantém o acabamento estável.
+				var region := WorldRegions.region_at("overworld", door)
+				var biome := HOUSE_BIOMES.find(WorldRegions.biome(region))
+				# As portas opostas de uma aldeia ficam a seis células uma
+				# da outra. Alternar por lote mantém os dois estilos na praça.
+				var finish := (floori(door.x / 6.0) + floori(door.y / 8.0)) & 1
+				var style := maxi(biome, 0) + finish * HOUSE_BIOMES.size()
+				_houses[origin] = Rect2(plan * 192, style * 192, width * 32, 192 if plan == WING else 128)
 				_doors[door] = normal
 				for cell in [door - normal, door, door + normal]:
 					_passages[cell] = door
@@ -222,17 +233,9 @@ func _draw_floor() -> void:
 		var bounds := Rect2i(origin, Vector2i(src.size / 32))
 		if not _area.intersects(bounds):
 			continue
-		var terrain := _tile(ground, origin + Vector2i.LEFT)
-		var base := WORLD
-		var uv := Vector2.ZERO
-		if src.position.y == 192:
-			base = BIOMES
-			uv.y = 64
-		elif src.position.y == 384:
-			base = BIOMES
-			uv.y = 128
-		elif terrain.begins_with("plains"):
-			base = BIOMES
+		var biome := int(src.position.y / 192) % HOUSE_BIOMES.size()
+		var base := WORLD if biome == 0 else BIOMES
+		var uv: Vector2 = CORNER_UV[biome]
 		var corners := [Vector2i(bounds.end.x-1, origin.y), origin + Vector2i(0,3)]
 		if bounds.size.y == 6:
 			corners.append(origin + Vector2i(2,5))
@@ -266,10 +269,9 @@ func _draw_floor() -> void:
 		var target := Rect2(Vector2(origin * 32), src.size)
 		if not target.intersects(Rect2(_area.position * 32, _area.size * 32)):
 			continue
-		var shade := Color(0.09,0.045,0.12,0.34)
-		_floor.draw_rect(Rect2(target.position + Vector2(34,34), Vector2(src.size.x - 24,104)), shade)
-		if src.size.y == 192:
-			_floor.draw_rect(Rect2(target.position + Vector2(98,138), Vector2(72,64)), shade)
+		# A sombra acompanha os recuos da fachada, inclusive no anexo em L.
+		var shadow := Rect2(target.position + Vector2(7,8), target.size)
+		_floor.draw_texture_rect_region(HOUSES, shadow, src, Color(0.08,0.06,0.14,0.28))
 		_floor.draw_texture_rect_region(HOUSES, target, src)
 	for cell: Vector2i in _props:
 		var prop: String = _props[cell]

@@ -376,6 +376,16 @@ func _build() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(spacer)
+	var saves := Button.new()
+	saves.text = "Partidas"
+	saves.tooltip_text = "Salvar, carregar ou voltar ao menu inicial"
+	saves.pressed.connect(func():
+		var menu := get_tree().current_scene.get_node_or_null("SaveMenu")
+		if menu and not WorldManager.is_changing():
+			close()
+			menu.open_pause()
+	)
+	header.add_child(saves)
 	_close_btn = Button.new()
 	_close_btn.text = "Fechar (Esc / B)"
 	_close_btn.focus_mode = Control.FOCUS_NONE

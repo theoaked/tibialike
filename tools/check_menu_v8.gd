@@ -255,6 +255,42 @@ func _check_api() -> void:
 	await _wait(2)
 	_check(not paused, "loja fechada, jogo rodando")
 
+func _right_stick(y: float) -> void:
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = JOY_AXIS_RIGHT_Y
+	motion.axis_value = y
+	Input.parse_input_event(motion)
+	await _wait(4)
+
+func _check_item_scroll(details: Node, panel: String) -> void:
+	var focus := root.gui_get_focus_owner()
+	var item: String = details.current_item()
+	var body: RichTextLabel = details._text
+	var bar := body.get_v_scroll_bar()
+	body.text += "\nLinha de descrição adicional.".repeat(40)
+	await _wait(4)
+	_check(paused and bar.is_visible_in_tree(), panel + " tem descrição longa durante a pausa")
+	await _right_stick(0.1)
+	_check(bar.value == 0, panel + " ignora pequenas oscilações")
+	await _right_stick(1.0)
+	await _right_stick(0.0)
+	var down := bar.value
+	_check(down > 0, panel + " rola para baixo")
+	await _wait(3)
+	_check(bar.value == down, panel + " para ao soltar o analógico")
+	await _right_stick(-1.0)
+	await _right_stick(0.0)
+	_check(bar.value < down, panel + " rola para cima")
+	_check(root.gui_get_focus_owner() == focus and details.current_item() == item, panel + " mantém foco e item")
+	bar.value = bar.max_value - bar.page - 1
+	await _right_stick(1.0)
+	await _right_stick(0.0)
+	_check(is_equal_approx(bar.value, bar.max_value - bar.page), panel + " chega ao fim do texto")
+	await _shot("rolagem_%s.png" % panel)
+	details.show_item("iron_helmet")
+	_check(bar.value == 0, panel + " reinicia a descrição de outro item")
+	details.show_item(item)
+
 # --- inventário --------------------------------------------------------------
 
 func _row_for(ip: Node, item_id: String) -> Button:
@@ -342,6 +378,7 @@ func _check_inventory() -> void:
 	await _wait(2)
 	_check(ip.selected_item() == "chain_mail", "foco seleciona a linha")
 	_check(ip.details.current_item() == "chain_mail", "detalhes mostram o selecionado")
+	await _check_item_scroll(ip.details, "inventário")
 	_check(ip._use_btn.text == "Equipar", "botão de ação = Equipar")
 	ip.use_selected()
 	await _wait(3)
@@ -488,6 +525,7 @@ func _check_shop_and_loot() -> void:
 			b.grab_focus()
 			await _wait(2)
 			_check(sp.details.current_item() == "bone", "detalhes da loja seguem o foco")
+			await _check_item_scroll(sp.details, "loja")
 			b.pressed.emit()
 			sold = true
 			break
@@ -521,6 +559,7 @@ func _check_shop_and_loot() -> void:
 		lp.open(c)
 		await _wait(3)
 		_check(lp.visible and paused, "saque abre e pausa")
+		await _check_item_scroll(lp.details, "saque")
 		_check(lp.find_children("*", "ItemButton", true, false).size() >= 2, "saque com ItemButtons")
 		await _key(KEY_I)
 		_check(not _menu().is_open(), "I com o saque aberto não abre o menu")

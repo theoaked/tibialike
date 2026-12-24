@@ -147,6 +147,7 @@ func bind(player_stats: Stats) -> void:
 	stats.mana_changed.connect(_on_mana)
 	stats.stamina_changed.connect(_on_stamina)
 	stats.xp_changed.connect(_on_xp)
+	GameOptions.changed.connect(func(): _on_xp(stats.xp, stats.level))
 	# v9: pontos de skill (API do Agente S) também acendem o selo.
 	if stats.has_signal("skills_changed"):
 		stats.connect("skills_changed", _on_skills_changed)
@@ -189,10 +190,11 @@ func _refresh_badge_tooltip() -> void:
 	level_badge.tooltip_text = "\n".join(lines)
 
 func _on_xp(cur: int, level_value: int) -> void:
-	var to_next := level_value * 100
+	var to_next := Stats.xp_for_level(level_value)
 	xp_line.set_values(cur, to_next)
 	level_label.text = str(level_value)
 	var tip := "Nível %d — %d / %d XP (%d%%)" % [level_value, cur, to_next, int(100.0 * cur / maxf(to_next, 1.0))]
+	tip += "  ·  Ganho " + GameOptions.rate_label()
 	xp_line.tooltip_text = tip
 	_xp_tip = tip
 	_refresh_badge_tooltip()

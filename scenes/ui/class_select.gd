@@ -85,6 +85,14 @@ func _exit_tree() -> void:
 	if _calc and is_instance_valid(_calc):
 		_calc.free()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_back_to_title()
+
+func _back_to_title() -> void:
+	get_tree().change_scene_to_file("res://scenes/ui/start_menu.tscn")
+
 func _process(delta: float) -> void:
 	if _preview == null:
 		return
@@ -188,6 +196,11 @@ func _build() -> void:
 	title.add_theme_font_size_override("font_size", 40)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.add_child(title)
+	var back := Button.new()
+	back.text = "Voltar (Esc / B)"
+	back.position = Vector2(20, 18)
+	back.pressed.connect(_back_to_title)
+	add_child(back)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -275,7 +288,7 @@ func _build_skills_panel() -> Control:
 	hint.theme_type_variation = &"MutedLabel"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(SKILLS_PANEL_W - 30, 0)
-	hint.text = "Cada ponto: +%d%% de dano/efeito no que a skill afeta e mais vida/mana/vigor. A cada nível: +1 ponto de skill e +1 de talento. Passe o mouse no nome para ver o que a skill faz." % int(round(Stats.SKILL_DAMAGE_PER_POINT * 100.0))
+	hint.text = "Cada ponto: +%d%% de dano/efeito no que a skill afeta e mais vida/mana/vigor. A cada nível: +1 ponto de skill e +2 de talento. Passe o mouse no nome para ver o que a skill faz." % int(round(Stats.SKILL_DAMAGE_PER_POINT * 100.0))
 	v.add_child(hint)
 
 	var preset_row := HBoxContainer.new()

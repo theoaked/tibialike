@@ -149,7 +149,8 @@ func _show(quest_id: String) -> void:
 	if int(reward.get("gold", 0)) > 0:
 		parts.append("%d de ouro" % int(reward["gold"]))
 	if int(reward.get("xp", 0)) > 0:
-		parts.append("%d XP" % int(reward["xp"]))
+		var amount := int(reward["xp"]) * GameOptions.xp_multiplier
+		parts.append(String.num(amount, 2).replace(".", ",") + " XP")
 	for it in reward.get("items", []):
 		var iid := String((it as Dictionary).get("item_id", ""))
 		parts.append("%s x%d" % [ItemDB.get_item(iid).get("name", iid), int((it as Dictionary).get("count", 1))])

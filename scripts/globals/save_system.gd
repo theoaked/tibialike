@@ -22,6 +22,9 @@ extends Node
 
 const SAVE_PATH := "user://save_slot_1.json"
 const SAVE_FILE_NAME := "save_slot_1.json"
+const SLOT_COUNT := 3
+# Zero até o primeiro salvamento de uma partida nova.
+var active_slot := 0
 ## Versões: 1 = até a v5; 2 = v6, com `appearance` (criador de personagem);
 ## 3 = v7 parte 2, mapa `overworld` no lugar de `town`; 4 = v9, personagem
 ## sem classe (skills em `player.stats.skills`/`skill_points`).
@@ -75,20 +78,56 @@ static func resolve_save_path(user_args: PackedStringArray, env_value: String) -
 func is_default_path() -> bool:
 	return save_path == SAVE_PATH
 
-func has_save() -> bool:
-	return FileAccess.file_exists(save_path)
+func slot_path(slot: int) -> String:
+	if slot < 1 or slot > SLOT_COUNT:
+		return ""
+	if slot == 1:
+		return save_path
+	# Um --save-path personalizado também isola os espaços adicionais.
+	var base := save_path.get_basename().trim_suffix("_slot_1")
+	return "%s_slot_%d.json" % [base, slot]
+
+func has_save(slot := 1) -> bool:
+	return FileAccess.file_exists(slot_path(slot))
+
+func read_slot(slot: int) -> Dictionary:
+	var file := FileAccess.open(slot_path(slot), FileAccess.READ)
+	if not file:
+		return {}
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) != OK:
+		return {}
+	var data: Variant = json.data
+	if not data is Dictionary or not data.get("player") is Dictionary:
+		return {}
+	var player: Dictionary = data.player
+	if not player.get("stats") is Dictionary or not player.get("position", []) is Array:
+		return {}
+	for key in ["inventory", "equipment", "perks", "spells"]:
+		if not player.get(key, {}) is Dictionary:
+			return {}
+	for key in ["world", "quests", "flags"]:
+		if not data.get(key, {}) is Dictionary:
+			return {}
+	return data
 
 func delete_save() -> void:
 	if has_save():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 
-func save_game() -> bool:
+func save_game(slot := 1) -> bool:
+	var path := slot_path(slot)
+	if path.is_empty():
+		return false
 	var player := _get_player()
 	if player == null:
 		push_error("SaveSystem.save_game: player não encontrado.")
 		return false
+	var world := WorldManager.get_current_map()
 	var data := {
 		"version": SAVE_VERSION,
+		"saved_at": Time.get_datetime_string_from_system(false, true),
+		"map_name": world.display_name if world else WorldManager.current_map_id,
 		"class": GameState.player_class,
 		# Cores de pele/cabelo/roupa (ids de data/character_options.json).
 		"appearance": GameState.appearance.duplicate(),
@@ -102,24 +141,27 @@ func save_game() -> bool:
 		# v7 parte 2: névoa do mapa-múndi (áreas visitadas).
 		"map_fog": MapFog.serialize(),
 	}
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(save_path).get_base_dir())
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path).get_base_dir())
+	# Só substitui a partida anterior depois de escrever o arquivo inteiro.
+	var temp := path + ".tmp"
+	var f := FileAccess.open(temp, FileAccess.WRITE)
 	if f == null:
-		push_error("SaveSystem.save_game: não consegui abrir %s para escrita." % save_path)
 		return false
-	f.store_string(JSON.stringify(data, "\t"))
+	var written := f.store_string(JSON.stringify(data, "\t"))
+	f.flush()
+	var ok := written and f.get_error() == OK
+	f.close()
+	if not ok or DirAccess.rename_absolute(temp, path) != OK:
+		DirAccess.remove_absolute(temp)
+		return false
+	active_slot = slot
 	return true
 
-func load_game() -> bool:
-	if not has_save():
-		return false
-	var f := FileAccess.open(save_path, FileAccess.READ)
-	if f == null:
-		push_error("SaveSystem.load_game: não consegui abrir %s." % save_path)
-		return false
-	var parsed = JSON.parse_string(f.get_as_text())
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("SaveSystem.load_game: JSON inválido em %s." % save_path)
+func load_game(slot := 1) -> bool:
+	return restore_game(read_slot(slot), slot)
+
+func restore_game(parsed: Dictionary, slot: int) -> bool:
+	if parsed.is_empty():
 		return false
 	var data: Dictionary = migrate(parsed)
 	last_load_notices.clear()
@@ -147,8 +189,7 @@ func load_game() -> bool:
 			player.apply_class(GameState.player_class)
 	if data.has("player"):
 		player.deserialize(data["player"])
-	if data.has("quests"):
-		QuestLog.deserialize(data["quests"])
+	QuestLog.deserialize(data.get("quests", {}))
 	GameState.quest_flags = data.get("flags", {}).duplicate(true)
 	# v7: save antigo sem `legendaries` = nenhum lendário encontrado.
 	LegendaryRegistry.deserialize(data.get("legendaries", []))
@@ -157,6 +198,7 @@ func load_game() -> bool:
 	# v14: avisos da migração (depois do load, com o HUD já de pé).
 	for msg in last_load_notices:
 		EventBus.toast_requested.emit.call_deferred(msg)
+	active_slot = slot
 	return true
 
 ## Atualiza um save antigo para o formato atual (sem efeitos colaterais).

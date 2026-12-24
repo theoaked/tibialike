@@ -31,6 +31,10 @@ func _run() -> void:
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world_layout.json"))
 	check(doors.size() == 120 and layouts.size() == doors.size(), "Quantidade incorreta de entradas ou plantas")
 	var wings := 0
+	var finishes := {}
+	var counts := {}
+	check(atlas.get_size() == Vector2i(192 * relief.ENTRIES.size(), 384 * relief.HOUSE_BIOMES.size()),
+		"Dimensões incorretas do atlas de casas")
 	for origin: Vector2i in layouts:
 		var src: Rect2 = layouts[origin]
 		var size := Vector2i(src.size / 32)
@@ -61,10 +65,18 @@ func _run() -> void:
 		check(pixel.a == 1.0 and pixel == atlas.get_pixelv(Vector2i(src.position) + door * 32 + beam),
 			"Viga desalinhada em %s" % cell)
 		var plaza := Vector2i.ZERO
+		var biome := "forest"
 		for place in layout["settlements"]:
 			var center := Vector2i(place.cell[0], place.cell[1])
 			if center.distance_squared_to(cell) < plaza.distance_squared_to(cell):
 				plaza = center
+				biome = place.biome
+		var style := int(src.position.y / 192)
+		check(relief.HOUSE_BIOMES[style % relief.HOUSE_BIOMES.size()] == biome,
+			"Casa de outro bioma em %s (%s)" % [origin, biome])
+		var finish := int(style / float(relief.HOUSE_BIOMES.size()))
+		finishes[plaza] = int(finishes.get(plaza, 0)) | (1 << finish)
+		counts[biome] = int(counts.get(biome, 0)) + 1
 		var street: Array = grid.find_path(plaza, inside, null, true)
 		check(not street.is_empty() and street.back() == inside, "Casa inacessível da praça em %s" % origin)
 		for target in [inside, cell, outside]:
@@ -90,5 +102,8 @@ func _run() -> void:
 				check(td != null and (td.get_collision_polygons_count(0) > 0) == (wall and local != door),
 					"Colisão incompatível com a planta em %s" % (origin + local))
 	check(wings == 17, "Quantidade incorreta de anexos")
+	for plaza in finishes:
+		check(finishes[plaza] == 3, "Falta uma variação de casa em %s" % plaza)
+	print("Casas por bioma: ", counts)
 	print("Casas: %d, em L: %d, falhas: %d" % [layouts.size(),wings,failures])
 	quit(1 if failures else 0)

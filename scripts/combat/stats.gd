@@ -141,6 +141,8 @@ var hp: int
 var mana: float
 var stamina: float
 var xp: int = 0
+# As recompensas de baixo valor também contam quando o ganho é fracionado.
+var _xp_fraction := 0.0
 var level: int = 1
 # Guard contra múltiplos take_damage no mesmo frame (ex: dois mobs batendo
 # no player simultaneamente) emitirem `died` mais de uma vez.
@@ -377,6 +379,15 @@ func spend_stamina(amount: float) -> bool:
 	stamina_changed.emit(stamina, max_stamina)
 	return true
 
+## Aplica a taxa apenas ao XP recebido em combate e em missões.
+func reward_xp(base: int) -> void:
+	if base <= 0:
+		return
+	var total := base * GameOptions.xp_multiplier + _xp_fraction
+	var whole := floori(total)
+	_xp_fraction = total - whole
+	add_xp(whole)
+
 func add_xp(amount: int) -> void:
 	if amount <= 0:
 		return
@@ -402,8 +413,11 @@ func add_xp(amount: int) -> void:
 	for lv in gained_levels:
 		leveled_up.emit(lv)
 
+static func xp_for_level(current_level: int) -> int:
+	return current_level * 100
+
 func xp_to_next_level() -> int:
-	return level * 100
+	return xp_for_level(level)
 
 ## Dano de saída: `base × (skill_mult(skill) + <track>_damage_pct +
 ## <skill>_damage_pct)` e sorteio de crítico (`crit_chance`).
@@ -655,6 +669,7 @@ func serialize() -> Dictionary:
 		"mana": mana,
 		"stamina": stamina,
 		"xp": xp,
+		"xp_fraction": _xp_fraction,
 		"level": level,
 		"skills": get_skills(),
 		"skill_points": skill_points,
@@ -664,6 +679,7 @@ func deserialize(data: Dictionary) -> void:
 	# Level primeiro: os máximos dependem dele, e hp/mana salvos podem ser
 	# maiores que o máximo do level 1.
 	xp = int(data.get("xp", 0))
+	_xp_fraction = fposmod(float(data.get("xp_fraction", 0.0)), 1.0)
 	level = int(data.get("level", 1))
 	# v9: skills antes dos máximos (dão vida/mana/vigor). Save sem `skills`
 	# mantém as atuais (a migração v4 do SaveSystem já preenche).

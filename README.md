@@ -116,22 +116,21 @@ Funciona com **teclado + mouse** ou **controle (gamepad)**.
 ## Como rodar o jogo
 
 - Dentro do editor, pressione **F5** (ou o botão ▶ no canto superior direito).
-- A cena principal já está configurada em `project.godot` (`scenes/main.tscn`).
-- **Partida nova**: se não houver save, aparece a tela **"Crie seu
-  personagem"** (v9): aparência à esquerda, distribuição de skills no meio
+- A tela inicial de **Reinos Partidos** fica em `scenes/ui/start_menu.tscn`.
+- Selecione **Novo jogo** para abrir **Crie seu personagem**, com
+  aparência à esquerda, distribuição de skills no meio
   e o resultado (arquétipo, vida/mana/vigor e kit inicial) à direita — ver
   [Criação de personagem](#criação-de-personagem-v9).
-- **Continuar**: se houver save, ele é carregado automaticamente — inclusive
-  no mapa onde você salvou (mundo ou qualquer dungeon). Save antigo **com
+- Em **Carregar**, escolha uma partida para voltar ao mapa onde você
+  salvou (mundo ou qualquer dungeon). Save antigo **com
   classe** (antes da v9) é **convertido sozinho**: a classe vira pontos de
   skill equivalentes e os pontos de talento voltam para você gastar — ver
   [Save / Load](#save--load).
-- Para **recomeçar do zero** (e ver a tela de criação de novo), apague o
-  save (caminho na seção [Save / Load](#save--load)) — ou, sem apagar
-  nada, use um [save alternativo](#testar-sem-mexer-no-seu-save).
+- **Novo jogo** mantém os arquivos existentes. Escolha um espaço vazio
+  ao salvar para manter as partidas separadas.
 
 **O que você vê ao apertar F5** (partida nova):
-1. A tela de criação. Distribua os **10 pontos** (máx. 5 por skill) com
+1. Selecione **Novo jogo**. Distribua os **10 pontos** (máx. 5 por skill) com
    `−`/`+`, ou escolha uma **Sugestão** (um dos 16 arquétipos) para
    preencher sozinho. O botão **"Começar aventura"** só libera com os 10
    pontos gastos (antes ele mostra "Faltam N pontos").
@@ -201,10 +200,8 @@ A tela (só em partida nova) tem três colunas:
 
 ### Testar sem mexer no seu save
 
-O jogo carrega o save sozinho ao abrir, então a tela de seleção só aparece
-sem save. Para testar uma partida nova **sem apagar o seu save**, rode o
-jogo apontando para outra pasta de save. No PowerShell, na pasta do
-projeto:
+Para isolar os três espaços de teste das suas partidas normais, rode o
+jogo apontando para outra pasta de save. No PowerShell, na pasta do projeto:
 
 ```powershell
 $godot = "C:\Users\eduar\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64.exe"
@@ -231,22 +228,31 @@ $godot = "C:\Users\eduar\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-st
 
 ### Modo de teste (ouro e talentos)
 
-Para testar loja, equipamento e talentos sem farmar, existe um **modo de
-teste** em `data/debug.json`:
+Em **Esc → Opções**, você pode ocultar a mira e ajustar o multiplicador
+de XP de **0,25× a 10×**. Sem a mira, o cursor normal continua disponível.
+O padrão de **0,5×** reduz pela metade o XP de combate e missões. Selecione
+**1×** para voltar ao ritmo anterior. Essas preferências são compartilhadas
+entre partidas e ficam em `user://options.cfg`.
+
+Quando o modo de teste está ativo, o mesmo menu permite ligar o **Godmode**
+e abrir **Recursos de teste** para adicionar ouro, pontos de skill, pontos
+de talento, níveis ou itens lendários. Os níveis concedidos manualmente
+independem do multiplicador. Os recursos entram no próximo salvamento.
+
+Configuração do modo de teste em `data/debug.json`
 
 ```json
 {
 	"enabled": true,
-	"start_gold": 100000,
-	"start_perk_points": 50,
 	"f10_gold": 10000,
 	"f10_perk_points": 10,
 	"f11_levels": 5
 }
 ```
 
-- Com `enabled: true`, toda **partida nova** começa com `start_gold` de
-  ouro e `start_perk_points` pontos de talento.
+- Mesmo com `enabled: true`, toda **partida nova** começa sem ouro ou
+  pontos de teste. Os 10 pontos da criação continuam disponíveis para
+  distribuir. Partidas salvas mantêm os recursos que já tinham.
 - **F10** (durante o jogo) dá mais `f10_gold` de ouro e `f10_perk_points`
   pontos, a qualquer momento — inclusive num save que já existia. Aparece
   um aviso "Modo de teste: +… ouro, +… pontos de talento".
@@ -255,8 +261,7 @@ teste** em `data/debug.json`:
   barras enchem e cada nível dá 2 pontos de talento). Aviso: "Modo de
   teste: +5 níveis — agora você é nível N". Serve para testar áreas de
   level alto (Caverna nv 12–22) sem farmar. Desde a v9 cada nível também
-  dá **1 ponto de skill** — é o jeito de ganhar pontos de skill para teste
-  (o F10 só dá pontos de talento).
+  dá **1 ponto de skill**.
 - **F8** (v7 parte 5) põe na mochila os **15 lendários** de uma vez (só os
   que você ainda não tem; precisa de 15 espaços livres; apertar de novo não
   duplica) e marca todos como encontrados.
@@ -543,8 +548,9 @@ chefes](#dungeons-e-chefes) e use **F11** até perto da faixa (ou **F12**).
 | `Q` / `E` (com o menu aberto) | Aba anterior / próxima (Inventário, Talentos, **Skills**, Mapa, Missões) |
 | `N` | Minimapa: pequeno → mapa grande → oculto → pequeno… (era `M` até a v7 parte 1) |
 | `Esc` | Fechar o painel aberto (menu, loja, diálogo, loot, seletor de ataque, seletor de portal, caixa de confirmação) |
-| `F5` | Quick save (no **jogo**; no **editor** o F5 roda o projeto) |
-| `F9` | Quick load |
+| `Esc` | Abre a pausa durante o jogo ou volta no menu |
+| `F5` | Salva no espaço ativo ou abre a escolha de espaço no primeiro save |
+| `F9` | Carrega o espaço ativo ou abre a lista de partidas |
 | `F8` | Só com o [modo de teste](#modo-de-teste-ouro-e-talentos) ligado: os 15 lendários na mochila (v7 parte 5) |
 | `F10` | Só com o modo de teste ligado: +ouro e +pontos de talento |
 | `F11` | Só com o modo de teste ligado: sobe `f11_levels` níveis (padrão 5); cada nível = +2 pontos de talento e +1 de skill |
@@ -598,11 +604,15 @@ Back = Share/Create, Start = Options).
 | `Share` (botão 15 do Godot; Xbox Series: Share, PS5: microfone) | Minimapa (alterna os modos). **Mudou na v8**: era `L3`, que agora trava a mira |
 
 Dentro dos painéis (menu, loja, diálogo, loot, seletor de ataque):
-**d-pad/analógico** move o foco entre os botões (o botão em foco ganha uma
+**d-pad/analógico esquerdo** move o foco entre os botões (o botão em foco ganha uma
 moldura dourada), **A** confirma e **B** fecha/cancela. Todos esses painéis
 pausam o jogo. Na loja e no saque, depois de comprar/vender/pegar o foco
-continua no mesmo item (ou passa pro vizinho, se o item acabou). Save/load
-(F5/F9) só pelo teclado.
+continua no mesmo item (ou passa pro vizinho, se o item acabou). O botão
+**Partidas** abre a pausa. Os atalhos rápidos F5/F9 são do teclado.
+
+No inventário, na loja e no saque, mova o **analógico direito para cima ou
+para baixo** para rolar a descrição e a comparação do item no painel à direita.
+A seleção permanece na lista. Ao trocar de item, a descrição volta ao início.
 
 Botões próprios de cada aba do menu:
 
@@ -680,7 +690,7 @@ no nível 1; +3/+3/+2 por nível) e o que muda são as **10 skills**
 - Crítico das skills tem teto de 25%; velocidade, 15%.
 
 **Pontos**: **10 na criação** (máx. 5 numa skill) e **+1 por nível**
-(junto com +1 de talento). A skill **não sobe mais pelo uso** (o
+(junto com +2 de talento). A skill **não sobe mais pelo uso** (o
 "skill-up" da v1–v8 acabou). Gaste na aba **Skills** do menu (botão `+`).
 Não há reset de skill.
 
@@ -709,7 +719,10 @@ arquétipo (ver [Baús](#baús)). Os 16:
 | Xamã | Natural 4, Sombria 2, Elemental 2, Pesadas 2 |
 | Curandeiro | Sagrada 5, Natural 3, Defesa 2 |
 
-XP para o próximo level = `level × 100`. Ao subir de level, vida/mana/vigor
+XP para o próximo level = `level × 100`. Os valores de XP de inimigos e
+missões nas tabelas são os valores base. Com o padrão de 0,5×, dois inimigos
+de 25 XP rendem 25 XP no total. O jogo guarda as frações de XP no save.
+Ao subir de level, vida/mana/vigor
 máximos crescem, as barras **enchem** e você ganha **2 pontos de talento e
 1 de skill**. Desde a v8 isso não abre janela: aparece a faixa **"Nível
 N"** no alto da tela (some sozinha em ~3 s) e o **selo de pontos** fica
@@ -1943,11 +1956,16 @@ usam `loot_biome` floresta). Desde a v7 parte 2 o mundo tem regiões dos
 
 ## Save / Load
 
-- `F5` salva, `F9` carrega. Ao abrir o jogo, se houver save, ele é carregado
-  automaticamente.
-- Arquivo: `user://save_slot_1.json` — no Windows,
-  `%APPDATA%\Godot\app_userdata\TibiaLikeRPG\save_slot_1.json`. É JSON
-  legível.
+- Durante a partida, pressione **Esc** ou clique em **Partidas** no menu
+  do personagem. A pausa permite continuar, salvar, carregar ou voltar ao início.
+- Há três espaços independentes. O seletor mostra arquétipo, nível, mapa e data.
+  Salvar por cima de outro arquivo pelo menu pede confirmação.
+- O primeiro **F5** de uma partida nova abre o seletor. Depois disso,
+  **F5** sobrescreve o espaço ativo e **F9** recarrega esse espaço diretamente.
+  Salve antes de sair ou de carregar outro personagem.
+- Os arquivos JSON ficam em `user://save_slot_1.json`, `user://save_slot_2.json`
+  e `user://save_slot_3.json`. No Windows, a pasta padrão é
+  `%APPDATA%\Godot\app_userdata\TibiaLikeRPG\`. O save anterior ocupa o espaço 1.
 - O save guarda: arquétipo (só o nome; é recalculado pelas skills),
   **pontos de cada skill e pontos de skill livres** (v9), **aparência** (pele/cabelo/roupa), **mapa atual** e posição (sempre o centro do tile), HP/mana/stamina, XP/level,
   inventário + ouro, equipamento, barra de magias (e, desde a v8,
@@ -1986,7 +2004,7 @@ usam `loot_biome` floresta). Desde a v7 parte 2 o mundo tem regiões dos
   sem aparência) carrega com as cores padrão.
 - Para testar sem tocar neste arquivo: [save
   alternativo](#testar-sem-mexer-no-seu-save).
-- Para recomeçar do zero, apague o `save_slot_1.json`.
+- Para recomeçar do zero, escolha **Novo jogo** na tela inicial.
 
 ## Interface (tema medieval)
 
@@ -2347,13 +2365,13 @@ Documentação:
   mira passar a seguir o analógico.
 - **Erros estranhos depois de um `git pull`**: feche o Godot, apague a pasta
   `.godot/` (é só cache) e abra de novo.
-- **Save antigo com comportamento estranho**: apague o `save_slot_1.json` e
-  comece uma partida nova (ou teste com um [save
+- **Save antigo com comportamento estranho**: preserve o arquivo e
+  comece uma partida em outro espaço (ou teste com um [save
   alternativo](#testar-sem-mexer-no-seu-save)).
 - **Escolhi uma cor e ela quase não aparece**: a armadura inicial cobre a
   túnica e o elmo/gorro cobre o cabelo; tire a peça no inventário para ver.
   Peças equipadas nunca mudam de cor.
-- **Começou com 100000 de ouro / F8 dá lendários / F10 dá ouro / F11
+- **F8 dá lendários / F10 dá ouro / F11
   sobe level / F12 deixa imortal / botão direito no mapa-múndi
   teleporta**: é o modo de teste (`data/debug.json`, `"enabled": true`).
   Troque para `false`.

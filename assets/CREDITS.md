@@ -11,8 +11,9 @@ O visual do jogo vem de:
   Os NPCs mantêm suas animações e recebem luz de `shaders/npc_light.tres`.
 
 - **Casas** — `python -B tools/build_houses.py` desenha `tiles/houses.png`
-  localmente com Pillow. As oito plantas usam a mesma projeção oblíqua
-  para painéis, vigas e entradas. Após alterar as plantas ou gerar o mundo,
+  localmente com Pillow. As oito plantas têm dois acabamentos para cada
+  bioma habitado (floresta, deserto, neve e planícies), com a mesma projeção
+  oblíqua para painéis, vigas e entradas. Após alterar as plantas ou gerar o mundo,
   reimporte o projeto e execute `godot --headless --path . --script res://tools/check_houses.gd`
   para verificar o acesso e a correspondência entre arte e colisões.
 

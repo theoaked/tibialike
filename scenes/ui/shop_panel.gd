@@ -221,6 +221,7 @@ func _build_confirm() -> void:
 	_confirm.name = "LegendaryConfirm"
 	_confirm.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_confirm.mouse_filter = Control.MOUSE_FILTER_STOP
+	_confirm.visibility_changed.connect(func(): details.set_process(not _confirm.visible))
 	_confirm.hide()
 	add_child(_confirm)
 	var dim := ColorRect.new()

@@ -16,18 +16,17 @@ func _ready() -> void:
 	top_level = true
 	# Roda mesmo pausado: é quem troca crosshair <-> cursor do sistema.
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 ## Distância (px de tela) da crosshair ao player quando a mira é o gamepad.
 @export var pad_distance: float = 90.0
 
 func _process(_delta: float) -> void:
 	var paused := get_tree().paused
-	visible = not paused
-	var want := Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_HIDDEN
+	visible = not paused and GameOptions.show_crosshair
+	var want := Input.MOUSE_MODE_HIDDEN if visible else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != want:
 		Input.mouse_mode = want
-	if paused:
+	if not visible:
 		return
 	global_position = _target_position()
 	queue_redraw()

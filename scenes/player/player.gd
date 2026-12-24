@@ -794,9 +794,9 @@ func _on_damaged(amount: int, source: Node) -> void:
 	EventBus.player_damaged.emit(amount, source)
 
 func _on_enemy_killed(_enemy: Node, xp_reward: int) -> void:
-	stats.add_xp(xp_reward)
+	stats.reward_xp(xp_reward)
 
-## Cada level dá 1 ponto de perk (PerkSystem ouve player_leveled_up) e 1
+## Cada level dá 2 pontos de talento (PerkSystem ouve player_leveled_up) e 1
 ## ponto de skill (Stats.add_xp — v9; skill não sobe mais pelo uso); o HUD
 ## mostra a faixa "Nível N" e o selo de pontos (v8, sem janela modal).
 func _on_leveled_up(new_level: int) -> void:

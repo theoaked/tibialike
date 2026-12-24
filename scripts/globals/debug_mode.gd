@@ -10,6 +10,9 @@ const DEBUG_PATH := "res://data/debug.json"
 
 static var godmode := false
 
+static func toggle_godmode() -> void:
+	godmode = not godmode
+
 ## Lê data/debug.json. Arquivo ausente/inválido = modo de teste desligado.
 static func config() -> Dictionary:
 	var f := FileAccess.open(DEBUG_PATH, FileAccess.READ)

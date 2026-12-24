@@ -418,10 +418,14 @@ func deserialize(data: Dictionary) -> void:
 	load_map_now(String(data.get("map_id", DEFAULT_MAP)), DEFAULT_SPAWN, true)
 
 ## Partida nova: zera o estado do mundo e volta pra cidade.
-func reset() -> void:
+func clear_progress() -> void:
+	play_time = 0.0
 	opened_chests.clear()
 	bosses_defeated.clear()
 	collected_pickups.clear()
+
+func reset() -> void:
+	clear_progress()
 	load_map_now(DEFAULT_MAP, DEFAULT_SPAWN)
 
 # ------------------------------------------------------------------ util

@@ -182,7 +182,7 @@ func _apply_reward(quest_id: String) -> void:
 	if reward.has("xp"):
 		var stats: Stats = player.get_node_or_null("Stats") as Stats
 		if stats:
-			stats.add_xp(int(reward["xp"]))
+			stats.reward_xp(int(reward["xp"]))
 
 ## Dá item ao player. Se o inventário estiver cheio, o que sobrar cai no
 ## chão aos pés dele (melhor que perder item de quest).
