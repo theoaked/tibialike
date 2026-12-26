@@ -49,6 +49,7 @@ func _run() -> void:
 		perks.ranks.erase(key)
 		await _wait(1)
 	stats.mana = 500
+	var normal_scale: Vector2 = vis.scale
 	caster._cast_spell("raven_form")
 	_check(vis.morph_mob() == "druid_raven" and vis._layers[0].part == "druid_raven", "corvo com arte própria")
 	var raven: Image = vis._layers[0].tex.get_image()
@@ -56,6 +57,19 @@ func _run() -> void:
 		var dy: int = [0,1,0,-2,-1,1,0,-2,-1][col]
 		for y in range(-2, 3):
 			_check(raven.get_pixel(56*col + 28, 112+26+dy+y).a > .9, "bico opaco no quadro " + str(col))
+	_check(vis.scale.is_equal_approx(normal_scale * 0.65), "escala do corvo")
+	vis.set_motion(Vector2.ZERO)
+	vis._tick_lpc(2.0)
+	_fx._last.clear()
+	var frames := {}
+	for i in 16:
+		vis._tick_lpc(0.1)
+		frames[vis._frame] = true
+	_check(frames.size() == 8 and not frames.has(0), "corvo bate as asas parado")
+	_check(_fx._last.is_empty(), "corvo parado sem sons de deslocamento")
+	p.get_node("Transmutation").end()
+	vis._tick_lpc(0.1)
+	_check(vis.scale.is_equal_approx(normal_scale) and vis._frame == 0, "restaura tamanho e repouso")
 	_fx.stop_all()
 	_main.queue_free()
 	for i in 28:

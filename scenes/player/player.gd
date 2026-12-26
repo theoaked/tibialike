@@ -15,9 +15,9 @@ extends CharacterBody2D
 ##
 ## Movimento em grade (v4, estilo Tibia — ver `Grid` e `GridMover`): anda
 ## tile a tile com interpolação; segurar a direção encadeia os passos sem
-## parar; diagonal custa ×1,4 e não corta quina; 1 criatura por tile.
+## parar. O jogador pode atravessar invocações aliadas.
 ## Input: teclado, d-pad e analógico (deadzone `MOVE_DEADZONE`; o
-## analógico vira a direção dominante ou diagonal — `Grid.dir8`). Virar
+## analógico usa o eixo dominante). Virar
 ## sem andar é instantâneo (bloqueado = só vira). Teleporte (load, troca
 ## de mapa, respawn) centraliza no tile livre mais próximo e reserva.
 ##
@@ -120,6 +120,7 @@ var current_cell: Vector2i:
 	get:
 		return _mover.cell if _mover else Grid.world_to_cell(global_position)
 var _mover: GridMover
+var _last_axis_vertical := false
 var _facing := Vector2i(0, 1)
 ## v10 — dash/rolamento (`start_dash`): passos rápidos na direção do
 ## movimento, sem controle até acabar. Rolamento = invencível e gira o visual.
@@ -195,15 +196,14 @@ func _physics_process(delta: float) -> void:
 func get_move_speed() -> float:
 	return speed * maxf(0.1, 1.0 + stats.get_mod("move_speed_pct"))
 
-## Direção de movimento pedida (8 vizinhos) ou ZERO.
+## Direção de movimento pedida ou ZERO.
 func get_input_dir() -> Vector2i:
 	if _pad_navigating_ui():
 		return Vector2i.ZERO
 	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if v.length() < MOVE_DEADZONE:
 		return Vector2i.ZERO
-	# Analógico: setores de 45°, levemente a favor do ortogonal.
-	return Grid.dir8(v, 0.5)
+	return Grid.move_dir(v, _last_axis_vertical)
 
 func _grid_move(delta: float) -> void:
 	if _mover.needs_sync():
@@ -349,6 +349,11 @@ func _pad_navigating_ui() -> bool:
 	return _aim_source == AimSource.PAD and get_viewport().gui_get_focus_owner() != null
 
 func _input(event: InputEvent) -> void:
+	# Ao segurar duas direções, a última tecla permite virar sem soltar a anterior.
+	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
+		_last_axis_vertical = true
+	elif event.is_action_pressed("move_left") or event.is_action_pressed("move_right"):
+		_last_axis_vertical = false
 	# Última posição do mouse vista nos eventos (px da viewport) — ver
 	# `mouse_world_position`.
 	if event is InputEventMouse:

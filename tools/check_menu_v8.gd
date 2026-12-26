@@ -554,6 +554,13 @@ func _check_shop_and_loot() -> void:
 	await _wait(2)
 	var lp: Node = _main.get_node_or_null("LootPanel")
 	_check(lp != null, "LootPanel existe")
+	var other := c.duplicate() as Node2D
+	other.loot = [{"item_id": "health_potion", "count": 1}, {"item_id": "orc_tusk", "count": 1}]
+	map.add_child(other)
+	var nearby := c.duplicate() as Node2D
+	nearby.position += Vector2(32, 0)
+	nearby.loot = [{"item_id": "health_potion", "count": 1}]
+	map.add_child(nearby)
 	if lp:
 		var pots: int = inv.count_item("health_potion")
 		lp.open(c)
@@ -563,9 +570,14 @@ func _check_shop_and_loot() -> void:
 		_check(lp.find_children("*", "ItemButton", true, false).size() >= 2, "saque com ItemButtons")
 		await _key(KEY_I)
 		_check(not _menu().is_open(), "I com o saque aberto não abre o menu")
+		_check(lp.list.get_child_count() == 4, "saque reúne apenas corpos do mesmo tile")
+		lp.list.get_child(2).get_child(-1).pressed.emit()
+		await _wait(2)
+		_check(other.loot.size() == 1 and c.loot.size() == 2, "pegar individual usa o corpo correto")
 		lp._on_take_all()
 		await _wait(3)
-		_check(inv.count_item("health_potion") == pots + 2 and inv.count_item("orc_tusk") >= 1, "pegar tudo do corpo")
+		_check(inv.count_item("health_potion") == pots + 3 and inv.count_item("orc_tusk") >= 2, "pegar tudo dos dois corpos")
+		_check(c.is_empty() and other.is_empty() and not nearby.is_empty(), "saque preserva o tile vizinho")
 		lp.close()
 		await _wait(2)
 		_check(not paused, "saque fecha e despausa")

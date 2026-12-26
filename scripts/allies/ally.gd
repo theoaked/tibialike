@@ -3,8 +3,7 @@ extends CharacterBody2D
 ## armas espectrais, totem... Montado inteiro por código (`setup(def, dono)`
 ## antes do `add_child`) — sem .tscn.
 ##
-## IA na grade (mesmas regras do player/mobs: `GridMover`, 1 criatura por
-## tile, A* do `Grid`):
+## IA na grade com `GridMover` e A* do `Grid`:
 ##  - alvo = mira travada do dono (se perto dele) > alvo atual vivo > inimigo
 ##    vivo mais perto do aliado ou do dono (até `AGGRO_TILES`);
 ##  - melee: ataca num dos 8 vizinhos; à distância (`ranged`): atira com linha
@@ -273,7 +272,7 @@ func _advance_toward(goal: Vector2i, left: float) -> bool:
 	if goal == my:
 		return false
 	if not Grid.has_map():
-		var d := Grid.dir8(Vector2(goal - my))
+		var d := Grid.move_dir(Vector2(goal - my))
 		if my + d == goal and Grid.is_occupied(goal, self):
 			return false
 		if _mover.try_step(d, move_speed):

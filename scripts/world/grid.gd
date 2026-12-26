@@ -9,15 +9,13 @@ extends Node
 ##   `StaticBody2D` da layer World (paredes invisíveis, NPCs, baús).
 ##   Recalculada quando o mapa atual muda (`EventBus.map_changed` ou o nó
 ##   do mapa saiu da árvore); `invalidate()` força.
-## - **Ocupação** (dinâmica): 1 criatura por célula. `reserve(cell, who)`
-##   libera a célula anterior de `who`. Player e Enemy reservam o tile de
-##   destino no início de cada passo (`GridMover`).
-## - **Pathfinding**: um `AStarGrid2D` por mapa (sólidos estáticos; diagonal
-##   só sem obstáculo nos dois ortogonais = não corta quina). Em cada busca
-##   as células ocupadas por outras criaturas viram sólidas temporariamente.
+## - Jogador e invocação podem compartilhar a célula. Cada criatura
+##   reserva o destino no início do passo e libera só a própria reserva.
+## - O A* usa as mesmas direções e bloqueios do movimento na grade.
 ##
 ## Sem mapa (ex.: cena de teste solta), tudo é andável e não há A*.
 
+const ALLOW_DIAGONAL := false
 const TILE := 32
 const HALF := 16.0
 ## Custo de tempo do passo diagonal (×) — ver GridMover.
@@ -50,8 +48,8 @@ var _has_map := false
 var _rect := Rect2i()
 var _walk := PackedByteArray()
 var _astar: AStarGrid2D = null
-## Vector2i -> Node (criatura que ocupa)
-var _occupant: Dictionary = {}
+## Vector2i -> Array de criaturas com reserva na célula.
+var _occupants: Dictionary = {}
 ## instance_id -> Vector2i
 var _cell_of: Dictionary = {}
 ## Tempo (ms) do último `_build_static` (checagens de carga).
@@ -113,6 +111,14 @@ static func dir8(v: Vector2, diag_ratio: float = 0.414) -> Vector2i:
 		return Vector2i(sx, sy if ay >= ax * diag_ratio else 0)
 	return Vector2i(sx if ax >= ay * diag_ratio else 0, sy)
 
+## A mira e os arcos de ataque continuam usando dir8.
+static func move_dir(v: Vector2, vertical_tie: bool = false) -> Vector2i:
+	if ALLOW_DIAGONAL:
+		return dir8(v, 0.5)
+	if absf(v.y) > absf(v.x) or (vertical_tie and is_equal_approx(absf(v.x), absf(v.y))):
+		return Vector2i(0, int(signf(v.y)))
+	return Vector2i(int(signf(v.x)), 0)
+
 # ------------------------------------------------------------------ mapa
 
 ## Força recalcular no próximo acesso (ex.: depois de mexer em paredes).
@@ -157,7 +163,7 @@ func _ensure() -> void:
 	_rebuild = false
 	_map = m
 	if not same:
-		_occupant.clear()
+		_occupants.clear()
 		_cell_of.clear()
 	_has_map = false
 	_astar = null
@@ -233,9 +239,10 @@ func _build_static(m: Node) -> Dictionary:
 	astar.region = rect
 	astar.cell_size = Vector2(TILE, TILE)
 	astar.offset = Vector2(HALF, HALF)
-	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-	astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES if ALLOW_DIAGONAL else AStarGrid2D.DIAGONAL_MODE_NEVER
+	var heuristic := AStarGrid2D.HEURISTIC_OCTILE if ALLOW_DIAGONAL else AStarGrid2D.HEURISTIC_MANHATTAN
+	astar.default_compute_heuristic = heuristic
+	astar.default_estimate_heuristic = heuristic
 	astar.update()
 	var w := rect.size.x
 	var i := walk.find(0)
@@ -365,31 +372,42 @@ func is_walkable(cell: Vector2i) -> bool:
 		return false
 	return _walk[(cell.y - _rect.position.y) * _rect.size.x + (cell.x - _rect.position.x)] == 1
 
-## Alguém (≠ `except`) ocupa a célula?
-func is_occupied(cell: Vector2i, except: Node = null) -> bool:
+## Retorna o primeiro ocupante que bloqueia a entrada de quem consulta.
+func occupant(cell: Vector2i, except: Node = null) -> Node:
 	_ensure()
-	var who: Variant = _occupant.get(cell)
-	if who == null:
-		return false
-	# Nó liberado não ocupa nada. (Nó ainda fora da árvore ocupa: o chefe
-	# reserva o tile do lacaio antes do add_child deferred.)
-	if not is_instance_valid(who) or (who as Node).is_queued_for_deletion():
-		_occupant.erase(cell)
-		return false
-	return who != except
+	if not _occupants.has(cell):
+		return null
+	var bodies: Array = _occupants[cell]
+	for i in range(bodies.size() - 1, -1, -1):
+		var body: Node = bodies[i]
+		if not is_instance_valid(body) or body.is_queued_for_deletion():
+			bodies.remove_at(i)
+			continue
+		if body == except:
+			continue
+		if except != null and except.is_in_group("player") and body.is_in_group("ally"):
+			continue
+		return body
+	if bodies.is_empty():
+		_occupants.erase(cell)
+	return null
 
-## Criatura que ocupa a célula (ou null).
-func occupant(cell: Vector2i) -> Node:
-	return _occupant.get(cell) if is_occupied(cell) else null
+func is_occupied(cell: Vector2i, except: Node = null) -> bool:
+	return occupant(cell, except) != null
+
+func has_reservation(cell: Vector2i, who: Node) -> bool:
+	_ensure()
+	return _cell_of.get(who.get_instance_id()) == cell
 
 ## Pode entrar: andável e livre (ignorando o próprio `who`).
 func can_enter(cell: Vector2i, who: Node = null) -> bool:
 	return is_walkable(cell) and not is_occupied(cell, who)
 
-## Passo de `from` na direção `dir` (8 vizinhos). Diagonal só se os dois
-## ortogonais forem andáveis (não corta quina de parede).
+## Passos diagonais, quando habilitados, exigem os dois ortogonais livres de paredes.
 func can_step(from: Vector2i, dir: Vector2i, who: Node = null) -> bool:
 	if dir == Vector2i.ZERO or absi(dir.x) > 1 or absi(dir.y) > 1:
+		return false
+	if not ALLOW_DIAGONAL and dir.x != 0 and dir.y != 0:
 		return false
 	if not can_enter(from + dir, who):
 		return false
@@ -402,19 +420,21 @@ func reserve(cell: Vector2i, who: Node) -> bool:
 	_ensure()
 	if is_occupied(cell, who):
 		return false
-	var id := who.get_instance_id()
-	if _cell_of.has(id):
-		var old: Vector2i = _cell_of[id]
-		if _occupant.get(old) == who:
-			_occupant.erase(old)
-	_occupant[cell] = who
-	_cell_of[id] = cell
+	if has_reservation(cell, who):
+		return true
+	release_all(who)
+	if not _occupants.has(cell):
+		_occupants[cell] = []
+	_occupants[cell].append(who)
+	_cell_of[who.get_instance_id()] = cell
 	return true
 
-## Libera a célula (só se for mesmo de `who`).
 func release(cell: Vector2i, who: Node) -> void:
-	if _occupant.get(cell) == who:
-		_occupant.erase(cell)
+	if _occupants.has(cell):
+		var bodies: Array = _occupants[cell]
+		bodies.erase(who)
+		if bodies.is_empty():
+			_occupants.erase(cell)
 	var id := who.get_instance_id()
 	if _cell_of.get(id) == cell:
 		_cell_of.erase(id)
@@ -494,7 +514,7 @@ func find_path(from: Vector2i, to: Vector2i, who: Node = null, ignore_occupants:
 		return out
 	var toggled: Array[Vector2i] = []
 	if not ignore_occupants:
-		for c: Vector2i in _occupant.keys():
+		for c: Vector2i in _occupants.keys():
 			if c == from or c == to or not _rect.has_point(c):
 				continue
 			if not is_occupied(c, who):

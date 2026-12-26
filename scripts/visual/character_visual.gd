@@ -512,7 +512,7 @@ func _process(delta: float) -> void:
 
 func _tick_lpc(delta: float) -> void:
 	if _action.is_empty():
-		if _moving:
+		if _moving or _morph_mob == "druid_raven":
 			var previous := _frame
 			if _anim != "walk":
 				_anim = "walk"
@@ -524,7 +524,7 @@ func _tick_lpc(delta: float) -> void:
 				_frame += 1
 				if _frame >= _frame_count("walk"):
 					_frame = 1  # quadro 0 é a pose parada
-			if kind == "player" and _frame != previous:
+			if _moving and kind == "player" and _frame != previous:
 				gait_frame.emit(_frame, _frame_count("walk"))
 		else:
 			_anim = "walk"

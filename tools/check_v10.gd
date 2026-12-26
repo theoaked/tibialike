@@ -212,6 +212,21 @@ func _check_dash_roll() -> void:
 	_check(d != Vector2i.ZERO, "achou um sentido livre de 5 tiles")
 	if d == Vector2i.ZERO:
 		return
+	var grid := _g("Grid")
+	if not grid.ALLOW_DIAGONAL:
+		Input.action_press("move_right")
+		Input.action_press("move_up")
+		var input_dir: Vector2i = p.get_input_dir()
+		Input.action_release("move_up")
+		Input.action_release("move_right")
+		_check(input_dir in [Vector2i.UP, Vector2i.RIGHT], "duas teclas usam um único eixo")
+		var diagonal := Vector2i(1, -1)
+		_check(not grid.can_step(_cell(), diagonal, p), "grade rejeita passo diagonal")
+		var route: Array = grid.find_path(_cell(), _cell() + diagonal, p, true)
+		var cardinal: bool = route.size() >= 3 and route.back() == _cell() + diagonal
+		for i in range(1, route.size()):
+			cardinal = cardinal and (route[i] - route[i-1]).length_squared() == 1
+		_check(cardinal, "A* alcança destino diagonal com passos ortogonais")
 	# Direção = movimento: vira para `d` dando um passo, aí mira pro lado oposto.
 	p.set("_facing", d)
 	var start := _cell()

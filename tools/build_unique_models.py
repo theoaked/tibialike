@@ -423,7 +423,7 @@ def torso():
                     draw.line((point,top+4,point+sign*2,bottom+5),pal["l"])
                     for j in range(3):
                         draw.point((point+sign*j,top+7+j*4),pal["w"])
-                if not side:
+                if row == 0:  # A frente da estola fica aberta entre os pés.
                     draw.line((center-5,bottom+6,center+4,bottom+6),pal["h"])
             elif base=="ranger_mail":
                 for sign in ([-1] if side else [-1,1]):

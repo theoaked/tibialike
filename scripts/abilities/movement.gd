@@ -29,7 +29,7 @@ static func cast(caster: Node, spell: Dictionary, stats: Stats, dir: Vector2, ta
 	var end_cell := start
 	match mode:
 		"charge", "roll":
-			var step := Grid.dir8(dir)
+			var step := Grid.move_dir(dir)
 			if step == Vector2i.ZERO:
 				step = Vector2i(0, 1)
 			var cells := U.line_cells(start, step, int(spell.get("tiles", 4)), caster)

@@ -403,12 +403,13 @@ func _repath(goal: Vector2i) -> void:
 
 ## Sem A* (sem mapa): tenta a direção do alvo e as 2 vizinhas.
 func _greedy_step(goal: Vector2i, left: float, px_speed: float) -> bool:
-	var d := Grid.dir8(Vector2(goal - _mover.cell))
+	var d := Grid.move_dir(Vector2(goal - _mover.cell))
 	var i := Grid.DIRS8_RING.find(d)
 	var tries: Array[Vector2i] = [d]
 	if i >= 0:
-		tries.append(Grid.DIRS8_RING[(i + 1) % 8])
-		tries.append(Grid.DIRS8_RING[(i + 7) % 8])
+		var offset := 1 if Grid.ALLOW_DIAGONAL else 2
+		tries.append(Grid.DIRS8_RING[(i + offset) % 8])
+		tries.append(Grid.DIRS8_RING[(i + 8 - offset) % 8])
 	for t in tries:
 		if _mover.cell + t == goal:
 			continue

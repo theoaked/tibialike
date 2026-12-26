@@ -7,7 +7,7 @@ class_name GridMover
 ##   var left := mover.tick(delta)                 # >= 0: terminou um passo
 ##   if not mover.moving: mover.try_step(dir, px_por_segundo)
 ##
-## - `try_step` reserva o tile de destino na hora (1 criatura por tile) e
+## - `try_step` reserva o tile de destino na hora e
 ##   interpola a posição até o centro dele. Diagonal leva ×1,4 o tempo e só
 ##   acontece se os dois ortogonais forem andáveis.
 ## - O dono fica sempre num centro de tile quando parado.
@@ -36,7 +36,7 @@ func needs_sync() -> bool:
 	if not _synced or not body.global_position.is_equal_approx(Grid.cell_to_world(cell)):
 		return true
 	# Reserva perdida (o Grid zera a ocupação quando o mapa muda).
-	return Grid.occupant(cell) != body
+	return not Grid.has_reservation(cell, body)
 
 ## Snap: centraliza no tile livre mais próximo da posição atual e reserva.
 func sync() -> void:
@@ -48,7 +48,7 @@ func sync() -> void:
 	body.global_position = Grid.cell_to_world(c)
 	_synced = true
 
-## Tenta começar um passo na direção `d` (8 vizinhos) a `px_speed` px/s.
+## Tenta começar um passo na direção `d` a `px_speed` px/s.
 ## Retorna false se bloqueado (parede, quina, outra criatura).
 func try_step(d: Vector2i, px_speed: float) -> bool:
 	if moving or d == Vector2i.ZERO or px_speed <= 0.0:

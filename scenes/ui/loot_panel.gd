@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Painel de saque de corpos. Escuta `EventBus.loot_requested(corpse)`.
-## Lista os itens do corpo (ícone, nome, quantidade) com "Pegar" por item,
+## Lista os itens dos corpos no mesmo tile (ícone, nome, quantidade) com "Pegar" por item,
 ## "Pegar tudo" e "Fechar". Ouro vai direto pra carteira; o que não couber
 ## na mochila fica no corpo (toast avisa). Pausa o jogo (UIPause).
 ##
@@ -18,7 +18,7 @@ const ROW_ICON_SIZE := Vector2(32, 32)
 @onready var close_button: Button = $Root/Margin/VBox/Buttons/Close
 @onready var _body: HBoxContainer = $Root/Margin/VBox/Body
 
-var _corpse: Corpse = null
+var _corpses: Array[Corpse] = []
 var _rebuild_queued := false
 var details: ItemDetails
 
@@ -43,27 +43,34 @@ func open(corpse: Node) -> void:
 	if UIPause.is_blocked(self) and not visible:
 		# Outro painel modal aberto (diálogo, loja...) — ignora.
 		return
-	_corpse = corpse as Corpse
-	if not _corpse.changed.is_connected(_queue_rebuild):
-		_corpse.changed.connect(_queue_rebuild)
-	if not _corpse.tree_exiting.is_connected(close):
-		_corpse.tree_exiting.connect(close)
-	title_label.text = "Corpo de %s" % _corpse.get_mob_name()
+	_disconnect_corpses()
+	var cell := Grid.world_to_cell(corpse.global_position)
+	for body in get_tree().get_nodes_in_group("corpse"):
+		if body is Corpse and not body.is_queued_for_deletion() and not body.is_empty() \
+				and Grid.world_to_cell(body.global_position) == cell:
+			_corpses.append(body)
+	if _corpses.is_empty():
+		_corpses.append(corpse)
+	for body in _corpses:
+		body.changed.connect(_queue_rebuild)
+		body.tree_exiting.connect(close)
+	title_label.text = "Corpo de %s" % _corpses[0].get_mob_name() if _corpses.size() == 1 else "Saque de %d corpos" % _corpses.size()
 	show()
 	UIPause.acquire(self)
 	_rebuild()
 	details.clear()
 	UIFocus.focus_first($Root)
 
+func _disconnect_corpses() -> void:
+	for body in _corpses:
+		body.changed.disconnect(_queue_rebuild)
+		body.tree_exiting.disconnect(close)
+	_corpses.clear()
+
 func close() -> void:
 	if not visible:
 		return
-	if is_instance_valid(_corpse):
-		if _corpse.changed.is_connected(_queue_rebuild):
-			_corpse.changed.disconnect(_queue_rebuild)
-		if _corpse.tree_exiting.is_connected(close):
-			_corpse.tree_exiting.disconnect(close)
-	_corpse = null
+	_disconnect_corpses()
 	hide()
 	get_viewport().gui_release_focus()
 	UIPause.release(self)
@@ -91,19 +98,18 @@ func _rebuild() -> void:
 	for child in list.get_children():
 		list.remove_child(child)
 		child.queue_free()
-	if not is_instance_valid(_corpse):
-		return
-	if _corpse.loot.is_empty():
+	for body in _corpses:
+		for i in body.loot.size():
+			list.add_child(_build_row(body, i, body.loot[i]))
+	take_all_button.disabled = list.get_child_count() == 0
+	if take_all_button.disabled:
 		var empty := Label.new()
 		empty.text = "(vazio)"
 		empty.theme_type_variation = &"MutedLabel"
 		list.add_child(empty)
-	for i in _corpse.loot.size():
-		list.add_child(_build_row(i, _corpse.loot[i]))
-	take_all_button.disabled = _corpse.loot.is_empty()
 	UIFocus.restore($Root, memo)
 
-func _build_row(index: int, entry: Dictionary) -> Control:
+func _build_row(body: Corpse, index: int, entry: Dictionary) -> Control:
 	var item_id := String(entry.get("item_id", ""))
 	var count := int(entry.get("count", 1))
 	var item := ItemDB.get_item(item_id)
@@ -132,27 +138,29 @@ func _build_row(index: int, entry: Dictionary) -> Control:
 	btn.item_hovered.connect(details.show_item)
 	# Chave por posição + item: pegar um item remove a linha e o foco cai
 	# no vizinho (mesma posição da lista).
-	UIFocus.set_key(btn, "take:%d:%s:%d" % [index, item_id, count])
-	btn.pressed.connect(_on_take.bind(index))
+	UIFocus.set_key(btn, "take:%d:%s:%d" % [list.get_child_count(), item_id, count])
+	btn.pressed.connect(_on_take.bind(body, index))
 	row.add_child(btn)
 	return row
 
-func _on_take(index: int) -> void:
-	if not is_instance_valid(_corpse):
+func _on_take(body: Corpse, index: int) -> void:
+	if not is_instance_valid(body) or index >= body.loot.size():
 		return
-	var inv := _player_inventory()
-	var entry_count := int(_corpse.loot[index].get("count", 1)) if index < _corpse.loot.size() else 0
-	var picked := _corpse.take(index, inv)
+	var entry_count := int(body.loot[index].get("count", 1))
+	var picked := body.take(index, _player_inventory())
 	if picked < entry_count:
 		EventBus.toast_requested.emit("Mochila cheia.")
 
 func _on_take_all() -> void:
-	if not is_instance_valid(_corpse):
-		return
-	if _corpse.take_all(_player_inventory()):
+	var inv := _player_inventory()
+	var emptied := true
+	for body in _corpses:
+		if not body.take_all(inv):
+			emptied = false
+	if emptied:
 		close()
 	else:
-		EventBus.toast_requested.emit("Mochila cheia — o resto ficou no corpo.")
+		EventBus.toast_requested.emit("Mochila cheia — o restante ficou no chão.")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
