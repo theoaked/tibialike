@@ -1,0 +1,293 @@
+{
+	"spider_form": {
+		"name": "Forma de Aranha",
+		"type": "ability",
+		"script": "res://scripts/abilities/transmutation.gd",
+		"skill": "nature",
+		"resource": "mana",
+		"cost": 21,
+		"cooldown": 26,
+		"skill_track": "magic",
+		"color": [0.64, 0.86, 0.6],
+		"description": "A aranha salta entre os ataques. Ganha 20% de esquiva e causa 26% mais dano à distância. Dura 14 s.",
+		"form": {
+			"id": "spider",
+			"name": "Forma de Aranha",
+			"mob": "spider",
+			"tint": [0.85, 1.15, 0.8, 1],
+			"scale": 1.18,
+			"duration": 14,
+			"mods": {
+				"dodge_chance": 0.2,
+				"ranged_damage_pct": 0.26
+			},
+			"fx": "nature_burst"
+		},
+		"vfx": {
+			"cast": "nature_cast"
+		}
+	},
+	"boar_form": {
+		"name": "Forma de Javali",
+		"type": "ability",
+		"script": "res://scripts/abilities/transmutation.gd",
+		"skill": "nature",
+		"resource": "mana",
+		"cost": 24,
+		"cooldown": 29,
+		"skill_track": "magic",
+		"color": [0.84, 0.71, 0.56],
+		"description": "O javali recebe 20% menos dano e causa 30% mais dano corpo a corpo. Move-se 10% mais devagar. Dura 18 s.",
+		"form": {
+			"id": "boar",
+			"name": "Forma de Javali",
+			"mob": "wild_boar",
+			"tint": [1.12, 0.94, 0.75, 1],
+			"scale": 1.07,
+			"duration": 18,
+			"mods": {
+				"damage_reduction_pct": 0.2,
+				"melee_damage_pct": 0.3,
+				"move_speed_pct": -0.1
+			},
+			"fx": "stone_burst"
+		},
+		"vfx": {
+			"cast": "nature_cast"
+		}
+	},
+	"jackal_form": {
+		"name": "Forma de Chacal",
+		"type": "ability",
+		"script": "res://scripts/abilities/transmutation.gd",
+		"skill": "nature",
+		"resource": "mana",
+		"cost": 27,
+		"cooldown": 28,
+		"skill_track": "magic",
+		"color": [0.83, 0.77, 0.64],
+		"description": "O chacal corre 28% mais rápido, ganha 16% de chance de crítico e recupera 2 de vigor por segundo. Dura 16 s.",
+		"form": {
+			"id": "jackal",
+			"name": "Forma de Chacal",
+			"mob": "jackal",
+			"tint": [1.1, 1.02, 0.85, 1],
+			"scale": 1.02,
+			"duration": 16,
+			"mods": {
+				"crit_chance": 0.16,
+				"move_speed_pct": 0.28,
+				"stamina_regen": 2
+			},
+			"fx": "nature_burst"
+		},
+		"vfx": {
+			"cast": "nature_cast"
+		}
+	},
+	"frost_slime_form": {
+		"name": "Forma de Slime Glacial",
+		"type": "ability",
+		"script": "res://scripts/abilities/transmutation.gd",
+		"skill": "nature",
+		"resource": "mana",
+		"cost": 30,
+		"cooldown": 31,
+		"skill_track": "magic",
+		"color": [0.58, 0.82, 0.89],
+		"description": "O slime desvia 32% do dano para a mana enquanto houver reserva. Ganha 3 de mana por segundo e causa 20% mais dano mágico. Dura 17 s.",
+		"form": {
+			"id": "frost_slime",
+			"name": "Forma de Slime Glacial",
+			"mob": "ice_slime",
+			"tint": [0.77, 1.09, 1.19, 1],
+			"scale": 1.18,
+			"duration": 17,
+			"mods": {
+				"mana_shield_pct": 0.32,
+				"mana_regen": 3,
+				"magic_damage_pct": 0.2
+			},
+			"fx": "ice_shatter"
+		},
+		"vfx": {
+			"cast": "ice_cast"
+		}
+	},
+	"scorpion_form": {
+		"name": "Forma de Escorpião",
+		"type": "ability",
+		"script": "res://scripts/abilities/transmutation.gd",
+		"skill": "nature",
+		"resource": "mana",
+		"cost": 33,
+		"cooldown": 31,
+		"skill_track": "magic",
+		"color": [0.83, 0.68, 0.58],
+		"description": "O escorpião ganha 14% de chance de crítico e causa 31% mais dano corpo a corpo e 20% mais dano à distância. Dura 16 s.",
+		"form": {
+			"id": "scorpion",
+			"name": "Forma de Escorpião",
+			"mob": "giant_scorpion",
+			"tint": [1.11, 0.91, 0.77, 1],
+			"scale": 1.02,
+			"duration": 16,
+			"mods": {
+				"crit_chance": 0.14,
+				"melee_damage_pct": 0.31,
+				"ranged_damage_pct": 0.2
+			},
+			"fx": "transmute_burst"
+		},
+		"vfx": {
+			"cast": "nature_cast"
+		}
+	},
+	"treant_form": {
+		"name": "Forma de Ent",
+		"type": "ability",
+		"script": "res://scripts/abilities/transmutation.gd",
+		"skill": "nature",
+		"resource": "mana",
+		"cost": 35,
+		"cooldown": 34,
+		"skill_track": "magic",
+		"color": [0.62, 0.95, 0.6],
+		"description": "O ent recupera 3 de vida por segundo e recebe 25% menos dano. Move-se 15% mais devagar. Dura 20 s.",
+		"form": {
+			"id": "treant",
+			"name": "Forma de Ent",
+			"mob": "blighted_treant",
+			"tint": [0.83, 1.26, 0.8, 1],
+			"scale": 0.95,
+			"duration": 20,
+			"mods": {
+				"hp_regen": 3,
+				"damage_reduction_pct": 0.25,
+				"move_speed_pct": -0.15
+			},
+			"fx": "nature_burst"
+		},
+		"vfx": {
+			"cast": "nature_cast"
+		}
+	},
+	"hellhound_form": {
+		"name": "Forma de Cão Infernal",
+		"type": "ability",
+		"script": "res://scripts/abilities/transmutation.gd",
+		"skill": "nature",
+		"resource": "mana",
+		"cost": 39,
+		"cooldown": 34,
+		"skill_track": "magic",
+		"color": [0.94, 0.65, 0.55],
+		"description": "O cão infernal corre 20% mais rápido e causa 38% mais dano corpo a corpo e 30% mais dano mágico. Dura 18 s.",
+		"form": {
+			"id": "hellhound",
+			"name": "Forma de Cão Infernal",
+			"mob": "hellhound",
+			"tint": [1.25, 0.86, 0.74, 1],
+			"scale": 1.08,
+			"duration": 18,
+			"mods": {
+				"melee_damage_pct": 0.38,
+				"magic_damage_pct": 0.3,
+				"move_speed_pct": 0.2
+			},
+			"fx": "fire_form_burst"
+		},
+		"vfx": {
+			"cast": "fire_cast"
+		}
+	},
+	"wraith_form": {
+		"name": "Forma de Espectro Gélido",
+		"type": "ability",
+		"script": "res://scripts/abilities/transmutation.gd",
+		"skill": "nature",
+		"resource": "mana",
+		"cost": 43,
+		"cooldown": 34,
+		"skill_track": "magic",
+		"color": [0.6, 0.81, 0.9],
+		"description": "O espectro ganha 26% de esquiva e causa 35% mais dano mágico. Suas habilidades custam 12% menos. Dura 16 s.",
+		"form": {
+			"id": "wraith",
+			"name": "Forma de Espectro Gélido",
+			"mob": "frost_wraith",
+			"tint": [0.8, 1.08, 1.2, 1],
+			"scale": 1.15,
+			"duration": 16,
+			"mods": {
+				"dodge_chance": 0.26,
+				"magic_damage_pct": 0.35,
+				"cost_reduction_pct": 0.12
+			},
+			"fx": "shadow_burst"
+		},
+		"vfx": {
+			"cast": "ice_cast"
+		}
+	},
+	"elder_root_form": {
+		"name": "Forma de Raiz Ancestral",
+		"type": "ability",
+		"script": "res://scripts/abilities/transmutation.gd",
+		"skill": "nature",
+		"resource": "mana",
+		"cost": 48,
+		"cooldown": 39,
+		"skill_track": "magic",
+		"color": [0.7, 0.89, 0.62],
+		"description": "A raiz ancestral recupera 5 de vida por segundo e recebe 40% menos dano. Move-se 18% mais devagar. Dura 22 s.",
+		"form": {
+			"id": "elder_root",
+			"name": "Forma de Raiz Ancestral",
+			"mob": "raiz_mae",
+			"tint": [0.93, 1.18, 0.82, 1],
+			"scale": 1,
+			"duration": 22,
+			"mods": {
+				"hp_regen": 5,
+				"damage_reduction_pct": 0.4,
+				"move_speed_pct": -0.18
+			},
+			"fx": "nature_burst"
+		},
+		"vfx": {
+			"cast": "nature_cast"
+		}
+	},
+	"wyrm_form": {
+		"name": "Forma de Wyrm",
+		"type": "ability",
+		"script": "res://scripts/abilities/transmutation.gd",
+		"skill": "nature",
+		"resource": "mana",
+		"cost": 58,
+		"cooldown": 46,
+		"skill_track": "magic",
+		"color": [0.59, 0.82, 0.91],
+		"description": "O wyrm causa 42% mais dano com golpes, disparos e magias. Recebe 20% menos dano e se move 20% mais rápido. Dura 21 s.",
+		"form": {
+			"id": "wyrm",
+			"name": "Forma de Wyrm",
+			"mob": "wyrm_branco",
+			"tint": [0.78, 1.09, 1.21, 1],
+			"scale": 1,
+			"duration": 21,
+			"mods": {
+				"melee_damage_pct": 0.42,
+				"ranged_damage_pct": 0.42,
+				"magic_damage_pct": 0.42,
+				"damage_reduction_pct": 0.2,
+				"move_speed_pct": 0.2
+			},
+			"fx": "frost_nova"
+		},
+		"vfx": {
+			"cast": "ice_cast"
+		}
+	}
+}

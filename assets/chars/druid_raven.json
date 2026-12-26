@@ -1,0 +1,32 @@
+{
+	"foot": 15,
+	"layers": [
+		{
+			"z": 0,
+			"texture": "res://assets/chars/druid_raven.png",
+			"anims": {
+				"walk": [
+					0,
+					0,
+					56,
+					9,
+					4
+				],
+				"slash": [
+					0,
+					224,
+					56,
+					8,
+					4
+				],
+				"hurt": [
+					0,
+					448,
+					56,
+					8,
+					1
+				]
+			}
+		}
+	]
+}

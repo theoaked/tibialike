@@ -7,7 +7,7 @@ extends CanvasLayer
 ##    (botão / Y do gamepad: tipo → nome → raridade → valor) e filtrar
 ##    (Tudo, Equipáveis, Consumíveis, Materiais, Missão).
 ##  - **Equipamento**: o boneco do player (CharacterVisual com a aparência e
-##    o equipamento atuais) com os 9 slots em volta (v12) — elmo no topo;
+##    o equipamento atuais) com os 11 slots em volta — elmo no topo;
 ##    coluna da esquerda: ombros, arma, luvas, calças; da direita: armadura,
 ##    mão oposta (escudo, foco ou faca), cinto, botas — e o bônus total.
 ##  - **Detalhes** (ItemDetails: descrição + comparação com o equipado) e os
@@ -35,7 +35,7 @@ extends CanvasLayer
 const TAB_ID := "inventory"
 const ROW_HEIGHT := 50
 const ICON_SIZE := Vector2(32, 32)
-## v12: 9 slots em volta do boneco — slots menores (eram 68) para caber.
+## Equipamento ao redor do boneco, com os anéis abaixo dos pés.
 const EQUIP_SLOT_SIZE := Vector2(56, 56)
 const DOLL_SIZE := Vector2(340, 360)
 ## Boneco em 4x (só na UI).
@@ -52,14 +52,16 @@ const DOLL_SLOTS := {
 	"gloves": Vector2(8, 186),
 	"belt": Vector2(256, 186),
 	"legs": Vector2(8, 270),
+	"ring": Vector2(91, 270),
+	"ring2": Vector2(173, 270),
 	"boots": Vector2(256, 270),
 }
 ## Largura do rótulo do slot (centrado no slot).
 const DOLL_CAPTION_W := 84.0
 ## Altura (no quadro do boneco) onde fica o meio da arte do personagem.
-const DOLL_FIGURE_Y := 196.0
+const DOLL_FIGURE_Y := 166.0
 ## Ordem dos tipos na ordenação "Tipo".
-const TYPE_ORDER := ["weapon", "armor", "helmet", "shield", "shoulders", "gloves", "belt", "legs", "boots", "elemental", "passive", "potion", "misc", "quest"]
+const TYPE_ORDER := ["weapon", "armor", "helmet", "shield", "shoulders", "gloves", "belt", "legs", "boots", "ring", "elemental", "passive", "potion", "misc", "quest"]
 const RARITY_ORDER := ["legendary", "epic", "rare", "uncommon", "common", "quest"]
 const SORT_MODES := ["type", "name", "rarity", "value"]
 const SORT_NAMES := {"type": "Tipo", "name": "Nome", "rarity": "Raridade", "value": "Valor"}
@@ -412,7 +414,7 @@ func _build() -> void:
 	var hint := Label.new()
 	hint.theme_type_variation = &"MutedLabel"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.text = "A / Enter / duplo clique: usar ou equipar · R / R3: faca na mão oposta · X / Delete: soltar · Y: ordenar"
+	hint.text = "A / Enter / duplo clique: usar · R / R3: outro anel ou faca na mão oposta · X / Delete: soltar · Y: ordenar"
 	right.add_child(hint)
 	_refresh_actions()
 
@@ -701,6 +703,8 @@ static func item_summary(item_id: String) -> Dictionary:
 	if ItemDB.is_equipable(item_id):
 		var eq := ItemDB.get_equip(item_id)
 		var parts: Array[String] = [String(Equipment.SLOT_NAMES.get(String(eq.get("slot", "")), "Equipável"))]
+		if t == "ring":
+			parts[0] = "Anel"
 		# v11: arma/mão oposta mostram o tipo e as mãos ("Faca · 1 mão").
 		var wt := WeaponTypes.type_name(item_id)
 		if not wt.is_empty():
@@ -882,6 +886,8 @@ func _refresh_actions() -> void:
 	var item := ItemDB.get_item(id)
 	if ItemDB.is_equipable(id):
 		_use_btn.text = "Equipar"
+		if item.get("type") == "ring" and equipment:
+			_use_btn.text = Equipment.SLOT_NAMES[equipment.target_slot_for(id)]
 		_use_btn.disabled = false
 	elif not (item.get("use_effect", {}) as Dictionary).is_empty():
 		_use_btn.text = "Usar"
@@ -918,11 +924,17 @@ func set_selected_quick(i: int) -> void:
 		EventBus.toast_requested.emit("%s no atalho %d." % [String(ItemDB.get_item(id).get("name", id)), i + 1])
 	_refresh_actions()
 
-## v11: botão "Mão oposta" só aparece para faca na mochila; desabilitado
-## (com o motivo no tooltip) se a mão principal não tem faca.
+## O mesmo botão e atalho permitem escolher o outro anel.
 func _refresh_offhand_btn(id: String, kind: String) -> void:
 	if _offhand_btn == null:
 		return
+	if kind == "bag" and equipment and ItemDB.get_equip(id).get("slot") == "ring":
+		_offhand_btn.visible = true
+		_offhand_btn.disabled = false
+		_offhand_btn.text = Equipment.SLOT_NAMES[equipment.target_slot_for(id, true)]
+		_offhand_btn.tooltip_text = "Equipar no outro espaço de anel (R / R3)"
+		return
+	_offhand_btn.text = "Mão oposta"
 	var show := kind == "bag" and not id.is_empty() and WeaponTypes.can_offhand(id)
 	_offhand_btn.visible = show
 	if not show:
@@ -931,13 +943,12 @@ func _refresh_offhand_btn(id: String, kind: String) -> void:
 	_offhand_btn.disabled = not reason.is_empty()
 	_offhand_btn.tooltip_text = reason if not reason.is_empty() else "Equipar esta faca na mão oposta (R / R3)"
 
-## Equipa a faca selecionada na mochila na mão oposta (dual wield). false
-## se a seleção não é uma faca da mochila (o atalho segue adiante).
+## O atalho segue adiante se a seleção não tem destino alternativo.
 func equip_selected_offhand() -> bool:
 	if String(_selected.get("kind", "")) != "bag" or equipment == null:
 		return false
 	var id := selected_item()
-	if id.is_empty() or not WeaponTypes.can_offhand(id):
+	if id.is_empty() or (not WeaponTypes.can_offhand(id) and ItemDB.get_equip(id).get("slot") != "ring"):
 		return false
 	equipment.equip_offhand_from_inventory(int(_selected["index"]))
 	return true

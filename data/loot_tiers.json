@@ -40,7 +40,10 @@
 				{ "item_id": "deer_leather_boots", "weight": 0.179, "rare": true, "biome": "forest" },
 				{ "item_id": "deer_leather_gloves", "weight": 0.179, "rare": true, "biome": "forest" },
 				{ "item_id": "deer_pauldrons", "weight": 0.179, "rare": true, "biome": "forest" },
-				{ "item_id": "vine_belt", "weight": 0.179, "rare": true, "biome": "forest" }
+				{ "item_id": "vine_belt", "weight": 0.179, "rare": true, "biome": "forest" },
+				{"item_id": "ring_copper", "weight": 0.18, "rare": true},
+				{"item_id": "ring_elm", "weight": 0.18, "rare": true},
+				{"item_id": "ring_pine", "weight": 0.18, "rare": true}
 			]
 		},
 		"2": {
@@ -116,7 +119,10 @@
 				{ "item_id": "straw_belt", "weight": 0.149, "rare": true, "biome": "plains" },
 				{ "item_id": "militia_belt", "weight": 0.106, "rare": true, "biome": "plains" },
 				{ "item_id": "grove_mace", "weight": 0.138, "rare": true, "biome": "forest" },
-				{ "item_id": "bronze_mace", "weight": 0.149, "rare": true, "biome": "plains" }
+				{ "item_id": "bronze_mace", "weight": 0.149, "rare": true, "biome": "plains" },
+				{"item_id": "ring_clay", "weight": 0.18, "rare": true},
+				{"item_id": "ring_sail", "weight": 0.18, "rare": true},
+				{"item_id": "ring_ink", "weight": 0.18, "rare": true}
 			]
 		},
 		"3": {
@@ -216,7 +222,11 @@
 				{ "item_id": "nomad_sash", "weight": 0.116, "rare": true, "biome": "desert" },
 				{ "item_id": "scarab_belt", "weight": 0.05, "rare": true, "biome": "desert" },
 				{ "item_id": "templar_mace", "weight": 0.099, "rare": true, "biome": "plains" },
-				{ "item_id": "sun_mace", "weight": 0.083, "rare": true, "biome": "desert" }
+				{ "item_id": "sun_mace", "weight": 0.083, "rare": true, "biome": "desert" },
+				{"item_id": "ring_fox", "weight": 0.18, "rare": true},
+				{"item_id": "ring_lotus", "weight": 0.18, "rare": true},
+				{"item_id": "ring_sun", "weight": 0.18, "rare": true},
+				{"item_id": "ring_oasis", "weight": 0.09, "rare": true}
 			]
 		},
 		"4": {
@@ -296,7 +306,10 @@
 				{ "item_id": "rune_mantle", "weight": 0.047, "rare": true, "biome": "snow" },
 				{ "item_id": "yeti_fur_belt", "weight": 0.078, "rare": true, "biome": "snow" },
 				{ "item_id": "runic_belt", "weight": 0.047, "rare": true, "biome": "snow" },
-				{ "item_id": "rune_mace", "weight": 0.047, "rare": true, "biome": "snow" }
+				{ "item_id": "rune_mace", "weight": 0.047, "rare": true, "biome": "snow" },
+				{"item_id": "ring_snow", "weight": 0.18, "rare": true},
+				{"item_id": "ring_ice", "weight": 0.09, "rare": true},
+				{"item_id": "ring_hour", "weight": 0.18, "rare": true}
 			]
 		},
 		"5": {
@@ -372,7 +385,10 @@
 				{ "item_id": "obsidian_belt", "weight": 0.086, "rare": true, "biome": "cataclysm" },
 				{ "item_id": "star_belt", "weight": 0.034, "rare": true, "biome": "cataclysm" },
 				{ "item_id": "obsidian_mace", "weight": 0.143, "rare": true, "biome": "cataclysm" },
-				{ "item_id": "dawn_mace", "weight": 0.034, "rare": true, "biome": "cataclysm" }
+				{ "item_id": "dawn_mace", "weight": 0.034, "rare": true, "biome": "cataclysm" },
+				{"item_id": "ring_ash", "weight": 0.18, "rare": true},
+				{"item_id": "ring_comet", "weight": 0.18, "rare": true},
+				{"item_id": "ring_void", "weight": 0.18, "rare": true}
 			]
 		}
 	},

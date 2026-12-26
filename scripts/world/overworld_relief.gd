@@ -77,8 +77,7 @@ func _tile(layer: TileMapLayer, cell: Vector2i) -> String:
 	return String(data.get_custom_data("name")) if data else ""
 
 func _index_houses() -> void:
-	# As portas das muralhas ficam no chão. As residências têm uma
-	# entrada em Objects. Um vão sempre tem piso por dentro e rua por fora.
+	# As portas das casas ficam em Objects, com piso por dentro e rua por fora.
 	for door in objects.get_used_cells_by_id(0, Vector2i(7, 4)):
 		var found := false
 		for plan in ENTRIES.size():
@@ -181,8 +180,6 @@ func _refresh() -> void:
 				_walls[cell] = STYLES[key]
 			elif key in ["paving", "road_cobble", "sandstone_floor", "snow_path", "dirt", "road_dirt", "shallow_water", "deep_water", "sea_deep", "sea_shallow", "oasis_water"]:
 				_edges_by_cell[cell] = key
-			elif key == "door_open":
-				_props[cell] = key
 			var prop := _tile(objects, cell)
 			if prop == "door_open":
 				continue
@@ -275,8 +272,7 @@ func _draw_floor() -> void:
 		_floor.draw_texture_rect_region(HOUSES, target, src)
 	for cell: Vector2i in _props:
 		var prop: String = _props[cell]
-		if prop != "door_open":
-			_piece(_floor, Vector2(cell * 32), 1 if TREES.has(prop) else 2 if _large(prop) else 3, 7)
+		_piece(_floor, Vector2(cell * 32), 1 if TREES.has(prop) else 2 if _large(prop) else 3, 7)
 
 func _draw_row(row: Node2D) -> void:
 	var y := floori(row.position.y / 32.0)
@@ -299,12 +295,6 @@ func _draw_row(row: Node2D) -> void:
 			continue
 		if DETAILS.has(prop):
 			_piece(row, p, DETAILS[prop], 10)
-			continue
-		if prop == "door_open":
-			var style: int = _walls.get(cell + Vector2i.LEFT, -1)
-			if style >= 0 and style == _walls.get(cell + Vector2i.RIGHT):
-				_piece(row, p, 3, style)
-			_piece(row, p, 7, 6)
 			continue
 		if prop == "market_stall":
 			var col: int = _stalls.get(cell, 7)

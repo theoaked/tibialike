@@ -72,13 +72,13 @@ def poly(im, pts, c):
 
 def outline(im):
     src = im.copy()
-    for y in range(32):
-        for x in range(32):
+    for y in range(im.height):
+        for x in range(im.width):
             if src.getpixel((x, y))[3] > 0:
                 continue
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 nx, ny = x + dx, y + dy
-                if 0 <= nx < 32 and 0 <= ny < 32 and src.getpixel((nx, ny))[3] > 160:
+                if 0 <= nx < im.width and 0 <= ny < im.height and src.getpixel((nx, ny))[3] > 160:
                     im.putpixel((x, y), OUTLINE)
                     break
     return im
@@ -180,13 +180,136 @@ def crows(im):
         poly(im, [(cx - 5, cy), (cx - 2, cy - 4), (cx, cy - 1)], (70, 70, 95, 255))
 
 
+# Metade esquerda e eixo central. Luz fria no alto e madeira mais escura
+# do outro lado. As faixas de bronze separam o entalhe das penas.
+TOTEM = """
+                    #
+                   #w
+                  #wi
+                  #wi
+                 #wiC
+                 #wCC
+          #      #iCb
+          #g#  # #iCb
+          #hg##w##CbB
+          #ghh#wC#bgH
+           #gl#iCHHHg
+           #ll#gHgggm
+            #BbwCCCbB
+#            #CbiwiCb
+#GG##       #BgHCiCHg
+#hGGGG##   #HHgmgGgmg
+ #GhhhGG####mmlgggggl
+ #mbbhhGGGGHghllmmmll
+  #ibBbhhGGgghhlllmmm
+  #CiCbBbhhgl#HHhlmlH
+  #bCiCbBmlgB#lnHhlHn
+   #bCiCBlmgl#bwwbllb
+  #G#bCbBmmlm#BiiBmlB
+  #b##bB#llmlm#BB#HgH
+  #C# ##m#Glhlmll#Hgl
+  #b#  #g##gmhlm#lHgl
+ #iB#  #C##Blmhml#ggm
+ #wb#  #b# #bBbGl#lml
+ #iB# #ib# #BCblGHHHG
+ #C#  #wB#  #bB#llmll
+ #b#  #iB#  #GlgHhhhg
+ #B#  #b#  #HHlgwwhww
+  #   #B#  #glmmHHHHH
+       #   #lgglmlmml
+          #gHhglmlmlm
+          #lhhhHGgggG
+          #ghgglggmml
+           #mlmBbbCbb
+           #ghlBbiwwi
+           #ghlBbbCbb
+          #gGglmlHHHl
+         #HhhgGllllll
+        #GghggGGghHhg
+        #ggggmmlmgggl
+       #lgmmllmlmllmm
+       #mllm#lllllmlm
+        ###  ##lll###
+               ###
+"""
+BLADE = """
+       w
+       wi
+      iwi
+      iwCb
+      iwCb
+      iwCb
+     biwCbB
+     biwCbB
+     biwCbB
+     biwCbB
+     biwCbB
+     biwCbB
+     biwCbB
+     biwCbB
+     biwCbB
+     biwCbB
+     biwCbB
+      iwCb
+      ibbb
+     bbiibB
+ H    BiB    H
+ gH  gHCHg  Hg
+ mghHgiwigHhgm
+  mgghbCbhggm
+    mmghgmm
+      lgl
+      bCb
+      BbB
+      bCb
+      BbB
+      bCb
+      lgl
+     ghHhg
+     gCiCb
+      gbg
+       g
+"""
+
+def summon_art(rows, mirror=False):
+    palette = dict(zip("#mlghHGnBbCiw", [
+        "171422", "372133", "64373a", "ac5b32", "cd8748", "ffdd97",
+        "eeaf64", "281835", "1b2454", "2b4e9e", "26abec", "77eaff", "eeffff"
+    ]))
+    lines = rows.strip("\n").splitlines()
+    width = max(map(len, lines))
+    result = Image.new("RGBA", (width * 2 - 1 if mirror else width, len(lines)))
+    for y, row in enumerate(lines):
+        for x, key in enumerate(row):
+            if key == " ":
+                continue
+            col = bytes.fromhex(palette[key])
+            result.putpixel((x, y), (*col, 255))
+            if mirror and x < width - 1:
+                side = .77 if key in "mlghHG" else 1
+                result.putpixel((result.width - x - 1, y), (*[round(c * side) for c in col], 255))
+    return result
+
+
 def totem(im):
-    poly(im, [(12, 8), (20, 8), (20, 27), (12, 27)], (120, 80, 45, 255))
-    poly(im, [(9, 6), (23, 6), (23, 10), (9, 10)], (90, 130, 220, 255))
-    disc(im, 14, 14, 1.3, (255, 230, 120, 255))
-    disc(im, 18, 14, 1.3, (255, 230, 120, 255))
-    line(im, 13, 19, 19, 19, OUTLINE)
-    line(im, 16, 2, 16, 5, (200, 215, 255, 255))
+    small = summon_art(TOTEM, True).resize((23, 27), Image.Resampling.NEAREST)
+    im.alpha_composite(small, (5, 2))
+
+
+def blades(im):
+    sword = summon_art(BLADE).resize((9, 25), Image.Resampling.NEAREST)
+    for angle in [38, -38]:
+        blade = sword.rotate(angle, expand=True)
+        im.alpha_composite(blade, ((32-blade.width)//2, (32-blade.height)//2))
+
+
+def build_summons():
+    fx = os.path.join(ROOT, "assets", "sprites", "fx")
+    summon_art(TOTEM, True).save(os.path.join(fx, "storm_totem.png"))
+    sword = Image.new("RGBA", (17, 38))
+    sword.alpha_composite(summon_art(BLADE), (1, 1))
+    outline(sword)
+    sword.save(os.path.join(fx, "spectral_blade.png"))
 
 
 def plus(im, col=(110, 240, 130, 255)):
@@ -269,7 +392,7 @@ def bear(im, col=(130, 90, 55, 255)):
 
 ICONS = {
     "fire_form": flame, "arcane_strike": lambda im: (sword(im), bolt_small(im)), "mana_shield": shield,
-    "spellblade": lambda im: sword(im, (200, 170, 255, 255)), "spectral_blades": lambda im: (sword(im, (160, 200, 255, 200)),),
+    "spellblade": lambda im: sword(im, (200, 170, 255, 255)), "spectral_blades": blades,
     "chain_lightning": chain, "mimic": mask, "cataclysm": explosion, "gargoyle_form": gargoyle,
     "raise_skeleton": skull, "life_drain": drop, "summon_spectre": ghost,
     "weakness_curse": eye, "slowing_hex": spiral, "mana_theft": lambda im: drop(im, (80, 120, 255, 255)),
@@ -285,6 +408,7 @@ def bolt_small(im):
 
 
 def main():
+    build_summons()
     spells = json.load(open(os.path.join(ROOT, "data", "spells", "arcane.json"), encoding="utf-8"))
     os.makedirs(OUT, exist_ok=True)
     n = 0

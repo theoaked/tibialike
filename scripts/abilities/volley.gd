@@ -39,6 +39,7 @@ static func cast(caster: Node, spell: Dictionary, stats: Stats, dir: Vector2, ta
 		proj.crit = false
 		var dmg := U.damage(caster, spell, stats)
 		proj.crit = stats.last_hit_crit
+		proj.bow_aim = dir
 		proj.global_position = (caster as Node2D).global_position
 		proj.setup(dir.rotated(off), dmg, float(spell.get("speed", 380)), float(spell.get("range", 320)), caster,
 			Color(float(c[0]), float(c[1]), float(c[2])))

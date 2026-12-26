@@ -226,6 +226,21 @@ $godot = "C:\Users\eduar\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-st
 - Detalhes (prioridade argumento → variável → padrão) em
   [`docs/adding_content.md`](docs/adding_content.md#rodar-as-validações-headless).
 
+### Sons e volume
+
+Abra **Áudio** na tela inicial ou **Esc → Opções → Áudio** durante o jogo.
+Use os botões **−** e **+** para ajustar o volume geral, os efeitos,
+os menus e o ambiente em passos de 5%. No controle, navegue com o direcional
+e confirme com **A**. Em 0%, a categoria fica muda. As preferências são
+compartilhadas entre partidas e salvas automaticamente.
+
+Os passos acompanham o contato do pé com o piso e mudam em madeira, gelo,
+areia e outras superfícies. Em forma de corvo você ouve as asas. Em forma
+de sombra o movimento é silencioso. Inimigos próximos emitem sons próprios
+ao perceber você, ao atacar e ao morrer. A ambientação acompanha o bioma, o povoado
+ou a masmorra, com transição gradual ao mudar de região. Nos menus, o som
+de fundo fica mais baixo. O jogo usa apenas efeitos e ambientes, sem música.
+
 ### Modo de teste (ouro e talentos)
 
 Em **Esc → Opções**, você pode ocultar a mira e ajustar o multiplicador

@@ -106,7 +106,7 @@ def read_layer(folder: str) -> tuple[dict[str, Image.Image], Frames]:
     rot_dir = os.path.join(folder, "rotations")
     rotations = {d: Image.open(os.path.join(rot_dir, d + ".png")).convert("RGBA") for d in ROWS
                  if os.path.exists(os.path.join(rot_dir, d + ".png"))}
-    if "east" in rotations:
+    if "east" in rotations and "west" not in rotations:
         rotations["west"] = ImageOps.mirror(rotations["east"])
     anims: Frames = {}
     anim_root = os.path.join(folder, "animations")
@@ -123,7 +123,7 @@ def read_layer(folder: str) -> tuple[dict[str, Image.Image], Frames]:
             if len(frames) > 1 and len(frames) % 2 == 1:
                 frames = frames[1:]  # quadro de referência (pose parada)
             dirs[d] = frames
-        if "east" in dirs:
+        if "east" in dirs and "west" not in dirs:
             dirs["west"] = [ImageOps.mirror(f) for f in dirs["east"]]
         if dirs:
             anims[game] = dirs

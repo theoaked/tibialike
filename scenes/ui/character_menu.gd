@@ -96,6 +96,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 9
 	add_to_group("character_menu")
+	tab_changed.connect(func(_tab): GameAudio.ui("page"))
+	closed.connect(GameAudio.ui.bind("back"))
 	_ensure_input()
 	_build()
 	hide()

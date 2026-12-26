@@ -45,6 +45,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		if not _busy and _back.is_valid():
+			GameAudio.ui("back")
 			_back.call()
 
 func _page(back: Callable) -> void:
@@ -115,13 +116,15 @@ func _button(caption: String, action: Callable, disabled := false, parent: Contr
 	return b
 
 func _title() -> void:
+	GameAudio.set_ambience("forest")
 	_page(Callable())
 	var logo := _label("Reinos\nPartidos", 108, GOLD, true)
 	logo.add_theme_constant_override("line_spacing", -33)
 	_ornament()
 	var new_game := _button("Novo jogo", _launch.bind(0))
 	var load_game := _button("Carregar", open_slots.bind(false))
-	_button("Sair", get_tree().quit)
+	_button("Áudio", _audio_options)
+	_button("Sair", GameAudio.quit_game)
 	var found := false
 	for slot in range(1, SaveSystem.SLOT_COUNT + 1):
 		if SaveSystem.has_save(slot):
@@ -130,6 +133,7 @@ func _title() -> void:
 	UIFocus.grab_deferred(load_game if found else new_game)
 
 func open_pause() -> void:
+	GameAudio.ui("page")
 	show()
 	UIPause.acquire(self)
 	_page(_resume)
@@ -169,6 +173,7 @@ func _options() -> void:
 	rate.custom_minimum_size.x = 94
 	_option_button(row, "+", _change_xp.bind(1), 50).name = "MoreXP"
 	_label("", 22, MUTED).name = "Example"
+	_button("Áudio", _audio_options)
 	if DebugMode.enabled():
 		_ornament()
 		_option_button(_row("Godmode  (F12)"), "", _toggle_godmode, 210).name = "Godmode"
@@ -176,6 +181,33 @@ func _options() -> void:
 		_button("Recursos de teste", _resources)
 	_button("Voltar", open_pause)
 	_update_options()
+
+func _audio_options() -> void:
+	var back := _title if startup else _options
+	_page(back)
+	_panel.custom_minimum_size.x = 445
+	_heading("Áudio")
+	var names := {"master": "Geral", "effects": "Efeitos", "interface": "Menus", "ambience": "Ambiente"}
+	for key in names:
+		var row := _row(names[key])
+		var less := _option_button(row, "−", _change_volume.bind(key, -5), 50)
+		less.name = "Less_" + key
+		if key == "master":
+			UIFocus.grab_deferred(less)
+		var value := _label("%d%%" % GameOptions.volumes[key], 30, GOLD, false, row)
+		value.custom_minimum_size.x = 82
+		value.name = "Value_" + key
+		_option_button(row, "+", _change_volume.bind(key, 5), 50).name = "More_" + key
+	_label("", 22, MUTED).name = "AudioStatus"
+	_button("Voltar", back)
+
+func _change_volume(key: String, step: int) -> void:
+	GameOptions.volumes[key] = clampi(GameOptions.volumes[key] + step, 0, 100)
+	_panel.find_child("Value_" + key, true, false).text = "%d%%" % GameOptions.volumes[key]
+	var saved := GameOptions.save_preferences()
+	_panel.get_node("AudioStatus").text = "" if saved else "Não foi possível salvar as preferências."
+	if key == "effects":
+		GameAudio.play_fx("swing", -4)
 
 func _update_options() -> void:
 	_panel.find_child("Crosshair", true, false).text = "Sim" if GameOptions.show_crosshair else "Não"

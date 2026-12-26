@@ -8,7 +8,7 @@ extends SceneTree
 ##  - SLOTS NOVOS (legs, boots, gloves, shoulders, belt): rótulos, equipar e
 ##    desequipar, somatórios (defesa, poder mágico, passivos de velocidade,
 ##    crítico, vida e vigor), skill `defense`, comparação/tooltip, save novo
-##    e save antigo (4 slots), boneco da UI com 9 slots, sem arte não quebra;
+##    e save antigo (4 slots), boneco da UI com 11 slots, sem arte não quebra;
 ##  - os 15 ITENS BASE (ids do roadmap): slot, tier crescente, bônus pedidos
 ##    por tipo e presença em loja, baú ou loot de região.
 ##
@@ -185,7 +185,7 @@ func _projectiles() -> int:
 func _check_slot_consts() -> void:
 	print("=== slots")
 	var slots: Array = EQ.SLOTS
-	_check(slots.size() == 9, "EQ.SLOTS tem 9 slots (%d)" % slots.size())
+	_check(slots.size() == 11, "EQ.SLOTS tem 11 slots (%d)" % slots.size())
 	_check(slots.slice(0, 4) == ["weapon", "armor", "helmet", "shield"], "os 4 slots antigos continuam primeiro (ordem do save)")
 	for s in NEW_SLOTS:
 		_check(slots.has(s), "slot %s existe" % s)
@@ -550,7 +550,7 @@ func _check_save() -> void:
 	_check(_eq().get_item("armor") == "leather_armor" and _eq().get_item("weapon") == "iron_sword", "save antigo: resto carregado")
 	_check(_eq().get_defense() == 4, "save antigo: defesa = armadura + gorro (%d)" % _eq().get_defense())
 	var again: Dictionary = _player().call("serialize")
-	_check((again["equipment"]["slots"] as Dictionary).size() == 9, "save novo depois do antigo tem os 9 slots")
+	_check((again["equipment"]["slots"] as Dictionary).size() == 11, "save novo depois do antigo tem os 11 slots")
 	# Item removido do JSON num slot novo vira vazio.
 	old["equipment"] = {"slots": {"weapon": "", "armor": "", "helmet": "", "shield": "", "boots": "botas_que_nao_existem"}}
 	_player().call("deserialize", old)
@@ -567,7 +567,7 @@ func _check_ui() -> void:
 	m.open_tab("inventory")
 	await _wait(3)
 	var buttons: Dictionary = ip.get("_equip_buttons")
-	_check(buttons.size() == 9, "boneco com 9 slots (%d)" % buttons.size())
+	_check(buttons.size() == 11, "boneco com 11 slots (%d)" % buttons.size())
 	var rects: Array[Rect2] = []
 	var doll: Control = ip.get_tab_content().find_child("Doll", true, false)
 	for s in EQ.SLOTS:

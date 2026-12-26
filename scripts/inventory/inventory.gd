@@ -299,6 +299,7 @@ func use_item(index: int) -> void:
 		if effect.has("stamina"):
 			owner_stats.gain_stamina(float(effect["stamina"]))
 	slot["count"] -= 1
+	GameAudio.play_fx("potion", -4)
 	if slot["count"] <= 0:
 		slots[index] = {}
 	changed.emit()

@@ -4,7 +4,6 @@
 			"Elementalista"
 		],
 		"skill": "elemental",
-		"_doc": "v14: árvore gerada por tools/build_perks_v14.py (camadas com portões, ativas até rank 5).",
 		"gates": [
 			{
 				"row": 0,
@@ -12,22 +11,22 @@
 				"name": "Básico"
 			},
 			{
-				"row": 4,
+				"row": 3,
 				"points": 6,
 				"name": "Núcleo"
 			},
 			{
-				"row": 8,
+				"row": 6,
 				"points": 12,
 				"name": "Avançado"
 			},
 			{
-				"row": 12,
+				"row": 8,
 				"points": 20,
 				"name": "Mestre"
 			},
 			{
-				"row": 16,
+				"row": 11,
 				"points": 30,
 				"name": "Supremo"
 			}
@@ -59,11 +58,11 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 2,
+				"col": 2,
+				"row": 1,
 				"requires": [
 					"m_fire_affinity"
-				],
-				"col": 2,
-				"row": 1
+				]
 			},
 			"m_apprentice": {
 				"name": "Aprendiz",
@@ -76,10 +75,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"m_spark_study"
+					"m_fire_bolt"
 				],
 				"col": 0,
-				"row": 2
+				"row": 1
 			},
 			"m_spark_study": {
 				"name": "Estudo das Faíscas",
@@ -95,8 +94,8 @@
 				"requires": [
 					"m_fire_bolt"
 				],
-				"col": 1,
-				"row": 2
+				"col": 4,
+				"row": 1
 			},
 			"m_kindling": {
 				"name": "Brasa",
@@ -109,10 +108,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"m_spark_study"
+					"m_fire_bolt"
 				],
 				"col": 1,
-				"row": 3
+				"row": 2
 			},
 			"m_frost_ward": {
 				"name": "Escudo de Geada",
@@ -126,10 +125,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"m_kindling"
+					"m_fire_bolt"
 				],
-				"col": 1,
-				"row": 4
+				"col": 3,
+				"row": 2
 			},
 			"m_ice_lance": {
 				"name": "Lança de Gelo",
@@ -144,11 +143,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 4,
-				"requires": [
-					"m_frost_ward"
-				],
 				"col": 2,
-				"row": 5
+				"row": 3
 			},
 			"m_frost_mind": {
 				"name": "Mente Gélida",
@@ -165,8 +161,8 @@
 				"requires": [
 					"m_ice_lance"
 				],
-				"col": 3,
-				"row": 6
+				"col": 0,
+				"row": 3
 			},
 			"m_conduit": {
 				"name": "Condutor",
@@ -180,10 +176,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"m_frost_mind"
+					"m_ice_lance"
 				],
-				"col": 3,
-				"row": 7
+				"col": 4,
+				"row": 3
 			},
 			"m_cold_snap": {
 				"name": "Golpe de Frio",
@@ -196,10 +192,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"m_conduit"
+					"m_ice_lance"
 				],
-				"col": 4,
-				"row": 7
+				"col": 1,
+				"row": 4
 			},
 			"m_heat_wave": {
 				"name": "Onda de Calor",
@@ -212,10 +208,60 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"m_conduit"
+					"m_ice_lance"
 				],
 				"col": 3,
-				"row": 8
+				"row": 4
+			},
+			"path_prism_shards": {
+				"name": "Estilhaços",
+				"type": "active",
+				"description": "Leque de cinco lascas de gelo. Reduz a velocidade em 50% por 2 s.",
+				"spell": "prism_shards",
+				"skill": "elemental",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.095,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 4,
+				"cooldown_perk": "path_prism_shards_tempo",
+				"row": 5,
+				"col": 2
+			},
+			"path_prism_shards_gift": {
+				"name": "Refração",
+				"type": "passive",
+				"skill": "elemental",
+				"effects": {
+					"crit_chance": 0.012,
+					"max_mana": 4
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +1,2% chance de crítico, +4 mana máxima.",
+				"row": 5,
+				"col": 0,
+				"requires": [
+					"path_prism_shards"
+				]
+			},
+			"path_prism_shards_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Estilhaços em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 5,
+				"col": 4,
+				"requires": [
+					"path_prism_shards"
+				]
 			},
 			"m_meteor": {
 				"name": "Meteoro",
@@ -230,11 +276,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 9,
-				"requires": [
-					"m_heat_wave"
-				],
 				"col": 2,
-				"row": 9
+				"row": 6
 			},
 			"m_elemental_focus": {
 				"name": "Foco Elemental",
@@ -251,8 +294,8 @@
 				"requires": [
 					"m_meteor"
 				],
-				"col": 1,
-				"row": 10
+				"col": 0,
+				"row": 6
 			},
 			"m_mana_well": {
 				"name": "Poço de Mana",
@@ -266,10 +309,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"m_elemental_focus"
+					"m_meteor"
 				],
-				"col": 1,
-				"row": 11
+				"col": 4,
+				"row": 6
 			},
 			"m_pyromania": {
 				"name": "Piromania",
@@ -282,10 +325,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"m_combustion"
+					"m_meteor"
 				],
-				"col": 0,
-				"row": 12
+				"col": 1,
+				"row": 7
 			},
 			"m_combustion": {
 				"name": "Combustão",
@@ -299,10 +342,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"m_mana_well"
+					"m_meteor"
 				],
-				"col": 1,
-				"row": 12
+				"col": 3,
+				"row": 7
 			},
 			"m_fire_form": {
 				"name": "Forma Ígnea",
@@ -318,11 +361,9 @@
 					"cooldown_pct": -0.04
 				},
 				"min_level": 15,
-				"requires": [
-					"m_combustion"
-				],
 				"col": 2,
-				"row": 13
+				"row": 8,
+				"cooldown_perk": "m_fire_form_tempo"
 			},
 			"m_elemental_armor": {
 				"name": "Armadura Elemental",
@@ -338,8 +379,8 @@
 				"requires": [
 					"m_fire_form"
 				],
-				"col": 3,
-				"row": 14
+				"col": 0,
+				"row": 8
 			},
 			"m_spell_echo": {
 				"name": "Eco Arcano",
@@ -353,10 +394,76 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"m_elemental_armor"
+					"m_fire_form"
 				],
-				"col": 3,
-				"row": 15
+				"col": 4,
+				"row": 8
+			},
+			"m_fire_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma Ígnea em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 9,
+				"col": 2,
+				"requires": [
+					"m_fire_form"
+				]
+			},
+			"path_ember_seal": {
+				"name": "Selo de Brasas",
+				"type": "active",
+				"description": "Grava uma runa na mira. Cinco pulsos de fogo castigam inimigos que permanecerem no círculo.",
+				"spell": "ember_seal",
+				"skill": "elemental",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.095,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 12,
+				"cooldown_perk": "path_ember_seal_tempo",
+				"row": 10,
+				"col": 2
+			},
+			"path_ember_seal_gift": {
+				"name": "Brasa Viva",
+				"type": "passive",
+				"skill": "elemental",
+				"effects": {
+					"kill_mana": 2,
+					"magic_damage_pct": 0.012
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +2 mana por inimigo morto, +1,2% dano mágico.",
+				"row": 10,
+				"col": 0,
+				"requires": [
+					"path_ember_seal"
+				]
+			},
+			"path_ember_seal_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Selo de Brasas em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 10,
+				"col": 4,
+				"requires": [
+					"path_ember_seal"
+				]
 			},
 			"m_archmage": {
 				"name": "Arquimago",
@@ -369,11 +476,8 @@
 				"max_rank": 5,
 				"cost": 1,
 				"min_level": 18,
-				"requires": [
-					"m_spell_echo"
-				],
 				"col": 2,
-				"row": 16
+				"row": 11
 			},
 			"m_elementalist": {
 				"name": "Elementalista Supremo",
@@ -389,8 +493,8 @@
 				"requires": [
 					"m_archmage"
 				],
-				"col": 1,
-				"row": 17
+				"col": 0,
+				"row": 11
 			},
 			"m_astral_mind": {
 				"name": "Mente Astral",
@@ -406,8 +510,8 @@
 				"requires": [
 					"m_archmage"
 				],
-				"col": 3,
-				"row": 17
+				"col": 4,
+				"row": 11
 			}
 		}
 	},
@@ -416,7 +520,6 @@
 			"Lâmina Arcana"
 		],
 		"skill": "elemental",
-		"_doc": "v14: árvore gerada por tools/build_perks_v14.py (camadas com portões, ativas até rank 5).",
 		"gates": [
 			{
 				"row": 0,
@@ -424,22 +527,22 @@
 				"name": "Básico"
 			},
 			{
-				"row": 4,
+				"row": 3,
 				"points": 6,
 				"name": "Núcleo"
 			},
 			{
-				"row": 8,
+				"row": 6,
 				"points": 12,
 				"name": "Avançado"
 			},
 			{
-				"row": 12,
+				"row": 8,
 				"points": 20,
 				"name": "Mestre"
 			},
 			{
-				"row": 16,
+				"row": 11,
 				"points": 30,
 				"name": "Supremo"
 			}
@@ -472,11 +575,11 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 2,
+				"col": 2,
+				"row": 1,
 				"requires": [
 					"bm_arcane_edge"
-				],
-				"col": 2,
-				"row": 1
+				]
 			},
 			"bm_drill": {
 				"name": "Esgrima Mística",
@@ -489,10 +592,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"bm_runic_grip"
+					"bm_arcane_strike"
 				],
 				"col": 0,
-				"row": 2
+				"row": 1
 			},
 			"bm_runic_grip": {
 				"name": "Empunhadura Rúnica",
@@ -507,8 +610,8 @@
 				"requires": [
 					"bm_arcane_strike"
 				],
-				"col": 1,
-				"row": 2
+				"col": 4,
+				"row": 1
 			},
 			"bm_arcane_skin": {
 				"name": "Pele Arcana",
@@ -522,10 +625,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"bm_runic_grip"
+					"bm_arcane_strike"
 				],
 				"col": 1,
-				"row": 3
+				"row": 2
 			},
 			"bm_focus": {
 				"name": "Foco de Batalha",
@@ -538,10 +641,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"bm_arcane_skin"
+					"bm_arcane_strike"
 				],
-				"col": 1,
-				"row": 4
+				"col": 3,
+				"row": 2
 			},
 			"bm_mana_shield": {
 				"name": "Escudo de Mana",
@@ -557,11 +660,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 4,
-				"requires": [
-					"bm_focus"
-				],
 				"col": 2,
-				"row": 5
+				"row": 3
 			},
 			"bm_battle_focus": {
 				"name": "Foco de Batalha",
@@ -578,8 +678,8 @@
 				"requires": [
 					"bm_mana_shield"
 				],
-				"col": 3,
-				"row": 6
+				"col": 0,
+				"row": 3
 			},
 			"bm_charged_blade": {
 				"name": "Lâmina Carregada",
@@ -593,10 +693,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"bm_battle_focus"
+					"bm_mana_shield"
 				],
-				"col": 3,
-				"row": 7
+				"col": 4,
+				"row": 3
 			},
 			"bm_overcharge": {
 				"name": "Sobrecarga",
@@ -609,10 +709,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"bm_charged_blade"
+					"bm_mana_shield"
 				],
-				"col": 4,
-				"row": 7
+				"col": 1,
+				"row": 4
 			},
 			"bm_shield_mastery": {
 				"name": "Escudo Arcano",
@@ -625,10 +725,60 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"bm_charged_blade"
+					"bm_mana_shield"
 				],
 				"col": 3,
-				"row": 8
+				"row": 4
+			},
+			"path_runic_forge": {
+				"name": "Forja Rúnica",
+				"type": "active",
+				"description": "Cria um anel sob seus pés. Três pulsos somam 40% da defesa ao dano de cada impacto.",
+				"spell": "runic_forge",
+				"skill": "elemental",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.095,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 4,
+				"cooldown_perk": "path_runic_forge_tempo",
+				"row": 5,
+				"col": 2
+			},
+			"path_runic_forge_gift": {
+				"name": "Metal Vivo",
+				"type": "passive",
+				"skill": "elemental",
+				"effects": {
+					"defense": 1,
+					"enchant_power_pct": 0.045
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +1 defesa, +4,5% força dos encantamentos de arma.",
+				"row": 5,
+				"col": 0,
+				"requires": [
+					"path_runic_forge"
+				]
+			},
+			"path_runic_forge_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forja Rúnica em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 5,
+				"col": 4,
+				"requires": [
+					"path_runic_forge"
+				]
 			},
 			"bm_spellblade": {
 				"name": "Lâmina Encantada",
@@ -644,11 +794,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 9,
-				"requires": [
-					"bm_shield_mastery"
-				],
 				"col": 2,
-				"row": 9
+				"row": 6
 			},
 			"bm_mana_siphon": {
 				"name": "Sifão de Mana",
@@ -664,8 +811,8 @@
 				"requires": [
 					"bm_spellblade"
 				],
-				"col": 1,
-				"row": 10
+				"col": 0,
+				"row": 6
 			},
 			"bm_war_wizard": {
 				"name": "Mago de Guerra",
@@ -679,10 +826,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"bm_mana_siphon"
+					"bm_spellblade"
 				],
-				"col": 1,
-				"row": 11
+				"col": 4,
+				"row": 6
 			},
 			"bm_spectral_guard": {
 				"name": "Guarda Espectral",
@@ -696,10 +843,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"bm_arc_reflex"
+					"bm_spellblade"
 				],
-				"col": 0,
-				"row": 12
+				"col": 1,
+				"row": 7
 			},
 			"bm_arc_reflex": {
 				"name": "Reflexo Arcano",
@@ -712,10 +859,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"bm_war_wizard"
+					"bm_spellblade"
 				],
-				"col": 1,
-				"row": 12
+				"col": 3,
+				"row": 7
 			},
 			"bm_spectral_blades": {
 				"name": "Armas Espectrais",
@@ -731,11 +878,9 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 15,
-				"requires": [
-					"bm_arc_reflex"
-				],
 				"col": 2,
-				"row": 13
+				"row": 8,
+				"cooldown_perk": "bm_spectral_blades_tempo"
 			},
 			"bm_blade_dance": {
 				"name": "Dança das Lâminas",
@@ -751,8 +896,8 @@
 				"requires": [
 					"bm_spectral_blades"
 				],
-				"col": 3,
-				"row": 14
+				"col": 0,
+				"row": 8
 			},
 			"bm_resolve": {
 				"name": "Determinação",
@@ -766,10 +911,77 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"bm_blade_dance"
+					"bm_spectral_blades"
 				],
-				"col": 3,
-				"row": 15
+				"col": 4,
+				"row": 8
+			},
+			"bm_spectral_blades_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Armas Espectrais em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 9,
+				"col": 2,
+				"requires": [
+					"bm_spectral_blades"
+				]
+			},
+			"path_forge_guard": {
+				"name": "Sentinela",
+				"type": "active",
+				"description": "Anima um guardião de magma por 42 s. Tem 6 de defesa e golpes pesados.",
+				"spell": "forge_guard",
+				"skill": "elemental",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 12,
+				"cooldown_perk": "path_forge_guard_tempo",
+				"row": 10,
+				"col": 2
+			},
+			"path_forge_guard_gift": {
+				"name": "Liga Arcana",
+				"type": "passive",
+				"skill": "elemental",
+				"effects": {
+					"summon_defense": 1,
+					"mana_shield_pct": 0.015
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +1 defesa das invocações, +1,5% dano absorvido pela mana.",
+				"row": 10,
+				"col": 0,
+				"requires": [
+					"path_forge_guard"
+				]
+			},
+			"path_forge_guard_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Sentinela em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 10,
+				"col": 4,
+				"requires": [
+					"path_forge_guard"
+				]
 			},
 			"bm_warmage": {
 				"name": "Mago de Guerra",
@@ -784,11 +996,8 @@
 				"max_rank": 5,
 				"cost": 1,
 				"min_level": 18,
-				"requires": [
-					"bm_resolve"
-				],
 				"col": 2,
-				"row": 16
+				"row": 11
 			},
 			"bm_arcane_knight": {
 				"name": "Cavaleiro Arcano",
@@ -804,8 +1013,8 @@
 				"requires": [
 					"bm_warmage"
 				],
-				"col": 1,
-				"row": 17
+				"col": 0,
+				"row": 11
 			},
 			"bm_living_ward": {
 				"name": "Proteção Viva",
@@ -822,8 +1031,8 @@
 				"requires": [
 					"bm_warmage"
 				],
-				"col": 3,
-				"row": 17
+				"col": 4,
+				"row": 11
 			}
 		}
 	},
@@ -832,7 +1041,6 @@
 			"Caos"
 		],
 		"skill": "elemental",
-		"_doc": "v14: árvore gerada por tools/build_perks_v14.py (camadas com portões, ativas até rank 5).",
 		"gates": [
 			{
 				"row": 0,
@@ -840,22 +1048,22 @@
 				"name": "Básico"
 			},
 			{
-				"row": 4,
+				"row": 3,
 				"points": 6,
 				"name": "Núcleo"
 			},
 			{
-				"row": 8,
+				"row": 6,
 				"points": 12,
 				"name": "Avançado"
 			},
 			{
-				"row": 12,
+				"row": 8,
 				"points": 20,
 				"name": "Mestre"
 			},
 			{
-				"row": 16,
+				"row": 11,
 				"points": 30,
 				"name": "Supremo"
 			}
@@ -887,11 +1095,11 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 2,
+				"col": 2,
+				"row": 1,
 				"requires": [
 					"so_volatile"
-				],
-				"col": 2,
-				"row": 1
+				]
 			},
 			"so_chain_reaction": {
 				"name": "Reação em Cadeia",
@@ -907,8 +1115,8 @@
 				"requires": [
 					"so_chain_lightning"
 				],
-				"col": 1,
-				"row": 2
+				"col": 0,
+				"row": 1
 			},
 			"so_spark": {
 				"name": "Centelha",
@@ -921,10 +1129,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"so_static"
+					"so_chain_lightning"
 				],
-				"col": 0,
-				"row": 3
+				"col": 4,
+				"row": 1
 			},
 			"so_static": {
 				"name": "Estática",
@@ -938,10 +1146,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"so_chain_reaction"
+					"so_chain_lightning"
 				],
 				"col": 1,
-				"row": 3
+				"row": 2
 			},
 			"so_wild_mana": {
 				"name": "Mana Selvagem",
@@ -955,10 +1163,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"so_static"
+					"so_chain_lightning"
 				],
-				"col": 1,
-				"row": 4
+				"col": 3,
+				"row": 2
 			},
 			"so_mimic": {
 				"name": "Mimetismo",
@@ -974,11 +1182,8 @@
 					"cooldown_pct": -0.04
 				},
 				"min_level": 6,
-				"requires": [
-					"so_wild_mana"
-				],
 				"col": 2,
-				"row": 5
+				"row": 3
 			},
 			"so_shapeshifter": {
 				"name": "Mutável",
@@ -994,8 +1199,8 @@
 				"requires": [
 					"so_mimic"
 				],
-				"col": 3,
-				"row": 6
+				"col": 0,
+				"row": 3
 			},
 			"so_entropy": {
 				"name": "Entropia",
@@ -1008,10 +1213,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"so_shapeshifter"
+					"so_mimic"
 				],
-				"col": 3,
-				"row": 7
+				"col": 4,
+				"row": 3
 			},
 			"so_twist": {
 				"name": "Torção",
@@ -1024,10 +1229,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"so_entropy"
+					"so_mimic"
 				],
-				"col": 4,
-				"row": 7
+				"col": 1,
+				"row": 4
 			},
 			"so_arc_conduit": {
 				"name": "Condutor",
@@ -1042,10 +1247,60 @@
 				"cost": 1,
 				"min_level": 9,
 				"requires": [
-					"so_entropy"
+					"so_mimic"
 				],
 				"col": 3,
-				"row": 8
+				"row": 4
+			},
+			"path_cinder_split": {
+				"name": "Três Sóis",
+				"type": "active",
+				"description": "Arremessa três projéteis de fogo divergentes. Mire de perto para concentrar o dano.",
+				"spell": "cinder_split",
+				"skill": "elemental",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.095,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 4,
+				"cooldown_perk": "path_cinder_split_tempo",
+				"row": 5,
+				"col": 2
+			},
+			"path_cinder_split_gift": {
+				"name": "Centelhas",
+				"type": "passive",
+				"skill": "elemental",
+				"effects": {
+					"chain_jumps": 0.5,
+					"magic_damage_pct": 0.01
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +1 salto das correntes/raios a cada 2 ranks, +1% dano mágico.",
+				"row": 5,
+				"col": 0,
+				"requires": [
+					"path_cinder_split"
+				]
+			},
+			"path_cinder_split_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Três Sóis em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 5,
+				"col": 4,
+				"requires": [
+					"path_cinder_split"
+				]
 			},
 			"so_cataclysm": {
 				"name": "Explosão em Cadeia",
@@ -1060,11 +1315,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
-				"requires": [
-					"so_arc_conduit"
-				],
 				"col": 2,
-				"row": 9
+				"row": 6
 			},
 			"so_overload": {
 				"name": "Sobrecarga",
@@ -1080,8 +1332,8 @@
 				"requires": [
 					"so_cataclysm"
 				],
-				"col": 1,
-				"row": 10
+				"col": 0,
+				"row": 6
 			},
 			"so_ruin": {
 				"name": "Ruína",
@@ -1095,10 +1347,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"so_fervor"
+					"so_cataclysm"
 				],
-				"col": 0,
-				"row": 11
+				"col": 4,
+				"row": 6
 			},
 			"so_fervor": {
 				"name": "Fervor",
@@ -1111,10 +1363,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"so_overload"
+					"so_cataclysm"
 				],
 				"col": 1,
-				"row": 11
+				"row": 7
 			},
 			"so_stoneflesh": {
 				"name": "Carne de Pedra",
@@ -1128,10 +1380,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"so_fervor"
+					"so_cataclysm"
 				],
-				"col": 1,
-				"row": 12
+				"col": 3,
+				"row": 7
 			},
 			"so_gargoyle_form": {
 				"name": "Forma de Gárgula",
@@ -1147,11 +1399,9 @@
 					"cooldown_pct": -0.04
 				},
 				"min_level": 15,
-				"requires": [
-					"so_stoneflesh"
-				],
 				"col": 2,
-				"row": 13
+				"row": 8,
+				"cooldown_perk": "so_gargoyle_form_tempo"
 			},
 			"so_unstable_core": {
 				"name": "Núcleo Instável",
@@ -1167,8 +1417,8 @@
 				"requires": [
 					"so_gargoyle_form"
 				],
-				"col": 3,
-				"row": 14
+				"col": 0,
+				"row": 8
 			},
 			"so_mana_storm": {
 				"name": "Tempestade de Mana",
@@ -1182,10 +1432,76 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"so_unstable_core"
+					"so_gargoyle_form"
 				],
-				"col": 3,
-				"row": 15
+				"col": 4,
+				"row": 8
+			},
+			"so_gargoyle_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Gárgula em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 9,
+				"col": 2,
+				"requires": [
+					"so_gargoyle_form"
+				]
+			},
+			"path_astral_well": {
+				"name": "Poço Astral",
+				"type": "active",
+				"description": "Quatro ondas na mira reduzem a velocidade em 70%. Ótimo para manter alvos na área.",
+				"spell": "astral_well",
+				"skill": "elemental",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.095,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 12,
+				"cooldown_perk": "path_astral_well_tempo",
+				"row": 10,
+				"col": 2
+			},
+			"path_astral_well_gift": {
+				"name": "Distorção",
+				"type": "passive",
+				"skill": "elemental",
+				"effects": {
+					"cost_reduction_pct": 0.025,
+					"max_mana": 4
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: -2,5% custo de magias/golpes, +4 mana máxima.",
+				"row": 10,
+				"col": 0,
+				"requires": [
+					"path_astral_well"
+				]
+			},
+			"path_astral_well_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Poço Astral em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 10,
+				"col": 4,
+				"requires": [
+					"path_astral_well"
+				]
 			},
 			"so_chaos_lord": {
 				"name": "Senhor do Caos",
@@ -1199,11 +1515,8 @@
 				"max_rank": 5,
 				"cost": 1,
 				"min_level": 18,
-				"requires": [
-					"so_mana_storm"
-				],
 				"col": 2,
-				"row": 16
+				"row": 11
 			},
 			"so_maelstrom": {
 				"name": "Redemoinho do Caos",
@@ -1219,8 +1532,8 @@
 				"requires": [
 					"so_chaos_lord"
 				],
-				"col": 1,
-				"row": 17
+				"col": 0,
+				"row": 11
 			},
 			"so_primordial": {
 				"name": "Primordial",
@@ -1236,8 +1549,8 @@
 				"requires": [
 					"so_chaos_lord"
 				],
-				"col": 3,
-				"row": 17
+				"col": 4,
+				"row": 11
 			}
 		}
 	},
@@ -1246,7 +1559,6 @@
 			"Necromancia"
 		],
 		"skill": "shadow",
-		"_doc": "v14: árvore gerada por tools/build_perks_v14.py (camadas com portões, ativas até rank 5).",
 		"gates": [
 			{
 				"row": 0,
@@ -1259,17 +1571,17 @@
 				"name": "Núcleo"
 			},
 			{
-				"row": 8,
+				"row": 7,
 				"points": 12,
 				"name": "Avançado"
 			},
 			{
-				"row": 12,
+				"row": 10,
 				"points": 20,
 				"name": "Mestre"
 			},
 			{
-				"row": 16,
+				"row": 11,
 				"points": 30,
 				"name": "Supremo"
 			}
@@ -1302,8 +1614,8 @@
 				"requires": [
 					"ne_grave_lore"
 				],
-				"col": 3,
-				"row": 1
+				"col": 0,
+				"row": 0
 			},
 			"ne_gravedigger": {
 				"name": "Coveiro",
@@ -1316,9 +1628,43 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"ne_bone_dust"
+					"ne_grave_lore"
 				],
 				"col": 4,
+				"row": 0
+			},
+			"ne_deathly_aura": {
+				"name": "Aura Mortal",
+				"description": "A morte ronda. Por rank: +1,2% dano mágico, -0,6% dano recebido.",
+				"type": "passive",
+				"skill": "shadow",
+				"effects": {
+					"magic_damage_pct": 0.012,
+					"damage_reduction_pct": 0.006
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"ne_grave_lore"
+				],
+				"col": 1,
+				"row": 1
+			},
+			"ne_lich_lore": {
+				"name": "Saber do Lich",
+				"description": "Segredos proibidos. Por rank: +6 mana máxima, +0,2 mana/s.",
+				"type": "passive",
+				"skill": "shadow",
+				"effects": {
+					"max_mana": 6,
+					"mana_regen": 0.2
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"ne_grave_lore"
+				],
+				"col": 3,
 				"row": 1
 			},
 			"ne_raise_skeleton": {
@@ -1335,11 +1681,12 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 2,
-				"requires": [
-					"ne_bone_dust"
-				],
 				"col": 2,
-				"row": 2
+				"row": 2,
+				"cooldown_perk": "ne_raise_skeleton_tempo",
+				"requires": [
+					"ne_grave_lore"
+				]
 			},
 			"ne_dark_pact": {
 				"name": "Pacto Sombrio",
@@ -1354,8 +1701,8 @@
 				"requires": [
 					"ne_raise_skeleton"
 				],
-				"col": 1,
-				"row": 3
+				"col": 0,
+				"row": 2
 			},
 			"ne_ossuary": {
 				"name": "Ossuário",
@@ -1368,10 +1715,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"ne_dark_pact"
+					"ne_raise_skeleton"
 				],
-				"col": 1,
-				"row": 4
+				"col": 4,
+				"row": 2
 			},
 			"ne_grave_chill": {
 				"name": "Frio da Cova",
@@ -1384,10 +1731,26 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"ne_ossuary"
+					"ne_raise_skeleton"
 				],
 				"col": 1,
-				"row": 5
+				"row": 3
+			},
+			"ne_raise_skeleton_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "shadow",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Erguer Esqueleto em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 3,
+				"requires": [
+					"ne_raise_skeleton"
+				]
 			},
 			"ne_life_drain": {
 				"name": "Dreno de Vida",
@@ -1402,11 +1765,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 4,
-				"requires": [
-					"ne_grave_chill"
-				],
 				"col": 2,
-				"row": 6
+				"row": 4
 			},
 			"ne_bone_legion": {
 				"name": "Legião de Ossos",
@@ -1422,8 +1782,8 @@
 				"requires": [
 					"ne_life_drain"
 				],
-				"col": 3,
-				"row": 7
+				"col": 0,
+				"row": 4
 			},
 			"ne_marrow": {
 				"name": "Tutano",
@@ -1436,10 +1796,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"ne_bone_legion"
+					"ne_life_drain"
 				],
 				"col": 4,
-				"row": 7
+				"row": 4
 			},
 			"ne_blood_price": {
 				"name": "Preço de Sangue",
@@ -1453,10 +1813,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"ne_bone_legion"
+					"ne_life_drain"
 				],
-				"col": 3,
-				"row": 8
+				"col": 1,
+				"row": 5
 			},
 			"ne_morbid": {
 				"name": "Mórbido",
@@ -1469,10 +1829,60 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"ne_blood_price"
+					"ne_life_drain"
 				],
 				"col": 3,
-				"row": 9
+				"row": 5
+			},
+			"path_ossuary": {
+				"name": "Ossário",
+				"type": "active",
+				"description": "Faz espinhos brotarem na mira por quatro pulsos. Drena 15% do dano causado.",
+				"spell": "ossuary",
+				"skill": "shadow",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.095,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 4,
+				"cooldown_perk": "path_ossuary_tempo",
+				"row": 6,
+				"col": 2
+			},
+			"path_ossuary_gift": {
+				"name": "Tutela Fúnebre",
+				"type": "passive",
+				"skill": "shadow",
+				"effects": {
+					"drain_power": 0.06,
+					"max_hp": 6
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +6% força dos drenos, +6 HP máximo.",
+				"row": 6,
+				"col": 0,
+				"requires": [
+					"path_ossuary"
+				]
+			},
+			"path_ossuary_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "shadow",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Ossário em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 6,
+				"col": 4,
+				"requires": [
+					"path_ossuary"
+				]
 			},
 			"ne_summon_spectre": {
 				"name": "Invocar Espectro",
@@ -1488,11 +1898,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 9,
-				"requires": [
-					"ne_morbid"
-				],
 				"col": 2,
-				"row": 10
+				"row": 7
 			},
 			"ne_soul_harvest": {
 				"name": "Colheita de Almas",
@@ -1509,8 +1916,8 @@
 				"requires": [
 					"ne_summon_spectre"
 				],
-				"col": 1,
-				"row": 11
+				"col": 0,
+				"row": 7
 			},
 			"ne_soul_siphon": {
 				"name": "Sifão de Almas",
@@ -1523,10 +1930,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"ne_wraith_bond"
+					"ne_summon_spectre"
 				],
-				"col": 0,
-				"row": 12
+				"col": 4,
+				"row": 7
 			},
 			"ne_wraith_bond": {
 				"name": "Laço Espectral",
@@ -1540,10 +1947,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"ne_soul_harvest"
+					"ne_summon_spectre"
 				],
 				"col": 1,
-				"row": 12
+				"row": 8
 			},
 			"ne_undying_army": {
 				"name": "Exército Imortal",
@@ -1558,44 +1965,112 @@
 				"cost": 1,
 				"min_level": 15,
 				"requires": [
-					"ne_wraith_bond"
+					"ne_summon_spectre"
 				],
-				"col": 1,
-				"row": 13
+				"col": 3,
+				"row": 8
 			},
-			"ne_deathly_aura": {
-				"name": "Aura Mortal",
-				"description": "A morte ronda. Por rank: +1,2% dano mágico, -0,6% dano recebido.",
+			"path_bone_guard": {
+				"name": "Guarda Óssea",
+				"type": "active",
+				"description": "Ergue dois guerreiros com 3 de defesa por 42 s. Ocupam duas vagas.",
+				"spell": "bone_guard",
+				"skill": "shadow",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 8,
+				"cooldown_perk": "path_bone_guard_tempo",
+				"row": 9,
+				"col": 2
+			},
+			"path_bone_guard_gift": {
+				"name": "Falange",
 				"type": "passive",
 				"skill": "shadow",
 				"effects": {
-					"magic_damage_pct": 0.012,
-					"damage_reduction_pct": 0.006
+					"summon_limit": 0.5,
+					"summon_defense": 1
 				},
 				"max_rank": 4,
 				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +1 invocação simultânea a cada 2 ranks, +1 defesa das invocações.",
+				"row": 9,
+				"col": 0,
 				"requires": [
-					"ne_undying_army"
-				],
-				"col": 1,
-				"row": 14
+					"path_bone_guard"
+				]
 			},
-			"ne_lich_lore": {
-				"name": "Saber do Lich",
-				"description": "Segredos proibidos. Por rank: +6 mana máxima, +0,2 mana/s.",
+			"path_bone_guard_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "shadow",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Guarda Óssea em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 9,
+				"col": 4,
+				"requires": [
+					"path_bone_guard"
+				]
+			},
+			"path_grave_archon": {
+				"name": "Arconte",
+				"type": "active",
+				"description": "Chama um arconte que dispara magia sombria à distância por 55 s.",
+				"spell": "grave_archon",
+				"skill": "shadow",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 12,
+				"cooldown_perk": "path_grave_archon_tempo",
+				"row": 10,
+				"col": 2
+			},
+			"path_grave_archon_gift": {
+				"name": "Coroa Fúnebre",
 				"type": "passive",
 				"skill": "shadow",
 				"effects": {
-					"max_mana": 6,
-					"mana_regen": 0.2
+					"summon_power": 0.05,
+					"death_explosion": 0.02
 				},
-				"max_rank": 4,
+				"max_rank": 3,
 				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +5% força das invocações, +2% chance de inimigo morto explodir.",
+				"row": 10,
+				"col": 0,
 				"requires": [
-					"ne_deathly_aura"
-				],
-				"col": 1,
-				"row": 15
+					"path_grave_archon"
+				]
+			},
+			"path_grave_archon_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "shadow",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Arconte em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 10,
+				"col": 4,
+				"requires": [
+					"path_grave_archon"
+				]
 			},
 			"ne_death_mastery": {
 				"name": "Mestre da Morte",
@@ -1609,11 +2084,8 @@
 				"max_rank": 5,
 				"cost": 1,
 				"min_level": 18,
-				"requires": [
-					"ne_lich_lore"
-				],
 				"col": 2,
-				"row": 16
+				"row": 11
 			},
 			"ne_lord_of_bones": {
 				"name": "Senhor dos Ossos",
@@ -1629,8 +2101,8 @@
 				"requires": [
 					"ne_death_mastery"
 				],
-				"col": 1,
-				"row": 17
+				"col": 0,
+				"row": 11
 			},
 			"ne_eternal": {
 				"name": "Eterno",
@@ -1647,8 +2119,8 @@
 				"requires": [
 					"ne_death_mastery"
 				],
-				"col": 3,
-				"row": 17
+				"col": 4,
+				"row": 11
 			}
 		}
 	},
@@ -1657,7 +2129,6 @@
 			"Pactos"
 		],
 		"skill": "shadow",
-		"_doc": "v14: árvore gerada por tools/build_perks_v14.py (camadas com portões, ativas até rank 5).",
 		"gates": [
 			{
 				"row": 0,
@@ -1665,22 +2136,22 @@
 				"name": "Básico"
 			},
 			{
-				"row": 4,
+				"row": 3,
 				"points": 6,
 				"name": "Núcleo"
 			},
 			{
-				"row": 8,
+				"row": 6,
 				"points": 12,
 				"name": "Avançado"
 			},
 			{
-				"row": 12,
+				"row": 8,
 				"points": 20,
 				"name": "Mestre"
 			},
 			{
-				"row": 16,
+				"row": 11,
 				"points": 30,
 				"name": "Supremo"
 			}
@@ -1713,11 +2184,11 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 2,
+				"col": 2,
+				"row": 1,
 				"requires": [
 					"wa_hex_lore"
-				],
-				"col": 2,
-				"row": 1
+				]
 			},
 			"wa_cursed_tongue": {
 				"name": "Língua Maldita",
@@ -1730,10 +2201,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"wa_dark_whispers"
+					"wa_weakness"
 				],
 				"col": 0,
-				"row": 2
+				"row": 1
 			},
 			"wa_dark_whispers": {
 				"name": "Sussurros Sombrios",
@@ -1748,8 +2219,8 @@
 				"requires": [
 					"wa_weakness"
 				],
-				"col": 1,
-				"row": 2
+				"col": 4,
+				"row": 1
 			},
 			"wa_pact_mark": {
 				"name": "Marca do Pacto",
@@ -1763,10 +2234,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"wa_dark_whispers"
+					"wa_weakness"
 				],
-				"col": 1,
-				"row": 3
+				"col": 2,
+				"row": 2
 			},
 			"wa_mana_theft": {
 				"name": "Roubo de Mana",
@@ -1781,11 +2252,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 4,
-				"requires": [
-					"wa_pact_mark"
-				],
 				"col": 2,
-				"row": 4
+				"row": 3
 			},
 			"wa_blood_pact": {
 				"name": "Pacto de Sangue",
@@ -1802,8 +2270,8 @@
 				"requires": [
 					"wa_mana_theft"
 				],
-				"col": 3,
-				"row": 5
+				"col": 0,
+				"row": 3
 			},
 			"wa_siphon": {
 				"name": "Sifão",
@@ -1816,10 +2284,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"wa_blood_pact"
+					"wa_mana_theft"
 				],
-				"col": 3,
-				"row": 6
+				"col": 4,
+				"row": 3
 			},
 			"wa_life_tap": {
 				"name": "Toque Vital",
@@ -1833,10 +2301,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"wa_siphon"
+					"wa_mana_theft"
 				],
-				"col": 4,
-				"row": 6
+				"col": 1,
+				"row": 4
 			},
 			"wa_malice": {
 				"name": "Malícia",
@@ -1850,10 +2318,61 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"wa_siphon"
+					"wa_mana_theft"
 				],
 				"col": 3,
-				"row": 7
+				"row": 4
+			},
+			"path_pact_hound": {
+				"name": "Cão do Pacto",
+				"type": "active",
+				"description": "Traz um caçador infernal de ataques rápidos por 32 s.",
+				"spell": "pact_hound",
+				"skill": "shadow",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 4,
+				"cooldown_perk": "path_pact_hound_tempo",
+				"row": 5,
+				"col": 2
+			},
+			"path_pact_hound_gift": {
+				"name": "Vínculo Impuro",
+				"type": "passive",
+				"skill": "shadow",
+				"effects": {
+					"summon_power": 0.055,
+					"curse_power": 0.04
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +5,5% força das invocações, +4% força das maldições.",
+				"row": 5,
+				"col": 0,
+				"requires": [
+					"path_pact_hound"
+				]
+			},
+			"path_pact_hound_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "shadow",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Cão do Pacto em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 5,
+				"col": 4,
+				"requires": [
+					"path_pact_hound"
+				]
 			},
 			"wa_slowing_hex": {
 				"name": "Maldição da Lentidão",
@@ -1868,11 +2387,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 9,
-				"requires": [
-					"wa_malice"
-				],
 				"col": 2,
-				"row": 8
+				"row": 6
 			},
 			"wa_dark_soul": {
 				"name": "Alma Sombria",
@@ -1889,8 +2405,8 @@
 				"requires": [
 					"wa_slowing_hex"
 				],
-				"col": 1,
-				"row": 9
+				"col": 0,
+				"row": 6
 			},
 			"wa_soul_armor": {
 				"name": "Armadura de Almas",
@@ -1904,10 +2420,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"wa_dark_soul"
+					"wa_slowing_hex"
 				],
-				"col": 1,
-				"row": 10
+				"col": 4,
+				"row": 6
 			},
 			"wa_abyss": {
 				"name": "Abismo",
@@ -1920,10 +2436,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"wa_hexblade"
+					"wa_slowing_hex"
 				],
-				"col": 0,
-				"row": 11
+				"col": 1,
+				"row": 7
 			},
 			"wa_hexblade": {
 				"name": "Lâmina Maldita",
@@ -1937,10 +2453,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"wa_soul_armor"
+					"wa_slowing_hex"
 				],
-				"col": 1,
-				"row": 11
+				"col": 3,
+				"row": 7
 			},
 			"wa_shadow_form": {
 				"name": "Forma de Sombra",
@@ -1956,11 +2472,9 @@
 					"cooldown_pct": -0.04
 				},
 				"min_level": 15,
-				"requires": [
-					"wa_hexblade"
-				],
 				"col": 2,
-				"row": 12
+				"row": 8,
+				"cooldown_perk": "wa_shadow_form_tempo"
 			},
 			"wa_void_gaze": {
 				"name": "Olhar do Vazio",
@@ -1975,8 +2489,8 @@
 				"requires": [
 					"wa_shadow_form"
 				],
-				"col": 3,
-				"row": 13
+				"col": 0,
+				"row": 8
 			},
 			"wa_shadow_shroud": {
 				"name": "Manto de Sombras",
@@ -1990,10 +2504,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"wa_void_gaze"
+					"wa_shadow_form"
 				],
-				"col": 3,
-				"row": 14
+				"col": 4,
+				"row": 8
 			},
 			"wa_forbidden_rite": {
 				"name": "Rito Proibido",
@@ -2007,10 +2521,76 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"wa_shadow_shroud"
+					"wa_shadow_form"
 				],
+				"col": 1,
+				"row": 9
+			},
+			"wa_shadow_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "shadow",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Sombra em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 9,
 				"col": 3,
-				"row": 15
+				"requires": [
+					"wa_shadow_form"
+				]
+			},
+			"path_red_tithe": {
+				"name": "Dízimo Rubro",
+				"type": "active",
+				"description": "Cinco pulsos sob seus pés roubam 25% do dano. O sacrifício é mais eficaz cercado por inimigos.",
+				"spell": "red_tithe",
+				"skill": "shadow",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.095,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 12,
+				"cooldown_perk": "path_red_tithe_tempo",
+				"row": 10,
+				"col": 2
+			},
+			"path_red_tithe_gift": {
+				"name": "Pacto Carmim",
+				"type": "passive",
+				"skill": "shadow",
+				"effects": {
+					"drain_power": 0.08,
+					"hp_regen": 0.2
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +8% força dos drenos, +0,2 HP/s.",
+				"row": 10,
+				"col": 0,
+				"requires": [
+					"path_red_tithe"
+				]
+			},
+			"path_red_tithe_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "shadow",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Dízimo Rubro em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 10,
+				"col": 4,
+				"requires": [
+					"path_red_tithe"
+				]
 			},
 			"wa_demon_pact": {
 				"name": "Pacto Demoníaco",
@@ -2025,11 +2605,8 @@
 				"max_rank": 5,
 				"cost": 1,
 				"min_level": 18,
-				"requires": [
-					"wa_forbidden_rite"
-				],
 				"col": 2,
-				"row": 16
+				"row": 11
 			},
 			"wa_archfiend": {
 				"name": "Arquidemônio",
@@ -2045,8 +2622,8 @@
 				"requires": [
 					"wa_demon_pact"
 				],
-				"col": 1,
-				"row": 17
+				"col": 0,
+				"row": 11
 			},
 			"wa_soul_eater": {
 				"name": "Devorador de Almas",
@@ -2063,8 +2640,8 @@
 				"requires": [
 					"wa_demon_pact"
 				],
-				"col": 3,
-				"row": 17
+				"col": 4,
+				"row": 11
 			}
 		}
 	},
@@ -2073,7 +2650,6 @@
 			"Natureza"
 		],
 		"skill": "nature",
-		"_doc": "v14: árvore gerada por tools/build_perks_v14.py (camadas com portões, ativas até rank 5).",
 		"gates": [
 			{
 				"row": 0,
@@ -2081,22 +2657,22 @@
 				"name": "Básico"
 			},
 			{
-				"row": 4,
+				"row": 5,
 				"points": 6,
 				"name": "Núcleo"
 			},
 			{
-				"row": 8,
+				"row": 9,
 				"points": 12,
 				"name": "Avançado"
 			},
 			{
-				"row": 12,
+				"row": 13,
 				"points": 20,
 				"name": "Mestre"
 			},
 			{
-				"row": 16,
+				"row": 17,
 				"points": 30,
 				"name": "Supremo"
 			}
@@ -2129,11 +2705,11 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 2,
+				"col": 2,
+				"row": 1,
 				"requires": [
 					"dr_wild_bond"
-				],
-				"col": 2,
-				"row": 1
+				]
 			},
 			"dr_forager": {
 				"name": "Coletor",
@@ -2146,10 +2722,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"dr_herbalism"
+					"dr_summon_wolf"
 				],
 				"col": 0,
-				"row": 2
+				"row": 1
 			},
 			"dr_herbalism": {
 				"name": "Herbalismo",
@@ -2164,8 +2740,8 @@
 				"requires": [
 					"dr_summon_wolf"
 				],
-				"col": 1,
-				"row": 2
+				"col": 4,
+				"row": 1
 			},
 			"dr_bark_skin": {
 				"name": "Pele de Casca",
@@ -2179,10 +2755,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"dr_herbalism"
+					"dr_summon_wolf"
 				],
 				"col": 1,
-				"row": 3
+				"row": 2
 			},
 			"dr_pack_call": {
 				"name": "Chamado da Matilha",
@@ -2195,10 +2771,118 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"dr_bark_skin"
+					"dr_summon_wolf"
 				],
-				"col": 1,
-				"row": 4
+				"col": 3,
+				"row": 2
+			},
+			"path_spider_form": {
+				"name": "Forma de Aranha",
+				"type": "active",
+				"description": "A aranha salta entre os ataques. Ganha 20% de esquiva e causa 26% mais dano à distância. Dura 14 s.",
+				"spell": "spider_form",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_spider_form_tempo",
+				"requires": [
+					"dr_wild_bond"
+				],
+				"row": 3,
+				"col": 2
+			},
+			"path_spider_form_gift": {
+				"name": "Fios de Seda",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"trap_power_pct": 0.045,
+					"dodge_chance": 0.008
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +4,5% dano/efeito das armadilhas, +0,8% chance de esquiva.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_spider_form"
+				]
+			},
+			"path_spider_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Aranha em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_spider_form"
+				]
+			},
+			"path_boar_form": {
+				"name": "Forma de Javali",
+				"type": "active",
+				"description": "O javali recebe 20% menos dano e causa 30% mais dano corpo a corpo. Move-se 10% mais devagar. Dura 18 s.",
+				"spell": "boar_form",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_boar_form_tempo",
+				"requires": [
+					"dr_wild_bond"
+				],
+				"row": 4,
+				"col": 2
+			},
+			"path_boar_form_gift": {
+				"name": "Couro Grosso",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"defense": 1,
+					"max_hp": 6
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +1 defesa, +6 HP máximo.",
+				"row": 4,
+				"col": 0,
+				"requires": [
+					"path_boar_form"
+				]
+			},
+			"path_boar_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Javali em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 4,
+				"col": 4,
+				"requires": [
+					"path_boar_form"
+				]
 			},
 			"dr_wolf_form": {
 				"name": "Forma de Lobo",
@@ -2214,9 +2898,6 @@
 					"cooldown_pct": -0.04
 				},
 				"min_level": 4,
-				"requires": [
-					"dr_pack_call"
-				],
 				"col": 2,
 				"row": 5
 			},
@@ -2234,8 +2915,8 @@
 				"requires": [
 					"dr_wolf_form"
 				],
-				"col": 3,
-				"row": 6
+				"col": 0,
+				"row": 5
 			},
 			"dr_feral": {
 				"name": "Feroz",
@@ -2249,10 +2930,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"dr_regrowth"
+					"dr_wolf_form"
 				],
-				"col": 3,
-				"row": 7
+				"col": 4,
+				"row": 5
 			},
 			"dr_claws": {
 				"name": "Garras",
@@ -2265,10 +2946,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"dr_feral"
+					"dr_wolf_form"
 				],
-				"col": 4,
-				"row": 7
+				"col": 1,
+				"row": 6
 			},
 			"dr_thorns": {
 				"name": "Espinhos",
@@ -2281,10 +2962,112 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"dr_feral"
+					"dr_wolf_form"
 				],
 				"col": 3,
-				"row": 8
+				"row": 6
+			},
+			"path_jackal_form": {
+				"name": "Forma de Chacal",
+				"type": "active",
+				"description": "O chacal corre 28% mais rápido, ganha 16% de chance de crítico e recupera 2 de vigor por segundo. Dura 16 s.",
+				"spell": "jackal_form",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 4,
+				"cooldown_perk": "path_jackal_form_tempo",
+				"row": 7,
+				"col": 2
+			},
+			"path_jackal_form_gift": {
+				"name": "Rastro",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"move_speed_pct": 0.018,
+					"crit_chance": 0.007
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +1,8% velocidade, +0,7% chance de crítico.",
+				"row": 7,
+				"col": 0,
+				"requires": [
+					"path_jackal_form"
+				]
+			},
+			"path_jackal_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Chacal em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 7,
+				"col": 4,
+				"requires": [
+					"path_jackal_form"
+				]
+			},
+			"path_frost_slime_form": {
+				"name": "Forma de Slime Glacial",
+				"type": "active",
+				"description": "O slime desvia 32% do dano para a mana enquanto houver reserva. Ganha 3 de mana por segundo e causa 20% mais dano mágico. Dura 17 s.",
+				"spell": "frost_slime_form",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 4,
+				"cooldown_perk": "path_frost_slime_form_tempo",
+				"row": 8,
+				"col": 2
+			},
+			"path_frost_slime_form_gift": {
+				"name": "Degelo",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"mana_shield_pct": 0.018,
+					"mana_regen": 0.2
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +1,8% dano absorvido pela mana, +0,2 mana/s.",
+				"row": 8,
+				"col": 0,
+				"requires": [
+					"path_frost_slime_form"
+				]
+			},
+			"path_frost_slime_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Slime Glacial em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 8,
+				"col": 4,
+				"requires": [
+					"path_frost_slime_form"
+				]
 			},
 			"dr_bear_form": {
 				"name": "Forma de Urso",
@@ -2300,9 +3083,6 @@
 					"cooldown_pct": -0.04
 				},
 				"min_level": 9,
-				"requires": [
-					"dr_thorns"
-				],
 				"col": 2,
 				"row": 9
 			},
@@ -2321,8 +3101,8 @@
 				"requires": [
 					"dr_bear_form"
 				],
-				"col": 1,
-				"row": 10
+				"col": 0,
+				"row": 9
 			},
 			"dr_ancient_grove": {
 				"name": "Bosque Antigo",
@@ -2336,10 +3116,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"dr_oak_heart"
+					"dr_bear_form"
 				],
-				"col": 0,
-				"row": 11
+				"col": 4,
+				"row": 9
 			},
 			"dr_oak_heart": {
 				"name": "Coração de Carvalho",
@@ -2352,10 +3132,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"dr_pack_leader"
+					"dr_bear_form"
 				],
 				"col": 1,
-				"row": 11
+				"row": 10
 			},
 			"dr_wild_growth": {
 				"name": "Crescimento Selvagem",
@@ -2369,10 +3149,112 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"dr_oak_heart"
+					"dr_bear_form"
 				],
-				"col": 1,
-				"row": 12
+				"col": 3,
+				"row": 10
+			},
+			"path_scorpion_form": {
+				"name": "Forma de Escorpião",
+				"type": "active",
+				"description": "O escorpião ganha 14% de chance de crítico e causa 31% mais dano corpo a corpo e 20% mais dano à distância. Dura 16 s.",
+				"spell": "scorpion_form",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 8,
+				"cooldown_perk": "path_scorpion_form_tempo",
+				"row": 11,
+				"col": 2
+			},
+			"path_scorpion_form_gift": {
+				"name": "Ferrão",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"bleed_chance": 0.025,
+					"crit_chance": 0.007
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +2,5% chance de sangrar, +0,7% chance de crítico.",
+				"row": 11,
+				"col": 0,
+				"requires": [
+					"path_scorpion_form"
+				]
+			},
+			"path_scorpion_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Escorpião em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 11,
+				"col": 4,
+				"requires": [
+					"path_scorpion_form"
+				]
+			},
+			"path_treant_form": {
+				"name": "Forma de Ent",
+				"type": "active",
+				"description": "O ent recupera 3 de vida por segundo e recebe 25% menos dano. Move-se 15% mais devagar. Dura 20 s.",
+				"spell": "treant_form",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 8,
+				"cooldown_perk": "path_treant_form_tempo",
+				"row": 12,
+				"col": 2
+			},
+			"path_treant_form_gift": {
+				"name": "Cerne Vivo",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"max_hp": 7,
+					"hp_regen": 0.3
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +7 HP máximo, +0,3 HP/s.",
+				"row": 12,
+				"col": 0,
+				"requires": [
+					"path_treant_form"
+				]
+			},
+			"path_treant_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Ent em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 12,
+				"col": 4,
+				"requires": [
+					"path_treant_form"
+				]
 			},
 			"dr_summon_bear": {
 				"name": "Chamar Urso",
@@ -2388,11 +3270,9 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 15,
-				"requires": [
-					"dr_wild_growth"
-				],
 				"col": 2,
-				"row": 13
+				"row": 13,
+				"cooldown_perk": "dr_summon_bear_tempo"
 			},
 			"dr_moonlight": {
 				"name": "Luar",
@@ -2408,8 +3288,8 @@
 				"requires": [
 					"dr_summon_bear"
 				],
-				"col": 3,
-				"row": 14
+				"col": 0,
+				"row": 13
 			},
 			"dr_alpha": {
 				"name": "Alfa",
@@ -2423,10 +3303,128 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"dr_moonlight"
+					"dr_summon_bear"
 				],
-				"col": 3,
-				"row": 15
+				"col": 4,
+				"row": 13
+			},
+			"dr_summon_bear_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Chamar Urso em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 14,
+				"col": 2,
+				"requires": [
+					"dr_summon_bear"
+				]
+			},
+			"path_hellhound_form": {
+				"name": "Forma de Cão Infernal",
+				"type": "active",
+				"description": "O cão infernal corre 20% mais rápido e causa 38% mais dano corpo a corpo e 30% mais dano mágico. Dura 18 s.",
+				"spell": "hellhound_form",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 12,
+				"cooldown_perk": "path_hellhound_form_tempo",
+				"row": 15,
+				"col": 2
+			},
+			"path_hellhound_form_gift": {
+				"name": "Caça Ardente",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"kill_heal": 2,
+					"melee_damage_pct": 0.014
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +2 HP por inimigo morto, +1,4% dano corpo a corpo.",
+				"row": 15,
+				"col": 0,
+				"requires": [
+					"path_hellhound_form"
+				]
+			},
+			"path_hellhound_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Cão Infernal em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 15,
+				"col": 4,
+				"requires": [
+					"path_hellhound_form"
+				]
+			},
+			"path_wraith_form": {
+				"name": "Forma de Espectro Gélido",
+				"type": "active",
+				"description": "O espectro ganha 26% de esquiva e causa 35% mais dano mágico. Suas habilidades custam 12% menos. Dura 16 s.",
+				"spell": "wraith_form",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 12,
+				"cooldown_perk": "path_wraith_form_tempo",
+				"row": 16,
+				"col": 2
+			},
+			"path_wraith_form_gift": {
+				"name": "Além do Véu",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"drain_power": 0.05,
+					"magic_damage_pct": 0.016
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +5% força dos drenos, +1,6% dano mágico.",
+				"row": 16,
+				"col": 0,
+				"requires": [
+					"path_wraith_form"
+				]
+			},
+			"path_wraith_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Espectro Gélido em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 16,
+				"col": 4,
+				"requires": [
+					"path_wraith_form"
+				]
 			},
 			"dr_heart_of_wild": {
 				"name": "Coração Selvagem",
@@ -2441,11 +3439,8 @@
 				"max_rank": 5,
 				"cost": 1,
 				"min_level": 18,
-				"requires": [
-					"dr_alpha"
-				],
 				"col": 2,
-				"row": 16
+				"row": 17
 			},
 			"dr_archdruid": {
 				"name": "Arquidruida",
@@ -2461,7 +3456,7 @@
 				"requires": [
 					"dr_heart_of_wild"
 				],
-				"col": 1,
+				"col": 0,
 				"row": 17
 			},
 			"dr_worldtree": {
@@ -2478,8 +3473,110 @@
 				"requires": [
 					"dr_heart_of_wild"
 				],
-				"col": 3,
+				"col": 4,
 				"row": 17
+			},
+			"path_elder_root_form": {
+				"name": "Forma de Raiz Ancestral",
+				"type": "active",
+				"description": "A raiz ancestral recupera 5 de vida por segundo e recebe 40% menos dano. Move-se 18% mais devagar. Dura 22 s.",
+				"spell": "elder_root_form",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 18,
+				"cooldown_perk": "path_elder_root_form_tempo",
+				"row": 18,
+				"col": 2
+			},
+			"path_elder_root_form_gift": {
+				"name": "Anéis do Tempo",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"summon_power": 0.05,
+					"form_duration_pct": 0.06
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +5% força das invocações, +6% duração das transmutações.",
+				"row": 18,
+				"col": 0,
+				"requires": [
+					"path_elder_root_form"
+				]
+			},
+			"path_elder_root_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Raiz Ancestral em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 18,
+				"col": 4,
+				"requires": [
+					"path_elder_root_form"
+				]
+			},
+			"path_wyrm_form": {
+				"name": "Forma de Wyrm",
+				"type": "active",
+				"description": "O wyrm causa 42% mais dano com golpes, disparos e magias. Recebe 20% menos dano e se move 20% mais rápido. Dura 21 s.",
+				"spell": "wyrm_form",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 22,
+				"cooldown_perk": "path_wyrm_form_tempo",
+				"row": 19,
+				"col": 2
+			},
+			"path_wyrm_form_gift": {
+				"name": "Sangue Antigo",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"form_duration_pct": 0.075,
+					"damage_reduction_pct": 0.012
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +7,5% duração das transmutações, -1,2% dano recebido.",
+				"row": 19,
+				"col": 0,
+				"requires": [
+					"path_wyrm_form"
+				]
+			},
+			"path_wyrm_form_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forma de Wyrm em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 19,
+				"col": 4,
+				"requires": [
+					"path_wyrm_form"
+				]
 			}
 		}
 	},
@@ -2488,7 +3585,6 @@
 			"Espíritos"
 		],
 		"skill": "nature",
-		"_doc": "v14: árvore gerada por tools/build_perks_v14.py (camadas com portões, ativas até rank 5).",
 		"gates": [
 			{
 				"row": 0,
@@ -2496,22 +3592,22 @@
 				"name": "Básico"
 			},
 			{
-				"row": 4,
+				"row": 3,
 				"points": 6,
 				"name": "Núcleo"
 			},
 			{
-				"row": 8,
+				"row": 6,
 				"points": 12,
 				"name": "Avançado"
 			},
 			{
-				"row": 12,
+				"row": 8,
 				"points": 20,
 				"name": "Mestre"
 			},
 			{
-				"row": 16,
+				"row": 11,
 				"points": 30,
 				"name": "Supremo"
 			}
@@ -2544,11 +3640,11 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 2,
+				"col": 2,
+				"row": 1,
 				"requires": [
 					"sh_spirit_lore"
-				],
-				"col": 2,
-				"row": 1
+				]
 			},
 			"sh_trance": {
 				"name": "Transe",
@@ -2561,10 +3657,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"sh_drums"
+					"sh_storm_totem"
 				],
 				"col": 0,
-				"row": 2
+				"row": 1
 			},
 			"sh_drums": {
 				"name": "Tambores",
@@ -2580,8 +3676,8 @@
 				"requires": [
 					"sh_storm_totem"
 				],
-				"col": 1,
-				"row": 2
+				"col": 4,
+				"row": 1
 			},
 			"sh_charged_air": {
 				"name": "Ar Carregado",
@@ -2594,10 +3690,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"sh_drums"
+					"sh_storm_totem"
 				],
 				"col": 1,
-				"row": 3
+				"row": 2
 			},
 			"sh_totem_carver": {
 				"name": "Entalhador de Totens",
@@ -2610,10 +3706,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"sh_charged_air"
+					"sh_storm_totem"
 				],
-				"col": 1,
-				"row": 4
+				"col": 3,
+				"row": 2
 			},
 			"sh_lightning_call": {
 				"name": "Chamado do Trovão",
@@ -2628,11 +3724,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 4,
-				"requires": [
-					"sh_totem_carver"
-				],
 				"col": 2,
-				"row": 5
+				"row": 3
 			},
 			"sh_ancestors": {
 				"name": "Ancestrais",
@@ -2649,8 +3742,8 @@
 				"requires": [
 					"sh_lightning_call"
 				],
-				"col": 3,
-				"row": 6
+				"col": 0,
+				"row": 3
 			},
 			"sh_thunderhead": {
 				"name": "Nuvem de Trovão",
@@ -2664,10 +3757,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"sh_ancestors"
+					"sh_lightning_call"
 				],
-				"col": 3,
-				"row": 7
+				"col": 4,
+				"row": 3
 			},
 			"sh_static_field": {
 				"name": "Campo Estático",
@@ -2680,10 +3773,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"sh_thunderhead"
+					"sh_lightning_call"
 				],
-				"col": 4,
-				"row": 7
+				"col": 1,
+				"row": 4
 			},
 			"sh_feathered": {
 				"name": "Penas",
@@ -2697,10 +3790,60 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"sh_thunderhead"
+					"sh_lightning_call"
 				],
 				"col": 3,
-				"row": 8
+				"row": 4
+			},
+			"path_root_circle": {
+				"name": "Raízes",
+				"type": "active",
+				"description": "Raízes na área mirada atingem três vezes e reduzem a velocidade em 80%.",
+				"spell": "root_circle",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.095,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 4,
+				"cooldown_perk": "path_root_circle_tempo",
+				"row": 5,
+				"col": 2
+			},
+			"path_root_circle_gift": {
+				"name": "Seiva",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"heal_power": 0.03,
+					"mana_regen": 0.25
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +3% força das curas, +0,25 mana/s.",
+				"row": 5,
+				"col": 0,
+				"requires": [
+					"path_root_circle"
+				]
+			},
+			"path_root_circle_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Raízes em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 5,
+				"col": 4,
+				"requires": [
+					"path_root_circle"
+				]
 			},
 			"sh_raven_form": {
 				"name": "Forma de Corvo",
@@ -2716,11 +3859,8 @@
 					"cooldown_pct": -0.04
 				},
 				"min_level": 9,
-				"requires": [
-					"sh_feathered"
-				],
 				"col": 2,
-				"row": 9
+				"row": 6
 			},
 			"sh_totemic_bond": {
 				"name": "Laço Totêmico",
@@ -2737,8 +3877,8 @@
 				"requires": [
 					"sh_raven_form"
 				],
-				"col": 1,
-				"row": 10
+				"col": 0,
+				"row": 6
 			},
 			"sh_ancestral_ward": {
 				"name": "Proteção Ancestral",
@@ -2751,10 +3891,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"sh_spirit_guard"
+					"sh_raven_form"
 				],
-				"col": 0,
-				"row": 11
+				"col": 4,
+				"row": 6
 			},
 			"sh_spirit_guard": {
 				"name": "Guarda Espiritual",
@@ -2768,10 +3908,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"sh_totemic_bond"
+					"sh_raven_form"
 				],
 				"col": 1,
-				"row": 11
+				"row": 7
 			},
 			"sh_conductor": {
 				"name": "Condutor",
@@ -2785,10 +3925,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"sh_spirit_guard"
+					"sh_raven_form"
 				],
-				"col": 1,
-				"row": 12
+				"col": 3,
+				"row": 7
 			},
 			"sh_spirit_crows": {
 				"name": "Revoada de Corvos",
@@ -2804,11 +3944,9 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 15,
-				"requires": [
-					"sh_conductor"
-				],
 				"col": 2,
-				"row": 13
+				"row": 8,
+				"cooldown_perk": "sh_spirit_crows_tempo"
 			},
 			"sh_murder": {
 				"name": "Bando de Corvos",
@@ -2823,8 +3961,8 @@
 				"requires": [
 					"sh_spirit_crows"
 				],
-				"col": 3,
-				"row": 14
+				"col": 0,
+				"row": 8
 			},
 			"sh_rain_dance": {
 				"name": "Dança da Chuva",
@@ -2838,10 +3976,77 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"sh_murder"
+					"sh_spirit_crows"
 				],
-				"col": 3,
-				"row": 15
+				"col": 4,
+				"row": 8
+			},
+			"sh_spirit_crows_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Revoada de Corvos em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 9,
+				"col": 2,
+				"requires": [
+					"sh_spirit_crows"
+				]
+			},
+			"path_life_tree": {
+				"name": "Árvore Vital",
+				"type": "active",
+				"description": "Planta na mira uma árvore que cura o grupo próximo a cada 2 s por 18 s.",
+				"spell": "life_tree",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.055,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.035
+				},
+				"min_level": 12,
+				"cooldown_perk": "path_life_tree_tempo",
+				"row": 10,
+				"col": 2
+			},
+			"path_life_tree_gift": {
+				"name": "Solo Fértil",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"summon_duration_pct": 0.085,
+					"summon_defense": 1
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +8,5% duração das invocações, +1 defesa das invocações.",
+				"row": 10,
+				"col": 0,
+				"requires": [
+					"path_life_tree"
+				]
+			},
+			"path_life_tree_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Árvore Vital em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 10,
+				"col": 4,
+				"requires": [
+					"path_life_tree"
+				]
 			},
 			"sh_storm_caller": {
 				"name": "Senhor da Tempestade",
@@ -2855,11 +4060,8 @@
 				"max_rank": 5,
 				"cost": 1,
 				"min_level": 18,
-				"requires": [
-					"sh_rain_dance"
-				],
 				"col": 2,
-				"row": 16
+				"row": 11
 			},
 			"sh_thunderlord": {
 				"name": "Senhor do Trovão",
@@ -2875,8 +4077,8 @@
 				"requires": [
 					"sh_storm_caller"
 				],
-				"col": 1,
-				"row": 17
+				"col": 0,
+				"row": 11
 			},
 			"sh_spirit_walker": {
 				"name": "Andarilho Espiritual",
@@ -2892,8 +4094,8 @@
 				"requires": [
 					"sh_storm_caller"
 				],
-				"col": 3,
-				"row": 17
+				"col": 4,
+				"row": 11
 			}
 		}
 	},
@@ -2902,7 +4104,6 @@
 			"Luz"
 		],
 		"skill": "holy",
-		"_doc": "v14: árvore gerada por tools/build_perks_v14.py (camadas com portões, ativas até rank 5).",
 		"gates": [
 			{
 				"row": 0,
@@ -2910,22 +4111,22 @@
 				"name": "Básico"
 			},
 			{
-				"row": 4,
+				"row": 3,
 				"points": 6,
 				"name": "Núcleo"
 			},
 			{
-				"row": 8,
+				"row": 6,
 				"points": 12,
 				"name": "Avançado"
 			},
 			{
-				"row": 12,
+				"row": 8,
 				"points": 20,
 				"name": "Mestre"
 			},
 			{
-				"row": 16,
+				"row": 11,
 				"points": 30,
 				"name": "Supremo"
 			}
@@ -2957,11 +4158,11 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 2,
+				"col": 2,
+				"row": 1,
 				"requires": [
 					"he_devotion"
-				],
-				"col": 2,
-				"row": 1
+				]
 			},
 			"he_acolyte": {
 				"name": "Acólito",
@@ -2974,10 +4175,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"he_gentle_touch"
+					"he_healing_circle"
 				],
 				"col": 0,
-				"row": 2
+				"row": 1
 			},
 			"he_gentle_touch": {
 				"name": "Toque Gentil",
@@ -2993,8 +4194,8 @@
 				"requires": [
 					"he_healing_circle"
 				],
-				"col": 1,
-				"row": 2
+				"col": 4,
+				"row": 1
 			},
 			"he_prayer": {
 				"name": "Prece",
@@ -3007,10 +4208,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"he_gentle_touch"
+					"he_healing_circle"
 				],
 				"col": 1,
-				"row": 3
+				"row": 2
 			},
 			"he_sanctuary": {
 				"name": "Santuário",
@@ -3024,10 +4225,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"he_prayer"
+					"he_healing_circle"
 				],
-				"col": 1,
-				"row": 4
+				"col": 3,
+				"row": 2
 			},
 			"he_renew": {
 				"name": "Renovar",
@@ -3042,11 +4243,8 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 4,
-				"requires": [
-					"he_sanctuary"
-				],
 				"col": 2,
-				"row": 5
+				"row": 3
 			},
 			"he_blessing": {
 				"name": "Bênção",
@@ -3062,8 +4260,8 @@
 				"requires": [
 					"he_renew"
 				],
-				"col": 3,
-				"row": 6
+				"col": 0,
+				"row": 3
 			},
 			"he_pilgrim": {
 				"name": "Peregrino",
@@ -3077,10 +4275,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"he_blessing"
+					"he_renew"
 				],
-				"col": 3,
-				"row": 7
+				"col": 4,
+				"row": 3
 			},
 			"he_purity": {
 				"name": "Pureza",
@@ -3093,10 +4291,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"he_pilgrim"
+					"he_renew"
 				],
-				"col": 4,
-				"row": 7
+				"col": 1,
+				"row": 4
 			},
 			"he_light_lance": {
 				"name": "Lança de Luz",
@@ -3109,10 +4307,60 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"he_pilgrim"
+					"he_renew"
 				],
 				"col": 3,
-				"row": 8
+				"row": 4
+			},
+			"path_star_light": {
+				"name": "Luz Guia",
+				"type": "active",
+				"description": "Três estrelas sagradas ferem inimigos e reduzem a velocidade em 40% por 2 s.",
+				"spell": "star_light",
+				"skill": "holy",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.095,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 4,
+				"cooldown_perk": "path_star_light_tempo",
+				"row": 5,
+				"col": 2
+			},
+			"path_star_light_gift": {
+				"name": "Voto Solar",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"magic_damage_pct": 0.018,
+					"kill_mana": 2
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +1,8% dano mágico, +2 mana por inimigo morto.",
+				"row": 5,
+				"col": 0,
+				"requires": [
+					"path_star_light"
+				]
+			},
+			"path_star_light_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "holy",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Luz Guia em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 5,
+				"col": 4,
+				"requires": [
+					"path_star_light"
+				]
 			},
 			"he_town_portal": {
 				"name": "Portal",
@@ -3126,11 +4374,8 @@
 					"cooldown_pct": -0.1
 				},
 				"min_level": 6,
-				"requires": [
-					"he_light_lance"
-				],
 				"col": 2,
-				"row": 9
+				"row": 6
 			},
 			"he_return_gate": {
 				"name": "Portal de Volta",
@@ -3146,8 +4391,8 @@
 				"requires": [
 					"he_town_portal"
 				],
-				"col": 1,
-				"row": 10
+				"col": 0,
+				"row": 6
 			},
 			"he_holy_fire": {
 				"name": "Fogo Sagrado",
@@ -3160,10 +4405,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"he_return_gate"
+					"he_town_portal"
 				],
-				"col": 1,
-				"row": 11
+				"col": 4,
+				"row": 6
 			},
 			"he_vigil": {
 				"name": "Vigília",
@@ -3176,10 +4421,10 @@
 				"max_rank": 3,
 				"cost": 1,
 				"requires": [
-					"he_aegis"
+					"he_town_portal"
 				],
-				"col": 0,
-				"row": 12
+				"col": 1,
+				"row": 7
 			},
 			"he_aegis": {
 				"name": "Proteção Divina",
@@ -3192,10 +4437,10 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"he_holy_fire"
+					"he_town_portal"
 				],
-				"col": 1,
-				"row": 12
+				"col": 3,
+				"row": 7
 			},
 			"he_guardian_aura": {
 				"name": "Aura Protetora",
@@ -3211,11 +4456,9 @@
 					"cooldown_pct": -0.03
 				},
 				"min_level": 9,
-				"requires": [
-					"he_aegis"
-				],
 				"col": 2,
-				"row": 13
+				"row": 8,
+				"cooldown_perk": "he_guardian_aura_tempo"
 			},
 			"he_resurrection": {
 				"name": "Ressurreição",
@@ -3231,8 +4474,8 @@
 				"requires": [
 					"he_guardian_aura"
 				],
-				"col": 3,
-				"row": 14
+				"col": 0,
+				"row": 8
 			},
 			"he_grace": {
 				"name": "Graça",
@@ -3246,10 +4489,76 @@
 				"max_rank": 4,
 				"cost": 1,
 				"requires": [
-					"he_resurrection"
+					"he_guardian_aura"
 				],
-				"col": 3,
-				"row": 15
+				"col": 4,
+				"row": 8
+			},
+			"he_guardian_aura_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "holy",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Aura Protetora em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 9,
+				"col": 2,
+				"requires": [
+					"he_guardian_aura"
+				]
+			},
+			"path_oasis": {
+				"name": "Oásis",
+				"type": "active",
+				"description": "Marca uma área na mira. Cinco ondas restauram a vida de todos os aliados dentro do círculo.",
+				"spell": "oasis",
+				"skill": "holy",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.095,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 12,
+				"cooldown_perk": "path_oasis_tempo",
+				"row": 10,
+				"col": 2
+			},
+			"path_oasis_gift": {
+				"name": "Água Bendita",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"heal_power": 0.06,
+					"mana_regen": 0.15
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Bônus permanente para toda a build. Por rank: +6% força das curas, +0,15 mana/s.",
+				"row": 10,
+				"col": 0,
+				"requires": [
+					"path_oasis"
+				]
+			},
+			"path_oasis_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "holy",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Oásis em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 10,
+				"col": 4,
+				"requires": [
+					"path_oasis"
+				]
 			},
 			"he_martyr": {
 				"name": "Graça Eterna",
@@ -3264,11 +4573,8 @@
 				"max_rank": 5,
 				"cost": 1,
 				"min_level": 18,
-				"requires": [
-					"he_grace"
-				],
 				"col": 2,
-				"row": 16
+				"row": 11
 			},
 			"he_saint": {
 				"name": "Santo",
@@ -3284,8 +4590,8 @@
 				"requires": [
 					"he_martyr"
 				],
-				"col": 1,
-				"row": 17
+				"col": 0,
+				"row": 11
 			},
 			"he_beacon": {
 				"name": "Farol da Luz",
@@ -3301,8 +4607,8 @@
 				"requires": [
 					"he_martyr"
 				],
-				"col": 3,
-				"row": 17
+				"col": 4,
+				"row": 11
 			}
 		}
 	}

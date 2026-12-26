@@ -1,8 +1,7 @@
 extends Node
 class_name Equipment
-## Equipamento do dono (player). 9 slots (v12): weapon, armor, helmet,
-## shield + legs, boots, gloves, shoulders, belt (calças, botas, luvas,
-## ombros e cinto). Tudo que soma atributos itera `SLOTS`, então os slots
+## Equipamento do dono (player). 11 slots, inclusive dois anéis.
+## Tudo que soma atributos itera `SLOTS`, então os slots
 ## novos entram na defesa, no poder mágico, nos passivos (ItemEffects) e na
 ## skill `defense` sem código extra. Save antigo (4 slots) carrega com os
 ## novos vazios (`deserialize` lê cada slot com padrão "").
@@ -38,7 +37,7 @@ class_name Equipment
 signal changed
 
 ## Ordem = ordem no save; slots novos sempre no fim (compatibilidade).
-const SLOTS: Array[String] = ["weapon", "armor", "helmet", "shield", "legs", "boots", "gloves", "shoulders", "belt"]
+const SLOTS: Array[String] = ["weapon", "armor", "helmet", "shield", "legs", "boots", "gloves", "shoulders", "belt", "ring", "ring2"]
 const SLOT_NAMES := {
 	"weapon": "Arma",
 	"armor": "Armadura",
@@ -49,6 +48,8 @@ const SLOT_NAMES := {
 	"gloves": "Luvas",
 	"shoulders": "Ombros",
 	"belt": "Cinto",
+	"ring": "Anel 1",
+	"ring2": "Anel 2",
 }
 
 # slot -> item_id ("" = vazio)
@@ -87,6 +88,8 @@ static func item_skill(item_id: String) -> String:
 	if not explicit.is_empty():
 		return explicit
 	var slot := String(eq.get("slot", ""))
+	if slot == "ring":
+		return ""  # Os valores fixos dos anéis independem das skills de armadura.
 	if slot != "weapon" and slot != "shield":
 		return "defense"
 	var type_skill := String(WeaponTypes.get_type(WeaponTypes.of_item(item_id)).get("skill", ""))
@@ -125,11 +128,14 @@ func offhand_weapon() -> String:
 func is_dual_wielding() -> bool:
 	return not offhand_weapon().is_empty() and WeaponTypes.can_offhand(get_item("weapon"))
 
-## Slot em que o item entra: o do `equip`, ou a mão oposta para a faca com
-## `to_offhand`. "" se não dá.
+## Anéis priorizam o espaço vazio, depois Anel 1. O comando alternativo
+## escolhe o outro anel ou, para facas, a mão oposta.
 func target_slot_for(item_id: String, to_offhand: bool = false) -> String:
 	if not can_equip(item_id):
 		return ""
+	if ItemDB.get_equip(item_id)["slot"] == "ring":
+		var second := not get_item("ring").is_empty() and get_item("ring2").is_empty()
+		return "ring2" if second != to_offhand else "ring"
 	if to_offhand:
 		return "shield" if WeaponTypes.fits_offhand(item_id) else ""
 	return String(ItemDB.get_equip(item_id)["slot"])
@@ -218,7 +224,7 @@ func equip_from_inventory(index: int, to_offhand: bool = false) -> bool:
 	_on_equipment_changed(target_slot)
 	return true
 
-## Atalho: faca do inventário para a mão oposta (dual wield).
+## Atalho da mão oposta ou do segundo destino de anel.
 func equip_offhand_from_inventory(index: int) -> bool:
 	return equip_from_inventory(index, true)
 
@@ -359,6 +365,7 @@ func granted_spells() -> Array[String]:
 	return out
 
 func _on_equipment_changed(slot: String) -> void:
+	GameAudio.play_fx("equip", -6)
 	_apply_defense()
 	changed.emit()
 	EventBus.equipment_changed.emit(slot, get_item(slot))

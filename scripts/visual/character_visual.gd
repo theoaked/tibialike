@@ -47,11 +47,14 @@ class_name CharacterVisual
 ## Checagem: tools/check_appearance_v6.gd.
 
 signal death_finished
+signal gait_frame(frame: int, frames: int)
 
 const ROW_UP := 0
 const ROW_LEFT := 1
 const ROW_DOWN := 2
 const ROW_RIGHT := 3
+const HandRig := preload("res://scripts/visual/held_pose.gd")
+var _hands: HandRig
 
 ## Quadros por segundo de cada animação.
 const FPS := {"walk": 10.0, "slash": 15.0, "thrust": 16.0, "spellcast": 12.0, "shoot": 22.0, "hurt": 9.0}
@@ -186,6 +189,10 @@ func play_cast(dir: Vector2) -> void:
 ## cai pra spellcast.
 func play_shoot(dir: Vector2) -> void:
 	_start_action("shoot" if _has_weapon_anim("shoot") else "spellcast", dir)
+	if _hands and _action == "shoot":
+		# O projétil nasce no quadro de soltura, sem atrasar o comando.
+		_frame = 2
+		_apply_frame()
 	if not _has_lpc:
 		_lunge(dir, 3.0, 0.14)
 
@@ -321,8 +328,13 @@ func _rebuild() -> void:
 				for d in defs:
 					names.erase(d)
 			for n in sl:
-				if slot == "weapon" or (slot == "shield" and WeaponTypes.can_offhand(item_id)):
-					held[n] = "offhand" if slot == "shield" else WeaponTypes.of_item(item_id)
+				if slot == "weapon":
+					held[n] = WeaponTypes.of_item(item_id)
+				elif slot == "shield":
+					if WeaponTypes.can_offhand(item_id):
+						held[n] = "offhand"
+					else:
+						held[n] = "focus" if WeaponTypes.of_item(item_id) == "focus" else "shield"
 				if not names.has(n):
 					names.append(n)
 		elif not item_id.is_empty():
@@ -353,9 +365,13 @@ func _rebuild() -> void:
 		var layer := {"sprite": s, "anims": l["anims"], "part": l["part"], "texture": l["texture"], "tex": s.texture}
 		if held.has(l.part):
 			layer["held"] = held[l.part]
+			layer["back"] = int(l.z) < 0
 		if alt_tex.has(String(l["texture"])):
 			layer["alt"] = load(alt_tex[String(l["texture"])])
 		_layers.append(layer)
+	if not held.is_empty() and _base_layers.has("plb_base"):
+		var gloves := LpcAppearance.native_slot_layers(String(_equipped.get("gloves", "")), "gloves", {})
+		_hands = HandRig.new(_rig, _layers, gloves)
 	_has_lpc = true
 	_rig.scale = Vector2(lpc_scale, lpc_scale)
 	_rig_origin = Vector2(0, roundf(_foot_y - foot * lpc_scale))
@@ -366,6 +382,7 @@ func _rebuild() -> void:
 	_apply_frame()
 
 func _clear_rig() -> void:
+	_hands = null
 	# remove_child já: trocar 4 itens no mesmo frame (load do save, classe)
 	# empilhava ~4x as camadas no rig até o fim do frame (placa de nome e
 	# quem varre os Sprite2D viam sprites velhos).
@@ -446,7 +463,7 @@ func _has_weapon_anim(anim: String) -> bool:
 		# arco equipado (o corpo base tem shoot, mas espada não "atira").
 		if _frame_count(anim) <= 1:
 			return false
-		return kind != "player" or String(_equipped.get("weapon", "")).contains("bow")
+		return kind != "player" or WeaponTypes.of_item(String(_equipped.get("weapon", ""))) == "bow"
 	for l: Dictionary in _layers:
 		var part := String(l["part"])
 		if (part.begins_with("bow") or part.begins_with("staff") or part.begins_with("sword")
@@ -496,6 +513,7 @@ func _process(delta: float) -> void:
 func _tick_lpc(delta: float) -> void:
 	if _action.is_empty():
 		if _moving:
+			var previous := _frame
 			if _anim != "walk":
 				_anim = "walk"
 				_frame = 1
@@ -506,6 +524,8 @@ func _tick_lpc(delta: float) -> void:
 				_frame += 1
 				if _frame >= _frame_count("walk"):
 					_frame = 1  # quadro 0 é a pose parada
+			if kind == "player" and _frame != previous:
+				gait_frame.emit(_frame, _frame_count("walk"))
 		else:
 			_anim = "walk"
 			_frame = 0
@@ -542,6 +562,8 @@ func _frame_count(anim: String) -> int:
 ## usa a pose parada do walk na mesma direção (ex: manto sem "thrust",
 ## escudo sem "spellcast"); sem walk, ou na morte, some.
 func _apply_frame() -> void:
+	if _hands:
+		_hands.begin_frame(_row)
 	for l: Dictionary in _layers:
 		var s: Sprite2D = l["sprite"]
 		var anims: Dictionary = l["anims"]
@@ -570,59 +592,14 @@ func _apply_frame() -> void:
 		row = 0 if rows == 1 else clampi(row, 0, rows - 1)
 		s.visible = true
 		s.region_rect = Rect2(float(info[0]) + col * fs, float(info[1]) + row * fs, fs, fs)
-		if l.has("held"):
-			_pose_weapon(s, l.held, row, col)
+		if _hands and l.has("held"):
+			_hands.pose(l, _anim, row, col)
 
-# Centro do punho na sheet de 64 px, relativo ao centro do quadro.
-# Coluna 0 parada, seguida pelos oito passos. Oeste espelha leste.
-const GRIP_MAIN := {
-	ROW_DOWN: [Vector2(-8,1), Vector2(-8,0), Vector2(-8,-1), Vector2(-8,-2), Vector2(-7,-1), Vector2(-7,0), Vector2(-7,0), Vector2(-7,-1), Vector2(-8,-2)],
-	ROW_UP: [Vector2(7,2), Vector2(7,1), Vector2(7,0), Vector2(6,0), Vector2(6,1), Vector2(6,1), Vector2(6,1), Vector2(7,0), Vector2(7,0)],
-	ROW_RIGHT: [Vector2(2,2), Vector2(3,3), Vector2(-2,1), Vector2(2,2), Vector2(-5,4), Vector2(-5,4), Vector2(-4,4), Vector2(2,5), Vector2(0,3)],
-}
-const GRIP_OFF := {
-	ROW_DOWN: [Vector2(7,1), Vector2(6,0), Vector2(6,-1), Vector2(7,-2), Vector2(7,-1), Vector2(7,0), Vector2(7,0), Vector2(7,-1), Vector2(7,-2)],
-	ROW_UP: [Vector2(-8,2), Vector2(-8,1), Vector2(-8,0), Vector2(-9,0), Vector2(-9,1), Vector2(-9,1), Vector2(-9,1), Vector2(-8,0), Vector2(-8,0)],
-	ROW_RIGHT: [Vector2(-1,3), Vector2(-2,3), Vector2(1,1), Vector2(-3,3), Vector2(5,2), Vector2(6,2), Vector2(4,2), Vector2(0,3), Vector2(2,3)],
-}
-
-func _pose_weapon(sprite: Sprite2D, weapon: String, row: int, col: int) -> void:
-	# Golpes, disparos e conjurações já possuem poses próprias.
-	if _anim != "walk":
-		sprite.transform = Transform2D.IDENTITY
-		return
-	var view := ROW_RIGHT if row == ROW_LEFT else row
-	var off := weapon == "offhand" or weapon == "bow"
-	var grip: Vector2 = (GRIP_OFF if off else GRIP_MAIN)[view][col] + Vector2(0.5, 0.5)
-	var angle := 0.0
-	var side := view == ROW_RIGHT
-	match weapon:
-		"sword", "katana", "longsword":
-			angle = -72.0 if side else (46.0 if weapon == "longsword" else 34.0)
-		"dagger":
-			angle = -52.0 if side else 25.0
-		"offhand":
-			angle = 14.0 if side else -25.0
-		"spear", "staff":
-			angle = 23.0 if side else -12.0
-		"bow":
-			angle = 90.0  # Arco horizontal com a corda para cima.
-		"axe", "greataxe", "mace", "warhammer", "wand":
-			angle = -10.0 if side else -22.0
-	# Quando o braço recua, a ponta longa passa à frente do rosto.
-	if side and not off and weapon in ["staff", "spear", "wand", "mace", "warhammer", "axe", "greataxe"]:
-		angle += clampf((2.5 - grip.x) * 5.0, 0.0, 35.0)
-	if row == ROW_LEFT:
-		grip.x *= -1.0
-	if row == ROW_LEFT or row == ROW_UP:
-		angle *= -1.0
-	var pose := Transform2D(deg_to_rad(angle), Vector2.ZERO)
-	pose.origin = grip - pose * grip
-	# O arco está na mão distante. De perfil, apoia-se junto ao peito.
-	if side and weapon == "bow":
-		var facing := 1.0 if row == ROW_RIGHT else -1.0
-		pose.origin.x += facing * maxf(0.0, 4.5 - facing * grip.x)
-	sprite.transform = pose
+## A posição do arco acompanha a escala, o desnível das portas e a direção.
+func bow_release_point(dir: Vector2) -> Vector2:
+	if not _hands or WeaponTypes.of_item(String(_equipped.get("weapon", ""))) != "bow":
+		return global_position
+	return _rig.to_global(HandRig.RELEASE[_row_for(dir)] + HandRig.HALF)
 
 func _tick_static() -> void:
 	# Bob + leve inclinação ao andar; flip pelo lado do movimento.

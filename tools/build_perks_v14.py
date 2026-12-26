@@ -1,4 +1,5 @@
-"""Gera data/perks/physical.json e data/perks/arcane.json (v14 — árvores maiores).
+"""Gera as árvores e técnicas. Depois da base v14, build_specializations
+redistribui os nós por ativa e adiciona as especializações opcionais.
 
 Uso:  python tools/build_perks_v14.py            (escreve os dois JSON)
       python tools/build_perks_v14.py --check    (só valida e imprime o resumo)
@@ -858,6 +859,8 @@ def main() -> None:
 		built[tid] = t
 		out_files[f][tid] = t
 	errs = validate(built, old)
+	from build_specializations import expand
+	expand(built, passive_description, check_only)
 	for tid, t in built.items():
 		n = t["nodes"]
 		act = sum(1 for x in n.values() if x["type"] == "active")

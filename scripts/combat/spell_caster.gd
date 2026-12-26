@@ -366,7 +366,9 @@ func _cast_spell(spell_id: String) -> float:
 			_cast_ability(spell_id, spell, owner_node, stats, dir)
 		_:
 			push_warning("SpellCaster: type desconhecido em %s" % spell_id)
-	_play_visual(owner_node, track, String(spell.get("type", "")), dir)
+	# A sequência de arquearia já iniciou a animação de tiro no cast.
+	if spell.get("script", "") != "res://scripts/abilities/volley.gd":
+		_play_visual(owner_node, track, String(spell.get("type", "")), dir)
 	# Efeito de conjuração (círculo/brilho no conjurador) — só visual.
 	VFX.spawn(VFX.spell_vfx(spell, "cast"), (owner_node as Node2D).global_position, {"dir": dir, "target": owner_node})
 	EventBus.spell_cast.emit(spell_id, owner_node)
@@ -458,6 +460,8 @@ func _cast_projectile(spell: Dictionary, owner_node: Node, stats: Stats, directi
 		# (o número flutuante sai no acerto, bem depois do sorteio).
 		proj.vfx = spell.get("vfx", {})
 		proj.crit = stats.last_hit_crit
+		if spell.get("skill_track", "") == "ranged":
+			proj.bow_aim = direction
 		proj.global_position = origin
 		proj.setup(direction.rotated(offset), damage, float(spell.get("speed", 300)), float(spell.get("range", 300)), owner_node, color)
 		# Efeitos extras opcionais (ice_lance / holy_arrow).
@@ -518,6 +522,7 @@ func _area_impact(spell: Dictionary, origin: Vector2, radius: float, serial: int
 	var stats := owner_node.get_node_or_null("Stats") as Stats
 	if stats == null or stats.is_dead:
 		return
+	GameAudio.at("volley" if spell.get("skill_track", "") == "ranged" else "meteor", origin)
 	_apply_area_damage(spell, owner_node, stats, origin, radius)
 
 func _apply_area_damage(spell: Dictionary, owner_node: Node, stats: Stats, origin: Vector2, radius: float) -> void:

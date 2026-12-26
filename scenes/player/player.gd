@@ -66,6 +66,7 @@ const LOCK_BREAK_RANGE := 416.0
 const LOCK_GROUP := "target_locked"
 const TargetMarkerScript := preload("res://scripts/combat/target_marker.gd")
 const AttackPickerScript := preload("res://scenes/ui/attack_picker.gd")
+const Footsteps := preload("res://scripts/audio/player_footsteps.gd")
 ## v11: atordoar do martelo de batalha (mesmo efeito das habilidades).
 const AbilityUtil := preload("res://scripts/abilities/ability_util.gd")
 ## v14: Soco (ataque padrão básico, dano dos punhos — ver punch.gd).
@@ -132,6 +133,9 @@ var _dash_dur := 0.0
 func _ready() -> void:
 	add_to_group("player")
 	_mover = GridMover.new(self)
+	var visual := get_node_or_null("Visual")
+	if visual and visual.has_signal("gait_frame"):
+		visual.gait_frame.connect(Footsteps.on_frame.bind(self))
 	_spawn_position = Grid.snap(global_position)
 	EventBus.map_changed.connect(func(_id): grid_sync())
 	stats.damaged.connect(_on_damaged)
@@ -565,6 +569,10 @@ func _try_attack() -> void:
 	if not stats.spend_stamina(attack_stamina_cost * cd / attack_cooldown * stats.cost_multiplier()):
 		return
 	_attack_cd = cd
+	match equipment.melee_skill():
+		"unarmed": GameAudio.play_fx("fist")
+		"heavy": GameAudio.play_fx("heavy")
+		_: GameAudio.play_fx("swing")
 	# Dual wield: os golpes alternam as mãos; o da oposta usa o ataque dela.
 	var hand := "main"
 	if bool(prof["dual"]):
@@ -613,6 +621,7 @@ func _try_punch() -> void:
 	_attack_cd = cd
 	_off_hand_next = false
 	last_attack_hand = "main"
+	GameAudio.play_fx("fist")
 	var dir := get_aim_direction()
 	melee_fx.play(dir)
 	_visual_call("play_attack", [dir])

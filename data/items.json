@@ -3834,5 +3834,165 @@
 			{"type": "passive", "mods": {"hp_regen": 0.4}},
 			{"type": "elemental", "element": "holy", "pct": 0.08}
 		]
+	},
+	"ring_copper": {
+		"name": "Aro do Caminhante",
+		"description": "O cobre se desgastou nas mãos de quem cruzou a floresta a pé.",
+		"type": "ring",
+		"rarity": "common",
+		"value": 45,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"max_stamina": 8}}]
+	},
+	"ring_elm": {
+		"name": "Anel de Seiva",
+		"description": "Uma gota de resina dourada guarda o calor do olmo.",
+		"type": "ring",
+		"rarity": "common",
+		"value": 50,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"hp_regen": 0.35}}]
+	},
+	"ring_pine": {
+		"name": "Anel do Arqueiro",
+		"description": "O entalhe segura a corda e poupa o polegar nas caçadas longas.",
+		"type": "ring",
+		"rarity": "uncommon",
+		"value": 130,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"ranged_damage_pct": 0.04, "max_stamina": 6}}]
+	},
+	"ring_clay": {
+		"name": "Sinete do Oleiro",
+		"description": "A argila do sinete endurece a cada pancada.",
+		"type": "ring",
+		"rarity": "uncommon",
+		"value": 155,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"max_hp": 16, "damage_reduction_pct": 0.02}}]
+	},
+	"ring_sail": {
+		"name": "Anel do Vento Sul",
+		"description": "A pequena vela de prata gira na direção do vento.",
+		"type": "ring",
+		"rarity": "uncommon",
+		"value": 180,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"move_speed_pct": 0.045, "stamina_regen": 0.6}}]
+	},
+	"ring_ink": {
+		"name": "Anel da Escriba",
+		"description": "Há tinta azul entre as letras minúsculas gravadas no aro.",
+		"type": "ring",
+		"rarity": "uncommon",
+		"value": 195,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"mana_regen": 0.6, "max_mana": 10}}]
+	},
+	"ring_fox": {
+		"name": "Anel da Raposa",
+		"description": "Um olho de âmbar reluz por um instante antes do bote.",
+		"type": "ring",
+		"rarity": "rare",
+		"value": 390,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"crit_chance": 0.035, "move_speed_pct": 0.025}}]
+	},
+	"ring_lotus": {
+		"name": "Anel do Punho de Jade",
+		"description": "A pedra lisa assenta na palma quando a mão se fecha.",
+		"type": "ring",
+		"rarity": "rare",
+		"value": 425,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"punch_damage_pct": 0.075, "punch_speed_pct": 0.04}}]
+	},
+	"ring_sun": {
+		"name": "Sinete do Meio-Dia",
+		"description": "Guerreiros das dunas juram que o sol aquece o metal em cada duelo.",
+		"type": "ring",
+		"rarity": "rare",
+		"value": 470,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"melee_damage_pct": 0.06, "stamina_regen": 0.9}}]
+	},
+	"ring_oasis": {
+		"name": "Anel da Nascente",
+		"description": "Uma gota suspensa na gema alimenta a magia de cura do oásis.",
+		"type": "ring",
+		"rarity": "rare",
+		"value": 490,
+		"stack": false,
+		"equip": {"slot": "ring", "grants_spells": ["renew"]},
+		"effects": [{"type": "passive", "mods": {"hp_regen": 0.4, "max_mana": 12}}]
+	},
+	"ring_snow": {
+		"name": "Anel da Vigília",
+		"description": "Os vigias de Fortefrio o passam adiante ao fim de cada inverno.",
+		"type": "ring",
+		"rarity": "rare",
+		"value": 500,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"cost_reduction_pct": 0.055, "max_stamina": 15}}]
+	},
+	"ring_ice": {
+		"name": "Sinete da Geada",
+		"description": "Cristais crescem ao redor do engaste quando a magia passa por ele.",
+		"type": "ring",
+		"rarity": "epic",
+		"value": 1150,
+		"stack": false,
+		"equip": {"slot": "ring", "grants_spells": ["frost_nova"]},
+		"effects": [{"type": "passive", "mods": {"magic_damage_pct": 0.065, "max_mana": 16}}]
+	},
+	"ring_hour": {
+		"name": "Anel da Hora Azul",
+		"description": "Um filete de areia azul volta ao topo da pedra sem que se vire a mão.",
+		"type": "ring",
+		"rarity": "epic",
+		"value": 1240,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"cooldown_reduction_pct": 0.07, "mana_regen": 0.65}}]
+	},
+	"ring_ash": {
+		"name": "Anel do Último Muro",
+		"description": "Forjado com os rebites do portão que resistiu à chuva de cinzas.",
+		"type": "ring",
+		"rarity": "epic",
+		"value": 1740,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"damage_reduction_pct": 0.055, "max_hp": 26}}]
+	},
+	"ring_comet": {
+		"name": "Anel do Cometa",
+		"description": "O traço branco na pedra repete o curso da estrela caída.",
+		"type": "ring",
+		"rarity": "epic",
+		"value": 1930,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"crit_chance": 0.04, "ranged_damage_pct": 0.055}}]
+	},
+	"ring_void": {
+		"name": "Sinete da Convergência",
+		"description": "Duas metades de uma pedra de impacto se atraem de lados opostos do aro.",
+		"type": "ring",
+		"rarity": "epic",
+		"value": 2150,
+		"stack": false,
+		"equip": {"slot": "ring"},
+		"effects": [{"type": "passive", "mods": {"magic_damage_pct": 0.055, "melee_damage_pct": 0.055, "cooldown_reduction_pct": 0.035}}]
 	}
 }

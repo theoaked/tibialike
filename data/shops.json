@@ -17,7 +17,8 @@
 			{ "item_id": "deer_leather_boots", "price": 50 },
 			{ "item_id": "deer_leather_gloves", "price": 50 },
 			{ "item_id": "deer_pauldrons", "price": 50 },
-			{ "item_id": "vine_belt", "price": 50 }
+			{ "item_id": "vine_belt", "price": 50 },
+			{"item_id": "ring_copper", "price": 45}
 		]
 	},
 	"blacksmith_shop": {
@@ -49,7 +50,8 @@
 			{ "item_id": "small_mana_potion", "price": 20 },
 			{ "item_id": "health_potion", "price": 50 },
 			{ "item_id": "mana_potion", "price": 50 },
-			{ "item_id": "stamina_potion", "price": 35 }
+			{ "item_id": "stamina_potion", "price": 35 },
+			{"item_id": "ring_elm", "price": 50}
 		]
 	},
 	"mage_shop": {
@@ -83,7 +85,8 @@
 			{ "item_id": "wanderer_hat", "price": 260 },
 			{ "item_id": "bronze_gladius", "price": 320 },
 			{ "item_id": "bronze_cuirass", "price": 840 },
-			{ "item_id": "altar_blade", "price": 1695 }
+			{ "item_id": "altar_blade", "price": 1695 },
+			{"item_id": "ring_clay", "price": 155}
 		]
 	},
 	"altarrubra_botica": {
@@ -101,7 +104,8 @@
 			{ "item_id": "apprentice_wand", "price": 60 },
 			{ "item_id": "apprentice_tome", "price": 80 },
 			{ "item_id": "wheat_prayer_book", "price": 320 },
-			{ "item_id": "storm_tome", "price": 1695 }
+			{ "item_id": "storm_tome", "price": 1695 },
+			{"item_id": "ring_ink", "price": 195}
 		]
 	},
 	"porto_armas": {
@@ -122,7 +126,8 @@
 			{ "item_id": "straw_belt", "price": 260 },
 			{ "item_id": "harbor_trident", "price": 840 },
 			{ "item_id": "ash_bow", "price": 320 },
-			{ "item_id": "raven_dagger", "price": 1695 }
+			{ "item_id": "raven_dagger", "price": 1695 },
+			{"item_id": "ring_sail", "price": 180}
 		]
 	},
 	"porto_ervas": {
@@ -138,7 +143,8 @@
 			{ "item_id": "wheat_trousers", "price": 260 },
 			{ "item_id": "oak_staff", "price": 60 },
 			{ "item_id": "apprentice_wand", "price": 60 },
-			{ "item_id": "apprentice_tome", "price": 80 }
+			{ "item_id": "apprentice_tome", "price": 80 },
+			{"item_id": "ring_fox", "price": 390}
 		]
 	},
 	"solmorto_forja": {
@@ -157,7 +163,8 @@
 			{ "item_id": "short_bow", "price": 80 },
 			{ "item_id": "dune_scimitar", "price": 840 },
 			{ "item_id": "solar_mail", "price": 840 },
-			{ "item_id": "chitin_bow", "price": 2100 }
+			{ "item_id": "chitin_bow", "price": 2100 },
+			{"item_id": "ring_lotus", "price": 425}
 		]
 	},
 	"solmorto_alquimia": {
@@ -175,7 +182,8 @@
 			{ "item_id": "apprentice_wand", "price": 60 },
 			{ "item_id": "apprentice_tome", "price": 80 },
 			{ "item_id": "scarab_wand", "price": 840 },
-			{ "item_id": "scarab_relic", "price": 2100 }
+			{ "item_id": "scarab_relic", "price": 2100 },
+			{"item_id": "ring_sun", "price": 470}
 		]
 	},
 	"fortefrio_forja": {
@@ -210,7 +218,8 @@
 			{ "item_id": "apprentice_wand", "price": 60 },
 			{ "item_id": "apprentice_tome", "price": 80 },
 			{ "item_id": "rune_staff", "price": 1700 },
-			{ "item_id": "frost_hourglass", "price": 3450 }
+			{ "item_id": "frost_hourglass", "price": 3450 },
+			{"item_id": "ring_snow", "price": 500}
 		]
 	},
 	"vila_floresta": {
@@ -252,7 +261,8 @@
 			{ "item_id": "deer_pauldrons", "price": 50 },
 			{ "item_id": "vine_belt", "price": 50 },
 			{ "item_id": "wolf_pelt_hood", "price": 320 },
-			{ "item_id": "swamp_trident", "price": 320 }
+			{ "item_id": "swamp_trident", "price": 320 },
+			{"item_id": "ring_pine", "price": 130}
 		]
 	},
 	"vila_planicies": {

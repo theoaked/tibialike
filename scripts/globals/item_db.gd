@@ -96,6 +96,7 @@ const COLOR_BAD := "#b0281a"
 const COLOR_MUTED := "#6e5638"
 const COLOR_EFFECT := "#1f4f9a"
 const TYPE_NAMES := {
+	"ring": "Anel",
 	"weapon": "Arma", "armor": "Armadura", "helmet": "Elmo", "shield": "Escudo",
 	"legs": "Calças", "boots": "Botas", "gloves": "Luvas", "shoulders": "Ombreiras", "belt": "Cinto",
 	"focus": "Foco mágico", "potion": "Poção", "misc": "Material", "quest": "Item de missão", "currency": "Moeda",
@@ -233,6 +234,11 @@ func weapon_type_lines(item_id: String) -> Array[String]:
 	var out: Array[String] = []
 	var type_id := WeaponTypes.of_item(item_id)
 	if type_id.is_empty():
+		if get_equip(item_id).get("slot") == "ring":
+			for sid in WeaponTypes.granted_spells(item_id):
+				var spell := SpellDB.get_spell(sid)
+				out.append("[color=%s]Habilidade enquanto equipado: [b]%s[/b][/color]" % [COLOR_EFFECT, spell.get("name", sid)])
+				out.append("Escolha um espaço na barra se ela estiver cheia.")
 		return out
 	var t := WeaponTypes.get_type(type_id)
 	var hands_txt := ""
@@ -323,12 +329,16 @@ func describe_use_effect(effect: Dictionary) -> String:
 ## entrada por stat que o novo OU o atual tenham (Ataque, Distância,
 ## Defesa, Poder mágico); `delta` = novo − atual. Vazio se o item não for
 ## equipável ou não houver Equipment. Slot vazio compara com 0.
-func compare_with_equipped(item_id: String, equipment) -> Array:
+func compare_with_equipped(item_id: String, equipment, slot := "") -> Array:
 	var out: Array = []
 	var eq := get_equip(item_id)
 	if eq.is_empty() or equipment == null:
 		return out
-	var current_id := String(equipment.get_item(String(eq.get("slot", ""))))
+	if slot.is_empty():
+		slot = String(eq.get("slot", ""))
+		if slot == "ring":
+			slot = equipment.target_slot_for(item_id)
+	var current_id := String(equipment.get_item(slot))
 	var new_st := equip_stats(item_id)
 	var cur_st := equip_stats(current_id) if not current_id.is_empty() else {}
 	for label in new_st.keys():
@@ -346,15 +356,25 @@ func compare_bbcode(item_id: String, equipment) -> String:
 	if eq.is_empty() or equipment == null:
 		return ""
 	var slot := String(eq.get("slot", ""))
+	if slot == "ring":
+		return "\n".join([_compare_slot(item_id, equipment, "ring"), _compare_slot(item_id, equipment, "ring2")])
+	return _compare_slot(item_id, equipment, slot)
+
+func _compare_slot(item_id: String, equipment, slot: String) -> String:
 	var current_id := String(equipment.get_item(slot))
+	var ring := slot in ["ring", "ring2"]
+	var caption := String(Equipment.SLOT_NAMES.get(slot, slot))
 	if current_id == item_id:
-		return "[color=%s]Equipado.[/color]" % COLOR_MUTED
+		return "[color=%s]Equipado%s.[/color]" % [COLOR_MUTED, " em " + caption if ring else ""]
 	var lines: Array[String] = []
 	if current_id.is_empty():
-		lines.append("Comparado com: [i]%s vazio[/i]" % String(Equipment.SLOT_NAMES.get(slot, slot)).to_lower())
+		if ring:
+			return "[i]%s livre[/i]" % caption
+		lines.append("Comparado com: [i]%s vazio[/i]" % caption.to_lower())
 	else:
-		lines.append("Comparado com: [b]%s[/b]" % _esc(String(get_item(current_id).get("name", current_id))))
-	for row: Dictionary in compare_with_equipped(item_id, equipment):
+		var label := caption if ring else "Comparado com"
+		lines.append("%s: [b]%s[/b]" % [label, _esc(String(get_item(current_id).get("name", current_id)))])
+	for row: Dictionary in compare_with_equipped(item_id, equipment, slot):
 		var d := int(row["delta"])
 		if d > 0:
 			lines.append("[color=%s]▲ +%d %s[/color]" % [COLOR_GOOD, d, row["label"]])

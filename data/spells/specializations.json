@@ -1,0 +1,804 @@
+{
+	"split_edge": {
+		"name": "Fio Serrado",
+		"description": "Corte frontal que abre uma ferida de 4 de dano por segundo por 5 s.",
+		"type": "ability",
+		"skill": "blades",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 18,
+		"cooldown": 5,
+		"damage": 18,
+		"bleed": {
+			"dps": 4,
+			"duration": 5
+		},
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"steel_orbit": {
+		"name": "Órbita de Aço",
+		"description": "Dois giros consecutivos. Cada golpe recupera 8% do dano causado.",
+		"type": "ability",
+		"skill": "blades",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 35,
+		"cooldown": 12,
+		"damage": 15,
+		"mode": "spin",
+		"ticks": 2,
+		"interval": 0.38,
+		"gear_scale": 0.6,
+		"heal_pct": 0.08,
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"shield_quake": {
+		"name": "Abalo de Ferro",
+		"description": "Estremece o solo ao redor. Soma 80% da defesa ao dano e reduz a velocidade pela metade por 3 s.",
+		"type": "ability",
+		"skill": "defense",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 24,
+		"cooldown": 8,
+		"damage": 19,
+		"mode": "spin",
+		"ticks": 1,
+		"defense_scale": 0.8,
+		"slow": {
+			"factor": 0.5,
+			"duration": 3
+		},
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"iron_verdict": {
+		"name": "Veredito",
+		"description": "Golpe frontal. Soma 120% da defesa ao dano e atordoa por 1,8 s.",
+		"type": "ability",
+		"skill": "defense",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 32,
+		"cooldown": 11,
+		"damage": 24,
+		"defense_scale": 1.2,
+		"stun": 1.8,
+		"vfx_hit": "daze",
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"dawn_edge": {
+		"name": "Fio da Aurora",
+		"description": "A lâmina sagrada cura 35% do dano do golpe frontal e atordoa por 0,7 s.",
+		"type": "ability",
+		"skill": "holy",
+		"skill_track": "melee",
+		"resource": "mana",
+		"cost": 19,
+		"cooldown": 7,
+		"damage": 23,
+		"heal_pct": 0.35,
+		"stun": 0.7,
+		"vfx_hit": "holy_impact",
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"sanctum": {
+		"name": "Solo Sacro",
+		"description": "Consagra o chão sob seus pés. Quatro pulsos ferem inimigos e curam aliados próximos.",
+		"type": "ability",
+		"skill": "holy",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 38,
+		"cooldown": 14,
+		"damage": 10,
+		"color": [
+			1,
+			0.84,
+			0.37
+		],
+		"vfx": {
+			"cast": "holy_cast"
+		},
+		"pulses": 4,
+		"radius": 86,
+		"gear_scale": 0.28,
+		"range": 204,
+		"heal": 6,
+		"centered": true,
+		"script": "res://scripts/abilities/sigil.gd"
+	},
+	"axe_storm": {
+		"name": "Chuva de Aço",
+		"description": "Dois golpes frontais em rápida sucessão. Causam o dobro de dano abaixo de 35% de vida.",
+		"type": "ability",
+		"skill": "heavy",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 26,
+		"cooldown": 8,
+		"damage": 22,
+		"mode": "flurry",
+		"hits": 2,
+		"hit_mult": 0.86,
+		"interval": 0.27,
+		"execute": {
+			"threshold": 0.35,
+			"mult": 2
+		},
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"rupture_ground": {
+		"name": "Terra Rasgada",
+		"description": "Arremessa o machado no ponto mirado e faz sangrar os inimigos por 4 s.",
+		"type": "ability",
+		"skill": "heavy",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 34,
+		"cooldown": 10,
+		"damage": 28,
+		"mode": "aim_area",
+		"range": 175,
+		"radius": 54,
+		"vfx_area": "ground_slam",
+		"bleed": {
+			"dps": 6,
+			"duration": 4
+		},
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"still_palm": {
+		"name": "Palma Serena",
+		"description": "Golpe de punho que atordoa o arco frontal por 2 s. Recupera 30% do dano.",
+		"type": "ability",
+		"skill": "unarmed",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 16,
+		"cooldown": 6,
+		"damage": 0,
+		"punch_base": true,
+		"stun": 2,
+		"heal_pct": 0.3,
+		"vfx_swing": "fist_hit",
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"lotus_kick": {
+		"name": "Lótus de Aço",
+		"description": "Três giros ao redor do monge. Cada acerto usa o dano do Soco e retarda os inimigos.",
+		"type": "ability",
+		"skill": "unarmed",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 33,
+		"cooldown": 12,
+		"damage": 0,
+		"punch_base": true,
+		"mode": "spin",
+		"ticks": 3,
+		"interval": 0.34,
+		"slow": {
+			"factor": 0.65,
+			"duration": 2
+		},
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"winter_fan": {
+		"name": "Leque Polar",
+		"description": "Dispara três flechas em leque estreito. Reduz a velocidade dos alvos em 65% por 3 s.",
+		"type": "ability",
+		"skill": "archery",
+		"skill_track": "ranged",
+		"resource": "stamina",
+		"cost": 21,
+		"cooldown": 6,
+		"requires_weapon": [
+			"bow"
+		],
+		"damage": 14,
+		"count": 3,
+		"spread_deg": 18,
+		"speed": 430,
+		"range": 365,
+		"fx": "arrow_shot",
+		"color": [
+			0.49,
+			0.86,
+			1
+		],
+		"slow": {
+			"factor": 0.35,
+			"duration": 3
+		},
+		"vfx": {
+			"cast": "bow_cast",
+			"trail": "ice_trail",
+			"impact": "ice_shatter"
+		},
+		"script": "res://scripts/abilities/volley.gd"
+	},
+	"snow_hunter": {
+		"name": "Lobo da Neve",
+		"description": "Chama um lobo veloz para perseguir presas por 40 s. Escala com Arquearia.",
+		"type": "ability",
+		"skill": "archery",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 30,
+		"cooldown": 19,
+		"summon": {
+			"kind": "snow_hunter",
+			"name": "Lobo da Neve",
+			"mob": "snow_wolf",
+			"hp": 85,
+			"damage": 12,
+			"duration": 40,
+			"speed": 135,
+			"scale": 0.9,
+			"tint": [
+				0.49,
+				0.86,
+				1,
+				1
+			],
+			"attack_cooldown": 0.86
+		},
+		"color": [
+			0.49,
+			0.86,
+			1
+		],
+		"vfx": {
+			"cast": "nature_cast"
+		},
+		"script": "res://scripts/abilities/summon.gd"
+	},
+	"venom_fan": {
+		"name": "Dardos Tóxicos",
+		"description": "Arremessa dardos em uma pequena área. Aplica veneno por 5 s e reduz a velocidade em 40%.",
+		"type": "ability",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 23,
+		"cooldown": 8,
+		"damage": 14,
+		"mode": "aim_area",
+		"range": 172,
+		"radius": 49,
+		"poison": {
+			"dps": 5,
+			"duration": 5
+		},
+		"slow": {
+			"factor": 0.6,
+			"duration": 3
+		},
+		"vfx_area": "ambush_strike",
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"pilfer_blade": {
+		"name": "Fio da Fortuna",
+		"description": "Um corte frontal que rouba ouro e cura 20% do dano. Só é possível roubar cada inimigo uma vez.",
+		"type": "ability",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 26,
+		"cooldown": 9,
+		"damage": 25,
+		"steal_gold": {
+			"min": 4,
+			"per_level": 1
+		},
+		"heal_pct": 0.2,
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"gloom_fangs": {
+		"name": "Presas Noturnas",
+		"description": "Dois golpes envenenados. Bônus de 60% em emboscadas ou contra vítimas lentas.",
+		"type": "ability",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 26,
+		"cooldown": 8,
+		"damage": 17,
+		"mode": "flurry",
+		"hits": 2,
+		"interval": 0.18,
+		"hit_mult": 0.85,
+		"backstab_mult": 1.6,
+		"poison": {
+			"dps": 3,
+			"duration": 4
+		},
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"blood_moon": {
+		"name": "Lua de Sangue",
+		"description": "Um giro abre feridas. O impacto triplica o dano contra alvos com até 25% de vida.",
+		"type": "ability",
+		"skill": "stealth",
+		"skill_track": "melee",
+		"resource": "stamina",
+		"cost": 32,
+		"cooldown": 13,
+		"damage": 26,
+		"mode": "spin",
+		"ticks": 1,
+		"bleed": {
+			"dps": 4,
+			"duration": 4
+		},
+		"execute": {
+			"threshold": 0.25,
+			"mult": 3
+		},
+		"script": "res://scripts/abilities/strike.gd"
+	},
+	"prism_shards": {
+		"name": "Estilhaços",
+		"description": "Leque de cinco lascas de gelo. Reduz a velocidade em 50% por 2 s.",
+		"type": "projectile",
+		"skill": "elemental",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 28,
+		"cooldown": 5,
+		"damage": 15,
+		"count": 5,
+		"color": [
+			0.49,
+			0.86,
+			1
+		],
+		"speed": 345,
+		"range": 320,
+		"gear_scale": 0.52,
+		"spread_deg": 72,
+		"fx": "ice_lance",
+		"vfx": {
+			"cast": "ice_cast",
+			"trail": "ice_trail",
+			"impact": "ice_shatter"
+		},
+		"slow": {
+			"factor": 0.5,
+			"duration": 2
+		}
+	},
+	"ember_seal": {
+		"name": "Selo de Brasas",
+		"description": "Grava uma runa na mira. Cinco pulsos de fogo castigam inimigos que permanecerem no círculo.",
+		"type": "ability",
+		"skill": "elemental",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 39,
+		"cooldown": 12,
+		"damage": 14,
+		"color": [
+			1,
+			0.44,
+			0.15
+		],
+		"vfx": {
+			"cast": "fire_cast"
+		},
+		"pulses": 5,
+		"radius": 78,
+		"gear_scale": 0.28,
+		"range": 204,
+		"script": "res://scripts/abilities/sigil.gd"
+	},
+	"runic_forge": {
+		"name": "Forja Rúnica",
+		"description": "Cria um anel sob seus pés. Três pulsos somam 40% da defesa ao dano de cada impacto.",
+		"type": "ability",
+		"skill": "elemental",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 28,
+		"cooldown": 9,
+		"damage": 10,
+		"color": [
+			0.75,
+			0.44,
+			1
+		],
+		"vfx": {
+			"cast": "arcane_cast"
+		},
+		"pulses": 3,
+		"radius": 74,
+		"gear_scale": 0.28,
+		"range": 204,
+		"centered": true,
+		"defense_scale": 0.4,
+		"script": "res://scripts/abilities/sigil.gd"
+	},
+	"forge_guard": {
+		"name": "Sentinela",
+		"description": "Anima um guardião de magma por 42 s. Tem 6 de defesa e golpes pesados.",
+		"type": "ability",
+		"skill": "elemental",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 42,
+		"cooldown": 24,
+		"summon": {
+			"kind": "forge_guard",
+			"name": "Sentinela",
+			"mob": "magma_golem",
+			"hp": 154,
+			"damage": 16,
+			"duration": 42,
+			"speed": 135,
+			"scale": 0.9,
+			"tint": [
+				0.8,
+				0.72,
+				1,
+				1
+			],
+			"defense": 6,
+			"attack_cooldown": 1.55
+		},
+		"color": [
+			0.8,
+			0.72,
+			1
+		],
+		"vfx": {
+			"cast": "arcane_cast"
+		},
+		"script": "res://scripts/abilities/summon.gd"
+	},
+	"cinder_split": {
+		"name": "Três Sóis",
+		"description": "Arremessa três projéteis de fogo divergentes. Mire de perto para concentrar o dano.",
+		"type": "projectile",
+		"skill": "elemental",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 25,
+		"cooldown": 5,
+		"damage": 21,
+		"count": 3,
+		"color": [
+			1,
+			0.44,
+			0.15
+		],
+		"speed": 345,
+		"range": 320,
+		"gear_scale": 0.52,
+		"spread_deg": 36,
+		"fx": "fire_bolt",
+		"vfx": {
+			"cast": "fire_cast",
+			"trail": "fire_trail",
+			"impact": "fire_explosion"
+		}
+	},
+	"astral_well": {
+		"name": "Poço Astral",
+		"description": "Quatro ondas na mira reduzem a velocidade em 70%. Ótimo para manter alvos na área.",
+		"type": "ability",
+		"skill": "elemental",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 36,
+		"cooldown": 13,
+		"damage": 13,
+		"color": [
+			0.75,
+			0.44,
+			1
+		],
+		"vfx": {
+			"cast": "arcane_cast"
+		},
+		"pulses": 4,
+		"radius": 92,
+		"gear_scale": 0.28,
+		"range": 204,
+		"slow": 0.3,
+		"script": "res://scripts/abilities/sigil.gd"
+	},
+	"ossuary": {
+		"name": "Ossário",
+		"description": "Faz espinhos brotarem na mira por quatro pulsos. Drena 15% do dano causado.",
+		"type": "ability",
+		"skill": "shadow",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 28,
+		"cooldown": 10,
+		"damage": 11,
+		"color": [
+			0.65,
+			1,
+			0.79
+		],
+		"vfx": {
+			"cast": "dark_cast"
+		},
+		"pulses": 4,
+		"radius": 72,
+		"gear_scale": 0.28,
+		"range": 204,
+		"drain": 0.15,
+		"script": "res://scripts/abilities/sigil.gd"
+	},
+	"bone_guard": {
+		"name": "Guarda Óssea",
+		"description": "Ergue dois guerreiros com 3 de defesa por 42 s. Ocupam duas vagas.",
+		"type": "ability",
+		"skill": "shadow",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 45,
+		"cooldown": 22,
+		"summon": {
+			"kind": "bone_guard",
+			"name": "Guarda Óssea",
+			"mob": "skeleton_warrior",
+			"hp": 95,
+			"damage": 10,
+			"duration": 42,
+			"speed": 135,
+			"scale": 0.9,
+			"tint": [
+				0.79,
+				0.94,
+				1,
+				1
+			],
+			"count": 2,
+			"defense": 3,
+			"attack_cooldown": 1.4
+		},
+		"color": [
+			0.79,
+			0.94,
+			1
+		],
+		"vfx": {
+			"cast": "dark_cast"
+		},
+		"script": "res://scripts/abilities/summon.gd"
+	},
+	"grave_archon": {
+		"name": "Arconte",
+		"description": "Chama um arconte que dispara magia sombria à distância por 55 s.",
+		"type": "ability",
+		"skill": "shadow",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 48,
+		"cooldown": 26,
+		"summon": {
+			"kind": "grave_archon",
+			"name": "Arconte",
+			"mob": "necromancer",
+			"hp": 110,
+			"damage": 18,
+			"duration": 55,
+			"speed": 135,
+			"scale": 0.9,
+			"tint": [
+				0.75,
+				0.44,
+				1,
+				1
+			],
+			"ranged": {
+				"range": 255,
+				"fx": "dark_bolt",
+				"color": [
+					0.75,
+					0.44,
+					1
+				]
+			},
+			"attack_cooldown": 1.6
+		},
+		"color": [
+			0.75,
+			0.44,
+			1
+		],
+		"vfx": {
+			"cast": "dark_cast"
+		},
+		"script": "res://scripts/abilities/summon.gd"
+	},
+	"pact_hound": {
+		"name": "Cão do Pacto",
+		"description": "Traz um caçador infernal de ataques rápidos por 32 s.",
+		"type": "ability",
+		"skill": "shadow",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 29,
+		"cooldown": 17,
+		"summon": {
+			"kind": "pact_hound",
+			"name": "Cão do Pacto",
+			"mob": "hellhound",
+			"hp": 76,
+			"damage": 12,
+			"duration": 32,
+			"speed": 135,
+			"scale": 0.9,
+			"tint": [
+				1,
+				0.62,
+				0.76,
+				1
+			],
+			"attack_cooldown": 0.87
+		},
+		"color": [
+			1,
+			0.62,
+			0.76
+		],
+		"vfx": {
+			"cast": "dark_cast"
+		},
+		"script": "res://scripts/abilities/summon.gd"
+	},
+	"red_tithe": {
+		"name": "Dízimo Rubro",
+		"description": "Cinco pulsos sob seus pés roubam 25% do dano. O sacrifício é mais eficaz cercado por inimigos.",
+		"type": "ability",
+		"skill": "shadow",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 42,
+		"cooldown": 16,
+		"damage": 12,
+		"color": [
+			1,
+			0.22,
+			0.4
+		],
+		"vfx": {
+			"cast": "dark_cast"
+		},
+		"pulses": 5,
+		"radius": 85,
+		"gear_scale": 0.28,
+		"range": 204,
+		"drain": 0.25,
+		"centered": true,
+		"script": "res://scripts/abilities/sigil.gd"
+	},
+	"root_circle": {
+		"name": "Raízes",
+		"description": "Raízes na área mirada atingem três vezes e reduzem a velocidade em 80%.",
+		"type": "ability",
+		"skill": "nature",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 24,
+		"cooldown": 9,
+		"damage": 10,
+		"color": [
+			0.44,
+			1,
+			0.62
+		],
+		"vfx": {
+			"cast": "nature_cast"
+		},
+		"pulses": 3,
+		"radius": 88,
+		"gear_scale": 0.28,
+		"range": 204,
+		"slow": 0.2,
+		"script": "res://scripts/abilities/sigil.gd"
+	},
+	"life_tree": {
+		"name": "Árvore Vital",
+		"description": "Planta na mira uma árvore que cura o grupo próximo a cada 2 s por 18 s.",
+		"type": "ability",
+		"skill": "nature",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 43,
+		"cooldown": 22,
+		"summon": {
+			"kind": "life_tree",
+			"name": "Árvore Vital",
+			"mob": "blighted_treant",
+			"hp": 104,
+			"damage": 1,
+			"duration": 18,
+			"speed": 135,
+			"scale": 0.9,
+			"tint": [
+				0.44,
+				1,
+				0.62,
+				1
+			],
+			"static": true,
+			"at_aim": true,
+			"pulse": {
+				"kind": "heal",
+				"every": 2,
+				"radius": 115,
+				"amount": 6
+			}
+		},
+		"color": [
+			0.44,
+			1,
+			0.62
+		],
+		"vfx": {
+			"cast": "nature_cast"
+		},
+		"script": "res://scripts/abilities/summon.gd"
+	},
+	"star_light": {
+		"name": "Luz Guia",
+		"description": "Três estrelas sagradas ferem inimigos e reduzem a velocidade em 40% por 2 s.",
+		"type": "projectile",
+		"skill": "holy",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 21,
+		"cooldown": 6,
+		"damage": 17,
+		"count": 3,
+		"color": [
+			1,
+			0.84,
+			0.37
+		],
+		"speed": 345,
+		"range": 320,
+		"gear_scale": 0.52,
+		"spread_deg": 36,
+		"fx": "holy_arrow",
+		"vfx": {
+			"cast": "holy_cast",
+			"trail": "holy_trail",
+			"impact": "holy_impact"
+		},
+		"slow": {
+			"factor": 0.6,
+			"duration": 2
+		}
+	},
+	"oasis": {
+		"name": "Oásis",
+		"description": "Marca uma área na mira. Cinco ondas restauram a vida de todos os aliados dentro do círculo.",
+		"type": "ability",
+		"skill": "holy",
+		"skill_track": "magic",
+		"resource": "mana",
+		"cost": 38,
+		"cooldown": 15,
+		"damage": 0,
+		"color": [
+			0.44,
+			1,
+			0.62
+		],
+		"vfx": {
+			"cast": "heal_cast"
+		},
+		"pulses": 5,
+		"radius": 90,
+		"gear_scale": 0.28,
+		"range": 204,
+		"heal": 13,
+		"script": "res://scripts/abilities/sigil.gd"
+	}
+}

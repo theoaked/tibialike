@@ -69,7 +69,10 @@ var _path_goal := Vector2i(-99999, -99999)
 var _repath_wait := 0.0
 var _dying := false
 var _t := 0.0
-var _tex: Texture2D
+const TOTEM := preload("res://assets/sprites/fx/storm_totem.png")
+const BLADE := preload("res://assets/sprites/fx/spectral_blade.png")
+const CRYSTAL := Vector2(0, -31)
+var _flash := 0.0
 
 var current_cell: Vector2i:
 	get:
@@ -122,8 +125,6 @@ func _ready() -> void:
 		add_child(vis)
 		vis.scale = Vector2(visual_scale, visual_scale)
 		vis.modulate = tint
-	elif draw_kind == "blade":
-		_tex = load("res://assets/sprites/items/crypt_blade.png") if ResourceLoader.exists("res://assets/sprites/items/crypt_blade.png") else null
 	_mover = GridMover.new(self)
 	tree_exiting.connect(func(): Grid.release_all(self))
 	_pulse_t = float(pulse.get("every", 1.5)) * 0.5
@@ -168,6 +169,7 @@ func _on_died() -> void:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
+	_flash = maxf(_flash - delta * 5.0, 0.0)
 	if draw_kind != "":
 		queue_redraw()
 	if _dying:
@@ -318,7 +320,8 @@ func _tick_pulse(delta: float) -> void:
 			var near := U.enemies_near(get_tree(), global_position, radius)
 			for i in mini(int(pulse.get("targets", 1)), near.size()):
 				var e: Node2D = near[i]
-				U.bolt(global_position + Vector2(0, -20), e.global_position, Color(0.7, 0.8, 1.0))
+				_flash = 1.0
+				U.bolt(global_position + CRYSTAL, e.global_position, Color(0.7, 0.8, 1.0))
 				U.hit(owner_player if is_instance_valid(owner_player) else self, e, damage, "lightning")
 		"heal":
 			var amount := int(pulse.get("amount", damage))
@@ -334,22 +337,27 @@ func _tick_pulse(delta: float) -> void:
 func _draw() -> void:
 	match draw_kind:
 		"totem":
-			var wood := Color(0.42, 0.28, 0.16)
-			var c := tint
-			draw_rect(Rect2(-5, -22, 10, 32), wood)
-			draw_rect(Rect2(-5, -22, 10, 32), Color(0.15, 0.1, 0.06), false, 1.0)
-			draw_rect(Rect2(-8, -26, 16, 7), c.darkened(0.2))
-			draw_circle(Vector2(-2.5, -12), 1.5, Color(1, 0.95, 0.6))
-			draw_circle(Vector2(2.5, -12), 1.5, Color(1, 0.95, 0.6))
-			var glow := 0.5 + 0.5 * sin(_t * 4.0)
-			draw_circle(Vector2(0, -30), 3.0 + glow * 1.5, Color(c.r, c.g, c.b, 0.6 + 0.4 * glow))
-			draw_arc(Vector2(0, 10), 12.0, 0, TAU, 20, Color(c.r, c.g, c.b, 0.5), 1.5)
+			draw_set_transform(Vector2(1, 9), 0, Vector2(1, .32))
+			draw_circle(Vector2.ZERO, 15, Color(0.08, 0.05, 0.14, .44))
+			draw_set_transform(Vector2.ZERO)
+			draw_texture(TOTEM, Vector2(-20, -36))
+			var glow := .5 + .5 * sin(_t * 4.0)
+			for radius in [5, 8, 11]:
+				draw_circle(CRYSTAL, radius + _flash * 3, Color(tint, .04 + glow * .05 + _flash * .15))
+			for i in 6:
+				var progress := fposmod(_t * .67 + i * .37, 1.0)
+				var offset := Vector2(sin(_t * 2.0 + i * 8) * 11, 8 - progress * 21)
+				draw_rect(Rect2(CRYSTAL + offset.round(), Vector2.ONE), Color(.74, .95, 1, sin(progress * PI)))
 		"blade":
-			var bob := sin(_t * 5.0 + float(get_instance_id() % 7)) * 2.0
-			draw_set_transform(Vector2(0, -6 + bob), PI * 0.75 + sin(_t * 2.0) * 0.15, Vector2.ONE)
-			if _tex:
-				draw_texture(_tex, -_tex.get_size() * 0.5, Color(tint.r, tint.g, tint.b, 0.85))
-			else:
-				draw_rect(Rect2(-2, -12, 4, 22), Color(tint.r, tint.g, tint.b, 0.85))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			draw_circle(Vector2(0, 10), 6.0, Color(tint.r, tint.g, tint.b, 0.18))
+			var phase := _t * 5.0 + float(get_instance_id() % 7)
+			draw_set_transform(Vector2(0, 9), 0, Vector2(1, .35))
+			draw_circle(Vector2.ZERO, 9, Color(tint, .38))
+			var attack := 1.0 - clampf((attack_cooldown - _attack_cd) / .25, 0, 1)
+			var facing := -1.0 if is_instance_valid(_target) and _target.global_position.x < global_position.x else 1.0
+			var angle := facing * (.6 + sin(phase * .42) * .15 + attack * 1.24)
+			draw_set_transform(Vector2(facing * 4 * attack, -9 + sin(phase) * 2), angle, Vector2.ONE)
+			draw_texture(BLADE, Vector2(-8, -19), Color(1, 1, 1, .93))
+			for i in 3:
+				var f := fposmod(_t + i * .34, 1)
+				draw_rect(Rect2(Vector2(sin(phase + i) * 5, 3 - f * 23).round(), Vector2.ONE), Color(.9, 1, 1, sin(PI * f)))
+			draw_set_transform(Vector2.ZERO)

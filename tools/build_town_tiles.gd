@@ -353,10 +353,9 @@ func _paint(ground: TileMapLayer, objects: TileMapLayer) -> void:
 			elif r < 0.09:
 				_put(objects, c, _pick(["bush_0", "bush_1"], [1, 1]))
 
-	# Portões abertos nas pontas das estradas (norte, sul, leste): sem
-	# colisão, ligam a cidade ao anel externo.
+	# As estradas seguem entre os muros até o anel externo.
 	for c: Vector2i in _gate_cells():
-		_put(ground, c, "door_open")
+		_put(ground, c, "dirt_0")
 
 	# Casas: parede de tijolo + piso de madeira + porta aberta + móveis.
 	for h: Array in HOUSES:

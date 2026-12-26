@@ -100,6 +100,8 @@ var region: Dictionary = {}
 const HURT_FLASH_COLOR := Color(1, 1, 1, 1)
 const HURT_FLASH_DURATION := 0.12
 
+const EnemyVoice := preload("res://scripts/enemies/enemy_voice.gd")
+var _voice: EnemyVoice
 var _target: Node2D
 var _attack_cd: float = 0.0
 var _base_color: Color
@@ -133,6 +135,7 @@ func _ready() -> void:
 	# Aplicar config DEPOIS de conectar signals: _apply_mob_config chama
 	# stats.refresh() pra a HPBar receber os valores corretos.
 	_apply_mob_config()
+	_voice = EnemyVoice.new(enemy_id, rank == "boss")
 	_base_color = body.color if body else Color.WHITE
 	hp_bar.max_value = stats.max_hp
 	hp_bar.value = stats.hp
@@ -291,6 +294,8 @@ func _think(left: float) -> void:
 	var to_target := _target.global_position - global_position
 	var distance := to_target.length()
 	if distance <= aggro_range:
+		if not _engaged:
+			_voice.play(global_position, EnemyVoice.Cue.ALERT)
 		_engaged = true
 	elif not taunted and (not _engaged or distance > aggro_range * CHASE_MULT):
 		_engaged = false
@@ -345,10 +350,18 @@ func _try_attack(to_target: Vector2) -> void:
 		_visual_call("face", [to_target])
 		return
 	_attack_cd = attack_cooldown
+	_voice.play(global_position, EnemyVoice.Cue.ATTACK)
 	if not _ranged.is_empty():
+		var shot := "bow"
+		match _ranged.get("fx", "enemy_arrow"):
+			"dark_bolt": shot = "shadow"
+			"fire_bolt": shot = "fire"
+			"ice_lance": shot = "ice"
+		GameAudio.at(shot, global_position, -6, .86)
 		_visual_call("play_shoot", [to_target])
 		_shoot(to_target)
 	else:
+		GameAudio.at(_voice.melee_sound(), global_position, -7, .84)
 		_visual_call("play_attack", [to_target])
 		melee_fx.play(to_target)
 		if _target.has_node("Stats"):
@@ -497,6 +510,7 @@ func apply_slow(factor: float, duration: float) -> void:
 ## O Visual já escuta Stats.damaged e chama play_hurt sozinho; aqui só o
 ## flash do placeholder (Body) quando não há Visual/arte.
 func _on_damaged(_amount: int, _source: Node) -> void:
+	GameAudio.at("hit", global_position, -3)
 	if body == null or not body.visible:
 		return
 	if _hurt_tween:
@@ -514,6 +528,7 @@ func _on_died() -> void:
 	if _dying:
 		return
 	_dying = true
+	_voice.play(global_position, EnemyVoice.Cue.DEATH)
 	# Rola o loot ANTES do enemy_killed: `only_during_quest` precisa ver a
 	# quest ainda ativa (o abate pode completá-la).
 	var loot := roll_loot()

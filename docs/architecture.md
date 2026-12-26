@@ -209,9 +209,22 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
   Detalhes em [MapFog](#mapfog-névoa).
 
 - **`WorldRegions`** (`scripts/globals/world_regions.gd`) — **novo na
-  v7**, último autoload. Regiões (`data/regions.json`), loot por tier
+  v7**. Regiões (`data/regions.json`), loot por tier
   (`data/loot_tiers.json`) e aviso de região perigosa. Ver [Regiões e level
   dos mobs](#regiões-e-level-dos-mobs-v7).
+
+- **`GameAudio`** (`scripts/globals/game_audio.gd`) conecta os eventos do
+  jogo e de `WorldRegions` aos canais Efeitos, Interface e Ambiente.
+  `GameAudio.at()` posiciona efeitos no mundo e limita repetições em área.
+  `SPELLS` agrupa as habilidades por som e `DUNGEONS` indica o ambiente
+  de cada mapa. Os volumes ficam em `GameOptions`. Os arquivos importados
+  em `assets/audio` podem ser recriados com `python tools/build_audio.py`,
+  `python tools/build_footsteps.py` e `python tools/build_enemy_sounds.py`
+  usando NumPy, SciPy e SoundFile. O sinal `gait_frame` do personagem
+  aciona `player_footsteps.gd` nos quadros de contato com a superfície.
+  `enemy_voice.gd` limita sobreposições por criatura e por família.
+  Valide com `tools/check_audio.gd`, `tools/check_footsteps.gd` e
+  `tools/check_enemy_sounds.gd` usando uma pasta de save temporária.
 
 `ItemEffects` (`scripts/combat/item_effects.gd`, v7), `SpriteLookup`
 (`scripts/globals/sprite_lookup.gd`), `LpcAppearance`
@@ -226,7 +239,7 @@ como `SpriteLookup.for_mob("rat")` ou `GridMover.new(self)`.
 
 | Signal | Quem emite | Quem escuta |
 |---|---|---|
-| `player_damaged(amount, source)` | Player (relay de `Stats.damaged`) | — (gancho p/ áudio/UI) |
+| `player_damaged(amount, source)` | Player (relay de `Stats.damaged`) | GameAudio |
 | `player_died()` | Player | WorldManager (sai da dungeon) |
 | `enemy_killed(enemy, xp_reward)` | Enemy ao morrer | Player (XP), QuestLog (kill), EnemySpawner (chefe) |
 | `item_picked_up(item_id, amount)` | ItemPickup | — |
@@ -2042,8 +2055,11 @@ v5); na v6, `tools/check_appearance_v6.gd` (criador de personagem).
   escudos desenhados por `tools/pixellab_held.py`, todas com o **mesmo**
   tamanho de quadro e o mesmo número de quadros.
 - Animação reconhecida pelo nome (`walk`, `slash`, `cast` → `spellcast`,
-  `shoot`, `death` → `hurt`; dígitos e `-<id>` no fim ignorados). Oeste =
-  espelho do leste. Animação com nº ímpar de quadros perde o 1º (quadro de
+  `shoot`, `death` → `hurt`; dígitos e `-<id>` no fim ignorados). O gerador
+  preserva o perfil oeste quando disponível. Depois de recriar a base do
+  jogador, rode `godot --headless --path . --script res://tools/build_west_profile.gd`
+  para aplicar o desenho do braço, da manga e do cabelo à esquerda.
+  Animação com nº ímpar de quadros perde o 1º (quadro de
   referência do PixelLab).
 - **Alinhamento de pé**: o PixelLab às vezes gera a animação 1–3 px acima
   ou abaixo da pose parada; o script mede no corpo e aplica o mesmo
@@ -2057,6 +2073,12 @@ v5); na v6, `tools/check_appearance_v6.gd` (criador de personagem).
   `estimate_skeleton`; quadro sem medida = média dos vizinhos ou rotação
   deslocada pelo bbox). Mão direita atrás do corpo no norte; mão esquerda
   (arco, escudo) atrás no norte e no leste (`BACK_DIRS`).
+  `python tools/build_equipped_models.py` aplica as variantes de armas,
+  escudos, focos, elmos e capuzes após a geração das folhas originais.
+  Em jogo, `scripts/visual/held_pose.gd` posiciona os itens de acordo com
+  o pulso em cada quadro, recorta a mão sobre o cabo e inverte a ordem das
+  camadas no oeste. `bow_release_point` fornece a origem visual da flecha
+  sem mudar a linha de colisão. Testes em `tools/check_player_motion.gd`.
   - **Ângulo** (`plan_angles`): andar/parado = ângulo fixo por direção
     (`KINDS[kind].idle`); no golpe/conjuração (`follow`) segue o
     antebraço, suavizado (média circular com os vizinhos, peso 1-2-1) e
@@ -2373,7 +2395,7 @@ Merge `2fe700f` (`d38b9bb`, `d74edc8`, `abbf9c3`, `6126285`, `71a4821`).
 - **Múltiplos slots de save** (hoje é 1 slot fixo).
 - **Penalidade de morte** (hoje só volta à cidade).
 - **Persistência fina do mundo**: itens no chão (ervas).
-- **Feedback**: ícone de buff/lentidão na HUD, sons. (O painel de skills
+- **Feedback**: ícone de buff/lentidão na HUD. (O painel de skills
   veio na v8, aba Skills do menu.)
   (Auras/status no personagem já existem desde a v4.)
 - **Opções no jogo** (tremor de tela, volume) — hoje o tremor só desliga

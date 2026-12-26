@@ -21,6 +21,10 @@ var max_range: float = 320.0
 var direction: Vector2 = Vector2.RIGHT
 var source: Node = null
 var hostile: bool = false
+## Direção central do arco, comum a todas as flechas de um leque.
+var bow_aim := Vector2.ZERO
+var _launch_offset := Vector2.ZERO
+var _launch_origin := Vector2.ZERO
 
 ## Lentidão aplicada no alvo ao acertar (ice_lance). factor 0.5 = metade
 ## da velocidade por `slow_duration` segundos. 1.0 = sem efeito.
@@ -55,6 +59,12 @@ func _ready() -> void:
 		collision_layer = PLAYER_PROJECTILE_LAYER
 		collision_mask = 4 | 1
 	body_entered.connect(_on_body_entered)
+	if not bow_aim.is_zero_approx() and is_instance_valid(source):
+		var visual := source.get_node_or_null("Visual")
+		if visual and visual.has_method("bow_release_point"):
+			_launch_origin = global_position
+			_launch_offset = visual.bow_release_point(bow_aim) - _launch_origin
+			_position_arrow()
 	_setup_fx_sprite()
 	_apply_element_tint()
 
@@ -71,10 +81,20 @@ func setup(p_direction: Vector2, p_damage: int, p_speed: float, p_range: float, 
 
 func _physics_process(delta: float) -> void:
 	var step := speed * delta
-	position += direction * step
 	_traveled += step
+	if _launch_offset.is_zero_approx():
+		position += direction * step
+	else:
+		_position_arrow()
 	if _traveled >= max_range:
 		_finish("")
+
+func _position_arrow() -> void:
+	# A arte e o rastro saem do arco. A colisão continua na linha da mira
+	# desde o primeiro pixel para não pular paredes ou errar alvos vizinhos.
+	var offset := _launch_offset * (1.0 - smoothstep(0.0, minf(max_range, 112.0), _traveled))
+	global_position = _launch_origin + direction * _traveled + offset
+	$CollisionShape2D.position = -offset.rotated(-rotation)
 
 func _on_body_entered(body: Node) -> void:
 	if _spent:
@@ -179,6 +199,11 @@ func _start_trail() -> void:
 ## Some do mundo: impacto (se houver), solta o rastro pra terminar sozinho.
 func _finish(impact_id: String) -> void:
 	if not impact_id.is_empty():
+		match impact_id:
+			"arrow_impact": GameAudio.at("shaft", global_position, -5)
+			"fire_explosion": GameAudio.at("embers", global_position, -3)
+			"ice_shatter": GameAudio.at("shatter", global_position, -6)
+			_: GameAudio.at("burst", global_position, -6)
 		VFX.spawn(impact_id, global_position, {"dir": direction})
 	VFX.detach_trail(self)
 	queue_free()

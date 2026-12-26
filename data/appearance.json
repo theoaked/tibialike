@@ -438,6 +438,7 @@
 		"spider": {"native": true, "layers": ["pl_mob_spider"]},
 		"wolf": {"native": true, "layers": ["pl_mob_wolf"]},
 		"bat": {"native": true, "layers": ["pl_mob_bat"]},
+		"druid_raven": {"native": true, "layers": ["druid_raven"]},
 		"slime": {"native": true, "layers": ["pl_mob_slime"]},
 		"snow_wolf": {"native": true, "layers": ["pl_mob_snow_wolf"]},
 		"jackal": {"native": true, "layers": ["pl_mob_jackal"]},

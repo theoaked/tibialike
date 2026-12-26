@@ -65,6 +65,9 @@ const MOD_NAMES := {
 	"magic_damage_pct": "Dano mágico +%s",
 	"defense": "Defesa +%s",
 	"cost_reduction_pct": "Custo de magias -%s",
+	"cooldown_reduction_pct": "Recarga de habilidades -%s",
+	"punch_speed_pct": "Velocidade de soco +%s",
+	"punch_damage_pct": "Dano de soco +%s",
 }
 
 ## Testes: força todos os efeitos com `chance` a acontecerem (sem sorteio).
