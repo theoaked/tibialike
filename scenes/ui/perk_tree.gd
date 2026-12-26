@@ -70,7 +70,7 @@ const STANDALONE_SIZE := Vector2(1220, 640)
 
 # --- Geometria do quadro (coordenadas do "mundo", zoom 1) ---
 const COL_W := 112.0
-const ROW_H := 78.0
+const ROW_H := 92.0
 const GATE_H := 36.0
 const WORLD_PAD := Vector2(14, 6)
 const NODE_CY := 28.0          # centro do nó dentro da linha
@@ -115,6 +115,7 @@ const NAME_COLORS := {
 
 ## Ícone da passiva pelo 1º efeito com ícone ("item:id" / "spell:id").
 const EFFECT_ICONS := {
+	"technique_cooldown_pct": "spell:quick_recovery",
 	"max_hp": "item:health_potion", "hp_regen": "item:healing_herb", "kill_heal": "spell:heal_self",
 	"max_mana": "item:mana_potion", "mana_regen": "item:small_mana_potion", "kill_mana": "spell:mana_theft",
 	"max_stamina": "item:stamina_potion", "stamina_regen": "item:stamina_potion",
@@ -1402,7 +1403,7 @@ func _link_points(pa: Vector2i, pb: Vector2i) -> Array:
 	var b := _node_center(pb)
 	if pa.x == pb.x or pa.y == pb.y:
 		return [a, b]
-	return [a, Vector2(b.x, a.y), b]
+	return [a, b]
 
 # --- Pan / zoom ---------------------------------------------------------------
 
@@ -1785,11 +1786,11 @@ func _describe(perk_id: String, bbcode: bool) -> String:
 		if not sc.is_empty() and mx > 1:
 			var per: Array[String] = []
 			if absf(float(sc.get("power_pct", 0.0))) > 0.0001:
-				per.append("%+d%% poder" % int(round(float(sc["power_pct"]) * 100.0)))
+				per.append("+%s%% poder" % _num(float(sc["power_pct"]) * 100.0))
 			if absf(float(sc.get("duration_pct", 0.0))) > 0.0001:
 				per.append("%+d%% duração" % int(round(float(sc["duration_pct"]) * 100.0)))
 			if absf(float(sc.get("cooldown_pct", 0.0))) > 0.0001:
-				per.append("%+d%% recarga" % int(round(float(sc["cooldown_pct"]) * 100.0)))
+				per.append("%s%% recarga" % _num(float(sc["cooldown_pct"]) * 100.0))
 			if not per.is_empty() and not desc.contains("Cada rank"):
 				var t := "Cada rank acima do 1: " + ", ".join(per)
 				lines.append(("[color=#6e5638]%s[/color]" % t) if bbcode else t)

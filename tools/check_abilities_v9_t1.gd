@@ -1,10 +1,10 @@
 extends SceneTree
 ## Checagem das habilidades físicas da v9 (Agente T1):
 ##  - dados: as 8 árvores físicas (warrior, knight, paladin, barbarian, monk,
-##    archer, thief, assassin) carregam, 1 ramo cada, 20–26 nós (v14; eram 6–8), `requires`
+##    archer, thief, assassin) carregam, 1 ramo cada, 29+ nós, 6+ ativas, `requires`
 ##    dentro da mesma árvore, `skill` válida, nós ativos apontam pra magia
 ##    existente do tipo "ability" com script carregável (`cast` estático) e
-##    ícone; todo nó comprável em sequência a partir da raiz;
+##    ícone; técnicas centrais com passivas, camadas alcançáveis por pontos;
 ##  - `skill_mult` do Agente S é usado quando existe (fallback 1.0);
 ##  - cada habilidade dispara pelo SpellCaster e tem o efeito principal
 ##    verificado (invisível → mob perde o aggro e o 1º golpe tem bônus;
@@ -88,6 +88,7 @@ func _run() -> void:
 	await _check_enchants()
 	await _check_stealth()
 	await _check_shouts_and_counter()
+	await _check_specializations()
 	# Toda habilidade foi disparada e conferida.
 	var all_ids: Array = []
 	for t in TREES:
@@ -117,7 +118,7 @@ func _check_data() -> void:
 		var branches: Array = tree.get("branches", [])
 		_check(branches.size() == 1 and not String(branches[0]).is_empty(), "%s: 1 ramo nomeado (%s)" % [t, branches])
 		var nodes: Dictionary = tree.get("nodes", {})
-		_check(nodes.size() >= 20 and nodes.size() <= 26, "%s: %d nós (20–26, v14)" % [t, nodes.size()])
+		_check(nodes.size() >= 29, "%s: %d nós" % [t, nodes.size()])
 		total += nodes.size()
 		var actives := 0
 		var bad: Array[String] = []
@@ -154,20 +155,10 @@ func _check_data() -> void:
 				_:
 					bad.append("%s tipo inválido" % nid)
 		_check(bad.is_empty(), "%s: nós válidos %s" % [t, bad])
-		# v10: +1 ativo (dash/rolamento) em alguns ramos.
-		_check(actives >= 2 and actives <= 5, "%s: %d ativos (2–5)" % [t, actives])
-		# Todos alcançáveis seguindo `requires` (sem ciclo).
-		var have := {}
-		for i in 10:
-			for nid in nodes:
-				var ok := true
-				for r in nodes[nid].get("requires", []):
-					if not have.has(String(r)):
-						ok = false
-				if ok:
-					have[nid] = true
-		_check(have.size() == nodes.size(), "%s: todos os nós alcançáveis em sequência" % t)
-	_check(total >= 48, "total de nós físicos: %d" % total)
+		_check(actives >= 6, "%s: %d ativas" % [t, actives])
+		var errors := preload("res://tools/ability_tree_rules.gd").problems(ps, t)
+		_check(errors.is_empty(), "%s: especializações e camadas alcançáveis %s" % [t, errors])
+	_check(total >= 29 * TREES.size(), "total de nós físicos: %d" % total)
 
 func _check_skill_mult() -> void:
 	var fake_src := GDScript.new()
@@ -175,7 +166,9 @@ func _check_skill_mult() -> void:
 	fake_src.reload()
 	var fake: Node = fake_src.new()
 	_check(is_equal_approx(U.skill_mult(fake, "blades"), 2.0), "usa Stats.skill_mult quando existe (Agente S)")
-	_check(is_equal_approx(U.skill_mult(Node.new(), "blades"), 1.0), "sem skill_mult: poder 1,0")
+	var empty := Node.new()
+	_check(is_equal_approx(U.skill_mult(empty, "blades"), 1.0), "sem skill_mult: poder 1,0")
+	empty.free()
 	fake.free()
 
 # --- util --------------------------------------------------------------------------
@@ -302,6 +295,33 @@ func _aim_at(offset: Vector2) -> Node2D:
 	var m := await _mob(offset)
 	m.get_node("CollisionShape2D").set_deferred("disabled", true)
 	return m
+
+func _check_specializations() -> void:
+	for id in ["split_edge", "steel_orbit", "shield_quake", "iron_verdict", "dawn_edge", "sanctum",
+			"axe_storm", "rupture_ground", "still_palm", "lotus_kick", "venom_fan", "pilfer_blade",
+			"gloom_fangs", "blood_moon"]:
+		await _reset_spot()
+		var target := await _mob(Vector2(32, 0))
+		var hp0 := _hp(target)
+		_cast(id, target)
+		await _wait(3)
+		_check(_hp(target) < hp0, "%s: causou dano ao alvo" % id)
+		# Não deixar os golpes agendados acertarem o alvo do próximo teste.
+		var spell: Dictionary = _g("SpellDB").get_spell(id)
+		var hits := int(spell.get("hits", spell.get("ticks", 1)))
+		if hits > 1:
+			await _wait_s(float(spell.interval) * (hits - 1))
+	await _reset_spot()
+	var aim := await _aim_at(Vector2(192, 0))
+	var count := _count_projectiles()
+	_cast("winter_fan", aim)
+	await _wait(1)
+	_check(_count_projectiles() - count == 3, "winter_fan: três flechas")
+	await _reset_spot()
+	_cast("snow_hunter")
+	await _wait(2)
+	_check(get_nodes_in_group("ally").any(func(a): return a.enemy_id == "snow_wolf"),
+		"snow_hunter: invocou um lobo da neve")
 
 # --- movimento ---------------------------------------------------------------------
 
@@ -696,6 +716,7 @@ func _check_shouts_and_counter() -> void:
 	await _wait(2)
 	_check(_stats().get_mod("melee_damage_pct") >= 0.2, "Grito Bárbaro: +dano no dono")
 	_check(float(ally.get_node("Stats").get_mod("melee_damage_pct")) >= 0.2, "Grito Bárbaro: buff no aliado (grupo)")
+	ally.queue_free()
 	_check(float(slowed.get("_slow_factor")) < 1.0, "Grito Bárbaro: intimida (lentidão) inimigos")
 	await _reset_spot()
 	_cast("paladin_devotion_aura")

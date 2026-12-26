@@ -11,7 +11,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -114,6 +114,55 @@
 				"col": 2,
 				"row": 2
 			},
+			"path_split_edge": {
+				"name": "Fio Serrado",
+				"type": "active",
+				"description": "Corte frontal que abre uma ferida de 4 de dano por segundo por 5 s.",
+				"spell": "split_edge",
+				"skill": "blades",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_split_edge_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_split_edge_gift": {
+				"name": "Farpas",
+				"type": "passive",
+				"skill": "blades",
+				"effects": {
+					"bleed_pct": 0.075
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +7,5% dano de sangramento.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_split_edge"
+				]
+			},
+			"path_split_edge_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "blades",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Fio Serrado em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_split_edge"
+				]
+			},
 			"warrior_roll": {
 				"name": "Rolamento de Combate",
 				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
@@ -129,7 +178,7 @@
 				},
 				"min_level": 2,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"warrior_tough_hide": {
 				"name": "Couro Curtido",
@@ -146,7 +195,7 @@
 					"warrior_roll"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"warrior_keen_edge": {
 				"name": "Fio Afiado",
@@ -162,7 +211,7 @@
 					"warrior_roll"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"warrior_flame_blade": {
 				"name": "Lâmina Flamejante",
@@ -179,7 +228,7 @@
 				},
 				"min_level": 4,
 				"col": 2,
-				"row": 4
+				"row": 5
 			},
 			"warrior_flame_mastery": {
 				"name": "Domínio da Chama",
@@ -195,7 +244,7 @@
 					"warrior_flame_blade"
 				],
 				"col": 0,
-				"row": 4
+				"row": 5
 			},
 			"warrior_arcane_temper": {
 				"name": "Têmpera Arcana",
@@ -213,7 +262,7 @@
 					"warrior_flame_blade"
 				],
 				"col": 4,
-				"row": 4
+				"row": 5
 			},
 			"warrior_steady_hand": {
 				"name": "Mão Firme",
@@ -229,56 +278,7 @@
 					"warrior_flame_blade"
 				],
 				"col": 2,
-				"row": 5
-			},
-			"path_split_edge": {
-				"name": "Fio Serrado",
-				"type": "active",
-				"description": "Corte frontal que abre uma ferida de 4 de dano por segundo por 5 s.",
-				"spell": "split_edge",
-				"skill": "blades",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_split_edge_tempo",
-				"row": 6,
-				"col": 2
-			},
-			"path_split_edge_gift": {
-				"name": "Farpas",
-				"type": "passive",
-				"skill": "blades",
-				"effects": {
-					"bleed_pct": 0.075
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +7,5% dano de sangramento.",
-				"row": 6,
-				"col": 0,
-				"requires": [
-					"path_split_edge"
-				]
-			},
-			"path_split_edge_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "blades",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Fio Serrado em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 6,
-				"col": 4,
-				"requires": [
-					"path_split_edge"
-				]
+				"row": 6
 			},
 			"warrior_riposte": {
 				"name": "Contra-ataque",
@@ -425,7 +425,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -443,7 +443,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +2 HP por inimigo morto, +3 stamina máxima.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +2 HP por inimigo morto, +3 stamina máxima.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -528,7 +528,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -634,6 +634,56 @@
 				"col": 2,
 				"row": 2
 			},
+			"path_shield_quake": {
+				"name": "Abalo de Ferro",
+				"type": "active",
+				"description": "Estremece o solo ao redor. Soma 80% da defesa ao dano e reduz a velocidade pela metade por 3 s.",
+				"spell": "shield_quake",
+				"skill": "defense",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_shield_quake_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_shield_quake_gift": {
+				"name": "Contrapeso",
+				"type": "passive",
+				"skill": "defense",
+				"effects": {
+					"defense": 1,
+					"counter_pct": 0.04
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1 defesa, +4% dano do contra-ataque.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_shield_quake"
+				]
+			},
+			"path_shield_quake_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "defense",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Abalo de Ferro em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_shield_quake"
+				]
+			},
 			"knight_dash": {
 				"name": "Arremetida",
 				"description": "Arranca 3 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Por 2 s recebe 20% menos dano. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
@@ -649,7 +699,7 @@
 				},
 				"min_level": 2,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"knight_fortitude": {
 				"name": "Fortitude",
@@ -666,7 +716,7 @@
 					"knight_dash"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"knight_guard_stance": {
 				"name": "Postura de Guarda",
@@ -683,7 +733,7 @@
 					"knight_dash"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"knight_bash_practice": {
 				"name": "Prática de Escudada",
@@ -700,57 +750,7 @@
 					"knight_dash"
 				],
 				"col": 2,
-				"row": 4
-			},
-			"path_shield_quake": {
-				"name": "Abalo de Ferro",
-				"type": "active",
-				"description": "Estremece o solo ao redor. Soma 80% da defesa ao dano e reduz a velocidade pela metade por 3 s.",
-				"spell": "shield_quake",
-				"skill": "defense",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_shield_quake_tempo",
-				"row": 5,
-				"col": 2
-			},
-			"path_shield_quake_gift": {
-				"name": "Contrapeso",
-				"type": "passive",
-				"skill": "defense",
-				"effects": {
-					"defense": 1,
-					"counter_pct": 0.04
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1 defesa, +4% dano do contra-ataque.",
-				"row": 5,
-				"col": 0,
-				"requires": [
-					"path_shield_quake"
-				]
-			},
-			"path_shield_quake_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "defense",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Abalo de Ferro em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 5,
-				"col": 4,
-				"requires": [
-					"path_shield_quake"
-				]
+				"row": 5
 			},
 			"knight_shield_bash": {
 				"name": "Golpe de Escudo",
@@ -947,7 +947,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -965,7 +965,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +9 HP máximo, +1 defesa.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +9 HP máximo, +1 defesa.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -1050,7 +1050,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -1171,6 +1171,56 @@
 				"col": 3,
 				"row": 2
 			},
+			"path_dawn_edge": {
+				"name": "Fio da Aurora",
+				"type": "active",
+				"description": "A lâmina sagrada cura 35% do dano do golpe frontal e atordoa por 0,7 s.",
+				"spell": "dawn_edge",
+				"skill": "holy",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_dawn_edge_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_dawn_edge_gift": {
+				"name": "Liturgia",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"heal_power": 0.045,
+					"melee_damage_pct": 0.01
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +4,5% força das curas, +1% dano corpo a corpo.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_dawn_edge"
+				]
+			},
+			"path_dawn_edge_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "holy",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Fio da Aurora em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_dawn_edge"
+				]
+			},
 			"paladin_hammer": {
 				"name": "Martelo da Justiça",
 				"description": "Golpe sagrado no ponto mirado (até 5 tiles, raio 1,2 tile): 26 de dano + arma, cura 25% do dano causado; +50% contra mortos-vivos. Escala com Magia Sagrada. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
@@ -1185,7 +1235,7 @@
 				},
 				"min_level": 3,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"paladin_guardian": {
 				"name": "Guardião",
@@ -1203,7 +1253,7 @@
 					"paladin_hammer"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"paladin_righteous": {
 				"name": "Justo",
@@ -1220,7 +1270,7 @@
 					"paladin_hammer"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"paladin_lay_on_hands": {
 				"name": "Imposição das Mãos",
@@ -1236,7 +1286,7 @@
 					"paladin_hammer"
 				],
 				"col": 1,
-				"row": 4
+				"row": 5
 			},
 			"paladin_radiance": {
 				"name": "Radiância",
@@ -1252,57 +1302,7 @@
 					"paladin_hammer"
 				],
 				"col": 3,
-				"row": 4
-			},
-			"path_dawn_edge": {
-				"name": "Fio da Aurora",
-				"type": "active",
-				"description": "A lâmina sagrada cura 35% do dano do golpe frontal e atordoa por 0,7 s.",
-				"spell": "dawn_edge",
-				"skill": "holy",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_dawn_edge_tempo",
-				"row": 5,
-				"col": 2
-			},
-			"path_dawn_edge_gift": {
-				"name": "Liturgia",
-				"type": "passive",
-				"skill": "holy",
-				"effects": {
-					"heal_power": 0.045,
-					"melee_damage_pct": 0.01
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +4,5% força das curas, +1% dano corpo a corpo.",
-				"row": 5,
-				"col": 0,
-				"requires": [
-					"path_dawn_edge"
-				]
-			},
-			"path_dawn_edge_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "holy",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Fio da Aurora em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 5,
-				"col": 4,
-				"requires": [
-					"path_dawn_edge"
-				]
+				"row": 5
 			},
 			"paladin_devotion_aura": {
 				"name": "Aura de Devoção",
@@ -1465,7 +1465,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -1483,7 +1483,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +5,5% força das auras e gritos, +0,15 mana/s.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +5,5% força das auras e gritos, +0,15 mana/s.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -1569,7 +1569,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -1674,6 +1674,56 @@
 				"col": 2,
 				"row": 2
 			},
+			"path_axe_storm": {
+				"name": "Chuva de Aço",
+				"type": "active",
+				"description": "Dois golpes frontais em rápida sucessão. Causam o dobro de dano abaixo de 35% de vida.",
+				"spell": "axe_storm",
+				"skill": "heavy",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_axe_storm_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_axe_storm_gift": {
+				"name": "Impulso",
+				"type": "passive",
+				"skill": "heavy",
+				"effects": {
+					"stamina_regen": 0.5,
+					"crit_chance": 0.007
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +0,5 stamina/s, +0,7% chance de crítico.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_axe_storm"
+				]
+			},
+			"path_axe_storm_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "heavy",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Chuva de Aço em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_axe_storm"
+				]
+			},
 			"barbarian_dash": {
 				"name": "Arrancada Brutal",
 				"description": "Arranca 4 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
@@ -1689,7 +1739,7 @@
 				},
 				"min_level": 2,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"barbarian_thick_skin": {
 				"name": "Couro Grosso",
@@ -1707,7 +1757,7 @@
 					"barbarian_dash"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"barbarian_momentum": {
 				"name": "Embalo",
@@ -1725,7 +1775,7 @@
 					"barbarian_dash"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"barbarian_whirl": {
 				"name": "Turbilhão",
@@ -1741,7 +1791,7 @@
 				},
 				"min_level": 3,
 				"col": 2,
-				"row": 4
+				"row": 5
 			},
 			"barbarian_whirl_master": {
 				"name": "Pião de Aço",
@@ -1759,7 +1809,7 @@
 					"barbarian_whirl"
 				],
 				"col": 0,
-				"row": 4
+				"row": 5
 			},
 			"barbarian_cleave": {
 				"name": "Talho Largo",
@@ -1776,7 +1826,7 @@
 					"barbarian_whirl"
 				],
 				"col": 4,
-				"row": 4
+				"row": 5
 			},
 			"barbarian_rage": {
 				"name": "Fúria Contida",
@@ -1794,57 +1844,7 @@
 					"barbarian_whirl"
 				],
 				"col": 2,
-				"row": 5
-			},
-			"path_axe_storm": {
-				"name": "Chuva de Aço",
-				"type": "active",
-				"description": "Dois golpes frontais em rápida sucessão. Causam o dobro de dano abaixo de 35% de vida.",
-				"spell": "axe_storm",
-				"skill": "heavy",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_axe_storm_tempo",
-				"row": 6,
-				"col": 2
-			},
-			"path_axe_storm_gift": {
-				"name": "Impulso",
-				"type": "passive",
-				"skill": "heavy",
-				"effects": {
-					"stamina_regen": 0.5,
-					"crit_chance": 0.007
-				},
-				"max_rank": 4,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +0,5 stamina/s, +0,7% chance de crítico.",
-				"row": 6,
-				"col": 0,
-				"requires": [
-					"path_axe_storm"
-				]
-			},
-			"path_axe_storm_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "heavy",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Chuva de Aço em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 6,
-				"col": 4,
-				"requires": [
-					"path_axe_storm"
-				]
+				"row": 6
 			},
 			"barbarian_leap": {
 				"name": "Salto Esmagador",
@@ -1990,7 +1990,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -2008,7 +2008,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +2,5% chance de sangrar, +4% dano de sangramento.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +2,5% chance de sangrar, +4% dano de sangramento.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -2093,7 +2093,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -2214,6 +2214,55 @@
 				"col": 3,
 				"row": 2
 			},
+			"path_still_palm": {
+				"name": "Palma Serena",
+				"type": "active",
+				"description": "Golpe de punho que atordoa o arco frontal por 2 s. Recupera 30% do dano.",
+				"spell": "still_palm",
+				"skill": "unarmed",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_still_palm_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_still_palm_gift": {
+				"name": "Mente Vazia",
+				"type": "passive",
+				"skill": "unarmed",
+				"effects": {
+					"punch_speed_pct": 0.045
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +4,5% velocidade do Soco.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_still_palm"
+				]
+			},
+			"path_still_palm_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "unarmed",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Palma Serena em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_still_palm"
+				]
+			},
 			"monk_wind_step": {
 				"name": "Passo do Vento",
 				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado); durante o rolamento não recebe dano e depois, por 1,5 s, recebe 50% menos dano e anda 30% mais rápido. Não quebra a invisibilidade. Escala com Punhos. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
@@ -2229,7 +2278,7 @@
 				},
 				"min_level": 3,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"monk_focus": {
 				"name": "Foco Interior",
@@ -2246,7 +2295,7 @@
 					"monk_wind_step"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"monk_stone_body": {
 				"name": "Corpo de Pedra",
@@ -2263,7 +2312,7 @@
 					"monk_wind_step"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"monk_tiger_strike": {
 				"name": "Golpe do Tigre",
@@ -2280,7 +2329,7 @@
 					"monk_wind_step"
 				],
 				"col": 1,
-				"row": 4
+				"row": 5
 			},
 			"monk_pressure_points": {
 				"name": "Pontos de Pressão",
@@ -2296,56 +2345,7 @@
 					"monk_wind_step"
 				],
 				"col": 3,
-				"row": 4
-			},
-			"path_still_palm": {
-				"name": "Palma Serena",
-				"type": "active",
-				"description": "Golpe de punho que atordoa o arco frontal por 2 s. Recupera 30% do dano.",
-				"spell": "still_palm",
-				"skill": "unarmed",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_still_palm_tempo",
-				"row": 5,
-				"col": 2
-			},
-			"path_still_palm_gift": {
-				"name": "Mente Vazia",
-				"type": "passive",
-				"skill": "unarmed",
-				"effects": {
-					"punch_speed_pct": 0.045
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +4,5% velocidade do Soco.",
-				"row": 5,
-				"col": 0,
-				"requires": [
-					"path_still_palm"
-				]
-			},
-			"path_still_palm_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "unarmed",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Palma Serena em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 5,
-				"col": 4,
-				"requires": [
-					"path_still_palm"
-				]
+				"row": 5
 			},
 			"monk_thunder_fists": {
 				"name": "Punhos do Trovão",
@@ -2509,7 +2509,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -2527,7 +2527,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +3,5% dano do Soco e das técnicas de monge, +0,7% chance de esquiva.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +3,5% dano do Soco e das técnicas de monge, +0,7% chance de esquiva.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -2612,7 +2612,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -2713,6 +2713,56 @@
 				"col": 2,
 				"row": 2
 			},
+			"path_winter_fan": {
+				"name": "Leque Polar",
+				"type": "active",
+				"description": "Dispara três flechas em leque estreito. Reduz a velocidade dos alvos em 65% por 3 s.",
+				"spell": "winter_fan",
+				"skill": "archery",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_winter_fan_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_winter_fan_gift": {
+				"name": "Aljava Dupla",
+				"type": "passive",
+				"skill": "archery",
+				"effects": {
+					"multishot_extra": 0.5,
+					"ranged_damage_pct": 0.01
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1 flecha no Disparo Múltiplo a cada 2 ranks, +1% dano à distância.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_winter_fan"
+				]
+			},
+			"path_winter_fan_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "archery",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Leque Polar em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_winter_fan"
+				]
+			},
 			"archer_roll": {
 				"name": "Cambalhota",
 				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
@@ -2728,7 +2778,7 @@
 				},
 				"min_level": 2,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"archer_light_step": {
 				"name": "Passo Leve",
@@ -2744,7 +2794,7 @@
 					"archer_roll"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"archer_eagle_eye": {
 				"name": "Olho de Águia",
@@ -2760,7 +2810,7 @@
 					"archer_roll"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"archer_snare_trap": {
 				"name": "Armadilha de Laço",
@@ -2776,7 +2826,7 @@
 				},
 				"min_level": 2,
 				"col": 2,
-				"row": 4
+				"row": 5
 			},
 			"archer_snare_expert": {
 				"name": "Laço Experiente",
@@ -2792,7 +2842,7 @@
 					"archer_snare_trap"
 				],
 				"col": 0,
-				"row": 4
+				"row": 5
 			},
 			"archer_trapper": {
 				"name": "Caçador Armadilheiro",
@@ -2810,7 +2860,7 @@
 					"archer_snare_trap"
 				],
 				"col": 4,
-				"row": 4
+				"row": 5
 			},
 			"archer_hunter_lore": {
 				"name": "Saber do Caçador",
@@ -2827,57 +2877,7 @@
 					"archer_snare_trap"
 				],
 				"col": 2,
-				"row": 5
-			},
-			"path_winter_fan": {
-				"name": "Leque Polar",
-				"type": "active",
-				"description": "Dispara três flechas em leque estreito. Reduz a velocidade dos alvos em 65% por 3 s.",
-				"spell": "winter_fan",
-				"skill": "archery",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_winter_fan_tempo",
-				"row": 6,
-				"col": 2
-			},
-			"path_winter_fan_gift": {
-				"name": "Aljava Dupla",
-				"type": "passive",
-				"skill": "archery",
-				"effects": {
-					"multishot_extra": 0.5,
-					"ranged_damage_pct": 0.01
-				},
-				"max_rank": 4,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1 flecha no Disparo Múltiplo a cada 2 ranks, +1% dano à distância.",
-				"row": 6,
-				"col": 0,
-				"requires": [
-					"path_winter_fan"
-				]
-			},
-			"path_winter_fan_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "archery",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Leque Polar em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 6,
-				"col": 4,
-				"requires": [
-					"path_winter_fan"
-				]
+				"row": 6
 			},
 			"archer_arrow_rain": {
 				"name": "Chuva de Flechas",
@@ -3023,9 +3023,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 12,
 				"cooldown_perk": "path_snow_hunter_tempo",
@@ -3042,7 +3042,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +5,5% força das invocações, +1% dano à distância.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +5,5% força das invocações, +1% dano à distância.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -3128,7 +3128,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -3231,6 +3231,56 @@
 				"col": 2,
 				"row": 2
 			},
+			"path_venom_fan": {
+				"name": "Dardos Tóxicos",
+				"type": "active",
+				"description": "Arremessa dardos em uma pequena área. Aplica veneno por 5 s e reduz a velocidade em 40%.",
+				"spell": "venom_fan",
+				"skill": "stealth",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_venom_fan_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_venom_fan_gift": {
+				"name": "Tocaia",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"trap_power_pct": 0.05,
+					"backstab_pct": 0.045
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +5% dano/efeito das armadilhas, +4,5% dano pelas costas.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_venom_fan"
+				]
+			},
+			"path_venom_fan_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "stealth",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Dardos Tóxicos em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_venom_fan"
+				]
+			},
 			"thief_dash": {
 				"name": "Disparada",
 				"description": "Arranca 5 tiles muito rápido na direção em que você está andando (parado: para onde está virado), parando antes de paredes e criaturas. Não quebra a invisibilidade. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
@@ -3246,7 +3296,7 @@
 				},
 				"min_level": 2,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"thief_lockpick": {
 				"name": "Gazua",
@@ -3263,7 +3313,7 @@
 					"thief_dash"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"thief_shadows": {
 				"name": "Penumbra",
@@ -3280,7 +3330,7 @@
 					"thief_dash"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"thief_vanish": {
 				"name": "Sumir",
@@ -3297,7 +3347,7 @@
 				},
 				"min_level": 3,
 				"col": 2,
-				"row": 4,
+				"row": 5,
 				"cooldown_perk": "thief_vanish_tempo"
 			},
 			"thief_ghost_step": {
@@ -3315,7 +3365,7 @@
 					"thief_vanish"
 				],
 				"col": 0,
-				"row": 4
+				"row": 5
 			},
 			"thief_shadow_walker": {
 				"name": "Andarilho das Sombras",
@@ -3333,7 +3383,7 @@
 					"thief_vanish"
 				],
 				"col": 4,
-				"row": 4
+				"row": 5
 			},
 			"thief_dirty_tricks": {
 				"name": "Truques Sujos",
@@ -3350,7 +3400,7 @@
 					"thief_vanish"
 				],
 				"col": 1,
-				"row": 5
+				"row": 6
 			},
 			"thief_vanish_tempo": {
 				"name": "Cadência",
@@ -3362,60 +3412,10 @@
 				"effects": {
 					"technique_cooldown_pct": 0.15
 				},
-				"row": 5,
+				"row": 6,
 				"col": 3,
 				"requires": [
 					"thief_vanish"
-				]
-			},
-			"path_venom_fan": {
-				"name": "Dardos Tóxicos",
-				"type": "active",
-				"description": "Arremessa dardos em uma pequena área. Aplica veneno por 5 s e reduz a velocidade em 40%.",
-				"spell": "venom_fan",
-				"skill": "stealth",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_venom_fan_tempo",
-				"row": 6,
-				"col": 2
-			},
-			"path_venom_fan_gift": {
-				"name": "Tocaia",
-				"type": "passive",
-				"skill": "stealth",
-				"effects": {
-					"trap_power_pct": 0.05,
-					"backstab_pct": 0.045
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +5% dano/efeito das armadilhas, +4,5% dano pelas costas.",
-				"row": 6,
-				"col": 0,
-				"requires": [
-					"path_venom_fan"
-				]
-			},
-			"path_venom_fan_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "stealth",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Dardos Tóxicos em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 6,
-				"col": 4,
-				"requires": [
-					"path_venom_fan"
 				]
 			},
 			"thief_poison_blade": {
@@ -3544,7 +3544,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -3562,7 +3562,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +5,5% velocidade invisível, +1% chance de esquiva.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +5,5% velocidade invisível, +1% chance de esquiva.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -3648,7 +3648,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -3749,6 +3749,55 @@
 				"col": 2,
 				"row": 2
 			},
+			"path_gloom_fangs": {
+				"name": "Presas Noturnas",
+				"type": "active",
+				"description": "Dois golpes envenenados. Bônus de 60% em emboscadas ou contra vítimas lentas.",
+				"spell": "gloom_fangs",
+				"skill": "stealth",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_gloom_fangs_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_gloom_fangs_gift": {
+				"name": "Ponto Cego",
+				"type": "passive",
+				"skill": "stealth",
+				"effects": {
+					"backstab_pct": 0.08
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +8% dano pelas costas.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_gloom_fangs"
+				]
+			},
+			"path_gloom_fangs_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "stealth",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Presas Noturnas em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_gloom_fangs"
+				]
+			},
 			"assassin_roll": {
 				"name": "Rolamento Furtivo",
 				"description": "Rola até 3 tiles na direção em que você está andando (parado: para onde está virado). Durante o rolamento você não recebe dano. Não quebra a invisibilidade. Cada rank acima do 1º: +6% de poder, +8% de duração, -7% de recarga.",
@@ -3764,7 +3813,7 @@
 				},
 				"min_level": 2,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"assassin_serrated": {
 				"name": "Lâminas Serrilhadas",
@@ -3781,7 +3830,7 @@
 					"assassin_roll"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"assassin_anatomy": {
 				"name": "Anatomia",
@@ -3797,7 +3846,7 @@
 					"assassin_roll"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"assassin_hemorrhage": {
 				"name": "Hemorragia",
@@ -3813,7 +3862,7 @@
 				},
 				"min_level": 5,
 				"col": 2,
-				"row": 4
+				"row": 5
 			},
 			"assassin_rupture": {
 				"name": "Ruptura",
@@ -3829,7 +3878,7 @@
 					"assassin_hemorrhage"
 				],
 				"col": 0,
-				"row": 4
+				"row": 5
 			},
 			"assassin_deep_cuts": {
 				"name": "Cortes Fundos",
@@ -3846,7 +3895,7 @@
 					"assassin_hemorrhage"
 				],
 				"col": 4,
-				"row": 4
+				"row": 5
 			},
 			"assassin_cold_blood": {
 				"name": "Sangue-Frio",
@@ -3863,56 +3912,7 @@
 					"assassin_hemorrhage"
 				],
 				"col": 2,
-				"row": 5
-			},
-			"path_gloom_fangs": {
-				"name": "Presas Noturnas",
-				"type": "active",
-				"description": "Dois golpes envenenados. Bônus de 60% em emboscadas ou contra vítimas lentas.",
-				"spell": "gloom_fangs",
-				"skill": "stealth",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_gloom_fangs_tempo",
-				"row": 6,
-				"col": 2
-			},
-			"path_gloom_fangs_gift": {
-				"name": "Ponto Cego",
-				"type": "passive",
-				"skill": "stealth",
-				"effects": {
-					"backstab_pct": 0.08
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +8% dano pelas costas.",
-				"row": 6,
-				"col": 0,
-				"requires": [
-					"path_gloom_fangs"
-				]
-			},
-			"path_gloom_fangs_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "stealth",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Presas Noturnas em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 6,
-				"col": 4,
-				"requires": [
-					"path_gloom_fangs"
-				]
+				"row": 6
 			},
 			"assassin_shadow_step": {
 				"name": "Passo Sombrio",
@@ -4060,7 +4060,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -4078,7 +4078,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +6% dano de sangramento, +2 HP por inimigo morto.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +6% dano de sangramento, +2 HP por inimigo morto.",
 				"row": 10,
 				"col": 0,
 				"requires": [

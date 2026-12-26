@@ -230,12 +230,12 @@ func _check_gate() -> void:
 	var ps := _ps()
 	ps.reset_state()
 	await _set_points(40)
-	# Caminho até a 1ª passiva do Núcleo (row 4): 1 + 2 + 1 + 1 = 5 pontos.
+	# Caminho até o Núcleo com 1 + 2 + 1 + 1 = 5 pontos.
 	for pid in ["m_fire_affinity", "m_fire_bolt", "m_spark_study", "m_kindling"]:
 		pt._select(pid)
 		pt.buy_selected()
 		await _wait(1)
-	var gated := "m_frost_ward"
+	var gated := "m_ice_lance"
 	_check(ps.tree_points("mage") == 5, "5 pontos gastos na árvore (%d)" % ps.tree_points("mage"))
 	_check(pt.node_state(gated) == "locked" and ps.buy_block_reason(gated).contains("faltam 1"), "portão do Núcleo (6) trava o nó: %s" % ps.buy_block_reason(gated))
 	_check(pt.layers_open("mage") == 1, "1 camada liberada")
@@ -339,7 +339,7 @@ func _check_gamepad() -> void:
 			seen.append(pid)
 		if not pt.node_visible_in_canvas(pid):
 			hidden.append(pid)
-	_check(seen.size() >= 14, "D-pad ↓ desce a árvore inteira (%d nós)" % seen.size())
+	_check(seen.size() == int(ps.get_gates("mage")[-1].row), "D-pad ↓ desce todas as linhas (%d nós)" % seen.size())
 	_check(hidden.is_empty(), "cada nó focado fica visível %s" % [hidden.slice(0, 3)])
 	var f := _focus()
 	_check(f != null and f.get_parent() == pt._slots_row, "↓ da última linha vai pra barra (%s)" % (f.name if f else "nada"))
@@ -351,7 +351,7 @@ func _check_gamepad() -> void:
 	(pt.node_button("m_spark_study") as Button).grab_focus()
 	await _wait(2)
 	await _pad(JOY_BUTTON_DPAD_LEFT)
-	_check(_focus() == pt.node_button("m_apprentice"), "← anda pra passiva lateral")
+	_check(_focus() == pt.node_button("m_fire_bolt"), "← anda da passiva para a ativa central")
 	await _pad(JOY_BUTTON_DPAD_RIGHT)
 	_check(_focus() == pt.node_button("m_spark_study"), "→ volta")
 	await _pad(JOY_BUTTON_B)

@@ -47,7 +47,7 @@ def field(tree, sid, name, art, desc, cost, cd, damage, color, cast, pulses, rad
 def missiles(tree, sid, name, art, desc, cost, cd, damage, count, color, cast, **opts):
     add(tree, sid, name, art, desc, cost, cd, "", "magic", damage=damage, count=count,
         color=color, speed=345, range=320, gear_scale=.52, spread_deg=18*(count-1),
-        fx={"fire":"fire_bolt", "ice":"ice_lance", "arcane":"magic_bolt", "holy":"holy_arrow"}[cast],
+        fx={"fire":"fire_bolt", "ice":"ice_lance", "arcane":"magic_bolt", "holy":"magic_bolt"}[cast],
         vfx={"cast":cast+"_cast", "trail":cast+"_trail",
              "impact":{"ice":"ice_shatter","fire":"fire_explosion"}.get(cast,cast+"_impact")}, **opts)
 
@@ -202,9 +202,10 @@ def specialize(tree_id, tree, forms, passive_description):
         else:
             early.append((pid, node))
     tiers[0].append((*root, early))
-    # A árvore de mortos-vivos tinha seis passivas depois do Espectro.
+    # As duas passivas finais do Espectro passam para o novo Arconte.
+    late = []
     if tree_id == "necromancer":
-        early.extend(hubs[-1][2][-2:])
+        late = hubs[-1][2][-2:]
         del hubs[-1][2][-2:]
     for i, (pid, hub, leaves) in enumerate(hubs):
         level = [0,1,1,2,3][i] if len(hubs)==5 else i
@@ -218,21 +219,24 @@ def specialize(tree_id, tree, forms, passive_description):
         assert new[-1] == "wyrm_form"
     else:
         new = BRANCHES[tree_id]
-        layers = [1,2,3] if len(new)==3 else [1,3]
+        layers = [0,2,3] if len(new)==3 else [0,3]
     for sid, layer in zip(new, layers, strict=True):
         sp = (forms if sid in forms else TECH)[sid]
         pid = "path_" + sid
-        scaling = dict(power_pct=.095, cooldown_pct=-.03)
+        scaling = dict(power_pct=.09, cooldown_pct=-.03)
         if "summon" in sp or "form" in sp:
-            scaling = dict(power_pct=.055, duration_pct=.05, cooldown_pct=-.035)
+            scaling = dict(power_pct=.06, duration_pct=.05, cooldown_pct=-.04)
         hub = dict(name=sp["name"], type="active", description=sp["description"], spell=sid,
                    skill=skill, max_rank=5, cost=2, rank_scaling=scaling,
                    min_level=22 if sid=="wyrm_form" else [2,4,8,12,18][layer])
         title, effects = SYNERGY[sid]
         cap = 4 if .5 in effects.values() else 3
         bonus = dict(name=title, type="passive", skill=skill, effects=effects, max_rank=cap, cost=1,
-                     description=passive_description("Bônus permanente para toda a build.", effects, cap))
-        tiers[layer].append((pid, hub, [(pid+"_gift",bonus),quicken(pid,hub)]))
+                     description=passive_description("O bônus permanece ao usar outras técnicas.", effects, cap))
+        leaves = [(pid+"_gift",bonus),quicken(pid,hub)]
+        if sid == "grave_archon":
+            leaves.extend(late)
+        tiers[layer].append((pid, hub, leaves))
     tiers[4].insert(0, (*crown[0], crown[1:]))
 
     # As camadas usam pontos investidos. Uma ativa pode ser aprendida sem
@@ -244,7 +248,7 @@ def specialize(tree_id, tree, forms, passive_description):
         gates.append(dict(tree["gates"][level],row=row))
         for pid, hub, leaves in groups:
             hub.pop("requires",None)
-            if level==0 and pid!=root[0]:
+            if level==0 and pid==hubs[0][0]:
                 hub["requires"] = [root[0]]
             hub.update(row=row,col=2)
             out[pid] = hub

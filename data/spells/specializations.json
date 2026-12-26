@@ -765,7 +765,7 @@
 		"range": 320,
 		"gear_scale": 0.52,
 		"spread_deg": 36,
-		"fx": "holy_arrow",
+		"fx": "magic_bolt",
 		"vfx": {
 			"cast": "holy_cast",
 			"trail": "holy_trail",

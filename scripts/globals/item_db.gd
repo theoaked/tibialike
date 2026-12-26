@@ -238,7 +238,7 @@ func weapon_type_lines(item_id: String) -> Array[String]:
 			for sid in WeaponTypes.granted_spells(item_id):
 				var spell := SpellDB.get_spell(sid)
 				out.append("[color=%s]Habilidade enquanto equipado: [b]%s[/b][/color]" % [COLOR_EFFECT, spell.get("name", sid)])
-				out.append("Escolha um espaço na barra se ela estiver cheia.")
+				out.append("Se a barra estiver cheia, use a aba Talentos para escolher o atalho.")
 		return out
 	var t := WeaponTypes.get_type(type_id)
 	var hands_txt := ""
@@ -311,7 +311,7 @@ static func _num(v) -> String:
 	return ("%.2f" % f).rstrip("0").replace(".", ",")
 
 static func _pct(v) -> String:
-	return "%d%%" % int(round(float(v) * 100.0))
+	return _num(float(v) * 100.0) + "%"
 
 ## "restaura 25 HP e 20 de mana".
 func describe_use_effect(effect: Dictionary) -> String:

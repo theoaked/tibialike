@@ -1,10 +1,9 @@
 extends SceneTree
 ## Checagem da v14 (agente T) — árvores de talentos maiores:
-##  - dados: 16 árvores com 20–26 nós numa grade col 0..4 × row 0..18,
+##  - dados: 16 árvores com técnicas centrais numa grade de 5 colunas,
 ##    `gates` (camadas) crescentes, ativas antigas presentes (mesmos ids e
 ##    magias, tools/src_v14/perks_v13.json) com max_rank 5 e `rank_scaling`,
-##    passivas com 3–5 ranks e mais fracas por rank que na v13, 2–3 passivas
-##    entre duas ativas na cadeia de requisitos;
+##    passivas com 3–5 ranks e mais fracas por rank que na v13 e ramos opcionais;
 ##  - regras: 2 pontos por nível (earned_points e level-up), tree_points,
 ##    portões bloqueiam e liberam (buy_block_reason/gate_block_reason);
 ##  - rank das ativas: rank_power, scale_spell e o efeito MEDIDO no jogo
@@ -108,7 +107,7 @@ func _check_data() -> void:
 		var tid := String(t)
 		var nodes: Dictionary = ps.get_nodes(tid)
 		total += nodes.size()
-		_check(nodes.size() >= 20 and nodes.size() <= 26, "%s: %d nós (20–26)" % [tid, nodes.size()])
+		_check(nodes.size() >= (53 if tid == "druid" else 29), "%s: %d nós" % [tid, nodes.size()])
 		var bad: Array[String] = []
 		# Portões.
 		var gates: Array = ps.get_tree_def(tid).get("gates", [])
@@ -146,7 +145,7 @@ func _check_data() -> void:
 		for pid in nodes:
 			var n: Dictionary = nodes[pid]
 			var c := Vector2i(int(n.get("col", -1)), int(n.get("row", -1)))
-			if c.x < 0 or c.x > 4 or c.y < 0 or c.y > 18:
+			if c.x < 0 or c.x > 4 or c.y < 0 or c.y > 20:
 				bad.append("%s fora da grade %s" % [pid, c])
 			if cells.has(c):
 				bad.append("%s na mesma célula de %s" % [pid, cells[c]])
@@ -154,7 +153,7 @@ func _check_data() -> void:
 			for r in n.get("requires", []):
 				if not nodes.has(r):
 					bad.append("%s requer %s de fora" % [pid, r])
-			if c.y > 0 and (n.get("requires", []) as Array).is_empty():
+			if c.y > 0 and (n.get("requires", []) as Array).is_empty() and c.x != 2:
 				bad.append("%s solto (sem requires)" % pid)
 			if String(n["type"]) == "active":
 				var sc: Dictionary = n.get("rank_scaling", {})
@@ -172,22 +171,20 @@ func _check_data() -> void:
 						bad.append("%s efeito desconhecido %s" % [pid, k])
 			if String(n.get("description", "")).length() < 15:
 				bad.append("%s sem descrição" % pid)
-		# Espaçamento: da ativa até a ativa anterior na cadeia, 2–3 passivas.
+		# As ativas são independentes e cada uma oferece duas ou mais opções.
 		var actives := 0
 		for pid in nodes:
 			var n: Dictionary = nodes[pid]
 			if String(n["type"]) != "active":
 				continue
 			actives += 1
-			var cur: String = String((n.get("requires", [""]) as Array)[0]) if not (n.get("requires", []) as Array).is_empty() else ""
-			var count := 0
-			while not cur.is_empty() and String(nodes[cur]["type"]) != "active":
-				count += 1
-				var rq: Array = nodes[cur].get("requires", [])
-				cur = String(rq[0]) if not rq.is_empty() else ""
-			if not cur.is_empty() and (count < 2 or count > 3):
-				bad.append("%s: %d passivas desde a ativa anterior" % [pid, count])
-		_check(actives >= 3, "%s: %d ativas" % [tid, actives])
+			var leaves := nodes.values().filter(func(p): return p.type == "passive" and pid in p.get("requires", []))
+			if int(n.col) != 2 or leaves.size() < 2:
+				bad.append("%s sem núcleo central com passivas" % pid)
+			for req in n.get("requires", []):
+				if int(nodes[req].row) != 0:
+					bad.append("%s exige outra especialização" % pid)
+		_check(actives >= (14 if tid == "druid" else 6), "%s: %d ativas" % [tid, actives])
 		_check(bad.is_empty(), "%s: estrutura válida %s" % [tid, bad])
 	print("  (%d nós no total)" % total)
 
@@ -253,10 +250,10 @@ func _check_gates() -> void:
 	var reason: String = ps.buy_block_reason(target)
 	_check(reason.contains("pontos gastos") and not ps.gate_block_reason(target).is_empty() and not ps.is_unlocked(target), "portão bloqueia (%s)" % reason)
 	_check(not ps.buy(target), "compra recusada pelo portão")
-	# Mais ranks na raiz até passar o portão.
-	var root_id: String = chain[0]
-	while ps.tree_points(tid) < int(g1["points"]) and ps.get_rank(root_id) < ps.max_rank(root_id):
-		ps.buy(root_id)
+	# Pode abrir o Núcleo investindo na técnica alternativa, sem comprar Investida.
+	for rank in 3:
+		_check(ps.buy("path_split_edge"), "rank de Fio Serrado")
+	_check(ps.get_rank("warrior_charge") == 0, "caminho alternativo sem Investida")
 	_check(ps.tree_points(tid) >= int(g1["points"]), "gastou %d na árvore" % ps.tree_points(tid))
 	_check(ps.gate_block_reason(target).is_empty() and ps.can_buy(target), "portão liberado")
 	_check(ps.buy(target), "compra o nó da camada %s" % String(g1["name"]))

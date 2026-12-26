@@ -15,6 +15,7 @@ import base64
 import glob
 import json
 import os
+import re
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,10 +40,12 @@ def icon(kind: str, item_id: str) -> str:
 
 
 SLOT_NAMES = {
+	"ring": "Anéis",
 	"weapon": "Mão principal", "shield": "Mão oposta", "armor": "Armadura", "helmet": "Elmo",
 	"legs": "Calças", "boots": "Botas", "gloves": "Luvas", "shoulders": "Ombros", "belt": "Cinto",
 }
 TYPE_NAMES = {
+	"ring": "Anel",
 	"weapon": "Arma", "armor": "Armadura", "helmet": "Elmo", "shield": "Escudo", "focus": "Foco mágico",
 	"potion": "Poção", "consumable": "Consumível", "material": "Material", "quest": "Missão",
 	"currency": "Moeda", "food": "Comida", "misc": "Diversos",
@@ -52,6 +55,8 @@ RARITY = {  # id -> (nome, ordem)
 	"epic": ("Épico", 3), "legendary": ("Lendário", 4),
 }
 MOD_NAMES = {
+	"cooldown_reduction_pct": "recarga das habilidades",
+	"punch_damage_pct": "dano dos punhos", "punch_speed_pct": "velocidade dos punhos",
 	"melee_damage_pct": "dano corpo a corpo", "ranged_damage_pct": "dano à distância",
 	"magic_damage_pct": "dano mágico", "crit_chance": "chance de crítico", "move_speed_pct": "velocidade",
 	"defense": "defesa", "max_hp": "vida máx.", "max_mana": "mana máx.", "max_stamina": "vigor máx.",
@@ -84,7 +89,7 @@ def skill_names(sk) -> str:
 
 
 def pct(v: float) -> str:
-	return ("%+.0f%%" % (v * 100)).replace(".", ",")
+	return ("+" if v > 0 else "") + num(round(v * 100, 2)) + "%"
 
 
 def num(v) -> str:
@@ -94,6 +99,8 @@ def num(v) -> str:
 
 def mod_text(k: str, v) -> str:
 	name = MOD_NAMES.get(k, k)
+	if k in ("cost_reduction_pct", "damage_reduction_pct", "cooldown_reduction_pct"):
+		v = -float(v)
 	if k.endswith("_pct") or k in ("crit_chance", "dodge_chance"):
 		return "%s %s" % (pct(float(v)), name)
 	return "%s%s %s" % ("+" if float(v) >= 0 else "", num(v), name)
@@ -124,6 +131,26 @@ def effect_lines(effects: list) -> list[str]:
 	return out
 
 
+def passive_icons() -> dict:
+	"""Usa a mesma associação de efeito e ícone da aba Talentos."""
+	with open(os.path.join(ROOT, "scenes/ui/perk_tree.gd"), encoding="utf8") as f:
+		mapping = f.read().split("const EFFECT_ICONS := {", 1)[1].split("}", 1)[0]
+	return {key: icon(kind+"s", sid) for key, kind, sid in
+	        re.findall(r'"(\w+)":\s*"(item|spell):(\w+)"', mapping)}
+
+
+def spell_type(sp: dict) -> str:
+	if "form" in sp:
+		return "Transformação"
+	if "summon" in sp:
+		return "Invocação"
+	if "pulses" in sp:
+		return "Selo"
+	if sp.get("script", "").endswith("/strike.gd"):
+		return "Golpe"
+	return SPELL_TYPES.get(sp.get("type", ""), sp.get("type", ""))
+
+
 def main() -> None:
 	items = clean(load("data/items.json"))
 	wtypes = load("data/weapon_types.json").get("types", {})
@@ -136,7 +163,7 @@ def main() -> None:
 	spells = clean(load("data/spells.json"))
 	for f in sorted(glob.glob(os.path.join(ROOT, "data", "spells", "*.json"))):
 		spells.update(clean(json.load(open(f, encoding="utf-8"))))
-	perk_trees = {}
+	perk_trees = clean(load("data/perks.json"))
 	for f in sorted(glob.glob(os.path.join(ROOT, "data", "perks", "*.json"))):
 		perk_trees.update(clean(json.load(open(f, encoding="utf-8"))))
 	biome_names = {k: v.get("name", k) if isinstance(v, dict) else k for k, v in clean(layout.get("biomes", {})).items()}
@@ -186,10 +213,38 @@ def main() -> None:
 
 	# --- quem dá cada magia --------------------------------------------------
 	spell_src = defaultdict(list)
+	passives = []
+	icons = passive_icons()
+	with open(os.path.join(ROOT, "scenes/ui/skill_ui.gd"), encoding="utf8") as f:
+		class_names = f.read().split("const CLASS_NAMES := {", 1)[1].split("}", 1)[0]
+		class_names = dict(re.findall(r'"(\w+)":\s*"([^"]+)"', class_names))
 	for tid, t in perk_trees.items():
 		branch = (t.get("branches") or [tid])[0]
+		title = t.get("name", class_names.get(tid, branch))
+		if title != branch:
+			branch = title + " · " + branch
 		gates = sorted(t.get("gates", []), key=lambda g: g.get("row", 0))
 		for nid, n in t.get("nodes", {}).items():
+			if n["type"] == "passive":
+				parents = [t["nodes"][r] for r in n.get("requires", [])]
+				req = ", ".join(node["name"] for node in parents)
+				gate = next(g for g in reversed(gates) if g["row"] <= n["row"])
+				desc = n.get("description", "")
+				image = next((icons[k] for k in n["effects"] if icons.get(k)), "")
+				if not image:
+					image = next((icon("spells", p["spell"]) for p in parents if p.get("spell")), "")
+				name = n["name"]
+				if "technique_cooldown_pct" in n["effects"]:
+					name += " · " + req
+				parts = [gate["name"], "%s pts no ramo" % gate["points"],
+				         "nível %s" % n.get("min_level", 1), "até rank %s" % n["max_rank"]]
+				if req:
+					parts.append("requer " + req)
+				passives.append(dict(id="perk_"+nid, name=name, icon=image, type="Passiva",
+					skill=skill_names(n["skill"]), cost="%d pt/rank" % n["cost"], cost_n=n["cost"],
+					cd=0, damage="", desc=desc, bow=False,
+					src=[dict(kind="Árvore", text="Ramo " + branch, detail=" · ".join(parts))]))
+				continue
 			if n.get("spell"):
 				req = ", ".join(t["nodes"][r].get("name", r) for r in n.get("requires", []) if r in t["nodes"])
 				# v14: camada (portão), custo por rank, rank máximo e escala por rank.
@@ -211,13 +266,19 @@ def main() -> None:
 					sc_txt.append("%s recarga" % pct(sc["cooldown_pct"]))
 				if sc_txt:
 					parts.append("por rank extra: " + ", ".join(sc_txt))
+				satellites = [leaf["name"] for leaf in t["nodes"].values()
+				              if leaf["type"] == "passive" and nid in leaf.get("requires", [])]
+				if satellites:
+					parts.append("passivas vinculadas · " + ", ".join(satellites))
 				spell_src[n["spell"]].append({"kind": "Árvore", "text": "Ramo %s" % branch,
 					"detail": ", ".join(parts) + ((" · depois de " + req) if req else "")})
 	for iid, it in items.items():
 		for sid in (it.get("equip") or {}).get("grants_spells", []):
-			spell_src[sid].append({"kind": "Foco", "text": "%s (equipado)" % it.get("name", iid)})
+			kind = "Anel" if it["equip"]["slot"] == "ring" else "Foco"
+			spell_src[sid].append({"kind": kind, "text": "%s (equipado)" % it.get("name", iid)})
+	loadout = load("data/classes.json")["adventurer"].get("known_spells", [])
 	for sid, sp in spells.items():
-		if sp.get("basic"):
+		if sp.get("basic") or sid in loadout:
 			spell_src[sid].append({"kind": "Básico", "text": "Ataque padrão de qualquer personagem"})
 
 	# --- linhas --------------------------------------------------------------
@@ -226,6 +287,8 @@ def main() -> None:
 		eq = it.get("equip") or {}
 		wt = wtypes.get(eq.get("weapon_type", ""), {})
 		stats = []
+		for k, v in it.get("use_effect", {}).items():
+			stats.append("restaura %s %s" % (v, {"heal":"vida", "mana":"mana", "stamina":"vigor"}.get(k, k)))
 		if eq.get("attack"):
 			stats.append("ataque %s" % eq["attack"])
 		if eq.get("defense"):
@@ -260,6 +323,8 @@ def main() -> None:
 				wt_info.append("%s de atordoar" % pct(wt["stun_chance"]).lstrip("+"))
 		rar = rarity_of(it)
 		slot = eq.get("slot", "")
+		if slot == "ring":
+			wt_info.append("Pode ocupar qualquer um dos dois espaços de anel.")
 		item_rows.append({
 			"id": iid, "name": it.get("name", iid), "icon": icon("items", iid),
 			"cat": SLOT_NAMES.get(slot) or TYPE_NAMES.get(it.get("type", ""), (it.get("type") or "Diversos").title()),
@@ -281,7 +346,7 @@ def main() -> None:
 		cost = sp.get("cost", 0)
 		spell_rows.append({
 			"id": sid, "name": sp.get("name", sid), "icon": icon("spells", sid),
-			"type": SPELL_TYPES.get(sp.get("type", ""), sp.get("type", "")),
+			"type": spell_type(sp),
 			"skill": skill_names(sp.get("skill", "")),
 			"cost": ("%s %s" % (cost, RESOURCES.get(sp.get("resource", ""), sp.get("resource", "")))) if cost else "grátis",
 			"cost_n": float(cost or 0), "cd": float(sp.get("cooldown", 0) or 0),
@@ -289,7 +354,8 @@ def main() -> None:
 			"bow": "bow" in (sp.get("requires_weapon") or []),
 			"src": spell_src.get(sid, []),
 		})
-	spell_rows.sort(key=lambda r: r["name"])
+	spell_rows.extend(passives)
+	spell_rows.sort(key=lambda r: (r["type"] == "Passiva", r["name"]))
 
 	data = json.dumps({"items": item_rows, "spells": spell_rows}, ensure_ascii=False, separators=(",", ":"))
 	with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog_template.html"), encoding="utf-8") as f:

@@ -1,4 +1,34 @@
 {
+	"pine_elixir": {
+		"name": "Tônico de Pinho",
+		"description": "A resina adocicada alivia as feridas e devolve o fôlego.",
+		"type": "potion", "stack": true, "value": 60, "rarity": "common",
+		"use_effect": { "heal": 35, "stamina": 30 }
+	},
+	"tide_elixir": {
+		"name": "Elixir da Maré",
+		"description": "Folhas de salina descansam no fundo do vidro azul. Os marinheiros bebem antes de remar contra a maré.",
+		"type": "potion", "stack": true, "value": 80, "rarity": "uncommon",
+		"use_effect": { "mana": 40, "stamina": 45 }
+	},
+	"sun_elixir": {
+		"name": "Orvalho do Deserto",
+		"description": "Os alquimistas colhem uma gota por cacto antes que o sol nasça.",
+		"type": "potion", "stack": true, "value": 115, "rarity": "uncommon",
+		"use_effect": { "heal": 65, "mana": 45 }
+	},
+	"rime_elixir": {
+		"name": "Sangue de Geada",
+		"description": "Uma infusão de raízes picantes para enfrentar caçadas longas no gelo.",
+		"type": "potion", "stack": true, "value": 135, "rarity": "rare",
+		"use_effect": { "heal": 85, "stamina": 70 }
+	},
+	"altar_elixir": {
+		"name": "Tríade Rubra",
+		"description": "Três essências permanecem separadas no frasco até o primeiro gole.",
+		"type": "potion", "stack": true, "value": 190, "rarity": "rare",
+		"use_effect": { "heal": 75, "mana": 65, "stamina": 50 }
+	},
 	"gold_coin": {
 		"name": "Moeda de Ouro",
 		"description": "Moeda corrente do reino. Vai direto para a carteira, sem ocupar espaço na mochila.",
@@ -3994,5 +4024,1433 @@
 		"stack": false,
 		"equip": {"slot": "ring"},
 		"effects": [{"type": "passive", "mods": {"magic_damage_pct": 0.055, "melee_damage_pct": 0.055, "cooldown_reduction_pct": 0.035}}]
+	},
+	"craft_forest_w_sword": {
+		"name": "Espada do Espinheiro",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015, "hp_regen": 0.12}}
+		]
+	},
+	"craft_plains_w_sword": {
+		"name": "Espada do Trovão Seco",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 7 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.03, "max_stamina": 4}}
+		]
+	},
+	"craft_desert_w_sword": {
+		"name": "Espada do Meio-Dia",
+		"description": "Uma fração de cada golpe volta ao portador como vida.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 10 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 9}},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.015}
+		]
+	},
+	"craft_snow_w_sword": {
+		"name": "Espada da Geada Azul",
+		"description": "As placas sobrepostas amortecem os golpes recebidos.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 13 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.03, "max_hp": 12}}
+		]
+	},
+	"craft_cataclysm_w_sword": {
+		"name": "Espada da Fenda",
+		"description": "Uma descarga pode saltar de um alvo para o vizinho.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "sword", "attack": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.025}},
+			{"type": "on_hit", "kind": "chain", "chance": 0.18, "jumps": 1, "pct": 0.3, "radius": 80}
+		]
+	},
+	"craft_forest_w_dagger": {
+		"name": "Adaga das Nascentes",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.02, "max_stamina": 3}}
+		]
+	},
+	"craft_plains_w_dagger": {
+		"name": "Adaga do Poente",
+		"description": "O acabamento leve ajuda a alcançar ou despistar a presa.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 7 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.02, "stamina_regen": 0.44}}
+		]
+	},
+	"craft_desert_w_dagger": {
+		"name": "Adaga do Sal Vermelho",
+		"description": "A resina amarga pode envenenar o alvo a cada golpe.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 10 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015}},
+			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.16, "dps": 2, "duration": 3.0}
+		]
+	},
+	"craft_snow_w_dagger": {
+		"name": "Adaga do Fiorde",
+		"description": "Uma fração de cada golpe volta ao portador como vida.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 12}},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.02}
+		]
+	},
+	"craft_cataclysm_w_dagger": {
+		"name": "Adaga da Chuva de Fogo",
+		"description": "Marcas de distância ajudam a acertar os tiros mais difíceis.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "dagger", "attack": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"ranged_damage_pct": 0.06, "max_stamina": 7}}
+		]
+	},
+	"craft_plains_w_katana": {
+		"name": "Katana da Travessia",
+		"description": "Uma descarga pode saltar de um alvo para o vizinho.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "katana", "attack": 8 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01}},
+			{"type": "on_hit", "kind": "chain", "chance": 0.12, "jumps": 1, "pct": 0.3, "radius": 80}
+		]
+	},
+	"craft_desert_w_katana": {
+		"name": "Katana do Oásis",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "katana", "attack": 11 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.04, "max_stamina": 5}}
+		]
+	},
+	"craft_snow_w_katana": {
+		"name": "Katana das Luzes do Norte",
+		"description": "Uma lasca de gelo pode prender os passos da presa.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "katana", "attack": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.025}},
+			{"type": "on_hit", "kind": "slow", "chance": 0.18, "factor": 0.64, "duration": 1.7}
+		]
+	},
+	"craft_cataclysm_w_katana": {
+		"name": "Katana do Eclipse",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "katana", "attack": 16 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.035, "hp_regen": 0.6}}
+		]
+	},
+	"craft_forest_w_axe": {
+		"name": "Machadinha do Salgueiro",
+		"description": "O peso bem distribuído permite lutar por mais tempo.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"max_stamina": 6, "stamina_regen": 0.24}}
+		]
+	},
+	"craft_plains_w_axe": {
+		"name": "Machadinha dos Sete Ventos",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 8 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02, "hp_regen": 0.24}}
+		]
+	},
+	"craft_desert_w_axe": {
+		"name": "Machadinha da Tempestade de Areia",
+		"description": "Pequenas brasas podem incendiar quem sofrer um golpe.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 11 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015}},
+			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.16, "dps": 2, "duration": 3.0}
+		]
+	},
+	"craft_snow_w_axe": {
+		"name": "Machadinha do Degelo",
+		"description": "O acabamento leve ajuda a alcançar ou despistar a presa.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 14 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.04, "stamina_regen": 0.88}}
+		]
+	},
+	"craft_cataclysm_w_axe": {
+		"name": "Machadinha da Órbita",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "axe", "attack": 16 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.06, "max_stamina": 7}}
+		]
+	},
+	"craft_forest_w_greataxe": {
+		"name": "Machado Duplo da Vigília",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "attack": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.02, "max_stamina": 3}}
+		]
+	},
+	"craft_plains_w_greataxe": {
+		"name": "Machado Duplo do Estuário",
+		"description": "O peso bem distribuído permite lutar por mais tempo.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "attack": 10 },
+		"effects": [
+			{"type": "passive", "mods": {"max_stamina": 8, "stamina_regen": 0.48}}
+		]
+	},
+	"craft_desert_w_greataxe": {
+		"name": "Machado Duplo da Serpente",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "attack": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.025, "hp_regen": 0.36}}
+		]
+	},
+	"craft_snow_w_greataxe": {
+		"name": "Machado Duplo do Solstício",
+		"description": "Uma fração de cada golpe volta ao portador como vida.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "attack": 14 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 12}},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.02}
+		]
+	},
+	"craft_cataclysm_w_greataxe": {
+		"name": "Machado Duplo do Último Fulgor",
+		"description": "Pequenas brasas podem incendiar quem sofrer um golpe.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "greataxe", "attack": 16 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015}},
+			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.16, "dps": 4, "duration": 3.0}
+		]
+	},
+	"craft_forest_w_spear": {
+		"name": "Lança do Espinheiro",
+		"description": "O acabamento leve ajuda a alcançar ou despistar a presa.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.01, "stamina_regen": 0.22}}
+		]
+	},
+	"craft_plains_w_spear": {
+		"name": "Lança do Trovão Seco",
+		"description": "Marcas de distância ajudam a acertar os tiros mais difíceis.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 8 },
+		"effects": [
+			{"type": "passive", "mods": {"ranged_damage_pct": 0.03, "max_stamina": 4}}
+		]
+	},
+	"craft_desert_w_spear": {
+		"name": "Lança do Meio-Dia",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 10 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.04, "max_stamina": 5}}
+		]
+	},
+	"craft_snow_w_spear": {
+		"name": "Lança da Geada Azul",
+		"description": "Uma lasca de gelo pode prender os passos da presa.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.025}},
+			{"type": "on_hit", "kind": "slow", "chance": 0.18, "factor": 0.64, "duration": 1.7}
+		]
+	},
+	"craft_cataclysm_w_spear": {
+		"name": "Lança da Fenda",
+		"description": "Uma descarga pode saltar de um alvo para o vizinho.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "spear", "attack": 14 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.025}},
+			{"type": "on_hit", "kind": "chain", "chance": 0.18, "jumps": 1, "pct": 0.3, "radius": 80}
+		]
+	},
+	"craft_forest_w_mace": {
+		"name": "Maça das Nascentes",
+		"description": "As placas sobrepostas amortecem os golpes recebidos.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.015, "max_hp": 3}}
+		]
+	},
+	"craft_plains_w_mace": {
+		"name": "Maça do Poente",
+		"description": "Uma descarga pode saltar de um alvo para o vizinho.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 7 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01}},
+			{"type": "on_hit", "kind": "chain", "chance": 0.12, "jumps": 1, "pct": 0.3, "radius": 80}
+		]
+	},
+	"craft_desert_w_mace": {
+		"name": "Maça do Sal Vermelho",
+		"description": "O peso bem distribuído permite lutar por mais tempo.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 10 },
+		"effects": [
+			{"type": "passive", "mods": {"max_stamina": 10, "stamina_regen": 0.72}}
+		]
+	},
+	"craft_snow_w_mace": {
+		"name": "Maça do Fiorde",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "snow",
+		"value": 1615,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 14 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.03, "hp_regen": 0.48}}
+		]
+	},
+	"craft_cataclysm_w_mace": {
+		"name": "Maça da Chuva de Fogo",
+		"description": "Uma fração de cada golpe volta ao portador como vida.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "mace", "attack": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 15}},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.025}
+		]
+	},
+	"craft_forest_w_longsword": {
+		"name": "Montante da Seiva",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "attack": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015, "hp_regen": 0.12}}
+		]
+	},
+	"craft_plains_w_longsword": {
+		"name": "Montante da Travessia",
+		"description": "As placas sobrepostas amortecem os golpes recebidos.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "attack": 10 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.02, "max_hp": 6}}
+		]
+	},
+	"craft_desert_w_longsword": {
+		"name": "Montante do Oásis",
+		"description": "O calor acumulado acrescenta fogo aos ataques.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "attack": 13 },
+		"effects": [
+			{"type": "passive", "mods": {"stamina_regen": 0.3}},
+			{"type": "elemental", "element": "fire", "pct": 0.072}
+		]
+	},
+	"craft_snow_w_longsword": {
+		"name": "Montante das Luzes do Norte",
+		"description": "O peso bem distribuído permite lutar por mais tempo.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "attack": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"max_stamina": 12, "stamina_regen": 0.96}}
+		]
+	},
+	"craft_cataclysm_w_longsword": {
+		"name": "Montante do Eclipse",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "longsword", "attack": 16 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.06, "max_stamina": 7}}
+		]
+	},
+	"craft_forest_w_warhammer": {
+		"name": "Malho do Salgueiro",
+		"description": "O peso bem distribuído permite lutar por mais tempo.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"max_stamina": 6, "stamina_regen": 0.24}}
+		]
+	},
+	"craft_plains_w_warhammer": {
+		"name": "Malho dos Sete Ventos",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 10 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.03, "max_stamina": 4}}
+		]
+	},
+	"craft_desert_w_warhammer": {
+		"name": "Malho da Tempestade de Areia",
+		"description": "Uma descarga pode saltar de um alvo para o vizinho.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015}},
+			{"type": "on_hit", "kind": "chain", "chance": 0.14, "jumps": 1, "pct": 0.3, "radius": 80}
+		]
+	},
+	"craft_snow_w_warhammer": {
+		"name": "Malho do Degelo",
+		"description": "As placas sobrepostas amortecem os golpes recebidos.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.03, "max_hp": 12}}
+		]
+	},
+	"craft_cataclysm_w_warhammer": {
+		"name": "Malho da Órbita",
+		"description": "Pequenas brasas podem incendiar quem sofrer um golpe.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "warhammer", "attack": 16 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015}},
+			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.16, "dps": 4, "duration": 3.0}
+		]
+	},
+	"craft_forest_w_bow": {
+		"name": "Arco da Vigília",
+		"description": "Marcas de distância ajudam a acertar os tiros mais difíceis.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 5, "ranged": true },
+		"effects": [
+			{"type": "passive", "mods": {"ranged_damage_pct": 0.02, "max_stamina": 3}}
+		]
+	},
+	"craft_plains_w_bow": {
+		"name": "Arco do Estuário",
+		"description": "Uma descarga pode saltar de um alvo para o vizinho.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "plains",
+		"value": 215,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 8, "ranged": true },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.01}},
+			{"type": "on_hit", "kind": "chain", "chance": 0.12, "jumps": 1, "pct": 0.3, "radius": 80}
+		]
+	},
+	"craft_desert_w_bow": {
+		"name": "Arco da Serpente",
+		"description": "O acabamento leve ajuda a alcançar ou despistar a presa.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 10, "ranged": true },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.03, "stamina_regen": 0.66}}
+		]
+	},
+	"craft_snow_w_bow": {
+		"name": "Arco do Solstício",
+		"description": "Uma lasca de gelo pode prender os passos da presa.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 12, "ranged": true },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.025}},
+			{"type": "on_hit", "kind": "slow", "chance": 0.18, "factor": 0.64, "duration": 1.7}
+		]
+	},
+	"craft_cataclysm_w_bow": {
+		"name": "Arco do Último Fulgor",
+		"description": "A resina amarga pode envenenar o alvo a cada golpe.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "bow", "attack": 13, "ranged": true },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015}},
+			{"type": "on_hit", "kind": "burn", "element": "poison", "chance": 0.16, "dps": 3, "duration": 3.0}
+		]
+	},
+	"craft_forest_w_staff": {
+		"name": "Cajado do Espinheiro",
+		"description": "Fios de prata conduzem mana de volta ao portador.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "attack": 1, "magic_power": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 8, "mana_regen": 0.13}}
+		]
+	},
+	"craft_plains_w_staff": {
+		"name": "Cajado do Trovão Seco",
+		"description": "Runas de tempestade concentram energia sem esgotar a reserva de mana.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "attack": 2, "magic_power": 8 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.02, "max_mana": 10}}
+		]
+	},
+	"craft_desert_w_staff": {
+		"name": "Cajado do Meio-Dia",
+		"description": "Pequenas brasas podem incendiar quem sofrer um golpe.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "attack": 2, "magic_power": 11 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015}},
+			{"type": "on_hit", "kind": "burn", "element": "fire", "chance": 0.16, "dps": 2, "duration": 3.0}
+		]
+	},
+	"craft_snow_w_staff": {
+		"name": "Cajado da Geada Azul",
+		"description": "Inscrições de gelo canalizam magia com menor gasto de energia.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "snow",
+		"value": 1615,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "attack": 3, "magic_power": 14 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.03, "cost_reduction_pct": 0.03}}
+		]
+	},
+	"craft_cataclysm_w_staff": {
+		"name": "Cajado da Fenda",
+		"description": "Um selo sombrio reforça a magia e recupera vida nos golpes.",
+		"type": "weapon",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "staff", "attack": 3, "magic_power": 15 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.045}},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.025}
+		]
+	},
+	"craft_forest_w_wand": {
+		"name": "Varinha das Nascentes",
+		"description": "Gravuras de meditação poupam energia ao usar habilidades.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "attack": 1, "magic_power": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"cost_reduction_pct": 0.015, "mana_regen": 0.15}}
+		]
+	},
+	"craft_plains_w_wand": {
+		"name": "Varinha do Poente",
+		"description": "Fios de prata conduzem mana de volta ao portador.",
+		"type": "weapon",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "attack": 1, "magic_power": 5 },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 11, "mana_regen": 0.26}}
+		]
+	},
+	"craft_desert_w_wand": {
+		"name": "Varinha do Sal Vermelho",
+		"description": "O calor acumulado acrescenta fogo aos ataques.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "desert",
+		"value": 565,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "attack": 2, "magic_power": 8 },
+		"effects": [
+			{"type": "passive", "mods": {"stamina_regen": 0.3}},
+			{"type": "elemental", "element": "fire", "pct": 0.072}
+		]
+	},
+	"craft_snow_w_wand": {
+		"name": "Varinha do Fiorde",
+		"description": "Runas de tempestade concentram energia sem esgotar a reserva de mana.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "attack": 2, "magic_power": 10 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.03, "max_mana": 16}}
+		]
+	},
+	"craft_cataclysm_w_wand": {
+		"name": "Varinha da Chuva de Fogo",
+		"description": "Cristais lapidados ampliam a força de quem conjura magia.",
+		"type": "weapon",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "weapon", "weapon_type": "wand", "attack": 3, "magic_power": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.06, "max_mana": 12}}
+		]
+	},
+	"craft_forest_sh_shield": {
+		"name": "Escudo da Seiva",
+		"description": "As placas sobrepostas amortecem os golpes recebidos.",
+		"type": "shield",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.015, "max_hp": 3}}
+		]
+	},
+	"craft_plains_sh_shield": {
+		"name": "Escudo da Travessia",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "shield",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.02, "hp_regen": 0.24}}
+		]
+	},
+	"craft_desert_sh_shield": {
+		"name": "Escudo do Oásis",
+		"description": "O peso bem distribuído permite lutar por mais tempo.",
+		"type": "shield",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"max_stamina": 10, "stamina_regen": 0.72}}
+		]
+	},
+	"craft_snow_sh_shield": {
+		"name": "Escudo das Luzes do Norte",
+		"description": "Gravuras de meditação poupam energia ao usar habilidades.",
+		"type": "shield",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"cost_reduction_pct": 0.03, "mana_regen": 0.6}}
+		]
+	},
+	"craft_cataclysm_sh_shield": {
+		"name": "Escudo do Eclipse",
+		"description": "Uma fração de cada golpe volta ao portador como vida.",
+		"type": "shield",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "shield", "defense": 7 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 15}},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.025}
+		]
+	},
+	"craft_plains_sh_heavy_shield": {
+		"name": "Pavês dos Sete Ventos",
+		"description": "O peso bem distribuído permite lutar por mais tempo.",
+		"type": "shield",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 8 },
+		"effects": [
+			{"type": "passive", "mods": {"max_stamina": 8, "stamina_regen": 0.48}}
+		]
+	},
+	"craft_desert_sh_heavy_shield": {
+		"name": "Pavês da Tempestade de Areia",
+		"description": "As placas sobrepostas amortecem os golpes recebidos.",
+		"type": "shield",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 9 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.025, "max_hp": 9}}
+		]
+	},
+	"craft_snow_sh_heavy_shield": {
+		"name": "Pavês do Degelo",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "shield",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 11 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.03, "hp_regen": 0.48}}
+		]
+	},
+	"craft_cataclysm_sh_heavy_shield": {
+		"name": "Pavês da Órbita",
+		"description": "Runas de tempestade concentram energia sem esgotar a reserva de mana.",
+		"type": "shield",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "heavy_shield", "defense": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.035, "max_mana": 19}}
+		]
+	},
+	"craft_forest_sh_focus": {
+		"name": "Códice da Vigília",
+		"description": "Gravuras de meditação poupam energia ao usar habilidades.",
+		"type": "focus",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "nature", "magic_power": 2, "grants_spells": ["summon_wolf", "heal_self"] },
+		"effects": [
+			{"type": "passive", "mods": {"cost_reduction_pct": 0.015, "mana_regen": 0.15}}
+		]
+	},
+	"craft_plains_sh_focus": {
+		"name": "Códice do Estuário",
+		"description": "Runas de tempestade concentram energia sem esgotar a reserva de mana.",
+		"type": "focus",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "elemental", "magic_power": 4, "grants_spells": ["chain_lightning", "arcane_shield"] },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.02, "max_mana": 10}}
+		]
+	},
+	"craft_desert_sh_focus": {
+		"name": "Códice da Serpente",
+		"description": "Cristais lapidados ampliam a força de quem conjura magia.",
+		"type": "focus",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "elemental", "magic_power": 5, "grants_spells": ["fire_bolt", "meteor"] },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.04, "max_mana": 8}}
+		]
+	},
+	"craft_snow_sh_focus": {
+		"name": "Códice do Solstício",
+		"description": "Fios de prata conduzem mana de volta ao portador.",
+		"type": "focus",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "nature", "magic_power": 7, "grants_spells": ["storm_totem", "renew"] },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 17, "mana_regen": 0.52}}
+		]
+	},
+	"craft_cataclysm_sh_focus": {
+		"name": "Códice do Último Fulgor",
+		"description": "Um selo sombrio reforça a magia e recupera vida nos golpes.",
+		"type": "focus",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "shield", "weapon_type": "focus", "skill": "shadow", "magic_power": 9, "grants_spells": ["life_drain", "summon_spectre"] },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.045}},
+			{"type": "on_hit", "kind": "lifesteal", "pct": 0.025}
+		]
+	},
+	"craft_forest_armor_heavy": {
+		"name": "Couraça do Espinheiro",
+		"description": "O peso bem distribuído permite lutar por mais tempo.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"max_stamina": 6, "stamina_regen": 0.24}}
+		]
+	},
+	"craft_plains_armor_heavy": {
+		"name": "Couraça do Trovão Seco",
+		"description": "As placas sobrepostas amortecem os golpes recebidos.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 7 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.02, "max_hp": 6}}
+		]
+	},
+	"craft_desert_armor_heavy": {
+		"name": "Couraça do Meio-Dia",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "armor",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 9 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.025, "hp_regen": 0.36}}
+		]
+	},
+	"craft_snow_armor_heavy": {
+		"name": "Couraça da Geada Azul",
+		"description": "Marcas de distância ajudam a acertar os tiros mais difíceis.",
+		"type": "armor",
+		"rarity": "epic",
+		"biome": "snow",
+		"value": 1615,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"ranged_damage_pct": 0.05, "max_stamina": 6}}
+		]
+	},
+	"craft_cataclysm_armor_heavy": {
+		"name": "Couraça da Fenda",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "armor",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "armor", "defense": 12 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.06, "max_stamina": 7}}
+		]
+	},
+	"craft_forest_helmet_hat": {
+		"name": "Chapéu das Nascentes",
+		"description": "Cristais lapidados ampliam a força de quem conjura magia.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.02, "max_mana": 4}}
+		]
+	},
+	"craft_plains_helmet_hat": {
+		"name": "Chapéu do Poente",
+		"description": "Marcas de distância ajudam a acertar os tiros mais difíceis.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"ranged_damage_pct": 0.03, "max_stamina": 4}}
+		]
+	},
+	"craft_desert_helmet_hat": {
+		"name": "Chapéu do Sal Vermelho",
+		"description": "Fios de prata conduzem mana de volta ao portador.",
+		"type": "helmet",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 14, "mana_regen": 0.39}}
+		]
+	},
+	"craft_snow_helmet_hat": {
+		"name": "Chapéu do Fiorde",
+		"description": "Gravuras de meditação poupam energia ao usar habilidades.",
+		"type": "helmet",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"cost_reduction_pct": 0.03, "mana_regen": 0.6}}
+		]
+	},
+	"craft_cataclysm_helmet_hat": {
+		"name": "Chapéu da Chuva de Fogo",
+		"description": "Inscrições de gelo canalizam magia com menor gasto de energia.",
+		"type": "helmet",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "helmet", "defense": 1, "magic_power": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.035, "cost_reduction_pct": 0.035}}
+		]
+	},
+	"craft_forest_legs_heavy": {
+		"name": "Grevas da Seiva",
+		"description": "As placas sobrepostas amortecem os golpes recebidos.",
+		"type": "legs",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"damage_reduction_pct": 0.015, "max_hp": 3}}
+		]
+	},
+	"craft_plains_legs_heavy": {
+		"name": "Grevas da Travessia",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "legs",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"melee_damage_pct": 0.03, "max_stamina": 4}}
+		]
+	},
+	"craft_desert_legs_heavy": {
+		"name": "Grevas do Oásis",
+		"description": "O acabamento leve ajuda a alcançar ou despistar a presa.",
+		"type": "legs",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.03, "stamina_regen": 0.66}}
+		]
+	},
+	"craft_snow_legs_heavy": {
+		"name": "Grevas das Luzes do Norte",
+		"description": "O peso bem distribuído permite lutar por mais tempo.",
+		"type": "legs",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"max_stamina": 12, "stamina_regen": 0.96}}
+		]
+	},
+	"craft_cataclysm_legs_heavy": {
+		"name": "Grevas do Eclipse",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "legs",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "legs", "defense": 7 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.035, "hp_regen": 0.6}}
+		]
+	},
+	"craft_forest_boots_light": {
+		"name": "Botas do Salgueiro",
+		"description": "O acabamento leve ajuda a alcançar ou despistar a presa.",
+		"type": "boots",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.04, "stamina_regen": 0.22}}
+		]
+	},
+	"craft_plains_boots_light": {
+		"name": "Botas dos Sete Ventos",
+		"description": "Marcas de distância ajudam a acertar os tiros mais difíceis.",
+		"type": "boots",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.03, "ranged_damage_pct": 0.03, "max_stamina": 4}}
+		]
+	},
+	"craft_desert_boots_light": {
+		"name": "Botas da Tempestade de Areia",
+		"description": "O peso bem distribuído permite lutar por mais tempo.",
+		"type": "boots",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.03, "max_stamina": 10, "stamina_regen": 0.72}}
+		]
+	},
+	"craft_snow_boots_light": {
+		"name": "Botas do Degelo",
+		"description": "Cristais lapidados ampliam a força de quem conjura magia.",
+		"type": "boots",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.03, "magic_damage_pct": 0.05, "max_mana": 10}}
+		]
+	},
+	"craft_cataclysm_boots_light": {
+		"name": "Botas da Órbita",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "boots",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "boots", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"move_speed_pct": 0.03, "melee_damage_pct": 0.06, "max_stamina": 7}}
+		]
+	},
+	"craft_forest_gloves_light": {
+		"name": "Luvas da Vigília",
+		"description": "A têmpera favorece quem luta ao alcance do braço.",
+		"type": "gloves",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015, "melee_damage_pct": 0.02, "max_stamina": 3}}
+		]
+	},
+	"craft_plains_gloves_light": {
+		"name": "Luvas do Estuário",
+		"description": "Runas de tempestade concentram energia sem esgotar a reserva de mana.",
+		"type": "gloves",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015, "magic_damage_pct": 0.02, "max_mana": 10}}
+		]
+	},
+	"craft_desert_gloves_light": {
+		"name": "Luvas da Serpente",
+		"description": "Marcas de distância ajudam a acertar os tiros mais difíceis.",
+		"type": "gloves",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015, "ranged_damage_pct": 0.04, "max_stamina": 5}}
+		]
+	},
+	"craft_snow_gloves_light": {
+		"name": "Luvas do Solstício",
+		"description": "Gravuras de meditação poupam energia ao usar habilidades.",
+		"type": "gloves",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.015, "cost_reduction_pct": 0.03, "mana_regen": 0.6}}
+		]
+	},
+	"craft_cataclysm_gloves_light": {
+		"name": "Luvas do Último Fulgor",
+		"description": "Cortes precisos abrem a guarda mesmo nas lutas longas.",
+		"type": "gloves",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "gloves", "defense": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"crit_chance": 0.05, "hp_regen": 0.6}}
+		]
+	},
+	"craft_forest_shoulders_mantle": {
+		"name": "Manto do Espinheiro",
+		"description": "Fios de prata conduzem mana de volta ao portador.",
+		"type": "shoulders",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 1, "magic_power": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"max_mana": 8, "mana_regen": 0.13}}
+		]
+	},
+	"craft_plains_shoulders_mantle": {
+		"name": "Manto do Trovão Seco",
+		"description": "Cristais lapidados ampliam a força de quem conjura magia.",
+		"type": "shoulders",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 1, "magic_power": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.03, "max_mana": 6}}
+		]
+	},
+	"craft_desert_shoulders_mantle": {
+		"name": "Manto do Meio-Dia",
+		"description": "Gravuras de meditação poupam energia ao usar habilidades.",
+		"type": "shoulders",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 2, "magic_power": 4 },
+		"effects": [
+			{"type": "passive", "mods": {"cost_reduction_pct": 0.025, "mana_regen": 0.45}}
+		]
+	},
+	"craft_snow_shoulders_mantle": {
+		"name": "Manto da Geada Azul",
+		"description": "Inscrições de gelo canalizam magia com menor gasto de energia.",
+		"type": "shoulders",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 2, "magic_power": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.03, "cost_reduction_pct": 0.03}}
+		]
+	},
+	"craft_cataclysm_shoulders_mantle": {
+		"name": "Manto da Fenda",
+		"description": "Runas de tempestade concentram energia sem esgotar a reserva de mana.",
+		"type": "shoulders",
+		"rarity": "epic",
+		"biome": "cataclysm",
+		"value": 2850,
+		"stack": false,
+		"equip": { "slot": "shoulders", "defense": 3, "magic_power": 6 },
+		"effects": [
+			{"type": "passive", "mods": {"magic_damage_pct": 0.035, "max_mana": 19}}
+		]
+	},
+	"craft_forest_belt": {
+		"name": "Cinturão das Nascentes",
+		"description": "As placas sobrepostas amortecem os golpes recebidos.",
+		"type": "belt",
+		"rarity": "uncommon",
+		"biome": "forest",
+		"value": 30,
+		"stack": false,
+		"equip": { "slot": "belt" },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 8, "max_stamina": 5, "damage_reduction_pct": 0.015}}
+		]
+	},
+	"craft_plains_belt": {
+		"name": "Cinturão do Poente",
+		"description": "O acabamento leve ajuda a alcançar ou despistar a presa.",
+		"type": "belt",
+		"rarity": "uncommon",
+		"biome": "plains",
+		"value": 160,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 10, "max_stamina": 8, "move_speed_pct": 0.02, "stamina_regen": 0.44}}
+		]
+	},
+	"craft_desert_belt": {
+		"name": "Cinturão do Sal Vermelho",
+		"description": "Marcas de distância ajudam a acertar os tiros mais difíceis.",
+		"type": "belt",
+		"rarity": "uncommon",
+		"biome": "desert",
+		"value": 420,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 1 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 15, "max_stamina": 15, "ranged_damage_pct": 0.04}}
+		]
+	},
+	"craft_snow_belt": {
+		"name": "Cinturão do Fiorde",
+		"description": "Fios de prata conduzem mana de volta ao portador.",
+		"type": "belt",
+		"rarity": "rare",
+		"biome": "snow",
+		"value": 1150,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 2 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 20, "max_stamina": 12, "max_mana": 17, "mana_regen": 0.52}}
+		]
+	},
+	"craft_cataclysm_belt": {
+		"name": "Cinturão da Chuva de Fogo",
+		"description": "Cristais lapidados ampliam a força de quem conjura magia.",
+		"type": "belt",
+		"rarity": "rare",
+		"biome": "cataclysm",
+		"value": 2025,
+		"stack": false,
+		"equip": { "slot": "belt", "defense": 3 },
+		"effects": [
+			{"type": "passive", "mods": {"max_hp": 25, "max_stamina": 15, "magic_damage_pct": 0.06, "max_mana": 12}}
+		]
 	}
 }

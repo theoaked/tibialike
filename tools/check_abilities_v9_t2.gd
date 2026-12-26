@@ -2,8 +2,8 @@ extends SceneTree
 ## Checagem dos ramos mágicos da v9 (Agente T2): data/perks/arcane.json,
 ## data/spells/arcane.json e scripts/abilities/* + scripts/allies/ally.gd.
 ##  - dados: 8 árvores (mago, mago de batalha, feiticeiro, necromante, bruxo,
-##    druida, xamã, curandeiro), 1 ramo cada, 20–26 nós (v14; eram 6–8), 2–4 ativos, `skill`
-##    em todo nó e magia, requires em sequência, magias com custo/recarga,
+##    druida, xamã, curandeiro), 1 ramo cada, 29+ nós, 6+ ativas (53 e 14
+##    no druida), camadas por pontos, `skill` em todo nó e magia, custo/recarga,
 ##    scripts de habilidade com `cast`, ícones;
 ##  - toda magia do arcane.json dispara sem erro (mana gasta ou devolvida);
 ##  - invocação: aparece, segue o player, causa dano, respeita o limite
@@ -232,7 +232,7 @@ func _check_data() -> void:
 		_check(branches.size() == 1 and String(branches[0]).length() > 2, "%s: 1 ramo com nome (%s)" % [t, branches])
 		var nodes: Dictionary = ps.get_nodes(t)
 		total += nodes.size()
-		_check(nodes.size() >= 20 and nodes.size() <= 26, "%s: 20–26 nós (%d, v14)" % [t, nodes.size()])
+		_check(nodes.size() >= (53 if t == "druid" else 29), "%s: %d nós" % [t, nodes.size()])
 		var actives := 0
 		var bad: Array = []
 		for id in nodes.keys():
@@ -244,8 +244,6 @@ func _check_data() -> void:
 			for r in n.get("requires", []):
 				if not nodes.has(String(r)):
 					bad.append("%s requer %s fora do ramo" % [id, r])
-			if int(n.get("row", 0)) > 0 and n.get("requires", []).is_empty():
-				bad.append("%s fora de sequência" % id)
 			if String(n.get("type", "")) == "active":
 				actives += 1
 				var sid := String(n.get("spell", ""))
@@ -253,7 +251,9 @@ func _check_data() -> void:
 					bad.append("%s: magia %s não existe" % [id, sid])
 			elif (n.get("effects", {}) as Dictionary).is_empty():
 				bad.append("%s passivo sem effects" % id)
-		_check(actives >= 2 and actives <= 4, "%s: 2–4 ativos (%d)" % [t, actives])
+		_check(actives >= (14 if t == "druid" else 6), "%s: %d ativas" % [t, actives])
+		var errors := preload("res://tools/ability_tree_rules.gd").problems(ps, t)
+		_check(errors.is_empty(), "%s: especializações e camadas alcançáveis %s" % [t, errors])
 		_check(bad.is_empty(), "%s: nós válidos %s" % [t, bad])
 	print("  (%d nós nos 8 ramos)" % total)
 	var bad_s: Array = []

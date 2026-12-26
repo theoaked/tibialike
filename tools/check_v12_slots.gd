@@ -29,7 +29,7 @@ const BASE_ITEMS := {
 const MAGIC_CLOTH := ["silk_gloves", "arcane_mantle"]
 ## Magias que disparam flechas (ou encantam as flechas) — exigem arco.
 const BOW_SPELLS := ["arrow_basic", "arrow_shot", "holy_arrow", "triple_shot", "arrow_rain",
-	"archer_multishot", "archer_arrow_rain", "archer_frost_arrows"]
+	"archer_multishot", "archer_arrow_rain", "archer_frost_arrows", "winter_fan"]
 
 ## Scripts carregados em runtime (não pelo class_name): em `--script` as
 ## classes que usam autoloads não compilam antes deles existirem.

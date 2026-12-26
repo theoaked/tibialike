@@ -1,0 +1,87 @@
+{
+	"foot": 15.0,
+	"layers": [
+		{
+			"anims": {
+				"hurt": [
+					0,
+					1024,
+					64,
+					8,
+					1
+				],
+				"shoot": [
+					0,
+					768,
+					64,
+					8,
+					4
+				],
+				"slash": [
+					0,
+					256,
+					64,
+					8,
+					4
+				],
+				"spellcast": [
+					0,
+					512,
+					64,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					64,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/plb_craft_forest_w_longsword.png",
+			"z": 40
+		},
+		{
+			"anims": {
+				"hurt": [
+					0,
+					1024,
+					64,
+					8,
+					1
+				],
+				"shoot": [
+					0,
+					768,
+					64,
+					8,
+					4
+				],
+				"slash": [
+					0,
+					256,
+					64,
+					8,
+					4
+				],
+				"spellcast": [
+					0,
+					512,
+					64,
+					8,
+					4
+				],
+				"walk": [
+					0,
+					0,
+					64,
+					9,
+					4
+				]
+			},
+			"texture": "res://assets/chars/plb_craft_forest_w_longsword_back.png",
+			"z": -1
+		}
+	]
+}

@@ -67,12 +67,14 @@ const RESET_COST_PER_LEVEL := 40
 const RESET_MIN_COST := 100
 ## v14: pontos de talento por level ganho.
 const POINTS_PER_LEVEL := 2
-## v14: teto do desconto de recarga por rank (recarga nunca abaixo de 50%).
+## O rank sozinho não reduz mais que 50%. Especialização e equipamento
+## multiplicam o tempo restante, com piso de 30% da recarga original.
 const MIN_COOLDOWN_MULT := 0.5
+const MIN_FINAL_COOLDOWN := 0.30
 ## v14: o que o poder do rank escala dentro da magia (em qualquer nível do
 ## dicionário): dano, cura, dano por segundo, vida de invocação, frações de
 ## dano/cura (com teto 1.0) e enfraquecimento.
-const POWER_KEYS := ["damage", "amount", "dps", "flat", "hot", "hp", "mana_flat"]
+const POWER_KEYS := ["damage", "amount", "heal", "dps", "flat", "hot", "hp", "mana_flat"]
 const POWER_FRACTION_KEYS := ["pct", "heal_pct", "weaken", "weaken_pct", "bonus_pct", "punch_pct"]
 ## Blocos de modificador (buff/forma): valores positivos escalam com o poder.
 const BUFF_BLOCKS := ["buff", "self_buff", "party_buff", "mods"]
@@ -302,17 +304,28 @@ func rank_scaling(perk_id: String) -> Dictionary:
 func rank_mods_for(perk_id: String, rank: int) -> Dictionary:
 	var sc := rank_scaling(perk_id)
 	var extra := maxi(0, rank - 1)
+	var cooldown := maxf(MIN_COOLDOWN_MULT, 1.0 + float(sc.get("cooldown_pct", 0.0)) * extra)
+	var tempo := String(get_perk(perk_id).get("cooldown_perk", ""))
+	if not tempo.is_empty() and get_rank(tempo) > 0:
+		var bonus := float(get_perk(tempo).effects.technique_cooldown_pct) * get_rank(tempo)
+		cooldown *= 1.0 - bonus
 	return {
 		"power": maxf(0.0, 1.0 + float(sc.get("power_pct", 0.0)) * extra),
 		"duration": maxf(0.0, 1.0 + float(sc.get("duration_pct", 0.0)) * extra),
-		"cooldown": maxf(MIN_COOLDOWN_MULT, 1.0 + float(sc.get("cooldown_pct", 0.0)) * extra),
+		"cooldown": effective_cooldown_mult(cooldown),
 	}
+
+func effective_cooldown_mult(mult: float) -> float:
+	var player := _player()
+	var stats := player.get_node_or_null("Stats") as Stats if player else null
+	var reduction := stats.get_mod("cooldown_reduction_pct") if stats else 0.0
+	return maxf(MIN_FINAL_COOLDOWN, mult * (1.0 - reduction))
 
 ## Fatores atuais da magia pelo rank comprado (todos 1.0 sem talento/rank 1).
 func rank_mods(spell_id: String) -> Dictionary:
 	var pid := spell_perk(spell_id)
 	if pid.is_empty():
-		return {"power": 1.0, "duration": 1.0, "cooldown": 1.0}
+		return {"power": 1.0, "duration": 1.0, "cooldown": effective_cooldown_mult(1.0)}
 	return rank_mods_for(pid, get_rank(pid))
 
 ## Multiplicador de poder da magia pelo rank (1.0 sem bônus). Para a UI.
@@ -461,6 +474,8 @@ func compute_modifiers() -> Dictionary:
 		var r := int(ranks[perk_id])
 		var effects: Dictionary = p.get("effects", {})
 		for key in effects.keys():
+			if key == "technique_cooldown_pct":
+				continue # Só a ativa vizinha recebe este bônus em rank_mods_for.
 			mods[key] = float(mods.get(key, 0.0)) + float(effects[key]) * r
 	return mods
 
@@ -589,6 +604,8 @@ func describe_effects(effects: Dictionary, rank_mult: int = 1) -> String:
 	return ", ".join(parts)
 
 const EFFECT_LABELS := {
+	"technique_cooldown_pct": "recarga da técnica vinculada",
+	"cooldown_reduction_pct": "recarga das habilidades",
 	"melee_damage_pct": "dano corpo a corpo",
 	"ranged_damage_pct": "dano à distância",
 	"magic_damage_pct": "dano mágico",
@@ -649,7 +666,7 @@ const PERCENT_KEYS := [
 	"death_explosion", "dodge_chance", "bleed_chance", "backstab_pct",
 ]
 ## Chaves que reduzem algo (sinal de menos no texto).
-const NEGATIVE_KEYS := ["cost_reduction_pct", "damage_reduction_pct", "resurrect_cd_pct"]
+const NEGATIVE_KEYS := ["cost_reduction_pct", "damage_reduction_pct", "resurrect_cd_pct", "technique_cooldown_pct", "cooldown_reduction_pct"]
 ## Chaves "liga/desliga": só o texto, sem número.
 const FLAG_LABELS := {
 	"self_resurrect": "ressurreição própria (1× a cada 5 min)",

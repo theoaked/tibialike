@@ -270,6 +270,14 @@ func _switch_to(tab_id: String) -> void:
 # --- Entrada -----------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	# R3 abre o mapa, exceto quando o inventário oferece um segundo
+	# destino para o item selecionado (faca na mão oposta ou outro anel).
+	if visible and _current == "inventory" and event is InputEventJoypadButton \
+			and event.button_index == JOY_BUTTON_RIGHT_STICK and event.pressed:
+		var inventory: Object = _providers.get(_current)
+		if inventory and inventory.has_method("tab_input") and inventory.tab_input(event):
+			get_viewport().set_input_as_handled()
+			return
 	for action: String in SHORTCUTS:
 		if event.is_action_pressed(action):
 			var tab: String = SHORTCUTS[action]

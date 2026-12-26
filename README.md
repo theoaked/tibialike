@@ -1152,13 +1152,25 @@ morte e deixam um **corpo** com o loot já sorteado.
 
 ## Equipamento e aparência
 
-Abra o inventário (`I` / `Back`): o boneco no meio tem **9 slots** (v12)
-em volta — **Elmo** no topo; à esquerda **Ombros, Arma, Luvas e Calças**;
-à direita **Armadura, Mão oposta** (v11: escudo, foco mágico ou faca; ver
-[Tipos de arma](#tipos-de-arma-e-mão-oposta-v11)), **Cinto e Botas** — e
-um resumo "Ataque · Distância · Defesa · Poder mágico". Mouse, teclado e
-controle andam entre os slots pelo foco (setas / d-pad); `A`/`Enter`
-desequipa o slot em foco.
+Abra o inventário (`I` ou `Back`) para ver os **11 espaços de equipamento**.
+O elmo fica no topo. À esquerda ficam ombros, arma, luvas e calças.
+À direita ficam armadura, [mão oposta](#tipos-de-arma-e-mão-oposta-v11),
+cinto e botas. Abaixo do personagem ficam os dois anéis. Use as setas ou
+o direcional para navegar e `A` ou `Enter` para desequipar o item em foco.
+
+**Anéis** dão bônus passivos e aparecem no inventário. Há 16 modelos
+em baús e no saque de inimigos. Alguns também são vendidos nas lojas.
+Na cidade inicial, procure o Aro do Caminhante na Loja Geral e o Anel
+de Seiva com a Curandeira.
+
+- Selecione um anel na mochila para comparar seus bônus com os dois
+  equipados. `A` ou `Enter` ocupa o espaço livre. Com os dois ocupados,
+  troca o Anel 1. Use `R3` ou `R` para escolher o outro espaço. Com o
+  mouse, clique no botão do anel desejado.
+- Dois anéis iguais somam os efeitos passivos. O Anel da Nascente
+  concede **Renovar** e o Sinete da Geada concede **Nova de Gelo**.
+  Cada magia ocupa um único atalho mesmo com duas cópias do anel.
+  Se a barra estiver cheia, escolha o atalho em **Talentos**.
 
 - **Equipar**: clique no item na mochila. O item que estava no slot volta para
   a mochila.
@@ -1235,8 +1247,8 @@ mochila e na comparação com o item equipado ("▲ +6% Velocidade").
 | Cinto de Couro | Cinto | Defesa 1, Vida +10, Vigor +10 | Ferreiros (260 g); loot tier 2–3; Forte dos Bandidos |
 | Cinturão do Senhor da Guerra | Cinto | Defesa 3, Vida +30, Vigor +15 | Ferreiro/Forjas (1100 g); loot tier 3–5; Caverna, Coração |
 
-- O save guarda os 9 slots; **save antigo** carrega com os slots novos
-  vazios.
+- O save guarda os 11 espaços de equipamento. Partidas anteriores carregam
+  com os espaços novos vazios.
 - Sem nada nas calças/botas o boneco continua com a calça e as botas
   iniciais. Enquanto um item não tiver arte própria, o slot mostra o nome
   dele em vez do ícone (nada quebra).
@@ -2168,7 +2180,8 @@ falhas**, save isolado):
 | `check_v9_integration.gd` | (QA v9) 5 personagens criados por pontos jogando com IA de verdade no mundo e em dungeon, portal, mira em alvo liberado, save v3 → v4; falha com qualquer erro de script | 119 ok |
 | `sim_balance_v9.gd` | (QA v9) 9 builds (perfil + árvore + rotação) contra todos os pools e chefes; alerta se uma build for inútil ou trivial | 0 alertas |
 | `check_weapons_v11.gd` | (v11 W) tipos de arma, itens novos e reclassificados, ordem dano/velocidade, simulação de DPS por família (0 alertas), 2 mãos, dual wield, lança, martelo, crítico, focos, peso, save, UI da mão oposta, loja, kit | 453 ok |
-| `check_v12_slots.gd` | (v12 R) magias de arco (barra lembra o slot, seletor, árvore, cast recusado, ataque padrão cai no Golpe e volta), 5 slots novos (equipar, somatórios, passivos, comparação, save novo/antigo, boneco com 9 slots), os 15 itens base e onde caem | 535 ok |
+| `check_v12_slots.gd` | Magias de arco, equipamento, somatórios, passivos, comparação, compatibilidade com saves antigos, 11 espaços de equipamento e 15 itens base | 534 ok |
+| `check_rings.gd` | Ícones e obtenção dos anéis, atalhos do controle, bônus, lançamento das magias concedidas e persistência | 95 ok |
 | `check_pending_v9.gd` | (pendências) tempo de carga com/sem streaming, pedaços de tiles, cache do Grid, placas sem sobreposição, aviso some na cidade, caminhos após as transições, cor do xamã, clique no HUD | 40 ok |
 
 O `check_perf_v7.gd` só roda com `--fixed-fps 60` **antes** do `--script`

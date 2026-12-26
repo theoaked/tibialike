@@ -11,7 +11,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -130,6 +130,56 @@
 				"col": 3,
 				"row": 2
 			},
+			"path_prism_shards": {
+				"name": "Estilhaços",
+				"type": "active",
+				"description": "Leque de cinco lascas de gelo. Reduz a velocidade em 50% por 2 s.",
+				"spell": "prism_shards",
+				"skill": "elemental",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_prism_shards_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_prism_shards_gift": {
+				"name": "Refração",
+				"type": "passive",
+				"skill": "elemental",
+				"effects": {
+					"crit_chance": 0.012,
+					"max_mana": 4
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1,2% chance de crítico, +4 mana máxima.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_prism_shards"
+				]
+			},
+			"path_prism_shards_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Estilhaços em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_prism_shards"
+				]
+			},
 			"m_ice_lance": {
 				"name": "Lança de Gelo",
 				"description": "Projétil de gelo que deixa o alvo lento. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
@@ -144,7 +194,7 @@
 				},
 				"min_level": 4,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"m_frost_mind": {
 				"name": "Mente Gélida",
@@ -162,7 +212,7 @@
 					"m_ice_lance"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"m_conduit": {
 				"name": "Condutor",
@@ -179,7 +229,7 @@
 					"m_ice_lance"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"m_cold_snap": {
 				"name": "Golpe de Frio",
@@ -195,7 +245,7 @@
 					"m_ice_lance"
 				],
 				"col": 1,
-				"row": 4
+				"row": 5
 			},
 			"m_heat_wave": {
 				"name": "Onda de Calor",
@@ -211,57 +261,7 @@
 					"m_ice_lance"
 				],
 				"col": 3,
-				"row": 4
-			},
-			"path_prism_shards": {
-				"name": "Estilhaços",
-				"type": "active",
-				"description": "Leque de cinco lascas de gelo. Reduz a velocidade em 50% por 2 s.",
-				"spell": "prism_shards",
-				"skill": "elemental",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_prism_shards_tempo",
-				"row": 5,
-				"col": 2
-			},
-			"path_prism_shards_gift": {
-				"name": "Refração",
-				"type": "passive",
-				"skill": "elemental",
-				"effects": {
-					"crit_chance": 0.012,
-					"max_mana": 4
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1,2% chance de crítico, +4 mana máxima.",
-				"row": 5,
-				"col": 0,
-				"requires": [
-					"path_prism_shards"
-				]
-			},
-			"path_prism_shards_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "elemental",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Estilhaços em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 5,
-				"col": 4,
-				"requires": [
-					"path_prism_shards"
-				]
+				"row": 5
 			},
 			"m_meteor": {
 				"name": "Meteoro",
@@ -424,7 +424,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -442,7 +442,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +2 mana por inimigo morto, +1,2% dano mágico.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +2 mana por inimigo morto, +1,2% dano mágico.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -527,7 +527,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -646,6 +646,56 @@
 				"col": 3,
 				"row": 2
 			},
+			"path_runic_forge": {
+				"name": "Forja Rúnica",
+				"type": "active",
+				"description": "Cria um anel sob seus pés. Três pulsos somam 40% da defesa ao dano de cada impacto.",
+				"spell": "runic_forge",
+				"skill": "elemental",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_runic_forge_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_runic_forge_gift": {
+				"name": "Metal Vivo",
+				"type": "passive",
+				"skill": "elemental",
+				"effects": {
+					"defense": 1,
+					"enchant_power_pct": 0.045
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1 defesa, +4,5% força dos encantamentos de arma.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_runic_forge"
+				]
+			},
+			"path_runic_forge_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Forja Rúnica em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_runic_forge"
+				]
+			},
 			"bm_mana_shield": {
 				"name": "Escudo de Mana",
 				"description": "Metade do dano sai da mana por 12 s. Cada rank acima do 1º: +6% de poder, +5% de duração, -3% de recarga.",
@@ -661,7 +711,7 @@
 				},
 				"min_level": 4,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"bm_battle_focus": {
 				"name": "Foco de Batalha",
@@ -679,7 +729,7 @@
 					"bm_mana_shield"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"bm_charged_blade": {
 				"name": "Lâmina Carregada",
@@ -696,7 +746,7 @@
 					"bm_mana_shield"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"bm_overcharge": {
 				"name": "Sobrecarga",
@@ -712,7 +762,7 @@
 					"bm_mana_shield"
 				],
 				"col": 1,
-				"row": 4
+				"row": 5
 			},
 			"bm_shield_mastery": {
 				"name": "Escudo Arcano",
@@ -728,57 +778,7 @@
 					"bm_mana_shield"
 				],
 				"col": 3,
-				"row": 4
-			},
-			"path_runic_forge": {
-				"name": "Forja Rúnica",
-				"type": "active",
-				"description": "Cria um anel sob seus pés. Três pulsos somam 40% da defesa ao dano de cada impacto.",
-				"spell": "runic_forge",
-				"skill": "elemental",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_runic_forge_tempo",
-				"row": 5,
-				"col": 2
-			},
-			"path_runic_forge_gift": {
-				"name": "Metal Vivo",
-				"type": "passive",
-				"skill": "elemental",
-				"effects": {
-					"defense": 1,
-					"enchant_power_pct": 0.045
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1 defesa, +4,5% força dos encantamentos de arma.",
-				"row": 5,
-				"col": 0,
-				"requires": [
-					"path_runic_forge"
-				]
-			},
-			"path_runic_forge_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "elemental",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Forja Rúnica em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 5,
-				"col": 4,
-				"requires": [
-					"path_runic_forge"
-				]
+				"row": 5
 			},
 			"bm_spellblade": {
 				"name": "Lâmina Encantada",
@@ -941,9 +941,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 12,
 				"cooldown_perk": "path_forge_guard_tempo",
@@ -960,7 +960,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1 defesa das invocações, +1,5% dano absorvido pela mana.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1 defesa das invocações, +1,5% dano absorvido pela mana.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -1048,7 +1048,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -1168,6 +1168,56 @@
 				"col": 3,
 				"row": 2
 			},
+			"path_cinder_split": {
+				"name": "Três Sóis",
+				"type": "active",
+				"description": "Arremessa três projéteis de fogo divergentes. Mire de perto para concentrar o dano.",
+				"spell": "cinder_split",
+				"skill": "elemental",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_cinder_split_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_cinder_split_gift": {
+				"name": "Centelhas",
+				"type": "passive",
+				"skill": "elemental",
+				"effects": {
+					"chain_jumps": 0.5,
+					"magic_damage_pct": 0.01
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1 salto das correntes/raios a cada 2 ranks, +1% dano mágico.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_cinder_split"
+				]
+			},
+			"path_cinder_split_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "elemental",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Três Sóis em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_cinder_split"
+				]
+			},
 			"so_mimic": {
 				"name": "Mimetismo",
 				"description": "Vira o inimigo mirado e herda o ataque e a passiva dele. Cada rank acima do 1º: +6% de poder, +6% de duração, -4% de recarga.",
@@ -1183,7 +1233,7 @@
 				},
 				"min_level": 6,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"so_shapeshifter": {
 				"name": "Mutável",
@@ -1200,7 +1250,7 @@
 					"so_mimic"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"so_entropy": {
 				"name": "Entropia",
@@ -1216,7 +1266,7 @@
 					"so_mimic"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"so_twist": {
 				"name": "Torção",
@@ -1232,7 +1282,7 @@
 					"so_mimic"
 				],
 				"col": 1,
-				"row": 4
+				"row": 5
 			},
 			"so_arc_conduit": {
 				"name": "Condutor",
@@ -1250,57 +1300,7 @@
 					"so_mimic"
 				],
 				"col": 3,
-				"row": 4
-			},
-			"path_cinder_split": {
-				"name": "Três Sóis",
-				"type": "active",
-				"description": "Arremessa três projéteis de fogo divergentes. Mire de perto para concentrar o dano.",
-				"spell": "cinder_split",
-				"skill": "elemental",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_cinder_split_tempo",
-				"row": 5,
-				"col": 2
-			},
-			"path_cinder_split_gift": {
-				"name": "Centelhas",
-				"type": "passive",
-				"skill": "elemental",
-				"effects": {
-					"chain_jumps": 0.5,
-					"magic_damage_pct": 0.01
-				},
-				"max_rank": 4,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1 salto das correntes/raios a cada 2 ranks, +1% dano mágico.",
-				"row": 5,
-				"col": 0,
-				"requires": [
-					"path_cinder_split"
-				]
-			},
-			"path_cinder_split_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "elemental",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Três Sóis em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 5,
-				"col": 4,
-				"requires": [
-					"path_cinder_split"
-				]
+				"row": 5
 			},
 			"so_cataclysm": {
 				"name": "Explosão em Cadeia",
@@ -1462,7 +1462,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -1480,7 +1480,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: -2,5% custo de magias/golpes, +4 mana máxima.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: -2,5% custo de magias/golpes, +4 mana máxima.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -1571,12 +1571,12 @@
 				"name": "Núcleo"
 			},
 			{
-				"row": 7,
+				"row": 6,
 				"points": 12,
 				"name": "Avançado"
 			},
 			{
-				"row": 10,
+				"row": 9,
 				"points": 20,
 				"name": "Mestre"
 			},
@@ -1633,40 +1633,6 @@
 				"col": 4,
 				"row": 0
 			},
-			"ne_deathly_aura": {
-				"name": "Aura Mortal",
-				"description": "A morte ronda. Por rank: +1,2% dano mágico, -0,6% dano recebido.",
-				"type": "passive",
-				"skill": "shadow",
-				"effects": {
-					"magic_damage_pct": 0.012,
-					"damage_reduction_pct": 0.006
-				},
-				"max_rank": 4,
-				"cost": 1,
-				"requires": [
-					"ne_grave_lore"
-				],
-				"col": 1,
-				"row": 1
-			},
-			"ne_lich_lore": {
-				"name": "Saber do Lich",
-				"description": "Segredos proibidos. Por rank: +6 mana máxima, +0,2 mana/s.",
-				"type": "passive",
-				"skill": "shadow",
-				"effects": {
-					"max_mana": 6,
-					"mana_regen": 0.2
-				},
-				"max_rank": 4,
-				"cost": 1,
-				"requires": [
-					"ne_grave_lore"
-				],
-				"col": 3,
-				"row": 1
-			},
 			"ne_raise_skeleton": {
 				"name": "Erguer Esqueleto",
 				"description": "Ergue um esqueleto guerreiro aliado. Cada rank acima do 1º: +5% de poder, +4% de duração, -3% de recarga.",
@@ -1682,7 +1648,7 @@
 				},
 				"min_level": 2,
 				"col": 2,
-				"row": 2,
+				"row": 1,
 				"cooldown_perk": "ne_raise_skeleton_tempo",
 				"requires": [
 					"ne_grave_lore"
@@ -1702,7 +1668,7 @@
 					"ne_raise_skeleton"
 				],
 				"col": 0,
-				"row": 2
+				"row": 1
 			},
 			"ne_ossuary": {
 				"name": "Ossuário",
@@ -1718,7 +1684,7 @@
 					"ne_raise_skeleton"
 				],
 				"col": 4,
-				"row": 2
+				"row": 1
 			},
 			"ne_grave_chill": {
 				"name": "Frio da Cova",
@@ -1734,7 +1700,7 @@
 					"ne_raise_skeleton"
 				],
 				"col": 1,
-				"row": 3
+				"row": 2
 			},
 			"ne_raise_skeleton_tempo": {
 				"name": "Cadência",
@@ -1746,10 +1712,60 @@
 				"effects": {
 					"technique_cooldown_pct": 0.15
 				},
-				"row": 3,
+				"row": 2,
 				"col": 3,
 				"requires": [
 					"ne_raise_skeleton"
+				]
+			},
+			"path_ossuary": {
+				"name": "Ossário",
+				"type": "active",
+				"description": "Faz espinhos brotarem na mira por quatro pulsos. Drena 15% do dano causado.",
+				"spell": "ossuary",
+				"skill": "shadow",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_ossuary_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_ossuary_gift": {
+				"name": "Tutela Fúnebre",
+				"type": "passive",
+				"skill": "shadow",
+				"effects": {
+					"drain_power": 0.06,
+					"max_hp": 6
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +6% força dos drenos, +6 HP máximo.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_ossuary"
+				]
+			},
+			"path_ossuary_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "shadow",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Ossário em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_ossuary"
 				]
 			},
 			"ne_life_drain": {
@@ -1834,56 +1850,6 @@
 				"col": 3,
 				"row": 5
 			},
-			"path_ossuary": {
-				"name": "Ossário",
-				"type": "active",
-				"description": "Faz espinhos brotarem na mira por quatro pulsos. Drena 15% do dano causado.",
-				"spell": "ossuary",
-				"skill": "shadow",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_ossuary_tempo",
-				"row": 6,
-				"col": 2
-			},
-			"path_ossuary_gift": {
-				"name": "Tutela Fúnebre",
-				"type": "passive",
-				"skill": "shadow",
-				"effects": {
-					"drain_power": 0.06,
-					"max_hp": 6
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +6% força dos drenos, +6 HP máximo.",
-				"row": 6,
-				"col": 0,
-				"requires": [
-					"path_ossuary"
-				]
-			},
-			"path_ossuary_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "shadow",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Ossário em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 6,
-				"col": 4,
-				"requires": [
-					"path_ossuary"
-				]
-			},
 			"ne_summon_spectre": {
 				"name": "Invocar Espectro",
 				"description": "Espectro aliado que ataca à distância. Cada rank acima do 1º: +5% de poder, +4% de duração, -3% de recarga.",
@@ -1899,7 +1865,7 @@
 				},
 				"min_level": 9,
 				"col": 2,
-				"row": 7
+				"row": 6
 			},
 			"ne_soul_harvest": {
 				"name": "Colheita de Almas",
@@ -1917,7 +1883,7 @@
 					"ne_summon_spectre"
 				],
 				"col": 0,
-				"row": 7
+				"row": 6
 			},
 			"ne_soul_siphon": {
 				"name": "Sifão de Almas",
@@ -1933,7 +1899,7 @@
 					"ne_summon_spectre"
 				],
 				"col": 4,
-				"row": 7
+				"row": 6
 			},
 			"ne_wraith_bond": {
 				"name": "Laço Espectral",
@@ -1950,7 +1916,7 @@
 					"ne_summon_spectre"
 				],
 				"col": 1,
-				"row": 8
+				"row": 7
 			},
 			"ne_undying_army": {
 				"name": "Exército Imortal",
@@ -1968,7 +1934,7 @@
 					"ne_summon_spectre"
 				],
 				"col": 3,
-				"row": 8
+				"row": 7
 			},
 			"path_bone_guard": {
 				"name": "Guarda Óssea",
@@ -1979,13 +1945,13 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 8,
 				"cooldown_perk": "path_bone_guard_tempo",
-				"row": 9,
+				"row": 8,
 				"col": 2
 			},
 			"path_bone_guard_gift": {
@@ -1998,8 +1964,8 @@
 				},
 				"max_rank": 4,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1 invocação simultânea a cada 2 ranks, +1 defesa das invocações.",
-				"row": 9,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1 invocação simultânea a cada 2 ranks, +1 defesa das invocações.",
+				"row": 8,
 				"col": 0,
 				"requires": [
 					"path_bone_guard"
@@ -2015,7 +1981,7 @@
 				"effects": {
 					"technique_cooldown_pct": 0.15
 				},
-				"row": 9,
+				"row": 8,
 				"col": 4,
 				"requires": [
 					"path_bone_guard"
@@ -2030,13 +1996,13 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 12,
 				"cooldown_perk": "path_grave_archon_tempo",
-				"row": 10,
+				"row": 9,
 				"col": 2
 			},
 			"path_grave_archon_gift": {
@@ -2049,8 +2015,8 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +5% força das invocações, +2% chance de inimigo morto explodir.",
-				"row": 10,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +5% força das invocações, +2% chance de inimigo morto explodir.",
+				"row": 9,
 				"col": 0,
 				"requires": [
 					"path_grave_archon"
@@ -2066,11 +2032,45 @@
 				"effects": {
 					"technique_cooldown_pct": 0.15
 				},
-				"row": 10,
+				"row": 9,
 				"col": 4,
 				"requires": [
 					"path_grave_archon"
 				]
+			},
+			"ne_deathly_aura": {
+				"name": "Aura Mortal",
+				"description": "A morte ronda. Por rank: +1,2% dano mágico, -0,6% dano recebido.",
+				"type": "passive",
+				"skill": "shadow",
+				"effects": {
+					"magic_damage_pct": 0.012,
+					"damage_reduction_pct": 0.006
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"path_grave_archon"
+				],
+				"col": 1,
+				"row": 10
+			},
+			"ne_lich_lore": {
+				"name": "Saber do Lich",
+				"description": "Segredos proibidos. Por rank: +6 mana máxima, +0,2 mana/s.",
+				"type": "passive",
+				"skill": "shadow",
+				"effects": {
+					"max_mana": 6,
+					"mana_regen": 0.2
+				},
+				"max_rank": 4,
+				"cost": 1,
+				"requires": [
+					"path_grave_archon"
+				],
+				"col": 3,
+				"row": 10
 			},
 			"ne_death_mastery": {
 				"name": "Mestre da Morte",
@@ -2136,7 +2136,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -2239,6 +2239,57 @@
 				"col": 2,
 				"row": 2
 			},
+			"path_pact_hound": {
+				"name": "Cão do Pacto",
+				"type": "active",
+				"description": "Traz um caçador infernal de ataques rápidos por 32 s.",
+				"spell": "pact_hound",
+				"skill": "shadow",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.06,
+					"duration_pct": 0.05,
+					"cooldown_pct": -0.04
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_pact_hound_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_pact_hound_gift": {
+				"name": "Vínculo Impuro",
+				"type": "passive",
+				"skill": "shadow",
+				"effects": {
+					"summon_power": 0.055,
+					"curse_power": 0.04
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +5,5% força das invocações, +4% força das maldições.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_pact_hound"
+				]
+			},
+			"path_pact_hound_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "shadow",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Cão do Pacto em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_pact_hound"
+				]
+			},
 			"wa_mana_theft": {
 				"name": "Roubo de Mana",
 				"description": "Fere o alvo e rouba mana. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
@@ -2253,7 +2304,7 @@
 				},
 				"min_level": 4,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"wa_blood_pact": {
 				"name": "Pacto de Sangue",
@@ -2271,7 +2322,7 @@
 					"wa_mana_theft"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"wa_siphon": {
 				"name": "Sifão",
@@ -2287,7 +2338,7 @@
 					"wa_mana_theft"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"wa_life_tap": {
 				"name": "Toque Vital",
@@ -2304,7 +2355,7 @@
 					"wa_mana_theft"
 				],
 				"col": 1,
-				"row": 4
+				"row": 5
 			},
 			"wa_malice": {
 				"name": "Malícia",
@@ -2321,58 +2372,7 @@
 					"wa_mana_theft"
 				],
 				"col": 3,
-				"row": 4
-			},
-			"path_pact_hound": {
-				"name": "Cão do Pacto",
-				"type": "active",
-				"description": "Traz um caçador infernal de ataques rápidos por 32 s.",
-				"spell": "pact_hound",
-				"skill": "shadow",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.055,
-					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_pact_hound_tempo",
-				"row": 5,
-				"col": 2
-			},
-			"path_pact_hound_gift": {
-				"name": "Vínculo Impuro",
-				"type": "passive",
-				"skill": "shadow",
-				"effects": {
-					"summon_power": 0.055,
-					"curse_power": 0.04
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +5,5% força das invocações, +4% força das maldições.",
-				"row": 5,
-				"col": 0,
-				"requires": [
-					"path_pact_hound"
-				]
-			},
-			"path_pact_hound_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "shadow",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Cão do Pacto em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 5,
-				"col": 4,
-				"requires": [
-					"path_pact_hound"
-				]
+				"row": 5
 			},
 			"wa_slowing_hex": {
 				"name": "Maldição da Lentidão",
@@ -2551,7 +2551,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -2569,7 +2569,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +8% força dos drenos, +0,2 HP/s.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +8% força dos drenos, +0,2 HP/s.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -2785,15 +2785,12 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 2,
 				"cooldown_perk": "path_spider_form_tempo",
-				"requires": [
-					"dr_wild_bond"
-				],
 				"row": 3,
 				"col": 2
 			},
@@ -2807,7 +2804,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +4,5% dano/efeito das armadilhas, +0,8% chance de esquiva.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +4,5% dano/efeito das armadilhas, +0,8% chance de esquiva.",
 				"row": 3,
 				"col": 0,
 				"requires": [
@@ -2839,15 +2836,12 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 2,
 				"cooldown_perk": "path_boar_form_tempo",
-				"requires": [
-					"dr_wild_bond"
-				],
 				"row": 4,
 				"col": 2
 			},
@@ -2861,7 +2855,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1 defesa, +6 HP máximo.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1 defesa, +6 HP máximo.",
 				"row": 4,
 				"col": 0,
 				"requires": [
@@ -2976,9 +2970,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 4,
 				"cooldown_perk": "path_jackal_form_tempo",
@@ -2995,7 +2989,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1,8% velocidade, +0,7% chance de crítico.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1,8% velocidade, +0,7% chance de crítico.",
 				"row": 7,
 				"col": 0,
 				"requires": [
@@ -3027,9 +3021,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 4,
 				"cooldown_perk": "path_frost_slime_form_tempo",
@@ -3046,7 +3040,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1,8% dano absorvido pela mana, +0,2 mana/s.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1,8% dano absorvido pela mana, +0,2 mana/s.",
 				"row": 8,
 				"col": 0,
 				"requires": [
@@ -3163,9 +3157,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 8,
 				"cooldown_perk": "path_scorpion_form_tempo",
@@ -3182,7 +3176,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +2,5% chance de sangrar, +0,7% chance de crítico.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +2,5% chance de sangrar, +0,7% chance de crítico.",
 				"row": 11,
 				"col": 0,
 				"requires": [
@@ -3214,9 +3208,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 8,
 				"cooldown_perk": "path_treant_form_tempo",
@@ -3233,7 +3227,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +7 HP máximo, +0,3 HP/s.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +7 HP máximo, +0,3 HP/s.",
 				"row": 12,
 				"col": 0,
 				"requires": [
@@ -3333,9 +3327,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 12,
 				"cooldown_perk": "path_hellhound_form_tempo",
@@ -3352,7 +3346,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +2 HP por inimigo morto, +1,4% dano corpo a corpo.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +2 HP por inimigo morto, +1,4% dano corpo a corpo.",
 				"row": 15,
 				"col": 0,
 				"requires": [
@@ -3384,9 +3378,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 12,
 				"cooldown_perk": "path_wraith_form_tempo",
@@ -3403,7 +3397,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +5% força dos drenos, +1,6% dano mágico.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +5% força dos drenos, +1,6% dano mágico.",
 				"row": 16,
 				"col": 0,
 				"requires": [
@@ -3485,9 +3479,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 18,
 				"cooldown_perk": "path_elder_root_form_tempo",
@@ -3504,7 +3498,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +5% força das invocações, +6% duração das transmutações.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +5% força das invocações, +6% duração das transmutações.",
 				"row": 18,
 				"col": 0,
 				"requires": [
@@ -3536,9 +3530,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 22,
 				"cooldown_perk": "path_wyrm_form_tempo",
@@ -3555,7 +3549,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +7,5% duração das transmutações, -1,2% dano recebido.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +7,5% duração das transmutações, -1,2% dano recebido.",
 				"row": 19,
 				"col": 0,
 				"requires": [
@@ -3592,7 +3586,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -3711,6 +3705,56 @@
 				"col": 3,
 				"row": 2
 			},
+			"path_root_circle": {
+				"name": "Raízes",
+				"type": "active",
+				"description": "Raízes na área mirada atingem três vezes e reduzem a velocidade em 80%.",
+				"spell": "root_circle",
+				"skill": "nature",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_root_circle_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_root_circle_gift": {
+				"name": "Seiva",
+				"type": "passive",
+				"skill": "nature",
+				"effects": {
+					"heal_power": 0.03,
+					"mana_regen": 0.25
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +3% força das curas, +0,25 mana/s.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_root_circle"
+				]
+			},
+			"path_root_circle_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "nature",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Raízes em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_root_circle"
+				]
+			},
 			"sh_lightning_call": {
 				"name": "Chamado do Trovão",
 				"description": "Raios do céu em vários inimigos. Cada rank acima do 1º: +10% de poder, -3% de recarga.",
@@ -3725,7 +3769,7 @@
 				},
 				"min_level": 4,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"sh_ancestors": {
 				"name": "Ancestrais",
@@ -3743,7 +3787,7 @@
 					"sh_lightning_call"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"sh_thunderhead": {
 				"name": "Nuvem de Trovão",
@@ -3760,7 +3804,7 @@
 					"sh_lightning_call"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"sh_static_field": {
 				"name": "Campo Estático",
@@ -3776,7 +3820,7 @@
 					"sh_lightning_call"
 				],
 				"col": 1,
-				"row": 4
+				"row": 5
 			},
 			"sh_feathered": {
 				"name": "Penas",
@@ -3793,57 +3837,7 @@
 					"sh_lightning_call"
 				],
 				"col": 3,
-				"row": 4
-			},
-			"path_root_circle": {
-				"name": "Raízes",
-				"type": "active",
-				"description": "Raízes na área mirada atingem três vezes e reduzem a velocidade em 80%.",
-				"spell": "root_circle",
-				"skill": "nature",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_root_circle_tempo",
-				"row": 5,
-				"col": 2
-			},
-			"path_root_circle_gift": {
-				"name": "Seiva",
-				"type": "passive",
-				"skill": "nature",
-				"effects": {
-					"heal_power": 0.03,
-					"mana_regen": 0.25
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +3% força das curas, +0,25 mana/s.",
-				"row": 5,
-				"col": 0,
-				"requires": [
-					"path_root_circle"
-				]
-			},
-			"path_root_circle_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "nature",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Raízes em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 5,
-				"col": 4,
-				"requires": [
-					"path_root_circle"
-				]
+				"row": 5
 			},
 			"sh_raven_form": {
 				"name": "Forma de Corvo",
@@ -4006,9 +4000,9 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.055,
+					"power_pct": 0.06,
 					"duration_pct": 0.05,
-					"cooldown_pct": -0.035
+					"cooldown_pct": -0.04
 				},
 				"min_level": 12,
 				"cooldown_perk": "path_life_tree_tempo",
@@ -4025,7 +4019,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +8,5% duração das invocações, +1 defesa das invocações.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +8,5% duração das invocações, +1 defesa das invocações.",
 				"row": 10,
 				"col": 0,
 				"requires": [
@@ -4111,7 +4105,7 @@
 				"name": "Básico"
 			},
 			{
-				"row": 3,
+				"row": 4,
 				"points": 6,
 				"name": "Núcleo"
 			},
@@ -4230,6 +4224,56 @@
 				"col": 3,
 				"row": 2
 			},
+			"path_star_light": {
+				"name": "Luz Guia",
+				"type": "active",
+				"description": "Três estrelas sagradas ferem inimigos e reduzem a velocidade em 40% por 2 s.",
+				"spell": "star_light",
+				"skill": "holy",
+				"max_rank": 5,
+				"cost": 2,
+				"rank_scaling": {
+					"power_pct": 0.09,
+					"cooldown_pct": -0.03
+				},
+				"min_level": 2,
+				"cooldown_perk": "path_star_light_tempo",
+				"row": 3,
+				"col": 2
+			},
+			"path_star_light_gift": {
+				"name": "Voto Solar",
+				"type": "passive",
+				"skill": "holy",
+				"effects": {
+					"magic_damage_pct": 0.018,
+					"kill_mana": 2
+				},
+				"max_rank": 3,
+				"cost": 1,
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +1,8% dano mágico, +2 mana por inimigo morto.",
+				"row": 3,
+				"col": 0,
+				"requires": [
+					"path_star_light"
+				]
+			},
+			"path_star_light_tempo": {
+				"name": "Cadência",
+				"type": "passive",
+				"skill": "holy",
+				"max_rank": 3,
+				"cost": 1,
+				"description": "Reduz apenas a recarga de Luz Guia em 15% por rank, até 45%.",
+				"effects": {
+					"technique_cooldown_pct": 0.15
+				},
+				"row": 3,
+				"col": 4,
+				"requires": [
+					"path_star_light"
+				]
+			},
 			"he_renew": {
 				"name": "Renovar",
 				"description": "Cura ao longo do tempo em você e nos aliados. Cada rank acima do 1º: +5% de poder, -3% de recarga.",
@@ -4244,7 +4288,7 @@
 				},
 				"min_level": 4,
 				"col": 2,
-				"row": 3
+				"row": 4
 			},
 			"he_blessing": {
 				"name": "Bênção",
@@ -4261,7 +4305,7 @@
 					"he_renew"
 				],
 				"col": 0,
-				"row": 3
+				"row": 4
 			},
 			"he_pilgrim": {
 				"name": "Peregrino",
@@ -4278,7 +4322,7 @@
 					"he_renew"
 				],
 				"col": 4,
-				"row": 3
+				"row": 4
 			},
 			"he_purity": {
 				"name": "Pureza",
@@ -4294,7 +4338,7 @@
 					"he_renew"
 				],
 				"col": 1,
-				"row": 4
+				"row": 5
 			},
 			"he_light_lance": {
 				"name": "Lança de Luz",
@@ -4310,57 +4354,7 @@
 					"he_renew"
 				],
 				"col": 3,
-				"row": 4
-			},
-			"path_star_light": {
-				"name": "Luz Guia",
-				"type": "active",
-				"description": "Três estrelas sagradas ferem inimigos e reduzem a velocidade em 40% por 2 s.",
-				"spell": "star_light",
-				"skill": "holy",
-				"max_rank": 5,
-				"cost": 2,
-				"rank_scaling": {
-					"power_pct": 0.095,
-					"cooldown_pct": -0.03
-				},
-				"min_level": 4,
-				"cooldown_perk": "path_star_light_tempo",
-				"row": 5,
-				"col": 2
-			},
-			"path_star_light_gift": {
-				"name": "Voto Solar",
-				"type": "passive",
-				"skill": "holy",
-				"effects": {
-					"magic_damage_pct": 0.018,
-					"kill_mana": 2
-				},
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +1,8% dano mágico, +2 mana por inimigo morto.",
-				"row": 5,
-				"col": 0,
-				"requires": [
-					"path_star_light"
-				]
-			},
-			"path_star_light_tempo": {
-				"name": "Cadência",
-				"type": "passive",
-				"skill": "holy",
-				"max_rank": 3,
-				"cost": 1,
-				"description": "Reduz apenas a recarga de Luz Guia em 15% por rank, até 45%.",
-				"effects": {
-					"technique_cooldown_pct": 0.15
-				},
-				"row": 5,
-				"col": 4,
-				"requires": [
-					"path_star_light"
-				]
+				"row": 5
 			},
 			"he_town_portal": {
 				"name": "Portal",
@@ -4519,7 +4513,7 @@
 				"max_rank": 5,
 				"cost": 2,
 				"rank_scaling": {
-					"power_pct": 0.095,
+					"power_pct": 0.09,
 					"cooldown_pct": -0.03
 				},
 				"min_level": 12,
@@ -4537,7 +4531,7 @@
 				},
 				"max_rank": 3,
 				"cost": 1,
-				"description": "Bônus permanente para toda a build. Por rank: +6% força das curas, +0,15 mana/s.",
+				"description": "O bônus permanece ao usar outras técnicas. Por rank: +6% força das curas, +0,15 mana/s.",
 				"row": 10,
 				"col": 0,
 				"requires": [

@@ -86,13 +86,16 @@
 			{ "item_id": "bronze_gladius", "price": 320 },
 			{ "item_id": "bronze_cuirass", "price": 840 },
 			{ "item_id": "altar_blade", "price": 1695 },
-			{"item_id": "ring_clay", "price": 155}
+			{ "item_id": "ring_clay", "price": 155 },
+			{ "item_id": "craft_plains_w_mace", "price": 430 },
+			{ "item_id": "craft_plains_sh_heavy_shield", "price": 320 }
 		]
 	},
 	"altarrubra_botica": {
 		"name": "Botica do Altar",
 		"sell_price_ratio": 0.5,
 		"stock": [
+			{ "item_id": "altar_elixir", "price": 190 },
 			{ "item_id": "small_health_potion", "price": 20 },
 			{ "item_id": "small_mana_potion", "price": 20 },
 			{ "item_id": "health_potion", "price": 50 },
@@ -105,7 +108,9 @@
 			{ "item_id": "apprentice_tome", "price": 80 },
 			{ "item_id": "wheat_prayer_book", "price": 320 },
 			{ "item_id": "storm_tome", "price": 1695 },
-			{"item_id": "ring_ink", "price": 195}
+			{ "item_id": "ring_ink", "price": 195 },
+			{ "item_id": "craft_plains_w_staff", "price": 320 },
+			{ "item_id": "craft_plains_sh_focus", "price": 320 }
 		]
 	},
 	"porto_armas": {
@@ -127,13 +132,16 @@
 			{ "item_id": "harbor_trident", "price": 840 },
 			{ "item_id": "ash_bow", "price": 320 },
 			{ "item_id": "raven_dagger", "price": 1695 },
-			{"item_id": "ring_sail", "price": 180}
+			{ "item_id": "ring_sail", "price": 180 },
+			{ "item_id": "craft_plains_w_dagger", "price": 320 },
+			{ "item_id": "craft_plains_w_bow", "price": 430 }
 		]
 	},
 	"porto_ervas": {
 		"name": "Ervas da Maré",
 		"sell_price_ratio": 0.55,
 		"stock": [
+			{ "item_id": "tide_elixir", "price": 80 },
 			{ "item_id": "small_health_potion", "price": 20 },
 			{ "item_id": "small_mana_potion", "price": 20 },
 			{ "item_id": "health_potion", "price": 50 },
@@ -144,7 +152,9 @@
 			{ "item_id": "oak_staff", "price": 60 },
 			{ "item_id": "apprentice_wand", "price": 60 },
 			{ "item_id": "apprentice_tome", "price": 80 },
-			{"item_id": "ring_fox", "price": 390}
+			{ "item_id": "ring_fox", "price": 390 },
+			{ "item_id": "craft_plains_helmet_hat", "price": 320 },
+			{ "item_id": "craft_plains_shoulders_mantle", "price": 320 }
 		]
 	},
 	"solmorto_forja": {
@@ -164,13 +174,17 @@
 			{ "item_id": "dune_scimitar", "price": 840 },
 			{ "item_id": "solar_mail", "price": 840 },
 			{ "item_id": "chitin_bow", "price": 2100 },
-			{"item_id": "ring_lotus", "price": 425}
+			{ "item_id": "ring_lotus", "price": 425 },
+			{ "item_id": "craft_desert_w_axe", "price": 1130 },
+			{ "item_id": "craft_desert_w_longsword", "price": 1130 },
+			{ "item_id": "craft_desert_sh_shield", "price": 840 }
 		]
 	},
 	"solmorto_alquimia": {
 		"name": "Alquimia das Dunas",
 		"sell_price_ratio": 0.5,
 		"stock": [
+			{ "item_id": "sun_elixir", "price": 115 },
 			{ "item_id": "small_health_potion", "price": 25 },
 			{ "item_id": "small_mana_potion", "price": 25 },
 			{ "item_id": "health_potion", "price": 55 },
@@ -183,7 +197,9 @@
 			{ "item_id": "apprentice_tome", "price": 80 },
 			{ "item_id": "scarab_wand", "price": 840 },
 			{ "item_id": "scarab_relic", "price": 2100 },
-			{"item_id": "ring_sun", "price": 470}
+			{ "item_id": "ring_sun", "price": 470 },
+			{ "item_id": "craft_desert_w_wand", "price": 1130 },
+			{ "item_id": "craft_desert_sh_focus", "price": 840 }
 		]
 	},
 	"fortefrio_forja": {
@@ -202,13 +218,17 @@
 			{ "item_id": "hunting_spear", "price": 60 },
 			{ "item_id": "glacial_dagger", "price": 1700 },
 			{ "item_id": "glacial_plate", "price": 1700 },
-			{ "item_id": "runic_greatsword", "price": 3450 }
+			{ "item_id": "runic_greatsword", "price": 3450 },
+			{ "item_id": "craft_snow_w_axe", "price": 2300 },
+			{ "item_id": "craft_snow_w_warhammer", "price": 2300 },
+			{ "item_id": "craft_snow_w_sword", "price": 2300 }
 		]
 	},
 	"fortefrio_runas": {
 		"name": "Runas de Fortefrio",
 		"sell_price_ratio": 0.5,
 		"stock": [
+			{ "item_id": "rime_elixir", "price": 135 },
 			{ "item_id": "small_health_potion", "price": 25 },
 			{ "item_id": "small_mana_potion", "price": 25 },
 			{ "item_id": "health_potion", "price": 60 },
@@ -219,13 +239,16 @@
 			{ "item_id": "apprentice_tome", "price": 80 },
 			{ "item_id": "rune_staff", "price": 1700 },
 			{ "item_id": "frost_hourglass", "price": 3450 },
-			{"item_id": "ring_snow", "price": 500}
+			{ "item_id": "ring_snow", "price": 500 },
+			{ "item_id": "craft_snow_w_wand", "price": 2300 },
+			{ "item_id": "craft_snow_helmet_hat", "price": 2300 }
 		]
 	},
 	"vila_floresta": {
 		"name": "Barraca do Vilarejo",
 		"sell_price_ratio": 0.4,
 		"stock": [
+			{ "item_id": "pine_elixir", "price": 60 },
 			{ "item_id": "small_health_potion", "price": 20 },
 			{ "item_id": "small_mana_potion", "price": 20 },
 			{ "item_id": "stamina_potion", "price": 35 },
@@ -262,7 +285,9 @@
 			{ "item_id": "vine_belt", "price": 50 },
 			{ "item_id": "wolf_pelt_hood", "price": 320 },
 			{ "item_id": "swamp_trident", "price": 320 },
-			{"item_id": "ring_pine", "price": 130}
+			{ "item_id": "ring_pine", "price": 130 },
+			{ "item_id": "craft_forest_w_spear", "price": 60 },
+			{ "item_id": "craft_forest_legs_heavy", "price": 60 }
 		]
 	},
 	"vila_planicies": {
@@ -293,7 +318,9 @@
 			{ "item_id": "militia_pauldrons", "price": 260 },
 			{ "item_id": "straw_belt", "price": 260 },
 			{ "item_id": "bronze_mace", "price": 260 },
-			{ "item_id": "bronze_boots", "price": 840 }
+			{ "item_id": "bronze_boots", "price": 840 },
+			{ "item_id": "craft_plains_boots_light", "price": 320 },
+			{ "item_id": "craft_plains_gloves_light", "price": 320 }
 		]
 	},
 	"vila_deserto": {
@@ -315,7 +342,9 @@
 			{ "item_id": "nomad_shawl", "price": 670 },
 			{ "item_id": "rusty_sword", "price": 40 },
 			{ "item_id": "oak_staff", "price": 60 },
-			{ "item_id": "sandstalker_pants", "price": 840 }
+			{ "item_id": "sandstalker_pants", "price": 840 },
+			{ "item_id": "craft_desert_legs_heavy", "price": 840 },
+			{ "item_id": "craft_desert_belt", "price": 840 }
 		]
 	},
 	"vila_neve": {
@@ -337,7 +366,9 @@
 			{ "item_id": "wooden_shield", "price": 50 },
 			{ "item_id": "rusty_dagger", "price": 30 },
 			{ "item_id": "hunting_spear", "price": 60 },
-			{ "item_id": "yeti_fur_hood", "price": 1700 }
+			{ "item_id": "yeti_fur_hood", "price": 1700 },
+			{ "item_id": "craft_snow_boots_light", "price": 2300 },
+			{ "item_id": "craft_snow_shoulders_mantle", "price": 2300 }
 		]
 	}
 }

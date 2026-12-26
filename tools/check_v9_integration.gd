@@ -353,14 +353,29 @@ func _play_build(b: Dictionary) -> void:
 	var perks := _g("PerkSystem")
 	var actives: Array[String] = []
 	var bought_in := {}
-	# v14: um rank por ramo por volta (ramos de ~115 pontos; em sequência o
-	# 1º ramo levaria todos os pontos); nó novo (rank 0) antes de subir rank.
+	# Alterna entre os ramos para distribuir os pontos, priorizando nós novos.
+	var gate_errors: Array[String] = []
+	var crossed_gates := {}
 	var progress := true
 	while progress:
 		progress = false
 		for tree: String in b["branches"]:
 			var pick := ""
+			var invested: int = perks.tree_points(tree)
 			for pid in perks.get_nodes(tree):
+				var node: Dictionary = perks.get_perk(pid)
+				if node.type == "active" and perks.get_rank(pid) == 0:
+					var gate: Dictionary = perks.gate_for_row(tree, int(node.row))
+					var missing := maxi(0, int(gate.points) - invested)
+					if perks.gate_points_missing(pid) != missing or (missing > 0 and perks.can_buy(pid)):
+						gate_errors.append("%s com %d pontos gastos" % [pid, invested])
+					# As técnicas sem pré-requisito ficam disponíveis assim que
+					# o nível, a camada e o saldo de pontos permitem a compra.
+					if int(gate.points) > 0 and missing == 0 and node.get("requires", []).is_empty() \
+							and st.level >= int(node.get("min_level", 0)) and perks.points >= perks.perk_cost(pid):
+						if not perks.can_buy(pid):
+							gate_errors.append("%s bloqueada: %s" % [pid, perks.buy_block_reason(pid)])
+						crossed_gates[tree] = true
 				if perks.can_buy(pid) and (pick.is_empty() or (perks.get_rank(pid) == 0 and perks.get_rank(pick) > 0)):
 					pick = String(pid)
 			for pid in ([pick] if not pick.is_empty() else []):
@@ -375,6 +390,8 @@ func _play_build(b: Dictionary) -> void:
 	await _wait(2)
 	_unpause()
 	_check(bought_in.size() >= 2, "%s: nós comprados em %d ramos (%s)" % [bname, bought_in.size(), bought_in])
+	_check(crossed_gates.size() == b["branches"].size() and gate_errors.is_empty(),
+		"%s: ativas liberadas por camada em cada ramo (%s)" % [bname, gate_errors])
 	var loadout: Array[String] = []
 	for sp in actives:
 		if loadout.size() < 5:
@@ -526,8 +543,12 @@ func _check_special() -> void:
 	_main.call("debug_add_levels", _player(), 24)
 	_unpause()
 	var perks := _g("PerkSystem")
-	perks.points = 600  # v14: ramos de ~115 pontos cada (eram ~15)
-	for tree in ["sorcerer", "thief", "knight", "healer"]:
+	var branches := ["sorcerer", "thief", "knight", "healer"]
+	perks.points = 0
+	for tree in branches:
+		for pid in perks.get_nodes(tree):
+			perks.points += perks.perk_cost(pid) * perks.max_rank(pid)
+	for tree in branches:
 		var progress := true
 		while progress:
 			progress = false
@@ -536,6 +557,7 @@ func _check_special() -> void:
 					perks.buy(pid)
 					progress = true
 					break
+	_check(perks.points == 0, "todos os ranks dos quatro ramos compráveis no nível 25")
 	await _wait(2)
 	_unpause()
 	var caster := _caster()

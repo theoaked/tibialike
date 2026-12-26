@@ -122,6 +122,7 @@ const MAX_COST_REDUCTION := 0.6
 ##    ao multiplicador como os outros `_damage_pct`) / punch_speed_pct
 ##    (v14: recarga do Soco ÷ (1 + valor)) — ver scripts/combat/punch.gd
 const MODIFIER_KEYS := [
+	"cooldown_reduction_pct",
 	"melee_damage_pct", "ranged_damage_pct", "magic_damage_pct", "crit_chance",
 	"defense", "max_hp", "max_mana", "max_stamina",
 	"hp_regen", "mana_regen", "stamina_regen",

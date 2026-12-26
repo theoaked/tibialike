@@ -299,11 +299,11 @@ static func describe_lines(effects: Array) -> Array[String]:
 	return out
 
 static func _pct(v) -> String:
-	return "%d%%" % int(round(float(v) * 100.0))
+	return _num(float(v) * 100.0) + "%"
 
 static func _num(v) -> String:
 	var f := float(v)
-	return str(int(f)) if is_equal_approx(f, round(f)) else ("%.1f" % f).replace(".", ",")
+	return str(int(round(f))) if is_equal_approx(f, round(f)) else ("%.2f" % f).rstrip("0").replace(".", ",")
 
 # --- Queimadura / veneno (nó filho do alvo) ---------------------------------------
 

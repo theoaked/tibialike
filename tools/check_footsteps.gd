@@ -13,7 +13,7 @@ func _run() -> void:
 	_fx = _g("GameAudio")
 	_fx.playback_enabled = true
 	var expected := {
-		"paving_0": "stone", "wood_1": "wood", "door_open": "wood", "road_dirt_1": "dirt",
+		"paving_0": "stone", "wood_1": "wood", "dock_wood_0": "wood", "road_dirt_1": "dirt",
 		"snow_path": "snow", "ice_0": "ice", "forest_floor_0": "leaves", "grass_2": "grass",
 		"ash_0": "ash", "desert_sand_2": "sand", "sandstone_floor": "stone", "shallow_water": "water",
 	}
@@ -35,6 +35,7 @@ func _run() -> void:
 		if expected.is_empty():
 			break
 	_check(expected.is_empty(), "todos os pisos no mapa: %s" % [expected.keys()])
+	_check(_steps.surface("door_open") == "wood", "soleira de madeira em mapas antigos")
 	player.global_position = spawn
 	for direction in [Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
 		_cycle(visual, direction, "step_stone")
