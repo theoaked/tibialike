@@ -9,6 +9,7 @@ import json
 
 from PIL import Image, ImageDraw, ImageOps
 import build_equipped_models as models
+from build_rear_gear import build_backs, check_backs
 from build_equipped_models import (CHARS, cells, sheet, rig, STEEL, BRONZE,
                                    GOLD, ONYX, MOSS, DUSK, SUN, FROST, OAK, BLUE)
 
@@ -64,16 +65,16 @@ def helmets():
     hat("centurion_helm", RED_GOLD,
         "...cbba... ..bccbba.. ..bcbaba.. ..abcbba.. ...hllh... ..hlwwlh.. .hllwwlhm. .lhhllhhm. hwwllllhlh .mkkllkkm. .hlmhhmhm. .mhl..lhm. ..hl..hm.. ..m....m..",
         "....bbccbb.... ..bbcccccbb... .bcbcbcbbaa... .cbababahhh... bbbahhhlllhl.. .baahllwwllh.. .bahllhhlwwlh. abaahhlllllhh. .aamhlwhlllhl. .a.mhmhkkkkl.. a..mhlhhllm... ...hhmhhlhl... ..mh..mhhll... ......mhhh....",
-        "...cbba... ..bccbba.. ..bcbaba.. ..bcbbaa.. ...bcba... ..hlbbah.. .hllcbahm. .lhhcbahm. .mhlbbahm. .mhhbbahm. .hmmaaaam. hllllhlhlh .mhhhmhhm.",
+        "...cbba... ..bccbba.. ..bcbaba.. .acbbbaa.. .bcbabam.. .bcbabahl. .bbabahhm. .abbbahlm. .habahhhm. .wlmmhlwm. .mmhhmhmh. hlllllhhlh mhmmhhmmhm .hlhhhhhm.",
         8, -2)
     hat("bronze_crest_helm", "321a22 783b28 ab6335 e3a057 ffe9b5 6b1922 ac2522 e7432c",
         "...ba... ..bcca.. ..bcba.. ...hh... ..lhhl.. .lwllhh. .llhhhm. hllwllhm m..hl..m h..hh..h hm....hm h.....hm",
         "...cbbaa.. ..bccbba.. .bbcbaa... .bahhlh... baalwllh.. .ahllwhhm. .amllhlhh. .amhlwlll. ..mhm..... ..hhh..h.. .hh.hlm... ....mh....",
-        "...ba... ..bcca.. ..bcba.. ...ba... ..lbah.. .hlbahm. .llbahm. .lhabhm. .mhahhm. .mhmhhm. .lhllhl. hhmhhmhh",7,-1)
+        "...ba... ..bcca.. ..bcba.. ..bbba.. ..haba.. .lhabam. .lhhbam. .hlhmah. .wmhhmw. .hmmmhm. lllhhhhl .mmhhmm.",7,-1)
     hat("legend_winter_warden", "0d1631 20375b 447aa9 88c4ea e6ffff 316c9b 4a9ae4 88fbff",
         "....ww.... ...lwwh... ..lhlclh.. .lwhlbhhm. .llhlblhh. whllllllhl mhh.ll.hhm .lh.ll.hm. .hm....mh. .hm....mh. .l......h.",
         "....ww.... ...lwhl... ..lhlwhl.. .lwhllhlh. .llhhlclh. whlllllhhl mhlm....hl .lhh....h. .hmml..... .hml...... .l........",
-        "....ww.... ...lwwh... ..lhlclh.. .lwhlbhhm. .llhlblhh. whllllllhl mhhhlchhhm .lhhhlhhm. .hmlhhmmh. .hmllllmh. .l......h.",5)
+        "....ww.... ...lwwh... ..lwhhlh.. .lwhhhlhm. .llhhhlhm. lhhlhhhlhm mhccllcbhm .mmhbbmmm. .lhmhhmhl. .mllhhllm. ..mllllm..",5)
 
     # Os quatro pares de chifres têm contornos e encaixes diferentes.
     cold = "1a1a26 353744 606270 a3b2c1 edf9ff 805634 d8ac69 ffe8ab"
@@ -93,8 +94,13 @@ def helmets():
             def layer(rear=False):
                 rows = lines[:] + ["."*width]*5
                 for j,line in enumerate(body.split()):
-                    if rear and j>=4:
-                        line = ["hmhllhmh","lhhllhhh","mhhllhhm","hllllllh"][j-4]
+                    if rear:
+                        line = ["..lhhm..", ".lhhlhm.", "bhhhlhhb", "mhhmmhhm",
+                                "lhmlhhmh", "mmlhhmmm", "hmmllmmh", "mhllllhm"][j]
+                        if name == "ash_horned_helm" and j in (4, 5):
+                            line = ["hhmbamhh", "mmmabmmm"][j-4]
+                        elif name == "runic_horned_helm" and j == 6:
+                            line = "blmbbmlb"
                     i = mid-2+j
                     pad = (width-len(line))//2
                     rows[i] = rows[i][:pad] + line + rows[i][pad+len(line):]
@@ -127,65 +133,66 @@ def headwear():
     hat("hunter_hat", "281921 51301a 885132 c1854c ebac69 214521 53ab2c c4fb43",
         "...........c. ....llll..cb. ...lhhhhmab.. ..lhhhhmba... ..maaaaba.... .lllhhhmmmh.. llhllllhhhlhh",
         "c............ .bc.llll..... ..bblhhhm.... ...bahhhm.... ..maaaaam.... .mhlhhhmmmh.. .llllhhllllll",
-        ".c........... .bc..llll.... ..balhhhhm... ...ablhhhhm.. ....baaaaam.. ..hmmhhhlll.. hhlhhhllllhll",6)
+        ".c........... .bc..lhhh.... ..balhlhhm... ...ahhhmhm... ....ambaaam.. ..hhmmammhh.. hhllllhhhhhmh",6)
     hat("wanderer_hat", HIDE,
         "...........c.. ..........cc.. ....l....cbc.. ...lhhhmcca... ..hlhhhbbam... ..mmmaabmmm... ..mmwkhmmmm... llhhlhhhlhhhhl",
         "..c........... ..cc.......... ...bc...l..... ...abcchhmm... ...mabbhlhh... ...mmaaabmm... ..hmmhmkwmmm.. .hlllhhhhhlhhl",
-        "..c........... ..cc.......... ..cbcl....l... ...accmhhlh... ...mabbhhlhh.. ...mmmbmaamm.. ...mmmmhmmmh.. lhhlhhhhlhhhll",7)
+        "..c........... ..cc.......... ..cbc.....h... ...accllhhm... ...mablhhhmh.. ...mmhmammhm.. ..hmmamhammm.. hhlllhhhhhhhhm",7)
     hat("black_plume_hat", "131320 272338 434058 7b7383 cdb39a 873423 e66b20 ffd363",
         "..........bbcc. ....lhhm.baa.bb ...lhhhmac..... ...llhhabm..... ..hmaabbbmm.... lhhlllllhhhmhll .mhmmmmmmmmmhh.",
         ".ccbb.......... bb.aab.mhhl.... ...ccbamhlhh... ....babmhhlh... ....mmbaaamh... .lhhmmllllhhmll ..mhmmmmmmmhhh.",
-        ".ccbb.......... bb.aab.mhhl.... .....camhhhl... .....mbahhll... ....mmbbbaamh.. llhmhhhlllllhhl .hhmmmmmmmmmhm.",5)
+        ".ccbb.......... bb.aab.lhhh.... .....calhhhm... .....bbhhhmm... ....maabmammm.. llhhlhhaabhhhhm .hmmmmmaammmmh.",5)
     hat("legend_druid_crown", GROVE,
         "........lh.. .......lwlm. ......llmhhl ......lh.... .....lwlh... ....lllhh... ...llwhhl... ...lhcllhh.. ..hhlhhhhm.. ..habccbah.. lhwllllhhhlh",
         "....lh...... ...llwh..... ..llmhl..... ..h..ll..... .....hhl.... .....lhhl... ....lhhwl... ....llhhlh.. ...llbhhhh.. ..habccbah.. lhlhhllllhhl",
-        "..hl........ .mlwl....... lhhmll...... ....hl...... ...hlwl..... ...hhlll.... ...lhhwll... ..hhllchl... ..mhhhhlhh.. ..habccbah.. hlhhhllllwhl",10)
+        "..hl........ .mlwl....... lhhmll...... ....hl...... ...lhhl..... ...hlhhm.... ...lhhlhm... ..hhlhhhl... ..maahhaam.. ..hhlbbhhm.. hlhhmaahlhlh",10)
 
     # Capuzes e gorros com forros, pontas ou pelagem desenhados pixel a pixel.
-    def cowl(name, colors, front, east, visor, shadow):
-        rear=[]
-        for j,r in enumerate(front.split()):
-            if j>=visor:
-                left, right=len(r)-len(r.lstrip(".")),len(r.rstrip("."))
-                r=r[:left]+r[left:right].replace(".",shadow)+r[right:]
-            rear.append(r)
-        hat(name, colors, front, east, " ".join(rear), visor)
-    cowl("wolf_pelt_hood",HIDE,
+    # Dobras, costuras da nuca e caudas dos turbantes na vista norte.
+    hat("wolf_pelt_hood",HIDE,
          "..b......a.. ..abcbbcca.. ..bccwwccb.. .hbcbaabbca. .bcb....bca. .cb......bb. .ba......bb. .bc......cb. ..ca....bc.. .hlbcaacbah. hhmhbcbbmhmm",
-         "...a....b... ..abhhbcca.. ..hmmhbbcc.. .lhhhbbcbbc. .lhhbbbc.... .hmhhbc..... .mhhmbb..... .mhmmcb..... .mmmhbc..... .hmmhbccba.. mhhmmmahbbba",4,"h")
-    cowl("ranger_hood", "12171b 182f20 285332 498644 8cc951 6c5534 ab8649 ffc957",
+         "...a....b... ..abhhbcca.. ..hmmhbbcc.. .lhhhbbcbbc. .lhhbbbc.... .hmhhbc..... .mhhmbb..... .mhmmcb..... .mmmhbc..... .hmmhbccba.. mhhmmmahbbba",
+         "..b......a.. ..abcbbcca.. ..bccbcbbb.. .abcbcbbcba. .bcbbabbbaa. .bbcabahbaa. .abbbabhaah. .hbahabahhm. ..ahbhaahm.. .hhbahbhham. hhmhahamhmmm",4)
+    hat("ranger_hood", "12171b 182f20 285332 498644 8cc951 6c5534 ab8649 ffc957",
          "....ll.... ...lllh... ..llhhhm.. .llhmmhhm. .lh....hm. hh......hm hm......mm hm......mm .h......m. .mhh..hhm. ..mhbbhm..",
-         "....ll.... ...lllh... ..llhhhm.. .llhhhhhm. .lhhhmm... .lhhmm.... .lhhm..... .hhmmm.... .mhmmm.... .mmhhhm... ..mhhbhm..",4,"h")
-    cowl("moss_hood", "191e10 343923 606526 8a9b35 d8ef67 414d18 a5bc48 b8df43",
+         "....ll.... ...lllh... ..llhhhm.. .llhhhhhm. .lhhhmm... .lhhmm.... .lhhm..... .hhmmm.... .mhmmm.... .mmhhhm... ..mhhbhm..",
+         "....ll.... ...llhh... ..llhhhm.. .llhlhhhm. .lhhlhhhm. hhhhlhhmmm hhhhmhhmmm hmhmmmhmkm .mhmmhmkm. .hmmmmhhm. ..mhhmmm..",4)
+    hat("moss_hood", "191e10 343923 606526 8a9b35 d8ef67 414d18 a5bc48 b8df43",
          ".....lh..... ...hblhlh... ..blhlbhhm.. .bhlhhmlhmh. .hhla..amlh. .bhm....mhm. lh........ha .hm......ab. .mh......hm. .hbhh..mhbh. lhllhhhlhhlh .h.m..h..h..",
-         "....lh...... ..blhlh..... ..hhlhhblm.. .llhmlhhhlh. .hmhhmhhhlm. .bhhhhm..... .mhmhma..... hhmhmhm..... .hbhhmh..... .hhlhhhb.... hhhlhmhbhh.. .h.h..m..h..",4,"h")
-    cowl("yeti_fur_hood", WINTER,
+         "....lh...... ..blhlh..... ..hhlhhblm.. .llhmlhhhlh. .hmhhmhhhlm. .bhhhhm..... .mhmhma..... hhmhmhm..... .hbhhmh..... .hhlhhhb.... hhhlhmhbhh.. .h.h..m..h..",
+         ".....lh..... ...hblhlh... ..blhlbhhm.. .bhlhhmlhmh. .hllhhmhhbh. .bhhlhhmhmh. lhhhmhlhhhma .hbhhmhmmab. .mhhbhmhhhm. .hmbhhmhmbh. lhhmmbmhhlhm .h.m..h..m..",4)
+    hat("yeti_fur_hood", WINTER,
          "....wlwl.... ..wlwlwlwh.. .wlwwwlllhw. .lwlhlhhllh. wllh....hlwl llh......hll wh........lh lh........hl .wh......ll. .hwl....lhm. ..llhhhlhl.. .llwllhhhlh.",
-         "....wlwl.... ..wlwlwlwh.. .wlwwwlllhw. .lwlhlhlllh. wllwllhhhlwl llhlllh..... whllhl...... lhlhlhh..... .whlhlh..... .hwlhlhl.... ..llhmhlhl.. .llwllhhhlh.",4,"l")
-    cowl("wool_lined_hood", HIDE,
+         "....wlwl.... ..wlwlwlwh.. .wlwwwlllhw. .lwlhlhlllh. wllwllhhhlwl llhlllh..... whllhl...... lhlhlhh..... .whlhlh..... .hwlhlhl.... ..llhmhlhl.. .llwllhhhlh.",
+         "....wlwl.... ..wlwlwlwh.. .lwwllwllhw. .lwlllhwllh. wllwlhlhlhwl lhlhlllhllhh whllhlhlhllh lhhlhlhlhhlm .lhhlhlhlhm. .hlhhhlhhmh. ..lhlhhhmm.. .llhlhlhhlh.",4)
+    hat("wool_lined_hood", HIDE,
          "....ccb..... ...ccbcbb... ..bcchhlcb.. .bccbmmmbcb. .bcb....bca. hbc......bc. hbc......bc. .bc......ba. .hbc....aba. .hccbbabbch. hcclbaccbbah",
-         "....ccb..... ...ccbcbb... ..bclhlccb.. .bcllhhhbcb. .bllhhmhbca. hbllhmbb.... hblhhmba.... .bhhhmbb.... .hhmhmbc.... .hbhhmbccb.. hcclbaccbbah",4,"h")
-    cowl("nomad_turban", "171525 58515a 978e85 dcd7c5 fffbea 925526 e0a349 db2221",
+         "....ccb..... ...ccbcbb... ..bclhlccb.. .bcllhhhbcb. .bllhhmhbca. hbllhmbb.... hblhhmba.... .bhhhmbb.... .hhmhmbc.... .hbhhmbccb.. hcclbaccbbah",
+         "....ccb..... ...cbhlbb... ..cbllhhbb.. .cbllhlhhba. .blhhhlhhha. hblhhmhhmhba hbhhmhhhmhba .bhmhhhmmba. .hbmmhmmabh. .hbbaamabbh. hcbhbcbbabam",4)
+    hat("nomad_turban", "171525 58515a 978e85 dcd7c5 fffbea 925526 e0a349 db2221",
          "....lllh.... ..llwlhllh.. .lwwhhllhhm. llhhlbbhllhh hlwlbcbhllhm hhllhbllllhm .lh......hm. .mh......hm. .hm......lh. .hhl....llm. .mlhllllhm.. ..hlllhhm...",
-         "....lllh.... ..llwlhllh.. .lwwhhllhhm. llhhlhllbbhh hlwllhlhbcbm hhllmhlllbhl .lhhhm...... .mhhmh...... .hhlmhh..... .mhhllhh.... .mlhllllhm.. ..hlllhhm...",5,"h")
-    cowl("silk_dune_turban", "3d2331 94633d c89357 facd86 fff2c7 b84720 db9324 c92526",
+         "....lllh.... ..llwlhllh.. .lwwhhllhhm. llhhlhllbbhh hlwllhlhbcbm hhllmhlllbhl .lhhhm...... .mhhmh...... .hhlmhh..... .mhhllhh.... .mlhllllhm.. ..hlllhhm...",
+         "....lllh.... ..llwlhlhh.. .lwhhllhhhm. lhlllhhhllhm hhhhllllhhmm llhlhhhmhhhl .hllhhlmlhm. .mhhmlllhhm. .lhlmmllhhm. .hhlhmmlhhm. .mlhhlmhhm.. ..hlmllmm...",5)
+    hat("silk_dune_turban", "3d2331 94633d c89357 facd86 fff2c7 b84720 db9324 c92526",
          "...llllh.... ..llwlhlwh.. .wlhlbhhllh. lllhhcbllhlh hhlhlbhllhhm .hl......hm. .lh......hl. .lh......hl. .hl......hm. .lh......hm. .lh......lh. .m........h.",
-         "...llllh.... ..llwlhlwh.. .wlhlbhhllh. lllhhblllclh hhlhlhlhlbhm .hllm....... .lhhm....... .lhh........ .hlh........ .lhh........ .lh......... .m..........",4,"h")
-    cowl("sultan_turban", ROYAL,
+         "...llllh.... ..llwlhlwh.. .wlhlbhhllh. lllhhblllclh hhlhlhlhlbhm .hllm....... .lhhm....... .lhh........ .hlh........ .lhh........ .lh......... .m..........",
+         "...llllh.... ..llwlhlhh.. .wllhhlhlhm. llhhlllhlhhm hhlllhlhhmmm .hmhhmllhhm. .lllhmhhllh. .lhlhhlhhhm. .hlhhlmhhhm. .lhhlhmhhmh. .lhhlhmhhlm. .h.mhhhm..m.",4)
+    hat("sultan_turban", ROYAL,
          "....ahba.... ...lhlblh... ..lwllhalh.. .lhllhblhlh. lllhlbcbllhh mhllhlblhllm .hm......lm. .mh......lh. .ahl....hhm. .hlhlllllhm. hllhlhhhlhlh .hmllhlhlhm.",
-         "....ahba.... ...lhlblh... ..lwllhalh.. .lhllhlhlbh. lllhlhllbcbh mhllhlhllblm .hmhh....... .mhhm....... .ahlhh...... .hlhlllllhm. hllhlhhhlhlh .hmllhlhlhm.",5,"h")
+         "....ahba.... ...lhlblh... ..lwllhalh.. .lhllhlhlbh. lllhlhllbcbh mhllhlhllblm .hmhh....... .mhhm....... .ahlhh...... .hlhlllllhm. hllhlhhhlhlh .hmllhlhlhm.",
+         "....ahba.... ...lhhblh... ..lwllhhlh.. .lhhhlllhhm. lllhlhhllhhm mhllhlhhllhm .hmmabbammh. .mhlaabahlm. .ahlhabmhhm. .hlhmabahlm. hllhlamalhlh .hmmhaahmhm.",5)
 
     hat("crimson_tiara", ROYAL,
         "l........h lh..ba..hl .hlbcbblh. ...hlhm...", ".......h.. .......bl. hlhllllcbh .......h..",
-        "l........h lh......hl .hllhlllh. ...hllh...",3)
+        "l........h hh......hm .lhhmmhhl. ...mbbm... ....aa....",3)
     hat("forgotten_pharaoh_crown",ROYAL,
         ".....ll..... ..l..hh..l.. h.lh.ww.hl.h llhhlbbhlhhl .hllabballh. .llllcblhlh. ...mhhlhm...",
         ".....ll..... ..l..hh..l.. h.lh.ww.hl.h llhhlhlhlhhl .hllhlhlabm. .lllhlllhcl. ...mhhlhh...",
-        ".....ll..... ..l..hh..l.. h.lh.ww.hl.h llhhlhlhlhhl .hlllhhllhh. .llllllhhlh. ...mhhhmm...",5)
+        "..l......h.. ..hm....mh.. h.hhlhllhm.h lhhlaaaahlhm .hmlabbaamh. .llhaaaahlh. ...maabam... ....abma.... ....a..a....",5)
     hat("star_circlet",ROYAL,
         "..l...w...h.. .ll.h.l.l.hl. lhhlhlwlhlhhl .lhllbcblhlh. ...hlblblh...",
         "..l...w...h.. .ll.h.l.l.hl. lhhlhlwlhlhhl .lhllhlhlbch. ...hlhlhlb...",
-        "..l...w...h.. .ll.h.l.l.hl. lhhlhlwlhlhhl .lhllhhlhhlh. ...hlhlhlh...",4)
+        "..l.......h.. .lh.h...h.hm. lhhlhhmhhhlhm .mhlhmlmhlhm. ...mlh.hlm...",4)
 
 
 def weapons():
@@ -592,6 +599,7 @@ def check_models():
         if previous != name and icon_shape(previous) != icon_shape(name):
             raise ValueError(f"Ícones distintos usando a mesma silhueta: {previous}, {name}")
     print(f"{len(items)} equipamentos, {len(shapes)} silhuetas frontais")
+    check_backs(ITEMS, items)
 
 
 def main():
@@ -603,6 +611,7 @@ def main():
     regional_swords()
     torso()
     trim()
+    build_backs(ITEMS, icon_shape)
     check_models()
 
 

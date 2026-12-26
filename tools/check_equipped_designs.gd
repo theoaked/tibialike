@@ -2,12 +2,15 @@ extends "res://tools/check_menu_v8.gd"
 ## Passe -- --save-path=<pasta temporária>/ --shots=<pasta de prévias>/
 
 const SETS := [
-	{"helmet":"bronze_crest_helm", "armor":"chain_mail", "boots":"iron_boots"},
-	{"helmet":"centurion_helm", "armor":"chain_mail", "boots":"iron_boots"},
+	{"helmet":"bronze_crest_helm", "armor":"chain_mail", "boots":"iron_boots", "shield":"bronze_buckler"},
+	{"helmet":"centurion_helm", "armor":"plate_armor", "boots":"iron_boots", "shield":"legend_dawn_aegis"},
 	{"helmet":"legend_winter_warden", "weapon":"legend_frostbite", "armor":"legend_windrunner_mail"},
 	{"helmet":"ash_horned_helm", "weapon":"legend_starfall", "armor":"legend_crater_heart"},
-	{"helmet":"legend_druid_crown", "weapon":"legend_elderwood_bow", "armor":"bear_hide_coat"},
+	{"helmet":"legend_druid_crown", "weapon":"legend_elderwood_bow", "armor":"bear_hide_coat", "gloves":"iron_gauntlets"},
 	{"helmet":"sultan_turban", "weapon":"legend_sunscorch", "shield":"altar_kite_shield", "armor":"legend_sandking_robe"},
+	{"helmet":"ranger_hood", "armor":"ranger_mail", "shield":"wooden_shield", "belt":"leather_belt"},
+	{"helmet":"fortefrio_horned_helm", "armor":"north_hunter_cloak", "shield":"tower_shield", "shoulders":"iron_pauldrons"},
+	{"helmet":"yeti_fur_hood", "armor":"yeti_fur_coat", "shield":"frostsilver_kite", "legs":"plate_greaves"},
 ]
 
 func _run() -> void:
@@ -52,6 +55,14 @@ func _run() -> void:
 							var atlas: Image = textures[layer.texture]
 							if atlas.get_region(Rect2i(layer.sprite.region_rect)).get_used_rect().has_area():
 								visible_parts += 1
+							elif id == kit.get("gloves") and action == "shoot" and direction == 2:
+								# Ao puxar a corda de frente a luva pode aparecer
+								# só no recorte da mão sobre o arco (HeldPose).
+								for palm in visual._rig.get_children():
+									if palm is Sprite2D and palm.visible and palm.texture == layer.tex and palm != layer.sprite:
+										if atlas.get_region(Rect2i(palm.region_rect)).get_used_rect().has_area():
+											visible_parts += 1
+											break
 						_check(visible_parts == 1, "%s %s direção %d quadro %d" % [id,action,direction,frame])
 	if DisplayServer.get_name() != "headless":
 		for arg in OS.get_cmdline_user_args():
@@ -64,7 +75,7 @@ func _run() -> void:
 
 func _preview(visual: Node, folder: String) -> void:
 	var vp := SubViewport.new()
-	vp.size = Vector2i(920, 1020)
+	vp.size = Vector2i(920, SETS.size()*170)
 	vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(vp)

@@ -2081,8 +2081,14 @@ v5); na v6, `tools/check_appearance_v6.gd` (criador de personagem).
   Depois de gerar as variantes, `python tools/build_equipped_models.py`
   também executa `tools/build_unique_models.py`. Este último desenha
   os modelos específicos de cada formato de ícone, mantendo os encaixes
-  e as paletas regionais. `python tools/build_unique_models.py --check`
-  compara os recortes de frente sem levar em conta a cor e a posição.
+  e as paletas regionais. Os elmos especiais têm grades próprias para a
+  nuca. A etapa final em `tools/build_rear_gear.py` desenha as outras
+  peças de costas, usando a cintura e a cabeça para seguir o movimento.
+  A face interna dos escudos fica em `plb_<id>_back.png`. Essa etapa
+  só modifica as linhas norte e preserva a última linha de dano, inclusive
+  nos atlas sem disparo. `python tools/build_unique_models.py --check`
+  compara as silhuetas frontais e detecta costas vazias, idênticas à
+  frente ou espelhadas em roupas, elmos e escudos.
   `tools/check_equipped_designs.gd` valida os atlas no Godot e exercita
   os equipamentos em quatro direções. Com janela e `--shots=<pasta>/`,
   salva uma prévia dos conjuntos.

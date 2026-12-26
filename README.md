@@ -2,7 +2,11 @@
 
 RPG single-player 2D top-down inspirado em Tibia, feito em **Godot 4.6** (GDScript).
 
-**Estado atual (manhã de 2026-12-23, depois da rodada noturna)**: o
+**Para retomar o projeto**, comece pelo [Roadmap v15](docs/roadmap_v15.md).
+Ele reúne as mudanças posteriores à v14, as regras atuais de jogo, os
+geradores de arte e os testes de cada sistema.
+
+**Contexto da rodada noturna de 23/12/2026** — o
 personagem **não tem mais classe**. Na criação você distribui **10 pontos
 em 10 skills** (Lâminas, Armas Pesadas, Arquearia, Punhos, Defesa,
 Furtividade e as magias Elemental, Sombria, Sagrada e Natural); o jogo
