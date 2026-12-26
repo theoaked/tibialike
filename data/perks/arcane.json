@@ -114,8 +114,8 @@
 				"row": 2
 			},
 			"m_frost_ward": {
-				"name": "Escudo de Geada",
-				"description": "Uma camada de gelo protege. Por rank: +0,5 defesa, +4 HP máximo.",
+				"name": "Manto de Brasas",
+				"description": "Uma camada de brasas protege o corpo. Por rank: +0,5 defesa, +4 HP máximo.",
 				"type": "passive",
 				"skill": "elemental",
 				"effects": {
@@ -248,8 +248,8 @@
 				"row": 5
 			},
 			"m_heat_wave": {
-				"name": "Onda de Calor",
-				"description": "O ar arde ao redor. Por rank: +1,5% dano mágico.",
+				"name": "Frio Cortante",
+				"description": "O frio aguça o poder dos feitiços. Por rank: +1,5% dano mágico.",
 				"type": "passive",
 				"skill": "elemental",
 				"effects": {
@@ -631,8 +631,8 @@
 				"row": 2
 			},
 			"bm_focus": {
-				"name": "Foco de Batalha",
-				"description": "Concentração no meio da luta. Por rank: +0,2 mana/s.",
+				"name": "Fluxo Arcano",
+				"description": "A mana se renova em meio ao combate. Por rank: +0,2 mana/s.",
 				"type": "passive",
 				"skill": "elemental",
 				"effects": {
@@ -815,8 +815,8 @@
 				"row": 6
 			},
 			"bm_war_wizard": {
-				"name": "Mago de Guerra",
-				"description": "Mago que aguenta pancada. Por rank: +6 HP máximo, +1% dano corpo a corpo.",
+				"name": "Vigor da Lâmina",
+				"description": "Mais vigor para resistir e atacar de perto. Por rank: +6 HP máximo, +1% dano corpo a corpo.",
 				"type": "passive",
 				"skill": "elemental",
 				"effects": {
@@ -1369,8 +1369,8 @@
 				"row": 7
 			},
 			"so_stoneflesh": {
-				"name": "Carne de Pedra",
-				"description": "A pedra lembra da forma de gárgula. Por rank: +0,5 defesa, -0,8% dano recebido.",
+				"name": "Couraça de Estilhaços",
+				"description": "Fragmentos de pedra formam uma camada protetora. Por rank: +0,5 defesa, -0,8% dano recebido.",
 				"type": "passive",
 				"skill": "elemental",
 				"effects": {
@@ -1404,8 +1404,8 @@
 				"cooldown_perk": "so_gargoyle_form_tempo"
 			},
 			"so_unstable_core": {
-				"name": "Núcleo Instável",
-				"description": "Explosões em cadeia. Por rank: +5% chance de inimigo morto explodir, +0,8% dano mágico.",
+				"name": "Coração de Gárgula",
+				"description": "A magia instável pode fazer inimigos explodirem ao morrer. Por rank: +5% chance de inimigo morto explodir, +0,8% dano mágico.",
 				"type": "passive",
 				"skill": "elemental",
 				"effects": {
@@ -1786,7 +1786,7 @@
 			},
 			"ne_bone_legion": {
 				"name": "Legião de Ossos",
-				"description": "Mais invocações simultâneas. Por rank: +1 invocação simultânea a cada 2 ranks.",
+				"description": "A energia vital sustenta mais invocações ao mesmo tempo. Por rank: +1 invocação simultânea a cada 2 ranks.",
 				"type": "passive",
 				"skill": "shadow",
 				"effects": {
@@ -1802,8 +1802,8 @@
 				"row": 4
 			},
 			"ne_marrow": {
-				"name": "Tutano",
-				"description": "Esqueletos mais fortes. Por rank: +2% força das invocações.",
+				"name": "Essência Vital",
+				"description": "A energia vital fortalece suas invocações. Por rank: +2% força das invocações.",
 				"type": "passive",
 				"skill": "shadow",
 				"effects": {
@@ -2342,7 +2342,7 @@
 			},
 			"wa_life_tap": {
 				"name": "Toque Vital",
-				"description": "Troca vida por poder. Por rank: +1,5% força dos drenos, +0,1 HP/s.",
+				"description": "Aprimora os drenos e a regeneração de vida. Por rank: +1,5% força dos drenos, +0,1 HP/s.",
 				"type": "passive",
 				"skill": "shadow",
 				"effects": {
@@ -2442,8 +2442,8 @@
 				"row": 7
 			},
 			"wa_hexblade": {
-				"name": "Lâmina Maldita",
-				"description": "Feitiço e veneno. Por rank: +1,2% dano mágico, +4% força das maldições.",
+				"name": "Peso da Maldição",
+				"description": "Suas maldições pesam mais sobre os inimigos. Por rank: +1,2% dano mágico, +4% força das maldições.",
 				"type": "passive",
 				"skill": "shadow",
 				"effects": {
@@ -2946,8 +2946,8 @@
 				"row": 6
 			},
 			"dr_thorns": {
-				"name": "Espinhos",
-				"description": "A natureza revida. Por rank: +1,2% dano mágico.",
+				"name": "Uivo Místico",
+				"description": "O poder selvagem do lobo fortalece seus feitiços. Por rank: +1,2% dano mágico.",
 				"type": "passive",
 				"skill": "nature",
 				"effects": {
@@ -3823,8 +3823,8 @@
 				"row": 5
 			},
 			"sh_feathered": {
-				"name": "Penas",
-				"description": "Leve como pássaro. Por rank: +1% velocidade, +0,6% chance de esquiva.",
+				"name": "Passo Relâmpago",
+				"description": "Movimentos rápidos como um raio. Por rank: +1% velocidade, +0,6% chance de esquiva.",
 				"type": "passive",
 				"skill": "nature",
 				"effects": {
@@ -3908,8 +3908,8 @@
 				"row": 7
 			},
 			"sh_conductor": {
-				"name": "Condutor",
-				"description": "O raio passa por você. Por rank: +1,2% dano mágico, -0,8% custo de magias/golpes.",
+				"name": "Asas da Tempestade",
+				"description": "As asas do corvo canalizam a força da tempestade. Por rank: +1,2% dano mágico, -0,8% custo de magias/golpes.",
 				"type": "passive",
 				"skill": "nature",
 				"effects": {
@@ -4389,8 +4389,8 @@
 				"row": 6
 			},
 			"he_holy_fire": {
-				"name": "Fogo Sagrado",
-				"description": "Queima o mal. Por rank: +1,2% dano mágico.",
+				"name": "Energia do Portal",
+				"description": "A energia que abre caminhos também fortalece seus feitiços. Por rank: +1,2% dano mágico.",
 				"type": "passive",
 				"skill": "holy",
 				"effects": {

@@ -198,8 +198,8 @@
 				"row": 4
 			},
 			"warrior_keen_edge": {
-				"name": "Fio Afiado",
-				"description": "A lâmina sempre bem amolada. Por rank: +0,8% chance de crítico.",
+				"name": "Brecha na Guarda",
+				"description": "Você reconhece brechas na guarda inimiga em pleno movimento. Por rank: +0,8% chance de crítico.",
 				"type": "passive",
 				"skill": "blades",
 				"effects": {
@@ -434,7 +434,7 @@
 				"col": 2
 			},
 			"path_steel_orbit_gift": {
-				"name": "Segundo Fôlego",
+				"name": "Fôlego de Aço",
 				"type": "passive",
 				"skill": "blades",
 				"effects": {
@@ -907,8 +907,8 @@
 				"row": 9
 			},
 			"knight_honed_blade": {
-				"name": "Espada Fiel",
-				"description": "O cavaleiro também ataca. Por rank: +2% dano corpo a corpo.",
+				"name": "Força do Escudo",
+				"description": "Golpes mais fortes na linha de frente. Por rank: +2% dano corpo a corpo.",
 				"type": "passive",
 				"skill": "defense",
 				"effects": {
@@ -1761,7 +1761,7 @@
 			},
 			"barbarian_momentum": {
 				"name": "Embalo",
-				"description": "Quanto mais corre, mais forte bate. Por rank: +1% velocidade, +2% dano corpo a corpo, +0,2 HP/s.",
+				"description": "Passos rápidos, golpes pesados e recuperação constante. Por rank: +1% velocidade, +2% dano corpo a corpo, +0,2 HP/s.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
@@ -1899,7 +1899,7 @@
 			},
 			"barbarian_berserker": {
 				"name": "Berserker",
-				"description": "Quanto mais apanha, mais bate. Por rank: +1,5% dano corpo a corpo, +0,6 HP/s.",
+				"description": "A fúria fortalece os golpes e renova o corpo. Por rank: +1,5% dano corpo a corpo, +0,6 HP/s.",
 				"type": "passive",
 				"skill": "heavy",
 				"effects": {
@@ -2400,8 +2400,8 @@
 				"row": 6
 			},
 			"monk_wind_walker": {
-				"name": "Andarilho do Vento",
-				"description": "Leve como o vento. Por rank: +1,2% velocidade, +0,6% chance de esquiva.",
+				"name": "Passos de Trovão",
+				"description": "Pés ágeis acompanham o ritmo dos punhos. Por rank: +1,2% velocidade, +0,6% chance de esquiva.",
 				"type": "passive",
 				"skill": "unarmed",
 				"effects": {
@@ -2932,8 +2932,8 @@
 				"row": 7
 			},
 			"archer_camouflage": {
-				"name": "Camuflagem",
-				"description": "Difícil de acertar. Por rank: +1% chance de esquiva.",
+				"name": "Passo da Chuva",
+				"description": "Você se esquiva com a leveza da chuva. Por rank: +1% chance de esquiva.",
 				"type": "passive",
 				"skill": "archery",
 				"effects": {
@@ -2981,8 +2981,8 @@
 				"row": 9
 			},
 			"archer_fletcher": {
-				"name": "Flecheiro",
-				"description": "Pontas encantadas duram mais. Por rank: +6% força dos encantamentos de arma, +2 s de encantamento de arma.",
+				"name": "Têmpera Glacial",
+				"description": "O frio reforça os encantamentos de arma e prolonga sua duração. Por rank: +6% força dos encantamentos de arma, +2 s de encantamento de arma.",
 				"type": "passive",
 				"skill": "archery",
 				"effects": {
@@ -3299,8 +3299,8 @@
 				"row": 4
 			},
 			"thief_lockpick": {
-				"name": "Gazua",
-				"description": "Abre qualquer defesa. Por rank: +1,2% dano corpo a corpo, -0,8% custo de magias/golpes.",
+				"name": "Ataque Veloz",
+				"description": "Movimentos precisos poupam energia e reforçam golpes de perto. Por rank: +1,2% dano corpo a corpo, -0,8% custo de magias/golpes.",
 				"type": "passive",
 				"skill": "stealth",
 				"effects": {
@@ -3833,8 +3833,8 @@
 				"row": 4
 			},
 			"assassin_anatomy": {
-				"name": "Anatomia",
-				"description": "Sabe onde cortar. Por rank: +10% dano pelas costas.",
+				"name": "Flanco Exposto",
+				"description": "Você sabe onde golpear ao passar para as costas do alvo. Por rank: +10% dano pelas costas.",
 				"type": "passive",
 				"skill": "stealth",
 				"effects": {

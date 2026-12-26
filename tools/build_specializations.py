@@ -130,7 +130,7 @@ field("healer","oasis","Oásis","plus","Marca uma área na mira. Cinco ondas res
 # A segunda opção diminui somente a recarga da ativa à qual está ligada.
 SYNERGY = {
     "split_edge": ("Farpas", dict(bleed_pct=.075)),
-    "steel_orbit": ("Segundo Fôlego", dict(kill_heal=2, max_stamina=3)),
+    "steel_orbit": ("Fôlego de Aço", dict(kill_heal=2, max_stamina=3)),
     "shield_quake": ("Contrapeso", dict(defense=1, counter_pct=.04)),
     "iron_verdict": ("Couraça", dict(max_hp=9, defense=1)),
     "dawn_edge": ("Liturgia", dict(heal_power=.045, melee_damage_pct=.01)),
