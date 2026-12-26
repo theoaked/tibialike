@@ -1,7 +1,7 @@
 extends SceneTree
 ## Checagem da v14 U — menu de talentos no estilo Diablo 4 (perk_tree.gd):
 ##  - abre na aba Talentos; 16 brasões; trocar de árvore redesenha o quadro
-##    (22 nós, uma linha por requisito, tipos ativa/passiva/suprema);
+##    (uma linha por requisito, tipos ativa/passiva/suprema);
 ##  - focar um nó mostra os detalhes (rank atual e próximo, camada);
 ##  - comprar (clique/A) e o estado do nó (available → partial → maxed),
 ##    linhas acendem;
@@ -136,9 +136,12 @@ func _run() -> void:
 	await _check_fit()
 	await _screens()
 	_ps().reset_state()
+	_g("GameAudio").stop_all()
 	_g("SaveSystem").delete_save()
 	_main.queue_free()
-	await _wait(3)
+	for frame in 24:
+		OS.delay_msec(6)
+		await process_frame
 	print("check_v14_talents_ui: %d ok, %d falha(s)" % [_oks, _fails.size()])
 	quit(0 if _fails.is_empty() else 1)
 
@@ -520,3 +523,17 @@ func _screens() -> void:
 	(pt.branch_button("warrior") as Button).grab_focus()
 	await _wait(10)
 	await _shot("t09_guerreiro.png")
+	pt.tab_cancel()
+	_stats().level = 25
+	ps.reset_state()
+	await _set_points(48)
+	pt.select_branch("druid")
+	for key in ["path_spider_form", "path_boar_form", "path_jackal_form", "path_treant_form", "path_hellhound_form"]:
+		for i in 3:
+			_check(ps.buy(key), "rota de transformação " + key)
+	_check(ps.buy("path_wyrm_form"), "Wyrm pelo caminho das formas")
+	_check(ps.buy("path_wyrm_form_tempo"), "recarga do Wyrm")
+	pt.tab_cancel()
+	(pt.node_button("path_wyrm_form") as Button).grab_focus()
+	await _wait(36)
+	await _shot("t10_wyrm.png")

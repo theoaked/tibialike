@@ -10,7 +10,7 @@ mostra a **classe que mais se parece** com a distribuição (16 arquétipos,
 só informativo). A **árvore de talentos é livre**: 16 ramos (guerreiro,
 cavaleiro, paladino, bárbaro, monge, arqueiro, ladrão, assassino, mago,
 mago de batalha, feiticeiro, necromante, bruxo, druida, xamã, curandeiro),
-352 nós (v14: árvores maiores, ativas até rank 5) e ~60 habilidades novas — invisibilidade, armadilhas, investida,
+491 nós (109 ativas e 382 passivas) com invisibilidade, armadilhas, investida,
 encantamentos de arma, invocações, transmutação (lobo, urso, corvo, até
 virar o inimigo), portais, maldições, ressurreição… Qualquer item serve
 para qualquer personagem. O mundo tem **100 NPCs** e **37 missões**.
@@ -747,35 +747,31 @@ até você gastar os pontos (ver [HUD](#hud)).
 **livre**: os **16 ramos** (um por arquétipo) estão disponíveis para
 qualquer personagem, e um ponto vale em qualquer ramo. Dados em
 `data/perks/physical.json` (8 ramos físicos) e `data/perks/arcane.json`
-(8 ramos mágicos) — **22 nós por ramo, 352 no total** desde a v14; as
-habilidades ficam em `data/spells/physical.json` e
-`data/spells/arcane.json`. O antigo `data/perks.json` (árvores
-knight/mage/paladin) está vazio (`{}`).
+(8 ramos mágicos). A maioria tem 29 talentos. O Necromante tem 32 e o
+Druida tem 53. O [catálogo](docs/catalogo.html) lista as técnicas,
+passivas, requisitos e os itens que concedem magias.
 
-**Árvores maiores (v14).** Cada talento pesa menos e a árvore tem mais
-escolhas:
+**Como montar uma especialização**
 
-- **2 pontos por nível** (antes 1).
-- **Passivas mais fracas**: cerca de metade do valor por rank de antes, com
-  3 a 5 ranks (ex.: Maestria em Armas +2% de dano corpo a corpo por rank,
-  até 5). Bônus "inteiros" (armadilha, invocação, salto da corrente…) dão
-  **+1 a cada 2 ranks**.
-- **Ativas até rank 5**: o rank 1 (2 pontos) ensina a habilidade; cada rank
-  a mais (2 pontos cada) aumenta o **poder** (dano, cura, escudo, buffs),
-  às vezes a **duração**, e reduz a **recarga** — o quanto aparece no texto
-  do nó (ex.: "+10% de poder, -3% de recarga").
-- **Mais espaçadas**: entre duas ativas no caminho há 2 ou 3 passivas.
-- **Camadas** (como no Diablo 4): **Básico** (linhas 0–3), **Núcleo**
-  (4–7, pede 6 pontos gastos no ramo), **Avançado** (8–11, 12 pontos),
-  **Mestre** (12–15, 20 pontos) e **Supremo** (16–17, 30 pontos). Os
-  pontos contam por ramo: gastar no Mago não abre camadas do Guerreiro.
-- Completar um ramo inteiro custa ~110–125 pontos (nível ~60 num ramo só):
-  no meio do jogo você escolhe o que aprofundar.
-- Os dados são gerados por `tools/build_perks_v14.py` (edite lá e rode
-  `python tools/build_perks_v14.py`).
-- Save antigo: ao carregar, **todos os pontos voltam** (2 por nível), as
-  magias de talento saem da barra e aparece o aviso "As árvores de
-  talentos foram refeitas: seus pontos foram devolvidos.".
+- A cada nível você recebe **2 pontos**. Cada ativa fica no centro de um
+  grupo. Aprendê-la libera as passivas ligadas a ela. Uma ativa custa
+  2 pontos por rank, até o rank 5.
+- Os pontos gastos no ramo liberam **Núcleo** aos 6, **Avançado** aos 12,
+  **Mestre** aos 20 e **Supremo** aos 30. Você pode chegar à Forma de
+  Wyrm investindo apenas em formas do Druida. Ela exige nível 22.
+- **Cadência** reduz a recarga da técnica vinculada em 15% por rank, até
+  45%. O bônus de equipamento incide sobre o tempo restante. Uma técnica
+  de 10 s com Cadência no máximo e o Anel da Hora Azul passa a 5,115 s.
+  O limite total é de 70% de redução.
+- Os identificadores e ranks comprados na v14 continuam válidos.
+- Para regenerar, rode `python tools/build_druid_forms.py`, depois
+  `python tools/build_perks_v14.py` (inclui `build_specializations.py`)
+  e `python tools/build_specialization_icons.py`. Rode
+  `python tools/build_catalog.py` após mudanças nos dados ou ícones.
+
+Os cinco biomas oferecem 108 novos equipamentos de 22 famílias, com
+combinações de atributos por região. As lojas vendem também cinco poções
+que restauram múltiplos recursos. Use os mesmos atalhos das poções simples.
 
 **Como funciona**
 

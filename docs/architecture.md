@@ -130,7 +130,7 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
   `user://save_slot_1.json` (ver [Save / Load](#save--load)).
 
 - **`PerkSystem`** (`scripts/globals/perk_system.gd`) — **novo na v3**.
-  Árvore de talentos (`data/perks.json`), pontos livres e ranks comprados.
+  Árvores de talentos (`data/perks/*.json`), pontos livres e ranks comprados.
   - Dados: `get_tree_def(class)`, `get_nodes(class)`, `get_branches(class)`,
     `get_perk(id)`.
   - Estado: `ranks` (perk_id → rank), `points`; `get_rank`, `max_rank`,
@@ -140,14 +140,19 @@ Configurados em `project.godot` na seção `[autoload]` (nessa ordem):
   - `buy(id)`: gasta pontos, soma 1 rank, reaplica passivos e, se ativo,
     ensina a magia (`SpellCaster.learn_spell`; barra cheia → signal local
     `spell_needs_slot(spell_id)` para a árvore pedir o slot).
-  - `known_spells()`: loadout base da classe + magias dos perks ativos.
-  - `compute_modifiers()` → soma dos `effects` dos passivos × rank;
-    `apply_to_player()` empurra para `Stats.set_modifiers` (**substitui**,
-    não soma — recalculado do zero, então load/reset não acumulam erro).
+  - `known_spells()` reúne as habilidades iniciais, as aprendidas na árvore
+    e as concedidas pelos equipamentos, incluindo os dois espaços de anéis.
+  - `compute_modifiers()` soma os efeitos gerais das passivas por rank.
+    `apply_to_player()` recalcula os modificadores de `Stats` ao comprar,
+    carregar ou redefinir os talentos.
+  - `rank_mods_for()` consulta o campo `cooldown_perk` da ativa e aplica
+    `technique_cooldown_pct` apenas a ela. O fator de recarga do rank,
+    a Cadência e o bônus global de equipamento se multiplicam, com piso
+    de 30% do tempo original. Menu e lançamento usam o mesmo cálculo.
   - Reset: `reset_cost()` = `max(100, level × 40)`, `reset_tree()`,
     `reset_with_gold()` (ação de diálogo `reset_perks`), `reset_state()`
     (partida nova / `apply_class`).
-  - Ouve `EventBus.player_leveled_up` → `points += 1`.
+  - Cada `EventBus.player_leveled_up` concede dois pontos.
   - **v9**: além do `data/perks.json`, carrega e soma todo
     `data/perks/*.json` (mesmo formato; um arquivo por grupo de ramos). O
     `SpellDB` faz o mesmo com `data/spells/*.json`.
@@ -2073,8 +2078,14 @@ v5); na v6, `tools/check_appearance_v6.gd` (criador de personagem).
   `estimate_skeleton`; quadro sem medida = média dos vizinhos ou rotação
   deslocada pelo bbox). Mão direita atrás do corpo no norte; mão esquerda
   (arco, escudo) atrás no norte e no leste (`BACK_DIRS`).
-  `python tools/build_equipped_models.py` aplica as variantes de armas,
-  escudos, focos, elmos e capuzes após a geração das folhas originais.
+  Depois de gerar as variantes, `python tools/build_equipped_models.py`
+  também executa `tools/build_unique_models.py`. Este último desenha
+  os modelos específicos de cada formato de ícone, mantendo os encaixes
+  e as paletas regionais. `python tools/build_unique_models.py --check`
+  compara os recortes de frente sem levar em conta a cor e a posição.
+  `tools/check_equipped_designs.gd` valida os atlas no Godot e exercita
+  os equipamentos em quatro direções. Com janela e `--shots=<pasta>/`,
+  salva uma prévia dos conjuntos.
   Em jogo, `scripts/visual/held_pose.gd` posiciona os itens de acordo com
   o pulso em cada quadro, recorta a mão sobre o cabo e inverte a ordem das
   camadas no oeste. `bow_release_point` fornece a origem visual da flecha

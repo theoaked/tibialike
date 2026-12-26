@@ -41,9 +41,6 @@ func _wait(frames: int) -> void:
 	for i in frames:
 		await process_frame
 
-func _wait_s(t: float) -> void:
-	await create_timer(t, true).timeout
-
 func _run() -> void:
 	if _g("SaveSystem").is_default_path():
 		printerr("check_v13_potions: use -- --save-path=<pasta temporária>/ (nunca o save real)")
@@ -63,6 +60,20 @@ func _run() -> void:
 	paused = false
 	await _check_quick()
 	await _check_ui()
+	var inv := _inv()
+	var st := _stats()
+	for name in ["pine", "tide", "sun", "rime", "altar"]:
+		var item: String = name + "_elixir"
+		var effect: Dictionary = _g("ItemDB").get_item(item).use_effect
+		st.hp = 1
+		st.stamina = 0
+		st.mana = 0
+		inv.add_item(item, 1)
+		inv._quick_ready_at = 0
+		_check(inv.set_quick(0, item) and inv.use_quick(0), "atalho de " + item)
+		_check(st.hp == mini(st.max_hp, 1 + int(effect.get("heal", 0))), "cura de " + item)
+		_check(st.mana == minf(st.max_mana, effect.get("mana", 0)), "mana de " + item)
+		_check(st.stamina == minf(st.max_stamina, effect.get("stamina", 0)), "vigor de " + item)
 	_g("SaveSystem").delete_save()
 	_main.queue_free()
 	await _wait(3)
@@ -114,7 +125,12 @@ func _check_quick() -> void:
 	_check(st.hp > 10 and inv.quick_count(0) == 2, "curou e gastou 1 (hp %d, restam %d)" % [st.hp, inv.quick_count(0)])
 	_check(not inv.use_quick(0) and inv.quick_count(0) == 2, "recarga compartilhada segura o 2º gole")
 	_check(not inv.use_quick(1) and inv.quick_cooldown() > 0.0, "recarga vale para o atalho 2 também")
-	await _wait_s(1.1)
+	# O inventário usa o relógio real, inclusive quando o jogo está pausado
+	# ou o teste usa --fixed-fps e avança mais rápido que o relógio.
+	var deadline := Time.get_ticks_msec() + 1100
+	while inv.quick_cooldown() > 0.0 and Time.get_ticks_msec() < deadline:
+		OS.delay_msec(5)
+		await process_frame
 	_check(inv.use_quick(1) and inv.quick_count(1) == 3, "depois da recarga o atalho 2 bebe")
 	# Ação do Input Map chega no player.
 	inv._quick_ready_at = 0.0
